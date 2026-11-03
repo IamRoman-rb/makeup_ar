@@ -1040,6 +1040,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coachZoneShadowBrowBone => 'Brow bone';
 
   @override
+  String get coachZonePrimer => 'Primer';
+
+  @override
+  String get coachZoneFoundation => 'Foundation';
+
+  @override
+  String get coachZoneConcealer => 'Concealer';
+
+  @override
+  String get coachZoneBrows => 'Brows';
+
+  @override
+  String get coachZoneLashes => 'Mascara';
+
+  @override
+  String get coachZoneContour => 'Contour';
+
+  @override
+  String get coachZoneHighlight => 'Highlighter';
+
+  @override
+  String get coachZoneSetting => 'Setting';
+
+  @override
+  String get coachStepPrimer =>
+      'Primer: on clean, moisturized skin, apply a thin layer of primer all over the face.';
+
+  @override
+  String get coachStepConcealer =>
+      'Concealer: cover dark circles and blemishes with a shade equal to or slightly lighter than your foundation, and blend the edges.';
+
+  @override
+  String get coachStepSetting =>
+      'Setting: apply translucent powder on the T-zone or mist setting spray about 20 cm from your face.';
+
+  @override
+  String coachStepBrows(String amount) {
+    return 'Brows: fill in the gaps with the swatch color $amount, using short strokes in the direction of the hairs, then brush them.';
+  }
+
+  @override
+  String coachStepLashes(String coats) {
+    return 'Mascara: $coats, from the roots to the tips.';
+  }
+
+  @override
+  String get coachLashCoatsOne => 'one coat';
+
+  @override
+  String get coachLashCoatsTwo => 'two coats';
+
+  @override
+  String get coachLashCoatsMany => 'two or three coats, combing between them';
+
+  @override
+  String coachStepContour(String amount) {
+    return 'Contour: apply the swatch color $amount under the cheekbone, on the temples, along the jawline and on the sides of the nose, then blend.';
+  }
+
+  @override
+  String coachStepHighlight(String amount) {
+    return 'Highlighter: apply the swatch color $amount on top of the cheekbone, the bridge of the nose, the cupid’s bow, the center of the forehead and the chin.';
+  }
+
+  @override
+  String get coachManualDone => 'Done';
+
+  @override
+  String get coachSkipZone => 'Skip';
+
+  @override
+  String get coachSkipZoneHint =>
+      'Skip to the next step without checking this one';
+
+  @override
   String get studioLocalOnly =>
       'The AI isn\'t connected yet: showing the preset closest to your request.';
 

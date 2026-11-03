@@ -27,6 +27,7 @@ import 'package:ar_makeup_app/features/profile/presentation/language_screen.dart
 import 'package:ar_makeup_app/features/profile/presentation/profile_screen.dart';
 import 'package:ar_makeup_app/features/studio/data/local_recipe_generator.dart';
 import 'package:ar_makeup_app/features/studio/domain/image_look.dart';
+import 'package:ar_makeup_app/features/studio/domain/oklab.dart';
 import 'package:ar_makeup_app/features/studio/presentation/studio_screen.dart';
 import 'package:ar_makeup_app/features/vip/presentation/manage_subscription_screen.dart';
 import 'package:ar_makeup_app/features/vip/presentation/vip_paywall_screen.dart';
@@ -42,6 +43,24 @@ import '../helpers/memory_database.dart';
 final class _NoFaceSampler implements ICoachSampler {
   @override
   Future<LookMeasurements> sample() async => const LookMeasurements(status: PhotoLookStatus.noFace);
+}
+
+/// Cara sin maquillaje con todas las regiones a la vista: las zonas medidas
+/// dan "falta" (aparece "Pasar").
+final class _BareFaceSampler implements ICoachSampler {
+  static const _skin = LookRegion(valid: true, color: Oklab(0.72, 0.035, 0.05), coverage: 0.9);
+
+  @override
+  Future<LookMeasurements> sample() async => LookMeasurements(
+        status: PhotoLookStatus.ok,
+        eyeDistancePx: 220,
+        skin: _skin,
+        lips: const LookRegion(valid: true, color: Oklab(0.62, 0.08, 0.05), coverage: 0.9),
+        cheeks: _skin,
+        cheekSkin: _skin,
+        eyeSkin: _skin,
+        eyeRegions: const [_skin, _skin, _skin, _skin, _skin],
+      );
 }
 
 final class _SilentVoice implements ICoachVoice {
@@ -111,6 +130,50 @@ void main() {
         ),
     'editor de looks': () => const FilterEditorScreen(),
   };
+
+  // La guía en marcha: el paso manual con "Hecho" y, después, una zona
+  // medida con "Pasar" y la fila de fichas de todas las fases.
+  for (final locale in const ['es', 'en']) {
+    testWidgets('guía en marcha ($locale): cumple las guías de accesibilidad', (tester) async {
+      tester.view.physicalSize = const Size(720, 2800);
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(MaterialApp(
+        locale: Locale(locale),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: CoachScreen(look: _look(), renderer: FakeRenderer(), sampler: _BareFaceSampler(), voice: _SilentVoice()),
+      ));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('coach-skip')));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump();
+      }
+
+      Future<void> check() async {
+        expect(tester.takeException(), isNull, reason: 'nada desborda ni falla al dibujar');
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+      }
+
+      expect(find.byKey(const ValueKey('coach-manual-done')), findsOneWidget);
+      await check();
+      // "Hecho" hasta llegar a una zona medida.
+      while (find.byKey(const ValueKey('coach-manual-done')).evaluate().isNotEmpty) {
+        await tester.tap(find.byKey(const ValueKey('coach-manual-done')));
+        for (var i = 0; i < 5; i++) {
+          await tester.pump();
+        }
+      }
+      expect(find.byKey(const ValueKey('coach-skip-zone')), findsOneWidget);
+      await check();
+
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   for (final locale in const ['es', 'en']) {
     for (final MapEntry(key: name, value: build) in screens.entries) {

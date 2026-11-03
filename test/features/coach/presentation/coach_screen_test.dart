@@ -397,6 +397,67 @@ void main() {
     await _close(tester);
   });
 
+  group('todas las fases en vivo', () {
+    final eyesLook = _look(
+      recipe: MakeupRecipe(
+        name: 'Ojos y labios',
+        lips: const LipsSpec(color: _red, opacity: 0.8, lumaFollow: 1),
+        eyes: EyesSpec(lashes: const LashesSpec(opacity: 0.8, volume: 0.4)),
+      ),
+    );
+    const primer = 'Primer: con la piel limpia e hidratada, aplicá una capa fina de primer en toda la cara.';
+    const concealer = 'Corrector: cubrí ojeras e imperfecciones con un tono igual o apenas más claro que la base y '
+        'difuminá los bordes.';
+
+    testWidgets('un paso manual se muestra, se dice y avanza con "Hecho"', (tester) async {
+      final voice = _FakeVoice();
+      await tester.pumpWidget(_app(CoachScreen(
+        look: eyesLook,
+        renderer: FakeRenderer(),
+        sampler: _FakeSampler([_face(_naturalLip)]),
+        voice: voice,
+      )));
+      await _settle(tester);
+      await tester.tap(find.byKey(const ValueKey('coach-skip')));
+      await _settle(tester);
+      // El primer va primero aunque la muestra ya diga que faltan los labios.
+      expect(find.text(primer), findsOneWidget);
+      expect(voice.spoken, [primer]);
+      expect(find.byKey(const ValueKey('coach-zone-primer')), findsOneWidget);
+      expect(find.byKey(const ValueKey('coach-zone-lashes')), findsOneWidget);
+      expect(find.byKey(const ValueKey('coach-skip-zone')), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('coach-manual-done')));
+      await _settle(tester);
+      expect(find.text(concealer), findsOneWidget);
+      expect(voice.spoken.last, concealer);
+      // Un paso manual no se repite con las muestras siguientes.
+      await tester.pump(const Duration(seconds: 7));
+      await _settle(tester);
+      expect(voice.spoken.where((t) => t == concealer), hasLength(1));
+      await _close(tester);
+    });
+
+    testWidgets('"Pasar" deja atrás una zona medida que no se logra verificar', (tester) async {
+      final voice = _FakeVoice();
+      await tester.pumpWidget(_app(CoachScreen(
+        look: _look(),
+        renderer: FakeRenderer(),
+        sampler: _FakeSampler([_face(_naturalLip)]),
+        voice: voice,
+      )));
+      await _settle(tester);
+      await tester.tap(find.byKey(const ValueKey('coach-skip')));
+      await _settle(tester);
+      expect(find.text('Labios: falta color, sumá un poco más.'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('coach-skip-zone')));
+      await _settle(tester);
+      expect(find.text('¡Listo! Tu maquillaje coincide con el look.'), findsOneWidget);
+      expect(voice.spoken.last, '¡Listo! Tu maquillaje coincide con el look.');
+      await _close(tester);
+    });
+  });
+
   group('sin motor AR: pasos del look', () {
     final fullLook = _look(
       recipe: MakeupRecipe(
@@ -409,6 +470,10 @@ void main() {
     const liner = 'Delineado: marcá la línea de las pestañas con un trazo grueso y terminá con una cola hacia afuera.';
     const cheeks = 'Rubor: aplicá el color de la muestra en una capa suave.';
     const lips = 'Labios: aplicá el color de la muestra bien cubriente.';
+    // Con ojos y rubor, el look lleva también primer, corrector y sellado.
+    const primer = 'Primer: con la piel limpia e hidratada, aplicá una capa fina de primer en toda la cara.';
+    const concealer = 'Corrector: cubrí ojeras e imperfecciones con un tono igual o apenas más claro que la base y '
+        'difuminá los bordes.';
 
     testWidgets('no mide ni deja la cámara: muestra y dice los pasos en orden', (tester) async {
       final sampler = _FakeSampler([_face(_naturalLip)]);
@@ -418,11 +483,11 @@ void main() {
       await _settle(tester);
       expect(find.byKey(const ValueKey('coach-skip')), findsNothing);
       expect(find.text('Pasos del look'), findsOneWidget);
+      expect(find.text(primer), findsOneWidget);
+      expect(find.text(concealer), findsOneWidget);
       expect(find.text(liner), findsOneWidget);
-      expect(find.text(cheeks), findsOneWidget);
-      expect(find.text(lips), findsOneWidget);
-      expect(find.text('Paso 1 de 3'), findsOneWidget);
-      expect(voice.spoken, [liner]);
+      expect(find.text('Paso 1 de 6'), findsOneWidget);
+      expect(voice.spoken, [primer]);
       expect(find.byType(TestFilterView), findsNothing, reason: 'sin motor no se queda con la cámara');
       await tester.pump(const Duration(seconds: 3));
       expect(sampler.calls, 0);
@@ -440,25 +505,36 @@ void main() {
       await _settle(tester);
       await tester.tap(find.byKey(const ValueKey('coach-step-next')));
       await _settle(tester);
-      expect(find.text('Paso 2 de 3'), findsOneWidget);
-      expect(voice.spoken.last, cheeks);
+      expect(find.text('Paso 2 de 6'), findsOneWidget);
+      expect(voice.spoken.last, concealer);
       await tester.tap(find.byKey(const ValueKey('coach-step-back')));
       await _settle(tester);
+      expect(voice.spoken.last, primer);
+      await tester.tap(find.byKey(const ValueKey('coach-step-next')));
+      await _settle(tester);
+      await tester.tap(find.byKey(const ValueKey('coach-step-next')));
+      await _settle(tester);
       expect(voice.spoken.last, liner);
+      await tester.tap(find.byKey(const ValueKey('coach-step-next')));
+      await _settle(tester);
+      expect(voice.spoken.last, cheeks);
       for (var i = 0; i < 3; i++) {
         await tester.tap(find.byKey(const ValueKey('coach-step-next')));
         await _settle(tester);
       }
-      expect(find.byKey(const ValueKey('coach-steps-finished')), findsOneWidget);
       expect(voice.spoken.last, '¡Terminaste todos los pasos del look!');
+      // Con 6 pasos el cartel queda debajo: la lista es perezosa.
+      await tester.scrollUntilVisible(find.byKey(const ValueKey('coach-steps-finished')), 200);
+      expect(find.byKey(const ValueKey('coach-steps-finished')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('coach-steps-restart')));
       await _settle(tester);
-      expect(find.text('Paso 1 de 3'), findsOneWidget);
-      expect(voice.spoken.last, liner);
+      expect(find.text('Paso 1 de 6'), findsOneWidget);
+      expect(voice.spoken.last, primer);
       // Tocar un paso vuelve a él.
+      await tester.ensureVisible(find.text(lips));
       await tester.tap(find.text(lips));
       await _settle(tester);
-      expect(find.text('Paso 3 de 3'), findsOneWidget);
+      expect(find.text('Paso 5 de 6'), findsOneWidget);
       await _close(tester);
     });
 
@@ -475,10 +551,10 @@ void main() {
       await _settle(tester);
       await tester.tap(find.byKey(const ValueKey('coach-step-next')));
       await _settle(tester);
-      expect(voice.spoken, [liner]);
+      expect(voice.spoken, [primer]);
       await tester.tap(find.byKey(const ValueKey('coach-mute')));
       await _settle(tester);
-      expect(voice.spoken, [liner, cheeks]);
+      expect(voice.spoken, [primer, concealer]);
       await _close(tester);
     });
 
@@ -493,11 +569,11 @@ void main() {
       )));
       await _settle(tester);
       final live = find.byKey(const ValueKey('coach-step-live'));
-      expect(tester.getSemantics(live), isSemantics(isLiveRegion: true, label: 'Paso 1 de 3. $liner'));
+      expect(tester.getSemantics(live), isSemantics(isLiveRegion: true, label: 'Paso 1 de 6. $primer'));
 
       await tester.tap(find.byKey(const ValueKey('coach-step-next')));
       await _settle(tester);
-      expect(tester.getSemantics(live), isSemantics(isLiveRegion: true, label: 'Paso 2 de 3. $cheeks'));
+      expect(tester.getSemantics(live), isSemantics(isLiveRegion: true, label: 'Paso 2 de 6. $concealer'));
       expect(voice.spoken, isEmpty);
       expect(find.byKey(const ValueKey('coach-mute')), findsNothing);
       semantics.dispose();

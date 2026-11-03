@@ -1956,6 +1956,132 @@ abstract class AppLocalizations {
   /// **'Brow bone'**
   String get coachZoneShadowBrowBone;
 
+  /// No description provided for @coachZonePrimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Primer'**
+  String get coachZonePrimer;
+
+  /// No description provided for @coachZoneFoundation.
+  ///
+  /// In en, this message translates to:
+  /// **'Foundation'**
+  String get coachZoneFoundation;
+
+  /// No description provided for @coachZoneConcealer.
+  ///
+  /// In en, this message translates to:
+  /// **'Concealer'**
+  String get coachZoneConcealer;
+
+  /// No description provided for @coachZoneBrows.
+  ///
+  /// In en, this message translates to:
+  /// **'Brows'**
+  String get coachZoneBrows;
+
+  /// No description provided for @coachZoneLashes.
+  ///
+  /// In en, this message translates to:
+  /// **'Mascara'**
+  String get coachZoneLashes;
+
+  /// No description provided for @coachZoneContour.
+  ///
+  /// In en, this message translates to:
+  /// **'Contour'**
+  String get coachZoneContour;
+
+  /// No description provided for @coachZoneHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlighter'**
+  String get coachZoneHighlight;
+
+  /// No description provided for @coachZoneSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting'**
+  String get coachZoneSetting;
+
+  /// No description provided for @coachStepPrimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Primer: on clean, moisturized skin, apply a thin layer of primer all over the face.'**
+  String get coachStepPrimer;
+
+  /// No description provided for @coachStepConcealer.
+  ///
+  /// In en, this message translates to:
+  /// **'Concealer: cover dark circles and blemishes with a shade equal to or slightly lighter than your foundation, and blend the edges.'**
+  String get coachStepConcealer;
+
+  /// No description provided for @coachStepSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting: apply translucent powder on the T-zone or mist setting spray about 20 cm from your face.'**
+  String get coachStepSetting;
+
+  /// No description provided for @coachStepBrows.
+  ///
+  /// In en, this message translates to:
+  /// **'Brows: fill in the gaps with the swatch color {amount}, using short strokes in the direction of the hairs, then brush them.'**
+  String coachStepBrows(String amount);
+
+  /// No description provided for @coachStepLashes.
+  ///
+  /// In en, this message translates to:
+  /// **'Mascara: {coats}, from the roots to the tips.'**
+  String coachStepLashes(String coats);
+
+  /// No description provided for @coachLashCoatsOne.
+  ///
+  /// In en, this message translates to:
+  /// **'one coat'**
+  String get coachLashCoatsOne;
+
+  /// No description provided for @coachLashCoatsTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'two coats'**
+  String get coachLashCoatsTwo;
+
+  /// No description provided for @coachLashCoatsMany.
+  ///
+  /// In en, this message translates to:
+  /// **'two or three coats, combing between them'**
+  String get coachLashCoatsMany;
+
+  /// No description provided for @coachStepContour.
+  ///
+  /// In en, this message translates to:
+  /// **'Contour: apply the swatch color {amount} under the cheekbone, on the temples, along the jawline and on the sides of the nose, then blend.'**
+  String coachStepContour(String amount);
+
+  /// No description provided for @coachStepHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlighter: apply the swatch color {amount} on top of the cheekbone, the bridge of the nose, the cupid’s bow, the center of the forehead and the chin.'**
+  String coachStepHighlight(String amount);
+
+  /// No description provided for @coachManualDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get coachManualDone;
+
+  /// No description provided for @coachSkipZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get coachSkipZone;
+
+  /// No description provided for @coachSkipZoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip to the next step without checking this one'**
+  String get coachSkipZoneHint;
+
   /// No description provided for @studioLocalOnly.
   ///
   /// In en, this message translates to:

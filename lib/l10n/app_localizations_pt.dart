@@ -1045,6 +1045,82 @@ class AppLocalizationsPt extends AppLocalizations {
   String get coachZoneShadowBrowBone => 'Abaixo da sobrancelha';
 
   @override
+  String get coachZonePrimer => 'Primer';
+
+  @override
+  String get coachZoneFoundation => 'Base';
+
+  @override
+  String get coachZoneConcealer => 'Corretivo';
+
+  @override
+  String get coachZoneBrows => 'Sobrancelhas';
+
+  @override
+  String get coachZoneLashes => 'Máscara de cílios';
+
+  @override
+  String get coachZoneContour => 'Contorno';
+
+  @override
+  String get coachZoneHighlight => 'Iluminador';
+
+  @override
+  String get coachZoneSetting => 'Fixação';
+
+  @override
+  String get coachStepPrimer =>
+      'Primer: com a pele limpa e hidratada, aplique uma camada fina de primer no rosto todo.';
+
+  @override
+  String get coachStepConcealer =>
+      'Corretivo: cubra olheiras e imperfeições com um tom igual ou um pouco mais claro que a base e esfume as bordas.';
+
+  @override
+  String get coachStepSetting =>
+      'Fixação: aplique pó translúcido na zona T ou borrife spray fixador a uns 20 cm do rosto.';
+
+  @override
+  String coachStepBrows(String amount) {
+    return 'Sobrancelhas: preencha as falhas com a cor da amostra $amount, com traços curtos na direção dos pelos, e penteie.';
+  }
+
+  @override
+  String coachStepLashes(String coats) {
+    return 'Máscara de cílios: $coats, da raiz até as pontas.';
+  }
+
+  @override
+  String get coachLashCoatsOne => 'uma camada';
+
+  @override
+  String get coachLashCoatsTwo => 'duas camadas';
+
+  @override
+  String get coachLashCoatsMany =>
+      'duas ou três camadas, penteando entre uma e outra';
+
+  @override
+  String coachStepContour(String amount) {
+    return 'Contorno: aplique a cor da amostra $amount abaixo da maçã do rosto, nas têmporas, ao longo da mandíbula e nas laterais do nariz, e esfume.';
+  }
+
+  @override
+  String coachStepHighlight(String amount) {
+    return 'Iluminador: aplique a cor da amostra $amount no alto da maçã do rosto, no dorso do nariz, no arco do cupido, no centro da testa e no queixo.';
+  }
+
+  @override
+  String get coachManualDone => 'Feito';
+
+  @override
+  String get coachSkipZone => 'Pular';
+
+  @override
+  String get coachSkipZoneHint =>
+      'Pular para a próxima etapa sem verificar esta';
+
+  @override
   String get studioLocalOnly =>
       'A IA ainda não está conectada: mostramos o preset mais parecido com o seu pedido.';
 

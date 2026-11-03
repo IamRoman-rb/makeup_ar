@@ -30,6 +30,17 @@ Oklab _lch(double l, double c, double hDeg) {
 /// Labio natural de calibration_grid.py (bare_face): L − 0,07, croma 0,075, 22°.
 Oklab _naturalLip(double skinL) => _lch(skinL - 0.07, 0.075, 22);
 
+/// Ceja natural (vello castaño sobre la piel): bastante más oscura que la
+/// piel, poca croma. Las cejas se miden contra la referencia, que es esto.
+Oklab _naturalBrow(double skinL) => _lch(math.max(0.22, skinL - 0.32), 0.035, 60);
+
+/// Color natural de [zone] sobre la piel del tono.
+Oklab _natural(CoachZone zone, (double, double, double) tone) => switch (zone) {
+      CoachZone.lips => _naturalLip(tone.$1),
+      CoachZone.brows => _naturalBrow(tone.$1),
+      _ => _lch(tone.$1, tone.$2, tone.$3),
+    };
+
 Oklab _paint(Oklab base, ColorTarget t, double amount) => Oklab(
       base.l + (t.color.l - base.l) * t.lumaFollow * amount,
       base.a + (t.color.a - base.a) * amount,
@@ -58,10 +69,11 @@ void main() {
     for (final preset in RecipePresets.all) {
       final target = CoachTarget.from(preset.recipe);
       for (final tone in _tones) {
-        final skin = _lch(tone.$1, tone.$2, tone.$3);
         for (final MapEntry(key: zone, value: wanted) in target.colors.entries) {
-          final base = zone == CoachZone.lips ? _naturalLip(tone.$1) : skin;
-          final applied = _paint(base, wanted, wanted.opacity);
+          final base = _natural(zone, tone);
+          // Lo que el motor deja en la región medida: opacidad × la fuerza
+          // media de su máscara (contorno e iluminador son suaves).
+          final applied = _paint(base, wanted, wanted.expectedAmount);
           for (final (l, a, b) in _noiseDirections) {
             final n = CoachPolicy.measurementNoise;
             final observed = Oklab(applied.l + l * n, applied.a + a * n, applied.b + b * n);
@@ -83,11 +95,10 @@ void main() {
     for (final preset in RecipePresets.all) {
       final target = CoachTarget.from(preset.recipe);
       for (final tone in _tones) {
-        final skin = _lch(tone.$1, tone.$2, tone.$3);
         for (final MapEntry(key: zone, value: wanted) in target.colors.entries) {
-          final base = zone == CoachZone.lips ? _naturalLip(tone.$1) : skin;
+          final base = _natural(zone, tone);
           // Lo que el look le suma al natural tiene que verse más que el ruido.
-          final visible = _contrast(base, wanted) * wanted.opacity;
+          final visible = _contrast(base, wanted) * wanted.expectedAmount;
           if (visible < 2 * CoachPolicy.measurementNoise) continue;
           checked++;
           final verdict = CoachEvaluator.colorVerdict(base, base, wanted);
