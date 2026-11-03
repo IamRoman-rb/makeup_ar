@@ -51,6 +51,7 @@ Son los estándar de Flutter; si algo cambia en el repo, corregilo acá.
 - Modelo propio (fase 3, solo infraestructura; sin datos ni entrenamiento): `python -m unittest discover -s tools/model` (necesita `torch`, `numpy` y `opencv-python`; ver `tools/model/requirements.txt`). Protocolo de datos en `tools/model/CONSENT.md` y pasos en `docs/ar_engine/MODEL.md`. Los datos viven fuera del repo.
 - iOS (fase 4, OpenGL ES 3 de EAGL; mismo núcleo C++): si cambian las fuentes o los shaders del `CMakeLists.txt`, `python tools/ios/gen_ios_sources.py` (`--check` verifica). La rama iOS del C++ se compila sin Mac con `python tools/ios/check_ios_cpp.py` (NDK + shims; no compila Swift). Pasos en una Mac y checklist de paridad en `docs/ar_engine/IOS.md`.
 - Referencia Python de la capa de iris: `python -m unittest discover -s tools/makeup` (incluye `iris_shading.py`).
+- Accesibilidad (guías de Flutter: 48 dp, etiquetas, contraste WCAG, sin desbordes; 20 pantallas en es/en): `flutter test test/a11y --timeout 60s`. Colores de texto con contraste verificado en `lib/shared/widgets/app_palette.dart` (el dorado de la marca no sirve para texto: usar `goldText`). Recorrido con TalkBack en `docs/compliance/ACCESSIBILITY.md`.
 - Guía de maquillaje en vivo (catálogo → look → "Guíame"): diseño, umbrales (`CoachPolicy`) y protocolo en `docs/ar_engine/COACH.md`. Línea `COACH` en logcat por muestra (ms, Hz del tracker, foco, veredictos). Feature `coach` en `lib/features/coach/`.
 
 ## Reglas de código (Dart)

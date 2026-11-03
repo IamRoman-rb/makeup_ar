@@ -66,7 +66,7 @@ Severidad: Alta = impide publicar o expone a usuarios; Media = incumplimiento pr
 | H13 | Baja | "Edad" libre además de la fecha; sin edad mínima | `signup_screen.dart` | **Parcial** | Campo quitado, edad calculada, `AgePolicy`. Valor de la edad: operador |
 | H14 | Baja | Google Fonts en runtime | `google_fonts` | **Pendiente (decisión)** | Declarado en la política |
 | H15 | Baja | Dependencia sin uso (`no_screenshot`); `flutter_launcher_icons` en dependencias | `pubspec.yaml` | **Corregido** | — |
-| H16 | Baja | Accesibilidad: avatar/filas sin semántica, contraste bajo | `profile_screen.dart`, `account_settings_screen.dart` | **Parcial** | Semántica y `InkWell` en filas, contraste del texto de borrado. Revisión completa con TalkBack/VoiceOver: pendiente |
+| H16 | Baja | Accesibilidad: contraste, etiquetas, áreas táctiles y letra grande | pantallas de auth, catálogo y perfil | **Corregido en lo automatizable** | `test/a11y/accessibility_test.dart` (20 pantallas, es/en) y `ACCESSIBILITY.md`. Recorrido con TalkBack en el E20 (y VoiceOver): pendiente |
 | H17 | Info | `firestore.rules` y functions | AUDIT.md §5 | Sin cambios | No se usan; CLAUDE.md exige confirmación para tocarlas |
 | H18 | Info | Copia de seguridad del sistema | `AndroidManifest.xml` | Decisión del operador | Declarado en la política |
 | H19 | Info | iOS sin privacy manifest ni Podfile | `ios/` | Pendiente (Mac) | `IOS.md` |
