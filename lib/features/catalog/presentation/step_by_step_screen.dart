@@ -12,6 +12,7 @@ import 'package:ar_makeup_app/features/coach/presentation/coach_screen.dart';
 import 'package:ar_makeup_app/features/ar/presentation/test_filter_view.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart';
 import 'package:ar_makeup_app/features/vip/presentation/vip_paywall_screen.dart';
+import 'package:ar_makeup_app/shared/widgets/app_palette.dart';
 
 class StepByStepScreen extends StatefulWidget {
   final String lookId;
@@ -75,6 +76,7 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
                 elevation: 0,
                 leading: IconButton(
                   icon: const Icon(Icons.arrow_back, color: Color(0xFF1A1A1A)),
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                   onPressed: () => Navigator.pop(context),
                 ),
                 title: Text(
@@ -127,7 +129,7 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
         child: Text(
           AppLocalizations.of(context)!.stepsEmpty,
           textAlign: TextAlign.center,
-          style: GoogleFonts.inter(color: Colors.grey.shade600, fontSize: 15),
+          style: GoogleFonts.inter(color: AppPalette.muted, fontSize: 15),
         ),
       ),
     );
@@ -212,7 +214,7 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
 
                       Text(
                         '${AppLocalizations.of(context)!.stepLabel} ${index + 1}',
-                        style: GoogleFonts.inter(color: const Color(0xFFD4AF37), fontWeight: FontWeight.bold, letterSpacing: 2.0, fontSize: 12),
+                        style: GoogleFonts.inter(color: AppPalette.goldText, fontWeight: FontWeight.bold, letterSpacing: 2.0, fontSize: 12),
                       ),
                       const SizedBox(height: 10),
 

@@ -852,5 +852,9 @@
     "cameraRationaleNotNow": "Ahora no",
     "cameraDeniedBody": "Sin acceso a la cámara no se puede mostrar el maquillaje en vivo. Podés permitirlo cuando quieras.",
     "cameraAllow": "Permitir cámara",
-    "cameraOpenSettings": "Abrir ajustes"
+    "cameraOpenSettings": "Abrir ajustes",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "saveLookTooltip": "Guardar look",
+    "unsaveLookTooltip": "Quitar de guardados"
 }

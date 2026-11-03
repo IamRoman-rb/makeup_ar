@@ -2273,6 +2273,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open settings'**
   String get cameraOpenSettings;
+
+  /// Botón del ojo: mostrar la contraseña.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// Botón del ojo: ocultar la contraseña.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// Corazón de la tarjeta del catálogo, sin guardar.
+  ///
+  /// In en, this message translates to:
+  /// **'Save look'**
+  String get saveLookTooltip;
+
+  /// Corazón de la tarjeta del catálogo, ya guardado.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from saved'**
+  String get unsaveLookTooltip;
 }
 
 class _AppLocalizationsDelegate

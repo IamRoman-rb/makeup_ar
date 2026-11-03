@@ -216,7 +216,13 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
 
   /// Hay alguien mirando y la voz no está silenciada (también sin motor: los
   /// pasos sin cámara se dicen igual).
-  bool get _canSpeak => mounted && _inForeground && !_leaving && !_muted;
+  ///
+  /// Con TalkBack o VoiceOver la guía no usa su voz: las dos se pisarían. El
+  /// texto en pantalla es una región en vivo y el lector lo dice al cambiar
+  /// (docs/compliance/ACCESSIBILITY.md).
+  bool get _canSpeak => mounted && _inForeground && !_leaving && !_muted && !_screenReader;
+
+  bool get _screenReader => MediaQuery.accessibleNavigationOf(context);
 
   Future<void> _speak(String text) async {
     if (!_canSpeak) return;
@@ -333,12 +339,14 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
           foregroundColor: Colors.white,
           title: Text(l10n.coachTitle),
           actions: [
-            IconButton(
-              key: const ValueKey('coach-mute'),
-              tooltip: _muted ? l10n.coachUnmute : l10n.coachMute,
-              icon: Icon(_muted ? Icons.volume_off : Icons.volume_up),
-              onPressed: _toggleMute,
-            ),
+            // Con lector de pantalla la voz propia no se usa: no hay qué silenciar.
+            if (!_screenReader)
+              IconButton(
+                key: const ValueKey('coach-mute'),
+                tooltip: _muted ? l10n.coachUnmute : l10n.coachMute,
+                icon: Icon(_muted ? Icons.volume_off : Icons.volume_up),
+                onPressed: _toggleMute,
+              ),
           ],
         ),
         body: _body(l10n, session),
@@ -409,10 +417,13 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
                   if (finished)
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
-                      child: Text(
-                        l10n.coachStepsFinished,
-                        key: const ValueKey('coach-steps-finished'),
-                        style: theme.textTheme.titleMedium,
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          l10n.coachStepsFinished,
+                          key: const ValueKey('coach-steps-finished'),
+                          style: theme.textTheme.titleMedium,
+                        ),
                       ),
                     ),
                 ],
@@ -427,10 +438,20 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
                   if (!finished)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(
-                        l10n.coachStepProgress(_step + 1, _steps.length),
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall,
+                      // Región en vivo: el lector de pantalla dice el paso nuevo
+                      // al tocar "Hecho" (en lugar de la voz de la guía).
+                      child: Semantics(
+                        key: const ValueKey('coach-step-live'),
+                        liveRegion: true,
+                        label: '${l10n.coachStepProgress(_step + 1, _steps.length)}. '
+                            '${coachStepText(l10n, _steps[_step])}',
+                        child: ExcludeSemantics(
+                          child: Text(
+                            l10n.coachStepProgress(_step + 1, _steps.length),
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
                       ),
                     ),
                   Row(
@@ -522,10 +543,14 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              prompt == null ? l10n.coachStarting : coachPromptText(l10n, prompt),
-              key: const ValueKey('coach-prompt'),
-              style: Theme.of(context).textTheme.titleMedium,
+            // Región en vivo: con TalkBack, la indicación nueva se dice sola.
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                prompt == null ? l10n.coachStarting : coachPromptText(l10n, prompt),
+                key: const ValueKey('coach-prompt'),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
             ),
             const SizedBox(height: 12),
             // Mientras se mantiene apretado: el look virtual encima.

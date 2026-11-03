@@ -10,6 +10,7 @@ import 'package:ar_makeup_app/features/legal/domain/legal_info.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart'; // <-- 1. Importación del traductor
 import 'package:ar_makeup_app/features/profile/presentation/profile_labels.dart';
 import 'package:ar_makeup_app/shared/data/picked_files.dart';
+import 'package:ar_makeup_app/shared/widgets/app_palette.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -249,7 +250,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(_selectedDate == null ? 'mm/dd/yyyy' : DateFormat('MM/dd/yyyy').format(_selectedDate!), style: GoogleFonts.inter(color: _selectedDate == null ? Colors.grey.shade400 : const Color(0xFF1A1A1A))),
+                          Flexible(child: Text(_selectedDate == null ? 'mm/dd/yyyy' : DateFormat('MM/dd/yyyy').format(_selectedDate!), style: GoogleFonts.inter(color: _selectedDate == null ? Colors.grey.shade400 : const Color(0xFF1A1A1A)))),
                           const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
                         ],
                       ),
@@ -267,7 +268,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               children: skinTypes.map((type) {
                 final isSelected = _selectedSkinType == type;
                 return ChoiceChip(
-                  label: Text(skinTypeLabel(l10n, type), style: GoogleFonts.inter(color: isSelected ? const Color(0xFF1A1A1A) : Colors.grey.shade600, fontSize: 12)),
+                  label: Text(skinTypeLabel(l10n, type), style: GoogleFonts.inter(color: isSelected ? const Color(0xFF1A1A1A) : AppPalette.muted, fontSize: 12)),
                   selected: isSelected,
                   onSelected: (selected) => setState(() => _selectedSkinType = type),
                   backgroundColor: Colors.transparent, selectedColor: Colors.white,
@@ -304,7 +305,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               children: preferences.map((pref) {
                 final isSelected = _selectedPreferences.contains(pref);
                 return FilterChip(
-                  label: Text(preferenceLabel(l10n, pref), style: GoogleFonts.inter(color: isSelected ? const Color(0xFF1A1A1A) : Colors.grey.shade600, fontSize: 12)),
+                  label: Text(preferenceLabel(l10n, pref), style: GoogleFonts.inter(color: isSelected ? const Color(0xFF1A1A1A) : AppPalette.muted, fontSize: 12)),
                   selected: isSelected,
                   onSelected: (selected) { setState(() { selected ? _selectedPreferences.add(pref) : _selectedPreferences.remove(pref); }); },
                   backgroundColor: Colors.transparent, selectedColor: Colors.white,
@@ -322,7 +323,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 child: _isSaving
                     ? const CircularProgressIndicator(color: Colors.white)
                     : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text(l10n.updateProfile, style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.bold)),
+                  Flexible(child: Text(l10n.updateProfile, textAlign: TextAlign.center, style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.bold))),
                   const SizedBox(width: 10),
                   const Icon(Icons.check, color: Colors.white, size: 20)
                 ]),

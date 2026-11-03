@@ -1266,4 +1266,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get cameraOpenSettings => 'Abrir ajustes';
+
+  @override
+  String get showPassword => 'Mostrar senha';
+
+  @override
+  String get hidePassword => 'Ocultar senha';
+
+  @override
+  String get saveLookTooltip => 'Salvar look';
+
+  @override
+  String get unsaveLookTooltip => 'Remover dos salvos';
 }

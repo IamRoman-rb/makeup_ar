@@ -5,6 +5,7 @@ import 'package:ar_makeup_app/features/auth/data/account_deletion.dart';
 import 'package:ar_makeup_app/features/auth/presentation/auth_messages.dart';
 import 'package:ar_makeup_app/features/auth/presentation/login_screen.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart'; // <-- Importación del traductor
+import 'package:ar_makeup_app/shared/widgets/app_palette.dart';
 
 class AccountSettingsScreen extends StatefulWidget {
   const AccountSettingsScreen({super.key});
@@ -50,7 +51,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
           actions: [
             TextButton(
               // Usamos la traducción nativa de Flutter para "Cancel"
-              child: Text(MaterialLocalizations.of(context).cancelButtonLabel, style: GoogleFonts.inter(color: Colors.grey)),
+              child: Text(MaterialLocalizations.of(context).cancelButtonLabel, style: GoogleFonts.inter(color: AppPalette.muted)),
               onPressed: () => Navigator.of(context).pop(),
             ),
             ElevatedButton(
@@ -125,7 +126,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(l10n.changePassword, style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w500, color: const Color(0xFF1A1A1A))),
-              subtitle: Text(l10n.changePasswordDesc, style: GoogleFonts.inter(fontSize: 12, color: Colors.grey.shade600)),
+              subtitle: Text(l10n.changePasswordDesc, style: GoogleFonts.inter(fontSize: 12, color: AppPalette.muted)),
               trailing: ElevatedButton(
                 onPressed: _changePassword,
                 style: ElevatedButton.styleFrom(
@@ -241,7 +242,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(MaterialLocalizations.of(context).cancelButtonLabel, style: GoogleFonts.inter(color: Colors.grey)),
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel, style: GoogleFonts.inter(color: AppPalette.muted)),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1A1A1A)),
@@ -261,19 +262,17 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    // Wrap en lugar de Row con elipsis: con letra grande el valor baja a la
+    // línea siguiente y se lee entero (antes quedaba "…").
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      spacing: 15,
+      runSpacing: 4,
       children: [
-        Text(label, style: GoogleFonts.inter(fontSize: 15, color: Colors.grey.shade600)),
-        const SizedBox(width: 15),
-        Expanded(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            overflow: TextOverflow.ellipsis,
-            maxLines: 1,
-            style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600, color: const Color(0xFF1A1A1A)),
-          ),
+        Text(label, style: GoogleFonts.inter(fontSize: 15, color: AppPalette.muted)),
+        Text(
+          value,
+          style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600, color: const Color(0xFF1A1A1A)),
         ),
       ],
     );

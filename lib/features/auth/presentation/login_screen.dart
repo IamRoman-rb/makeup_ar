@@ -7,6 +7,7 @@ import 'package:ar_makeup_app/app_services.dart';
 import 'package:ar_makeup_app/features/auth/presentation/auth_messages.dart';
 import 'package:ar_makeup_app/features/catalog/presentation/catalog_screen.dart';
 import 'package:ar_makeup_app/features/auth/presentation/signup_screen.dart';
+import 'package:ar_makeup_app/shared/widgets/app_palette.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -77,7 +78,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 style: GoogleFonts.playfairDisplay(
                   fontSize: 36,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFFD4AF37), // Dorado
+                  color: AppPalette.goldText, // Dorado para texto (contraste)
                   letterSpacing: 2.0,
                 ),
               ),
@@ -93,7 +94,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 10),
               Text(
                 l10n.loginSubtitle,
-                style: GoogleFonts.inter(fontSize: 14, color: Colors.grey.shade600),
+                style: GoogleFonts.inter(fontSize: 14, color: AppPalette.muted),
               ),
               const SizedBox(height: 40),
 
@@ -120,6 +121,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFF1A1A1A))),
                   suffixIcon: IconButton(
                     icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility, color: Colors.grey),
+                    tooltip: _obscurePassword ? l10n.showPassword : l10n.hidePassword,
                     onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                   ),
                 ),
@@ -160,15 +162,22 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 40),
 
               // Footer
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              // Wrap: con letra grande, "Regístrate" baja a la línea siguiente.
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Text(l10n.noAccount, style: GoogleFonts.inter(color: Colors.grey.shade600)),
-                  GestureDetector(
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const SignUpScreen())),
+                  Text(l10n.noAccount, style: GoogleFonts.inter(color: AppPalette.muted)),
+                  TextButton(
+                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const SignUpScreen())),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppPalette.ink,
+                      minimumSize: const Size(48, 48),
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                    ),
                     child: Text(
                       l10n.signUp,
-                      style: GoogleFonts.inter(color: const Color(0xFF1A1A1A), fontWeight: FontWeight.bold, decoration: TextDecoration.underline),
+                      style: GoogleFonts.inter(color: AppPalette.ink, fontWeight: FontWeight.bold, decoration: TextDecoration.underline),
                     ),
                   ),
                 ],

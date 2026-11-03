@@ -232,6 +232,7 @@ class _FilterEditorScreenState extends State<FilterEditorScreen> {
       appBar: AppBar(
         title: Text(isEditing ? l10n.filterEditorEditTitle : l10n.filterEditorNewTitle, style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
         backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
         elevation: 0,
         actions: [
           if (isEditing)
@@ -286,7 +287,7 @@ class _FilterEditorScreenState extends State<FilterEditorScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(l10n.filterEditorSteps, style: GoogleFonts.inter(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+              Flexible(child: Text(l10n.filterEditorSteps, style: GoogleFonts.inter(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold))),
               TextButton.icon(
                 onPressed: _addStep,
                 icon: const Icon(Icons.add, color: Colors.pinkAccent),
@@ -297,7 +298,7 @@ class _FilterEditorScreenState extends State<FilterEditorScreen> {
           if (_steps.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 20),
-              child: Text(l10n.filterEditorNoSteps, style: GoogleFonts.inter(color: Colors.white38)),
+              child: Text(l10n.filterEditorNoSteps, style: GoogleFonts.inter(color: Colors.white70)),
             ),
           for (int i = 0; i < _steps.length; i++) _buildStepCard(i),
           const SizedBox(height: 40),
@@ -332,7 +333,7 @@ class _FilterEditorScreenState extends State<FilterEditorScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(l10n.filterEditorStep(index + 1), style: GoogleFonts.inter(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                Flexible(child: Text(l10n.filterEditorStep(index + 1), style: GoogleFonts.inter(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold))),
                 IconButton(
                   icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
                   onPressed: () => _removeStep(index),

@@ -97,6 +97,18 @@ Widget _app(Widget home) => MaterialApp(
       home: home,
     );
 
+/// Como [_app], con TalkBack (o VoiceOver) activo.
+Widget _screenReaderApp(Widget home) => MaterialApp(
+      locale: const Locale('es'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(accessibleNavigation: true),
+        child: child ?? const SizedBox.shrink(),
+      ),
+      home: home,
+    );
+
 /// Varias vueltas del loop async (muestra -> evaluar -> setState -> voz).
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 5; i++) {
@@ -469,6 +481,49 @@ void main() {
       expect(voice.spoken, [liner, cheeks]);
       await _close(tester);
     });
+
+    testWidgets('con TalkBack no usa su voz: el paso es una región en vivo', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final voice = _FakeVoice();
+      await tester.pumpWidget(_screenReaderApp(CoachScreen(
+        look: fullLook,
+        renderer: FakeRenderer(available: false),
+        sampler: _FakeSampler([_face(_naturalLip)]),
+        voice: voice,
+      )));
+      await _settle(tester);
+      final live = find.byKey(const ValueKey('coach-step-live'));
+      expect(tester.getSemantics(live), isSemantics(isLiveRegion: true, label: 'Paso 1 de 3. $liner'));
+
+      await tester.tap(find.byKey(const ValueKey('coach-step-next')));
+      await _settle(tester);
+      expect(tester.getSemantics(live), isSemantics(isLiveRegion: true, label: 'Paso 2 de 3. $cheeks'));
+      expect(voice.spoken, isEmpty);
+      expect(find.byKey(const ValueKey('coach-mute')), findsNothing);
+      semantics.dispose();
+      await _close(tester);
+    });
+  });
+
+  testWidgets('con TalkBack la indicación se dice por el lector, no por la voz de la guía', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final voice = _FakeVoice();
+    await tester.pumpWidget(_screenReaderApp(
+      CoachScreen(look: _look(), renderer: FakeRenderer(), sampler: _FakeSampler([_face(_naturalLip)]), voice: voice),
+    ));
+    await _settle(tester);
+    await tester.tap(find.byKey(const ValueKey('coach-skip')));
+    await _settle(tester);
+    const expected = 'Labios: falta color, sumá un poco más.';
+    expect(find.text(expected), findsOneWidget);
+    expect(
+      tester.getSemantics(find.byKey(const ValueKey('coach-prompt'))),
+      isSemantics(isLiveRegion: true, label: expected),
+    );
+    expect(voice.spoken, isEmpty);
+    expect(find.byKey(const ValueKey('coach-mute')), findsNothing);
+    semantics.dispose();
+    await _close(tester);
   });
 
   testWidgets('un look sin zonas revisables lo dice y no mide', (tester) async {

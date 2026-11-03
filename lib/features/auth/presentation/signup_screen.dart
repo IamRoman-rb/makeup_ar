@@ -14,6 +14,7 @@ import 'package:ar_makeup_app/features/legal/presentation/legal_document_screen.
 import 'package:ar_makeup_app/shared/data/picked_files.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart'; // <-- 1. Importación del traductor
 import 'package:ar_makeup_app/features/profile/presentation/profile_labels.dart';
+import 'package:ar_makeup_app/shared/widgets/app_palette.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key, this.legalInfo = const LegalInfo.fromEnvironment(), this.clock = DateTime.now});
@@ -185,7 +186,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 children: [
                   Text(l10n.createProfile, style: GoogleFonts.playfairDisplay(fontSize: 28, fontWeight: FontWeight.bold, color: const Color(0xFF1A1A1A))),
                   const SizedBox(height: 10),
-                  Text(l10n.joinSubtitle, textAlign: TextAlign.center, style: GoogleFonts.inter(fontSize: 14, color: Colors.grey.shade600)),
+                  Text(l10n.joinSubtitle, textAlign: TextAlign.center, style: GoogleFonts.inter(fontSize: 14, color: AppPalette.muted)),
                 ],
               ),
             ),
@@ -245,7 +246,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(_selectedDate == null ? 'mm/dd/yyyy' : DateFormat('MM/dd/yyyy').format(_selectedDate!), style: GoogleFonts.inter(color: _selectedDate == null ? Colors.grey.shade400 : const Color(0xFF1A1A1A))),
+                          Flexible(child: Text(_selectedDate == null ? 'mm/dd/yyyy' : DateFormat('MM/dd/yyyy').format(_selectedDate!), style: GoogleFonts.inter(color: _selectedDate == null ? Colors.grey.shade400 : const Color(0xFF1A1A1A)))),
                           const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
                         ],
                       ),
@@ -266,6 +267,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFF1A1A1A))),
                 suffixIcon: IconButton(
                   icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility, color: Colors.grey, size: 20),
+                  tooltip: _obscurePassword ? l10n.showPassword : l10n.hidePassword,
                   onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                 ),
               ),
@@ -281,7 +283,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               children: skinTypes.map((type) {
                 final isSelected = _selectedSkinType == type;
                 return ChoiceChip(
-                  label: Text(skinTypeLabel(l10n, type), style: GoogleFonts.inter(color: isSelected ? const Color(0xFF1A1A1A) : Colors.grey.shade600, fontSize: 12)),
+                  label: Text(skinTypeLabel(l10n, type), style: GoogleFonts.inter(color: isSelected ? const Color(0xFF1A1A1A) : AppPalette.muted, fontSize: 12)),
                   selected: isSelected,
                   onSelected: (selected) => setState(() => _selectedSkinType = type),
                   backgroundColor: Colors.transparent,
@@ -325,7 +327,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               children: preferences.map((pref) {
                 final isSelected = _selectedPreferences.contains(pref);
                 return FilterChip(
-                  label: Text(preferenceLabel(l10n, pref), style: GoogleFonts.inter(color: isSelected ? const Color(0xFF1A1A1A) : Colors.grey.shade600, fontSize: 12)),
+                  label: Text(preferenceLabel(l10n, pref), style: GoogleFonts.inter(color: isSelected ? const Color(0xFF1A1A1A) : AppPalette.muted, fontSize: 12)),
                   selected: isSelected,
                   onSelected: (selected) {
                     setState(() {
