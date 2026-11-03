@@ -312,15 +312,22 @@ void measureContourHighlight(const UvGrid& face, const RegionColor& skin, float*
 }
 
 // Cejas: los texels de la grilla de cara dentro del polígono de la ceja, por
-// lado; gana el lado con más relleno.
+// lado; gana el lado con más relleno. La grilla está en u espejado: el test es
+// el mismo para los dos lados, y solo se hace en las filas que cortan la ceja.
 void measureBrows(const UvGrid& face, const RegionColor& skin, float* out) {
+  float minV = 1.0f;
+  float maxV = 0.0f;
+  for (int landmark : kBrowPolygon) {
+    minV = std::min(minV, mesh::kUvs[landmark * 2 + 1]);
+    maxV = std::max(maxV, mesh::kUvs[landmark * 2 + 1]);
+  }
   SidePair brows;
-  for (int side = 0; side < face.sides; ++side) {
-    for (int row = 0; row < face.height; ++row) {
-      const float v = face.texelV(row);
-      for (int col = 0; col < face.width; ++col) {
-        if (insideBrowUv(face.texelU(col), v)) brows[side].add(face, face.index(side, col, row));
-      }
+  for (int row = 0; row < face.height; ++row) {
+    const float v = face.texelV(row);
+    if (v < minV || v > maxV) continue;
+    for (int col = 0; col < face.width; ++col) {
+      if (!insideBrowUv(face.texelU(col), v)) continue;
+      for (int side = 0; side < face.sides; ++side) brows[side].add(face, face.index(side, col, row));
     }
   }
   writeBestSide(brows, skin, out, kLookBrows);

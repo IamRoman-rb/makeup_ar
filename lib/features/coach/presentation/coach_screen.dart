@@ -707,6 +707,7 @@ class _ZoneChips extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final focus = session.focus;
     final confirmed = session.confirmed;
+    final verdicts = session.verdicts;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -718,9 +719,9 @@ class _ZoneChips extends StatelessWidget {
                 key: ValueKey('coach-zone-${zone.name}'),
                 visualDensity: VisualDensity.compact,
                 backgroundColor: zone == focus ? Colors.pink.shade100 : Colors.white,
-                avatar: confirmed.contains(zone) && session.verdicts[zone] != CoachVerdict.ok
+                avatar: confirmed.contains(zone) && verdicts[zone] != CoachVerdict.ok
                     ? const Icon(Icons.check_circle_outline, size: 18, color: Colors.green)
-                    : Icon(_icon(session.verdicts[zone]), size: 18, color: _color(session.verdicts[zone])),
+                    : Icon(_icon(verdicts[zone]), size: 18, color: _color(verdicts[zone])),
                 label: Text(coachZoneName(l10n, zone)),
               ),
             ),
