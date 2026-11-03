@@ -12,18 +12,10 @@ Pedido de la clienta: mientras la usuaria se maquilla de verdad, la app compara 
 - **En marcha:**
   - La cámara muestra la cara real, sin maquillaje virtual.
   - Cada ~1,5 s se toma una muestra.
-  - Arriba, una ficha por zona: ✓ bien, ↑ falta, ↓ sobra, paleta = tono, ? no se ve.
-  - Abajo, la indicación de la zona en foco, que también se dice en voz alta.
+  - Arriba, una ficha por fase en una fila desplazable: ✓ bien, ↑ falta, ↓ sobra, paleta = tono, ? no se ve, ✓ hueco = hecha a mano.
+  - Abajo, la indicación de la fase en foco, que también se dice en voz alta.
   - "Mantené para ver el look" pone el look virtual encima mientras se aprieta.
-- **Zonas, en orden de aplicación:**
-  1. sombras (párpado, pliegue, V externa, lagrimal, bajo la ceja);
-  2. delineado (grosor y cola);
-  3. rubor;
-  4. delineado de labios;
-  5. labios.
-- **Fuera de v1:**
-  - **Cejas:** no están en el esquema de recetas. La etapa 2 cambia el esquema (hay que aprobarlo), agrega mapas UV y la ceja virtual.
-  - **Base, contorno, iluminador y pestañas:** no se miden con confianza.
+- **Fases, en orden de aplicación** (pedido de la clienta, 2026-11-03: todas, no solo ojos, rubor y labios). Ver §"Todas las fases".
 - **Voz:** TextToSpeech de Android dentro del plugin (`CoachVoice.kt`), sin dependencias nuevas.
   - Cada indicación corta la anterior. Dice el mismo texto que la pantalla, en el idioma de la app.
   - Los avisos de una muestra inválida (sin cara, lejos, sin luz) solo se muestran: no se dicen ni cortan la indicación en curso, y al volver la cara la misma indicación no se repite antes de 6 s.
@@ -33,6 +25,40 @@ Pedido de la clienta: mientras la usuaria se maquilla de verdad, la app compara 
   - El manifest del plugin declara la consulta del servicio de voz (`<queries>`), obligatoria desde Android 11.
 - **Sin motor (pasos del look):** si el motor no puede abrir la cámara, la guía no queda en un aviso: muestra los pasos del look en el mismo orden de zonas, con el color de la receta y cuánto aplicar (suave, media o cubriente según la opacidad; delineado fino, medio o grueso y con o sin cola; umbrales `stepLightBelow`/`stepStrongFrom` en `CoachPolicy`). "Hecho" avanza y dice el paso siguiente en voz alta; se puede volver o tocar un paso. Sale de la receta (`CoachStep.fromTarget`): no mide nada, no usa IA ni red.
 - **Privacidad:** el recorte de la cara vive en memoria nativa, se mide y se descarta. No se guarda ni se sube ninguna imagen; solo salen números.
+
+## Todas las fases (2026-11-03)
+
+| # | Fase (`CoachZone`) | Sale de | Cómo se verifica |
+|---|---|---|---|
+| 1 | Primer (`primer`) | fija | manual |
+| 2 | Base (`foundation`) | `skin.foundation` (cobertura como opacidad) | medida con referencia: `skin` actual contra `baseline.skin`; sin referencia, manual |
+| 3 | Corrector (`concealer`) | fija | manual |
+| 4 | Cejas (`brows`) | `eyes.brows` (nuevo en el esquema) | medida con referencia: ceja actual contra la natural; sin referencia, manual |
+| 5–9 | Sombras | `eyes.shadow` | medida |
+| 10 | Delineado | `eyes.liner` | medida (grosor y cola) |
+| 11 | Máscara de pestañas (`lashes`) | `eyes.lashes` | manual: sin color en la receta y a 720p no se mide; las capas salen del volumen |
+| 12 | Contorno (`contour`) | `skin.contour` | medida |
+| 13 | Rubor | `cheeks` | medida |
+| 14 | Iluminador (`highlight`) | `skin.highlight` | medida |
+| 15–16 | Delineado de labios, labios | `lips` | medida |
+| 17 | Sellado (`setting`) | fija | manual |
+
+- **Fijas** (primer, corrector, sellado): en todo look con piel u ojos; un look de labial solo no las pide.
+- **Iris:** queda fuera. Son lentes de contacto, no un paso de maquillaje.
+- **Cómo avanza (`CoachSession.focus`):**
+  - La guía va fase por fase. Una medida pasa sola cuando queda bien; una manual dice qué aplicar (texto y voz, con la muestra de color si tiene) y espera **"Hecho"**.
+  - Un paso manual se dice una sola vez (no cada 6 s) y sigue en pantalla aunque la mano tape la cara.
+  - Una medida todavía sin medir, o que no se ve, no frena a las medidas siguientes (se miden todas a la vez). Sí frena a las manuales: el sellado no se pide antes de saber cómo quedaron los labios.
+  - Si lo que queda no se ve, la indicación nombra esa zona ("Labios: no se ve bien…").
+- **"Pasar":** botón en toda zona medida que no está bien, incluida la que no se ve (por ejemplo, con anteojos). Existe porque contorno, iluminador y cejas no están calibrados en el E20 y la guía no tiene que trabarse.
+- **Medidas nuevas** (`look_analysis.h`, al final del layout; los índices viejos no se mueven):
+  - `kLookContour` y `kLookHighlight`: máscaras G y B del mapa de cara, del lado con más maquillaje.
+  - `kLookBrows`: el polígono de los landmarks de la ceja (`browUpper` + `browLower` de `tools/uv_masks/face.json`) sobre la misma grilla. No hay mapa UV de cejas: lo agrega la rama del render de cejas.
+- **Máscaras suaves:** la mediana de la máscara del contorno (G ≥ 0,5) es 0,64 y la del iluminador 0,78. Un contorno bien puesto deja ~0,64 de su opacidad donde se mide, así que la cantidad esperada es opacidad × `contourMaskStrength`/`highlightMaskStrength` (`CoachPolicy`). El iluminador usa `lumaFollow` 0,4, como el motor.
+- **Bases:**
+  - contorno e iluminador, sobre la piel actual junto al rubor (ya con la base);
+  - base y cejas, sobre la referencia.
+- **Render de cejas: pendiente.** El motor todavía no dibuja `eyes.brows` (Kotlin lo ignora sin romper), así que "Mantené para ver el look" no muestra las cejas. Va en otra rama, con su mapa UV.
 
 ## Cómo mide
 
@@ -89,7 +115,7 @@ Todos los umbrales están en `CoachPolicy` (`coach_policy.dart`): son **valores 
 
 ## Para probar en el E20
 
-`flutter run --profile -d <id>` → catálogo → un look con labios, rubor y delineado → **Guíame**.
+`flutter run --profile -d <id>` → catálogo → un look con ojos (los presets tienen cejas) → **Guíame**.
 
 1. **Referencia:** con la cara lavada, "Tomar referencia".
 2. **Labial:**
@@ -100,7 +126,12 @@ Todos los umbrales están en `CoachPolicy` (`coach_policy.dart`): son **valores 
 3. **Delineado:** acercate a la cámara; probar uno corto y uno largo con cola.
 4. **Rubor:** primero apenas, después de más.
 5. **Toma:** girar la cara y alejarse; tiene que pedir que mires de frente o te acerques.
-6. **Logcat:** pasame las líneas `COACH`, en particular `ms=` (cuánto tarda cada medición) y `hz=` (que el tracker no baje de su tasa). Si alguna indicación no coincide con lo que ves, anotá cuál era y qué tenías puesto: con eso calibro `CoachPolicy`.
+6. **Todas las fases** (con referencia):
+   - primer → "Hecho"; base; corrector → "Hecho"; cejas; sombras…; máscara → "Hecho"; contorno; rubor; iluminador; labios; sellado → "Hecho";
+   - sin referencia, base y cejas también piden "Hecho";
+   - contorno, iluminador y cejas: probar sin producto, con poco y con la cantidad del look. Si alguno no llega a "bien" con el look bien puesto, anotá cuál y pasame su línea `COACH`;
+   - "Pasar" en una zona que no queda bien tiene que seguir con la siguiente.
+7. **Logcat:** pasame las líneas `COACH`, en particular `ms=` (cuánto tarda cada medición) y `hz=` (que el tracker no baje de su tasa). Si alguna indicación no coincide con lo que ves, anotá cuál era y qué tenías puesto: con eso calibro `CoachPolicy`. La línea `COACH` trae también `confirmed=` (lo hecho a mano o pasado); la `PHOTO` del arnés, los colores de `contour`, `highlight` y `brows`.
 
 ## Revisión `perf-auditor` (2026-10-20)
 
