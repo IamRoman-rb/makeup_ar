@@ -27,6 +27,7 @@ Las pantallas son: login, registro, catálogo (como admin), guardados, pasos, pe
 - **Etiquetas:** el ojo de la contraseña ("Mostrar/Ocultar contraseña"), el botón de volver de los pasos, el corazón de las tarjetas ("Guardar look" / "Quitar de guardados", con estado) y el lápiz ("Editar look").
 - **Botón y seleccionado:** la tarjeta del catálogo se anuncia como botón, los chips de categoría como botón con estado "seleccionado", y la portada no se anuncia (el nombre ya está debajo). "Regístrate" y "Ver todo" pasan a `TextButton`.
 - **Área táctil de 48 dp:** el corazón y el lápiz (se ven de 36), el lápiz del avatar (se ve de 32) y los chips de categoría (se ven de 40). El aspecto no cambia.
+- **Guía con lector de pantalla:** con TalkBack o VoiceOver activo (`MediaQuery.accessibleNavigation`) la guía no usa su voz, para no pisarse con el lector. La indicación y el paso son regiones en vivo. No se usa `SemanticsService.announce`, porque Android 16 deprecó los anuncios.
 - **Letra grande:** ahora acompañan la letra grande el pie del login, el título de "Mis looks guardados", la fecha de nacimiento, el botón de guardar el perfil, las filas de la cuenta (el email ya no queda en "…") y las filas del editor.
 
 ## 3. Qué no se controla solo (recorrido en el E20)
@@ -37,7 +38,7 @@ Las guías automáticas no revisan el orden de lectura, el foco ni cómo suenan 
 
 1. **Login y registro:** deslizar con un dedo recorre logo, campos, ojo ("Mostrar contraseña"), botón y "Regístrate", en ese orden. El ojo cambia el anuncio al tocarlo.
 2. **Catálogo:** cada tarjeta se lee como "nombre, categoría, botón"; el corazón dice "Guardar look", y después de tocarlo, "Quitar de guardados", activado. Cada chip de categoría dice si está seleccionado.
-3. **Guía de maquillaje:** con TalkBack la voz de la guía y la de TalkBack pueden pisarse. Anotar si molesta. Si molesta, la guía tendría que callarse con TalkBack activo (`MediaQuery.accessibleNavigation`) y anunciar con `SemanticsService.announce`.
+3. **Guía de maquillaje:** con TalkBack activo la guía no usa su voz (TextToSpeech) y desaparece el botón de silenciar. La indicación y el paso actual son regiones en vivo (`Semantics(liveRegion: true)`): TalkBack los dice solo cuando cambian. Comprobar que la indicación nueva se escucha sin tocar nada, que "Hecho" dice "Paso 2 de 3. …" y que "Comparar" (mantener apretado) se puede usar con doble toque sostenido.
 4. **Espejo y Studio:** los botones sobre la cámara se leen con su nombre; la vista de la cámara no anuncia nada raro.
 5. **Letra grande:** Ajustes → Pantalla → Tamaño de fuente al máximo, y recorrer login, catálogo, perfil y cuenta: nada cortado ni superpuesto.
 
@@ -46,5 +47,5 @@ Anotar lo que falle en este documento.
 ## 4. Pendiente
 
 - Recorrido del §3 en el E20 (y con VoiceOver cuando haya una Mac).
-- La guía por voz con TalkBack activo (§3.3).
+- La guía con TalkBack (§3.3): ver en el E20 si TalkBack interrumpe una indicación con la siguiente cuando llegan seguidas (una muestra cada 1,5 s).
 - Los placeholders (`mm/dd/yyyy`, hints de los campos) siguen en gris claro. WCAG no los exige, pero si se confunden con texto deshabilitado conviene oscurecerlos.

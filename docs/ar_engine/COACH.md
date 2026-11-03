@@ -136,6 +136,7 @@ No encontró allocations por frame, ni JNI por frame, ni carreras de memoria.
 
 ## Detalles
 
+- **TalkBack/VoiceOver:** con lector de pantalla activo la guía no usa su voz (se pisarían) y oculta el botón de silenciar. La indicación y el paso actual son regiones en vivo que el lector dice al cambiar (`docs/compliance/ACCESSIBILITY.md` §3.3).
 - **Vibración:** corta cuando una zona queda bien y más marcada al terminar (`HapticFeedback` de Flutter, sin dependencias). La usuaria tiene el pincel en la mano y no siempre mira la pantalla.
 - **Más entradas:** "Guíame" también desde los looks con IA ("Mis looks").
 - **Arnés:** el botón "Guía" de `lib/main_tracker.dart` abre la guía con el look elegido (presets, o las variantes de "Foto"), sin Firebase. Sirve para calibrar en el E20.
