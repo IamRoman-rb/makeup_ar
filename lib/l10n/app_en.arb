@@ -927,5 +927,21 @@
     "cameraOpenSettings": "Open settings",
     "@cameraOpenSettings": {
         "description": "Abrir los ajustes de la app (permiso denegado para siempre)."
+    },
+    "showPassword": "Show password",
+    "@showPassword": {
+        "description": "Botón del ojo: mostrar la contraseña."
+    },
+    "hidePassword": "Hide password",
+    "@hidePassword": {
+        "description": "Botón del ojo: ocultar la contraseña."
+    },
+    "saveLookTooltip": "Save look",
+    "@saveLookTooltip": {
+        "description": "Corazón de la tarjeta del catálogo, sin guardar."
+    },
+    "unsaveLookTooltip": "Remove from saved",
+    "@unsaveLookTooltip": {
+        "description": "Corazón de la tarjeta del catálogo, ya guardado."
     }
 }

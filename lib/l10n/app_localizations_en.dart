@@ -1261,4 +1261,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cameraOpenSettings => 'Open settings';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get saveLookTooltip => 'Save look';
+
+  @override
+  String get unsaveLookTooltip => 'Remove from saved';
 }

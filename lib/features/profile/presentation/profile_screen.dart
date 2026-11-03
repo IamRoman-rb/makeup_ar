@@ -17,6 +17,7 @@ import 'package:ar_makeup_app/features/my_looks/presentation/my_looks_screen.dar
 import 'package:ar_makeup_app/features/legal/presentation/privacy_center_screen.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart'; // <-- 1. Importación del traductor
 import 'package:ar_makeup_app/features/profile/presentation/profile_labels.dart';
+import 'package:ar_makeup_app/shared/widgets/app_palette.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -87,16 +88,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             child: Semantics(
                               button: true,
                               label: l10n.editProfile,
+                              // Área táctil de 48 dp; el círculo dorado sigue en la esquina.
                               child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
                                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const EditProfileScreen())),
-                                child: Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFFD4AF37),
-                                    shape: BoxShape.circle,
-                                    boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 4)],
+                                child: SizedBox.square(
+                                  dimension: 48,
+                                  child: Align(
+                                    alignment: Alignment.bottomRight,
+                                    child: Container(
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: const BoxDecoration(
+                                        color: Color(0xFFD4AF37),
+                                        shape: BoxShape.circle,
+                                        boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 4)],
+                                      ),
+                                      child: const Icon(Icons.edit, color: Colors.white, size: 16),
+                                    ),
                                   ),
-                                  child: const Icon(Icons.edit, color: Colors.white, size: 16),
                                 ),
                               ),
                             ),
@@ -109,7 +118,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 5),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 40),
-                      child: Text(descripcion, textAlign: TextAlign.center, style: GoogleFonts.inter(fontSize: 14, color: Colors.grey.shade600, height: 1.5)),
+                      child: Text(descripcion, textAlign: TextAlign.center, style: GoogleFonts.inter(fontSize: 14, color: AppPalette.muted, height: 1.5)),
                     ),
                     const SizedBox(height: 25),
 
@@ -121,8 +130,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         children: [
                           Column(
                             children: [
-                              Text(l10n.skinTypeLabel, style: GoogleFonts.inter(fontSize: 10, color: Colors.grey)), // <-- Traducido
-                              Text(skinTypeLabel(l10n, tipoPiel), style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFFD4AF37))),
+                              Text(l10n.skinTypeLabel, style: GoogleFonts.inter(fontSize: 10, color: AppPalette.muted)), // <-- Traducido
+                              Text(skinTypeLabel(l10n, tipoPiel), style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: AppPalette.goldText)),
                             ],
                           ),
                           const SizedBox(width: 20),
@@ -130,8 +139,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           const SizedBox(width: 20),
                           Column(
                             children: [
-                              Text(l10n.toneLabel, style: GoogleFonts.inter(fontSize: 10, color: Colors.grey)), // <-- Traducido
-                              Text(skinToneLabel(l10n, tonoPiel), style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFFD4AF37))),
+                              Text(l10n.toneLabel, style: GoogleFonts.inter(fontSize: 10, color: AppPalette.muted)), // <-- Traducido
+                              Text(skinToneLabel(l10n, tonoPiel), style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: AppPalette.goldText)),
                             ],
                           ),
                         ],
@@ -159,10 +168,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(l10n.mySavedLooks, style: GoogleFonts.playfairDisplay(fontSize: 22, fontWeight: FontWeight.bold, color: const Color(0xFF1A1A1A))), // <-- Traducido
-                          GestureDetector(
-                            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const SavedLooksScreen())),
-                            child: Text(l10n.viewAll, style: GoogleFonts.inter(fontSize: 12, color: const Color(0xFFD4AF37), fontWeight: FontWeight.w600)), // <-- Traducido
+                          Flexible(child: Text(l10n.mySavedLooks, style: GoogleFonts.playfairDisplay(fontSize: 22, fontWeight: FontWeight.bold, color: const Color(0xFF1A1A1A)))), // <-- Traducido
+                          // Botón de texto: área táctil de 48 dp y anunciado como botón.
+                          TextButton(
+                            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const SavedLooksScreen())),
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppPalette.goldText,
+                              minimumSize: const Size(48, 48),
+                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                            ),
+                            child: Text(l10n.viewAll, style: GoogleFonts.inter(fontSize: 12, color: AppPalette.goldText, fontWeight: FontWeight.w600)),
                           ),
                         ],
                       ),
@@ -254,9 +269,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               decoration: BoxDecoration(color: Colors.red.shade50, borderRadius: BorderRadius.circular(15)),
                               child: Row(
                                 children: [
-                                  Icon(Icons.logout, color: Colors.red.shade400, size: 22),
+                                  Icon(Icons.logout, color: Colors.red.shade800, size: 22),
                                   const SizedBox(width: 15),
-                                  Text(l10n.logOut, style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.red.shade400)), // <-- Traducido
+                                  Text(l10n.logOut, style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.red.shade800)), // <-- Traducido
                                 ],
                               ),
                             ),
@@ -288,7 +303,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           Text(number, style: GoogleFonts.playfairDisplay(fontSize: 24, fontWeight: FontWeight.bold, color: const Color(0xFF1A1A1A))),
           const SizedBox(height: 5),
-          Text(label, textAlign: TextAlign.center, style: GoogleFonts.inter(fontSize: 11, color: Colors.grey.shade600)),
+          Text(label, textAlign: TextAlign.center, style: GoogleFonts.inter(fontSize: 11, color: AppPalette.muted)),
         ],
       ),
     );

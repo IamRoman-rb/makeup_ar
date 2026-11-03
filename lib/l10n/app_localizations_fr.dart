@@ -1279,4 +1279,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cameraOpenSettings => 'Ouvrir les réglages';
+
+  @override
+  String get showPassword => 'Afficher le mot de passe';
+
+  @override
+  String get hidePassword => 'Masquer le mot de passe';
+
+  @override
+  String get saveLookTooltip => 'Enregistrer le look';
+
+  @override
+  String get unsaveLookTooltip => 'Retirer des favoris';
 }

@@ -15,6 +15,7 @@ import 'package:ar_makeup_app/shared/widgets/shared_bottom_nav.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart'; // <-- 1. Importamos el traductor
 import 'package:ar_makeup_app/features/catalog/presentation/catalog_labels.dart';
 import 'package:ar_makeup_app/features/catalog/presentation/look_cover.dart';
+import 'package:ar_makeup_app/shared/widgets/app_palette.dart';
 
 class CatalogScreen extends StatefulWidget {
   const CatalogScreen({super.key});
@@ -185,20 +186,25 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 25),
+                const SizedBox(height: 21),
 
-                // BOTONES DE CATEGORÍAS (Usan displayCategories)
+                // BOTONES DE CATEGORÍAS (Usan displayCategories). La fila mide
+                // 48 dp para el área táctil; el chip se ve de 40.
                 SizedBox(
-                  height: 40,
+                  height: 48,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     itemCount: displayCategories.length,
                     itemBuilder: (context, index) {
                       final isSelected = selectedCategoryIndex == index;
-                      return GestureDetector(
+                      return Semantics(
+                        button: true,
+                        selected: isSelected,
+                        child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
                         onTap: () => setState(() => selectedCategoryIndex = index),
                         child: Container(
-                          margin: const EdgeInsets.only(right: 10),
+                          margin: const EdgeInsets.only(right: 10, top: 4, bottom: 4),
                           padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
                           decoration: BoxDecoration(
                             color: isSelected ? const Color(0xFF1A1A1A) : Colors.white,
@@ -212,6 +218,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                             ),
                           ),
+                        ),
                         ),
                       );
                     },
@@ -259,7 +266,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                       ? l10n.noResultsFor(_searchQuery, displayCategories[selectedCategoryIndex])
                                       : l10n.noLooksFound(displayCategories[selectedCategoryIndex]),
                                   textAlign: TextAlign.center,
-                                  style: GoogleFonts.inter(color: Colors.grey),
+                                  style: GoogleFonts.inter(color: AppPalette.muted),
                                 )
                             );
                           }
@@ -278,7 +285,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               // Looks del Studio: receta válida para este motor.
                               final recipe = look.recipe;
 
-                              return GestureDetector(
+                              return Semantics(
+                                button: true,
+                                child: GestureDetector(
                                 onTap: () => _openLook(context, look.id, recipe),
                                 child: Container(
                                   margin: const EdgeInsets.only(bottom: 30),
@@ -286,47 +295,37 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                     children: [
                                       Stack(
                                         children: [
-                                          ClipRRect(
-                                            borderRadius: BorderRadius.circular(15),
-                                            child: LookCover(imageUrl: image, recipe: recipe),
+                                          // El nombre ya está debajo: la portada no se anuncia.
+                                          ExcludeSemantics(
+                                            child: ClipRRect(
+                                              borderRadius: BorderRadius.circular(15),
+                                              child: LookCover(imageUrl: image, recipe: recipe),
+                                            ),
                                           ),
                                           Positioned(
-                                            top: 15,
-                                            right: 15,
-                                            child: GestureDetector(
+                                            top: 9,
+                                            right: 9,
+                                            child: _CardIconButton(
+                                              tooltip: isSaved ? l10n.unsaveLookTooltip : l10n.saveLookTooltip,
+                                              toggled: isSaved,
                                               onTap: () => AppServices.savedLooks.toggle(userId: user.id, lookId: look.id),
-                                              child: Container(
-                                                padding: const EdgeInsets.all(8),
-                                                decoration: BoxDecoration(
-                                                  color: Colors.white.withValues(alpha: 0.9),
-                                                  shape: BoxShape.circle,
-                                                  boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
-                                                ),
-                                                child: Icon(
-                                                  isSaved ? Icons.favorite : Icons.favorite_border,
-                                                  color: isSaved ? const Color(0xFFE91E63) : Colors.grey,
-                                                  size: 20,
-                                                ),
+                                              icon: Icon(
+                                                isSaved ? Icons.favorite : Icons.favorite_border,
+                                                color: isSaved ? const Color(0xFFE91E63) : AppPalette.muted,
+                                                size: 20,
                                               ),
                                             ),
                                           ),
                                           if (isAdmin)
                                             Positioned(
-                                              top: 15,
-                                              left: 15,
-                                              child: GestureDetector(
+                                              top: 9,
+                                              left: 9,
+                                              child: _CardIconButton(
+                                                tooltip: l10n.filterEditorEditTitle,
                                                 onTap: () => Navigator.push(context, MaterialPageRoute(
                                                   builder: (_) => FilterEditorScreen(lookId: look.id),
                                                 )),
-                                                child: Container(
-                                                  padding: const EdgeInsets.all(8),
-                                                  decoration: BoxDecoration(
-                                                    color: Colors.white.withValues(alpha: 0.9),
-                                                    shape: BoxShape.circle,
-                                                    boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
-                                                  ),
-                                                  child: const Icon(Icons.edit_outlined, color: Color(0xFF1A1A1A), size: 20),
-                                                ),
+                                                icon: const Icon(Icons.edit_outlined, color: Color(0xFF1A1A1A), size: 20),
                                               ),
                                             ),
                                         ],
@@ -334,9 +333,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                       const SizedBox(height: 15),
                                       Text(name, style: GoogleFonts.playfairDisplay(fontSize: 24, fontWeight: FontWeight.bold, color: const Color(0xFF1A1A1A))),
                                       const SizedBox(height: 5),
-                                      Text(lookCategoryLabel(l10n, category), style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFFD4AF37), letterSpacing: 1.2)),
+                                      Text(lookCategoryLabel(l10n, category), style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: AppPalette.goldText, letterSpacing: 1.2)),
                                     ],
                                   ),
+                                ),
                                 ),
                               );
                             },
@@ -354,6 +354,52 @@ class _CatalogScreenState extends State<CatalogScreen> {
           },
         );
       },
+    );
+  }
+}
+
+/// Botón redondo sobre la portada: se ve de 36 dp y el área táctil mide 48
+/// (guía de Android). [tooltip] es también la etiqueta para TalkBack.
+class _CardIconButton extends StatelessWidget {
+  const _CardIconButton({required this.tooltip, required this.onTap, required this.icon, this.toggled});
+
+  final String tooltip;
+  final VoidCallback onTap;
+  final Widget icon;
+
+  /// Para el corazón: guardado o no.
+  final bool? toggled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      excludeFromSemantics: true,
+      child: Semantics(
+        button: true,
+        label: tooltip,
+        toggled: toggled,
+        excludeSemantics: true,
+        onTap: onTap,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: SizedBox.square(
+            dimension: 48,
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.9),
+                  shape: BoxShape.circle,
+                  boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
+                ),
+                child: icon,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

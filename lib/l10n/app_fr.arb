@@ -549,5 +549,9 @@
     "cameraRationaleNotNow": "Pas maintenant",
     "cameraDeniedBody": "Sans accès à la caméra, le maquillage en direct ne peut pas être affiché. Vous pouvez l'autoriser quand vous voulez.",
     "cameraAllow": "Autoriser la caméra",
-    "cameraOpenSettings": "Ouvrir les réglages"
+    "cameraOpenSettings": "Ouvrir les réglages",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "saveLookTooltip": "Enregistrer le look",
+    "unsaveLookTooltip": "Retirer des favoris"
 }

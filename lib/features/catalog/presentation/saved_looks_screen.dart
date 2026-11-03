@@ -6,6 +6,7 @@ import 'package:ar_makeup_app/features/catalog/domain/catalog_look.dart';
 import 'package:ar_makeup_app/features/catalog/presentation/step_by_step_screen.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart'; // <-- 1. Importación del traductor
 import 'package:ar_makeup_app/features/catalog/presentation/catalog_labels.dart';
+import 'package:ar_makeup_app/shared/widgets/app_palette.dart';
 
 class SavedLooksScreen extends StatefulWidget {
   const SavedLooksScreen({super.key});
@@ -85,7 +86,7 @@ class _SavedLooksScreenState extends State<SavedLooksScreen> {
               child: Text(
                 l10n.noSavedLooks, // <-- Mensaje de vacío traducido
                 textAlign: TextAlign.center,
-                style: GoogleFonts.inter(color: Colors.grey, fontSize: 14, height: 1.5),
+                style: GoogleFonts.inter(color: AppPalette.muted, fontSize: 14, height: 1.5),
               ),
             );
           }
@@ -147,7 +148,7 @@ class _SavedLooksScreenState extends State<SavedLooksScreen> {
                           const SizedBox(height: 15),
                           Text(name, style: GoogleFonts.playfairDisplay(fontSize: 24, fontWeight: FontWeight.bold, color: const Color(0xFF1A1A1A))),
                           const SizedBox(height: 5),
-                          Text(lookCategoryLabel(l10n, category), style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFFD4AF37), letterSpacing: 1.2)),
+                          Text(lookCategoryLabel(l10n, category), style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: AppPalette.goldText, letterSpacing: 1.2)),
                         ],
                       ),
                     ),
