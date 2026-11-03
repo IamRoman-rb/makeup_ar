@@ -44,6 +44,9 @@ final class LookMeasurements {
     this.sideMask = 0,
     this.cheekSkin = LookRegion.missing,
     this.eyeSkin = LookRegion.missing,
+    this.contour = LookRegion.missing,
+    this.highlight = LookRegion.missing,
+    this.brows = LookRegion.missing,
   });
 
   final PhotoLookStatus status;
@@ -81,6 +84,12 @@ final class LookMeasurements {
   /// brillo del iluminador en una foto de estudio.
   final LookRegion cheekSkin;
   final LookRegion eyeSkin;
+
+  /// Contorno, iluminador y cejas, cada uno del lado con más maquillaje (los
+  /// usa la guía, COACH.md).
+  final LookRegion contour;
+  final LookRegion highlight;
+  final LookRegion brows;
 
   LookRegion eye(ShadowRegion region) =>
       region.index < eyeRegions.length ? eyeRegions[region.index] : LookRegion.missing;

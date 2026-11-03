@@ -23,6 +23,12 @@ Vec3 regionLab(const std::vector<float>& values, int offset) {
   return Vec3{values[offset + makeup::kRegionL], values[offset + makeup::kRegionA], values[offset + makeup::kRegionB]};
 }
 
+Vec3 mixedLab(const float base[3], const float color[3], float t) {
+  float rgb[3];
+  for (int c = 0; c < 3; ++c) rgb[c] = base[c] + (color[c] - base[c]) * t;
+  return labOf(rgb);
+}
+
 int eyeRegion(makeup::EyeRegion region) {
   return makeup::kLookEyeRegions + static_cast<int>(region) * makeup::kRegionFloats;
 }
@@ -120,6 +126,36 @@ TEST(look_pielLocal) {
   CHECK(values[makeup::kLookEyeSkin + makeup::kRegionValid] == 1.0f);
   CHECK(makeup::deltaE(regionLab(values, makeup::kLookCheekSkin), labOf(look.skin)) < 0.03f);
   CHECK(makeup::deltaE(regionLab(values, makeup::kLookEyeSkin), labOf(look.skin)) < 0.01f);
+}
+
+// Guía (COACH.md): contorno, iluminador y cejas se recuperan, y sin ellos dan
+// la piel.
+TEST(look_contornoIluminadorYCejas) {
+  synthetic::Look look;
+  look.contour = true;
+  look.highlight = true;
+  look.brows = true;
+  const std::vector<float> values = analyze(look);
+  const float skinL = values[makeup::kLookSkin + makeup::kRegionL];
+  CHECK(values[makeup::kLookContour + makeup::kRegionValid] == 1.0f);
+  CHECK(values[makeup::kLookContour + makeup::kRegionL] < skinL - 0.05f);
+  // La máscara del contorno es suave: la mediana pinta ~0,64 del color.
+  CHECK(makeup::deltaE(regionLab(values, makeup::kLookContour), mixedLab(look.skin, look.contourColor, 0.64f)) < 0.03f);
+  CHECK(values[makeup::kLookHighlight + makeup::kRegionValid] == 1.0f);
+  CHECK(values[makeup::kLookHighlight + makeup::kRegionL] > skinL + 0.03f);
+  CHECK(makeup::deltaE(regionLab(values, makeup::kLookHighlight), mixedLab(look.skin, look.highlightColor, 0.78f)) < 0.03f);
+  CHECK(values[makeup::kLookBrows + makeup::kRegionValid] == 1.0f);
+  CHECK(values[makeup::kLookBrows + makeup::kRegionCoverage] > 0.9f);
+  CHECK(makeup::deltaE(regionLab(values, makeup::kLookBrows), labOf(look.browColor)) < 0.02f);
+  // La piel base casi no se tiñe con el contorno ni el iluminador (solo el
+  // borde difuminado de sus máscaras).
+  CHECK(makeup::deltaE(regionLab(values, makeup::kLookSkin), labOf(look.skin)) < 0.02f);
+
+  synthetic::Look bare;
+  const std::vector<float> plain = analyze(bare);
+  CHECK(makeup::deltaE(regionLab(plain, makeup::kLookContour), labOf(bare.skin)) < 0.01f);
+  CHECK(makeup::deltaE(regionLab(plain, makeup::kLookHighlight), labOf(bare.skin)) < 0.01f);
+  CHECK(makeup::deltaE(regionLab(plain, makeup::kLookBrows), labOf(bare.skin)) < 0.01f);
 }
 
 TEST(look_sinMaquillajeNoInventa) {

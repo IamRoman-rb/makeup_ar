@@ -78,6 +78,9 @@ final class FaceImageAnalysis {
     this.sideMask = 0,
     this.cheekSkin = FaceImageRegion.missing,
     this.eyeSkin = FaceImageRegion.missing,
+    this.contour = FaceImageRegion.missing,
+    this.highlight = FaceImageRegion.missing,
+    this.brows = FaceImageRegion.missing,
   });
 
   // Índices de kLook* (look_analysis.h).
@@ -97,9 +100,12 @@ final class FaceImageAnalysis {
   static const int _sideMask = _lipsSplit + 1;
   static const int _cheekSkin = _sideMask + 1;
   static const int _eyeSkin = _cheekSkin + regionFloats;
+  static const int _contour = _eyeSkin + regionFloats;
+  static const int _highlight = _contour + regionFloats;
+  static const int _brows = _highlight + regionFloats;
 
   /// Cantidad de valores que manda el nativo (kLookValueCount).
-  static const int valueCount = _eyeSkin + regionFloats;
+  static const int valueCount = _brows + regionFloats;
 
   /// null si la lista no tiene el largo esperado o trae valores no finitos.
   static FaceImageAnalysis? fromValues(List<double> values) {
@@ -128,6 +134,9 @@ final class FaceImageAnalysis {
       sideMask: values[_sideMask].round(),
       cheekSkin: FaceImageRegion._at(values, _cheekSkin),
       eyeSkin: FaceImageRegion._at(values, _eyeSkin),
+      contour: FaceImageRegion._at(values, _contour),
+      highlight: FaceImageRegion._at(values, _highlight),
+      brows: FaceImageRegion._at(values, _brows),
     );
   }
 
@@ -174,6 +183,12 @@ final class FaceImageAnalysis {
   /// (ojera). Inválidas si no hubo muestras: se usa [skin].
   final FaceImageRegion cheekSkin;
   final FaceImageRegion eyeSkin;
+
+  /// Contorno e iluminador (máscaras del mapa de cara) y cejas (polígono de
+  /// sus landmarks), cada uno del lado con más maquillaje. Los usa la guía.
+  final FaceImageRegion contour;
+  final FaceImageRegion highlight;
+  final FaceImageRegion brows;
 }
 
 /// Un color de la paleta de un producto: sRGB [0, 1] y fracción del área.

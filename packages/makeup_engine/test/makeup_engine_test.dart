@@ -235,13 +235,17 @@ void main() {
     values[15] = 900;
     values[16] = 0.95;
     values[38] = 2; // placement low
-    const tail = FaceImageAnalysis.valueCount - 2 * FaceImageAnalysis.regionFloats;
+    // Después de los lados: piel junto al rubor, ojera, contorno, iluminador y cejas.
+    const tail = FaceImageAnalysis.valueCount - 5 * FaceImageAnalysis.regionFloats;
+    const brows = FaceImageAnalysis.valueCount - FaceImageAnalysis.regionFloats;
     values[tail - 4] = 0.35; // grosor del delineado
     values[tail - 3] = 0.6; // wing
     values[tail - 2] = 1; // labio de dos colores
     values[tail - 1] = 5; // lados: rubor 1, párpado 0, delineado 1
     values[tail] = 1; // piel junto al rubor válida
     values[tail + 1] = 0.7;
+    values[brows] = 1; // cejas válidas
+    values[brows + 1] = 0.3;
     handler = (_) => values;
     final analysis = await MakeupEngine().analyzeFaceImage(Uint8List.fromList([1, 2, 3]));
     expect(calls.single.method, 'analyzeFaceImage');
@@ -262,6 +266,10 @@ void main() {
     expect(analysis.cheekSkin.valid, isTrue);
     expect(analysis.cheekSkin.l, closeTo(0.7, 1e-9));
     expect(analysis.eyeSkin.valid, isFalse);
+    expect(analysis.contour.valid, isFalse);
+    expect(analysis.highlight.valid, isFalse);
+    expect(analysis.brows.valid, isTrue);
+    expect(analysis.brows.l, closeTo(0.3, 1e-9));
   });
 
   test('analyzeFaceImage: estado de rechazo, largo inválido y errores', () async {

@@ -15,6 +15,7 @@
 #include "mesh/eye_maps.h"
 #include "mesh/face_maps.h"
 #include "mesh/lips_maps.h"
+#include "studio/look_analysis.h"
 #include "studio/still_image.h"
 
 namespace synthetic {
@@ -40,6 +41,14 @@ struct Look {
   // pestañas, encima de la sombra del párpado.
   bool smoky = false;
   float smokyColor[3] = {0.16f, 0.13f, 0.32f};
+  // Guía (COACH.md): contorno (G del mapa de cara), iluminador (B) y cejas
+  // (polígono de look_analysis), en los dos lados.
+  bool contour = false;
+  float contourColor[3] = {0.45f, 0.32f, 0.26f};
+  bool highlight = false;
+  float highlightColor[3] = {0.98f, 0.90f, 0.80f};
+  bool brows = false;
+  float browColor[3] = {0.25f, 0.17f, 0.12f};
 };
 
 constexpr int kSize = 1000;
@@ -75,6 +84,14 @@ inline void paint(const Look& look, float u, float v, float out[3]) {
     const float gv = (-sn * du + cs * dv) / (p[3] * scale);
     mix(out, look.blushColor, look.blushOpacity * std::exp(-0.5f * (gu * gu + gv * gv)));
   }
+  if ((look.contour || look.highlight) &&
+      mapTexel(makeup::mesh::kFaceMapUvRect, makeup::mesh::kFaceMapWidth, makeup::mesh::kFaceMapHeight, mirrored, v,
+               &col, &row)) {
+    const uint8_t* map = &makeup::mesh::kFaceMapRgba[(static_cast<size_t>(row) * makeup::mesh::kFaceMapWidth + col) * 4];
+    if (look.contour) mix(out, look.contourColor, map[1] / 255.0f);
+    if (look.highlight) mix(out, look.highlightColor, map[2] / 255.0f);
+  }
+  if (look.brows && makeup::insideBrowUv(mirrored, v)) mix(out, look.browColor, 1.0f);
   if (mapTexel(makeup::mesh::kEyeMapUvRect, makeup::mesh::kEyeMapWidth, makeup::mesh::kEyeMapHeight, mirrored, v,
                &col, &row)) {
     const size_t texel = (static_cast<size_t>(row) * makeup::mesh::kEyeMapWidth + col) * 4;
