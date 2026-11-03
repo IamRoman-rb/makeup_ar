@@ -85,6 +85,15 @@
             "color": { "$ref": "#/$defs/hex" },
             "opacity": { "$ref": "#/$defs/unit" }
           }
+        },
+        "brows": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["color", "opacity"],
+          "properties": {
+            "color": { "$ref": "#/$defs/hex" },
+            "opacity": { "$ref": "#/$defs/unit" }
+          }
         }
       }
     },

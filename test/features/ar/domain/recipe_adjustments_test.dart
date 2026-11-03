@@ -49,6 +49,14 @@ void main() {
     expect(blueHalf.eyes?.iris?.opacity, closeTo(0.3, 1e-9));
     expect(blueHalf.eyes?.iris?.color, const RecipeColor(0x3A7BD5));
     expect(adjustRecipe(blue, zone: MakeupZone.lips).eyes, isNull);
+    // Las cejas también.
+    final brows = MakeupRecipe(
+      name: 'Cejas',
+      eyes: EyesSpec(brows: const ColorLayer(color: RecipeColor(0x4A3428), opacity: 0.4)),
+    );
+    final browsHalf = adjustRecipe(brows, intensity: 0.5);
+    expect(browsHalf.eyes?.brows?.opacity, closeTo(0.2, 1e-9));
+    expect(browsHalf.eyes?.brows?.color, const RecipeColor(0x4A3428));
     // Lo que no es opacidad no cambia.
     expect(half.eyes?.liner?.wing, red.eyes?.liner?.wing);
     expect(half.lips?.lumaFollow, red.lips?.lumaFollow);

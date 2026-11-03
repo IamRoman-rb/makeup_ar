@@ -485,6 +485,10 @@
     "@studioLayerIris": {
         "description": "Capa de color de iris de la receta (eyes.iris)."
     },
+    "studioLayerBrows": "Cejas",
+    "@studioLayerBrows": {
+        "description": "Capa de relleno de cejas de la receta (eyes.brows)."
+    },
     "myAiLooksTitle": "Mis looks con IA",
     "@myAiLooksTitle": {
         "description": "Título de la pantalla de looks generados por el usuario."

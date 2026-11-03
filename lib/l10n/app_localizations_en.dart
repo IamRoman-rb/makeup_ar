@@ -558,6 +558,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studioLayerIris => 'Iris (colored lenses)';
 
   @override
+  String get studioLayerBrows => 'Brows';
+
+  @override
   String get myAiLooksTitle => 'My AI looks';
 
   @override

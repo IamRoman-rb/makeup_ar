@@ -355,6 +355,7 @@
     "studioQaEffects": "3 effects at once: not measured on the reference phone",
     "studioQaBlocked": "Fix the items in red to publish.",
     "studioLayerIris": "Iris (colored lenses)",
+    "studioLayerBrows": "Brows",
     "myAiLooksTitle": "My AI looks",
     "myAiLooksPromptHint": "Describe the look (e.g. red lips and graphic liner)",
     "myAiLooksDailyLimit": "Up to {count} per day",

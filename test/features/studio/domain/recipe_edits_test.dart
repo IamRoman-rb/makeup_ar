@@ -105,6 +105,17 @@ void main() {
     expect(removed.eyes, isNull);
   });
 
+  test('cejas: se agregan, se editan y se quitan', () {
+    const brown = RecipeColor(0x4A3428);
+    final withBrows = RecipeEdits.withColorOrAdd(MakeupRecipe(name: 'x'), RecipeLayer.brows, brown);
+    expect(withBrows.eyes?.brows?.color, brown);
+    expect(withBrows.eyes?.brows?.opacity, 0.4);
+    expect(RecipeEdits.layersOf(withBrows), [RecipeLayer.brows]);
+    final softer = RecipeEdits.withAmount(withBrows, RecipeLayer.brows, 0.25);
+    expect(softer.eyes?.brows?.opacity, 0.25);
+    expect(RecipeEdits.without(softer, RecipeLayer.brows).eyes, isNull);
+  });
+
   test('acabado y nombre', () {
     final matte = RecipeEdits.withLipFinish(red, LipFinish.matte);
     expect(matte.lips?.finish, LipFinish.matte);

@@ -559,6 +559,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get studioLayerIris => 'Íris (lentes coloridas)';
 
   @override
+  String get studioLayerBrows => 'Sobrancelhas';
+
+  @override
   String get myAiLooksTitle => 'Meus looks com IA';
 
   @override

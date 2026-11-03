@@ -1122,6 +1122,12 @@ abstract class AppLocalizations {
   /// **'Iris (colored lenses)'**
   String get studioLayerIris;
 
+  /// No description provided for @studioLayerBrows.
+  ///
+  /// In en, this message translates to:
+  /// **'Brows'**
+  String get studioLayerBrows;
+
   /// No description provided for @myAiLooksTitle.
   ///
   /// In en, this message translates to:

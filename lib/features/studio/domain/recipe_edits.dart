@@ -27,7 +27,9 @@ enum RecipeLayer {
   shadow2(['eyes', 'shadow', 2]),
   shadow3(['eyes', 'shadow', 3]),
   // Lentes de contacto de color (fase 4).
-  iris(['eyes', 'iris']);
+  iris(['eyes', 'iris']),
+  // Relleno de cejas: lo usa la guía; el motor todavía no lo dibuja.
+  brows(['eyes', 'brows']);
 
   const RecipeLayer(this.path, {this.amountKey = 'opacity', this.hasColor = true});
 
@@ -116,6 +118,8 @@ abstract final class RecipeEdits {
         ];
       case RecipeLayer.iris:
         region('eyes')['iris'] = {'color': hex, 'opacity': 0.6};
+      case RecipeLayer.brows:
+        region('eyes')['brows'] = {'color': hex, 'opacity': 0.4};
       case RecipeLayer.lashes:
         return recipe;
     }

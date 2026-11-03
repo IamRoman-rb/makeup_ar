@@ -144,6 +144,20 @@ class RecipeParamsTest {
     }
 
     @Test
+    fun `cejas de la receta no rompen el motor (todavía no se dibujan)`() {
+        val eyes = RecipeParams.fromMap(
+            mapOf(
+                "eyes" to mapOf(
+                    "brows" to mapOf("color" to "#4A3428", "opacity" to 0.45),
+                    "iris" to mapOf("color" to "#3A7BD5", "opacity" to 0.6),
+                ),
+            ),
+        ).eyes
+        assertTrue(eyes.iris.enabled)
+        assertNear(0.6f, eyes.iris.amount)
+    }
+
+    @Test
     fun `efectos con región por defecto según el tipo`() {
         val params = RecipeParams.fromMap(
             mapOf(

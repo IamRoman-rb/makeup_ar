@@ -229,6 +229,7 @@
     "studioQaEffects": "3 efeitos ao mesmo tempo: não medido no telefone de referência",
     "studioQaBlocked": "Corrija os itens em vermelho para publicar.",
     "studioLayerIris": "Íris (lentes coloridas)",
+    "studioLayerBrows": "Sobrancelhas",
     "myAiLooksTitle": "Meus looks com IA",
     "myAiLooksPromptHint": "Descreva o look (ex.: lábios vermelhos e delineado gráfico)",
     "myAiLooksDailyLimit": "Até {count} por dia",
