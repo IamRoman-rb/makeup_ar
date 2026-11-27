@@ -22,6 +22,11 @@ namespace {
 // zonas que casi nunca llevan color (la base no cuenta: tiñe todo parejo).
 constexpr int kSkinLandmarks[] = {151, 108, 9, 168, 6, 175, 199};
 
+// Ceja: borde superior (de afuera hacia adentro) y el inferior al revés, así
+// forman un polígono cerrado (tools/uv_masks/face.json).
+constexpr int kBrowPolygon[] = {70, 63, 105, 66, 107, 55, 65, 52, 53, 46};
+constexpr int kBrowPolygonCount = static_cast<int>(sizeof(kBrowPolygon) / sizeof(kBrowPolygon[0]));
+
 constexpr float kByteToUnit = 1.0f / 255.0f;
 const float kMaskThreshold = EngineConfig::kRegionMaskThreshold;
 constexpr int kSides = 2;
@@ -287,6 +292,47 @@ int measureCheeks(const UvGrid& face, const RegionColor& skin, float* out) {
   return bestSide;
 }
 
+// Contorno (G) e iluminador (B) del mapa de cara, por lado; cada uno del lado
+// con más maquillaje.
+void measureContourHighlight(const UvGrid& face, const RegionColor& skin, float* out) {
+  SidePair contour;
+  SidePair highlight;
+  for (int side = 0; side < face.sides; ++side) {
+    for (int row = 0; row < face.height; ++row) {
+      for (int col = 0; col < face.width; ++col) {
+        const uint8_t* map = &mesh::kFaceMapRgba[(static_cast<size_t>(row) * face.width + col) * 4];
+        const size_t index = face.index(side, col, row);
+        if (unitByte(map[1]) >= kMaskThreshold) contour[side].add(face, index);
+        if (unitByte(map[2]) >= kMaskThreshold) highlight[side].add(face, index);
+      }
+    }
+  }
+  writeBestSide(contour, skin, out, kLookContour);
+  writeBestSide(highlight, skin, out, kLookHighlight);
+}
+
+// Cejas: los texels de la grilla de cara dentro del polígono de la ceja, por
+// lado; gana el lado con más relleno. La grilla está en u espejado: el test es
+// el mismo para los dos lados, y solo se hace en las filas que cortan la ceja.
+void measureBrows(const UvGrid& face, const RegionColor& skin, float* out) {
+  float minV = 1.0f;
+  float maxV = 0.0f;
+  for (int landmark : kBrowPolygon) {
+    minV = std::min(minV, mesh::kUvs[landmark * 2 + 1]);
+    maxV = std::max(maxV, mesh::kUvs[landmark * 2 + 1]);
+  }
+  SidePair brows;
+  for (int row = 0; row < face.height; ++row) {
+    const float v = face.texelV(row);
+    if (v < minV || v > maxV) continue;
+    for (int col = 0; col < face.width; ++col) {
+      if (!insideBrowUv(face.texelU(col), v)) continue;
+      for (int side = 0; side < face.sides; ++side) brows[side].add(face, face.index(side, col, row));
+    }
+  }
+  writeBestSide(brows, skin, out, kLookBrows);
+}
+
 // Ojera del lado [side] (P10): texels del mapa de ojos fuera de toda región,
 // lejos de la línea de pestañas superior y por debajo de las pestañas
 // inferiores. La luz de la cuenca, sin maquillaje.
@@ -435,6 +481,19 @@ int measureEyes(const UvGrid& eyes, const RegionColor& skin, float* out) {
 
 }  // namespace
 
+bool insideBrowUv(float mirroredU, float v) {
+  // Par-impar sobre el polígono espejado.
+  bool inside = false;
+  for (int i = 0, j = kBrowPolygonCount - 1; i < kBrowPolygonCount; j = i++) {
+    const float ui = std::min(mesh::kUvs[kBrowPolygon[i] * 2], 1.0f - mesh::kUvs[kBrowPolygon[i] * 2]);
+    const float vi = mesh::kUvs[kBrowPolygon[i] * 2 + 1];
+    const float uj = std::min(mesh::kUvs[kBrowPolygon[j] * 2], 1.0f - mesh::kUvs[kBrowPolygon[j] * 2]);
+    const float vj = mesh::kUvs[kBrowPolygon[j] * 2 + 1];
+    if ((vi > v) != (vj > v) && mirroredU < (uj - ui) * (v - vi) / (vj - vi) + ui) inside = !inside;
+  }
+  return inside;
+}
+
 void writeRegion(const RegionColor& color, float coverage, float* out, int offset) {
   out[offset + kRegionValid] = color.valid ? 1.0f : 0.0f;
   out[offset + kRegionL] = color.lab.x;
@@ -461,6 +520,8 @@ bool analyzeLook(const StillImage& image, const float* landmarks, float* out) {
               mesh::kLipsMapHeight, mesh::kLipsMapUvRect, false, &lips);
   measureLips(lips, skin, out);
   const int cheekSide = measureCheeks(face, skin, out);
+  measureContourHighlight(face, skin, out);
+  measureBrows(face, skin, out);
 
   UvGrid eyes;
   rectifyToUv(image, landmarks, mesh::kEyeRegionTriangles, mesh::kEyeRegionTriangleCount, mesh::kEyeMapWidth,

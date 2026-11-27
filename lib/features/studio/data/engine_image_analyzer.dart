@@ -60,6 +60,9 @@ final class EngineImageAnalyzer implements IImageLookAnalyzer {
     sideMask: analysis.sideMask,
     cheekSkin: _region(analysis.cheekSkin),
     eyeSkin: _region(analysis.eyeSkin),
+    contour: _region(analysis.contour),
+    highlight: _region(analysis.highlight),
+    brows: _region(analysis.brows),
   );
 
   static LookRegion _region(FaceImageRegion region) => LookRegion(

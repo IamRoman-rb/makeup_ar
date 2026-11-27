@@ -151,7 +151,7 @@ enum EffectRegion implements WireEnum {
   static EffectRegion? fromWire(Object? raw) => _byWireName(values, raw);
 }
 
-/// Par color + opacidad (delineador de labios, contorno, iluminador).
+/// Par color + opacidad (delineador de labios, contorno, iluminador, cejas).
 final class ColorLayer {
   const ColorLayer({required this.color, required this.opacity});
 
@@ -258,7 +258,7 @@ final class LashesSpec {
 
 final class EyesSpec {
   /// [shadow] se copia a una lista inmodificable.
-  EyesSpec({List<EyeShadowLayer>? shadow, this.liner, this.lashes, this.iris})
+  EyesSpec({List<EyeShadowLayer>? shadow, this.liner, this.lashes, this.iris, this.brows})
       : shadow = shadow == null ? null : List.unmodifiable(shadow);
 
   /// Máximo [RecipeLimits.maxShadowLayers] capas; null si no vino en el JSON.
@@ -270,11 +270,16 @@ final class EyesSpec {
   /// ojo, sin la pupila.
   final ColorLayer? iris;
 
+  /// Relleno de cejas (lápiz, polvo o gel con color). Por ahora lo usa la
+  /// guía de maquillaje; el motor todavía no lo dibuja (COACH.md).
+  final ColorLayer? brows;
+
   Map<String, Object?> toJson() => {
         if (shadow != null) 'shadow': [for (final layer in shadow ?? const <EyeShadowLayer>[]) layer.toJson()],
         if (liner != null) 'liner': liner?.toJson(),
         if (lashes != null) 'lashes': lashes?.toJson(),
         if (iris != null) 'iris': iris?.toJson(),
+        if (brows != null) 'brows': brows?.toJson(),
       };
 }
 

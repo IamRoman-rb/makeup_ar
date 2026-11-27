@@ -568,6 +568,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get studioLayerIris => 'Iris (lentilles de couleur)';
 
   @override
+  String get studioLayerBrows => 'Sourcils';
+
+  @override
   String get myAiLooksTitle => 'Mes looks IA';
 
   @override
@@ -1053,6 +1056,82 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get coachZoneShadowBrowBone => 'Sous le sourcil';
+
+  @override
+  String get coachZonePrimer => 'Base lissante';
+
+  @override
+  String get coachZoneFoundation => 'Fond de teint';
+
+  @override
+  String get coachZoneConcealer => 'Anticernes';
+
+  @override
+  String get coachZoneBrows => 'Sourcils';
+
+  @override
+  String get coachZoneLashes => 'Mascara';
+
+  @override
+  String get coachZoneContour => 'Contouring';
+
+  @override
+  String get coachZoneHighlight => 'Enlumineur';
+
+  @override
+  String get coachZoneSetting => 'Fixation';
+
+  @override
+  String get coachStepPrimer =>
+      'Base lissante : sur une peau propre et hydratée, applique une fine couche de base sur tout le visage.';
+
+  @override
+  String get coachStepConcealer =>
+      'Anticernes : couvre les cernes et les imperfections avec une teinte égale ou légèrement plus claire que le fond de teint, et estompe les bords.';
+
+  @override
+  String get coachStepSetting =>
+      'Fixation : applique une poudre translucide sur la zone T ou vaporise un spray fixateur à environ 20 cm du visage.';
+
+  @override
+  String coachStepBrows(String amount) {
+    return 'Sourcils : comble les trous avec la couleur de l’échantillon $amount, par petits traits dans le sens des poils, puis brosse-les.';
+  }
+
+  @override
+  String coachStepLashes(String coats) {
+    return 'Mascara : $coats, de la racine vers les pointes.';
+  }
+
+  @override
+  String get coachLashCoatsOne => 'une couche';
+
+  @override
+  String get coachLashCoatsTwo => 'deux couches';
+
+  @override
+  String get coachLashCoatsMany =>
+      'deux ou trois couches, en peignant entre chacune';
+
+  @override
+  String coachStepContour(String amount) {
+    return 'Contouring : applique la couleur de l’échantillon $amount sous la pommette, sur les tempes, le long de la mâchoire et sur les côtés du nez, puis estompe.';
+  }
+
+  @override
+  String coachStepHighlight(String amount) {
+    return 'Enlumineur : applique la couleur de l’échantillon $amount sur le haut de la pommette, l’arête du nez, l’arc de Cupidon, le centre du front et le menton.';
+  }
+
+  @override
+  String get coachManualDone => 'Fait';
+
+  @override
+  String get coachSkipZone => 'Passer';
+
+  @override
+  String get coachSkipZoneHint =>
+      'Passer à l’étape suivante sans vérifier celle-ci';
 
   @override
   String get studioLocalOnly =>

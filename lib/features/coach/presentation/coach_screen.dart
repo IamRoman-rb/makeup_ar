@@ -21,6 +21,10 @@ import 'coach_texts.dart';
 /// [look], zona por zona; la indicación se muestra y se dice en voz alta.
 /// Manteniendo apretado el botón se ve el look virtual encima.
 ///
+/// Recorre todas las fases en orden de aplicación: las que la cámara mide
+/// pasan solas al quedar bien (o con "Pasar"); las demás (primer, corrector,
+/// máscara de pestañas, sellado) dicen qué aplicar y esperan "Hecho".
+///
 /// Las medidas salen de la cámara antes de componer el maquillaje virtual y
 /// se hacen en el teléfono: no se guarda ni se sube ninguna imagen.
 class CoachScreen extends StatefulWidget {
@@ -151,8 +155,26 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
   }
 
   void _run() {
-    setState(() => _phase = _Phase.running);
+    final session = _session;
+    setState(() {
+      _phase = _Phase.running;
+      _prompt = session?.current;
+    });
+    // Si la primera fase es manual (primer), se dice sin esperar la muestra.
+    final toSay = session?.start(_clock.elapsed);
+    if (toSay != null) unawaited(_say(toSay));
     _startLoop();
+  }
+
+  /// "Hecho" en un paso manual o "Pasar" en una zona medida: la guía sigue
+  /// con la fase siguiente y la dice.
+  void _confirm(CoachZone zone) {
+    final session = _session;
+    if (session == null || !mounted || _leaving) return;
+    final toSay = session.confirm(zone, _clock.elapsed);
+    setState(() => _prompt = session.current);
+    unawaited(session.done ? HapticFeedback.mediumImpact() : HapticFeedback.lightImpact());
+    if (toSay != null) unawaited(_say(toSay));
   }
 
   /// Mide solo con la guía a la vista: en segundo plano, saliendo o sin motor
@@ -210,8 +232,9 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
   /// Dice [prompt] con el mismo texto que la pantalla y en el idioma de la
   /// app; corta lo que se estaba diciendo.
   Future<void> _say(CoachPrompt prompt) async {
-    if (!_active) return;
-    await _speak(coachPromptText(AppLocalizations.of(context)!, prompt));
+    final session = _session;
+    if (!_active || session == null) return;
+    await _speak(coachPromptText(AppLocalizations.of(context)!, prompt, session.target));
   }
 
   /// Hay alguien mirando y la voz no está silenciada (también sin motor: los
@@ -274,7 +297,8 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
     final verdicts = session.verdicts.entries.map((e) => '${e.key.name}:${e.value.name}').join(',');
     debugPrint('COACH ms=$ms status=${m.status.name} eyes=${m.eyeDistancePx.toStringAsFixed(0)} '
         'hz=${stats.trackerHz?.toStringAsFixed(1) ?? '-'} fps=${stats.renderFps?.toStringAsFixed(0) ?? '-'} '
-        'focus=${session.focus?.name ?? '-'} verdicts=[$verdicts]');
+        'focus=${session.focus?.name ?? '-'} verdicts=[$verdicts] '
+        'confirmed=[${session.confirmed.map((z) => z.name).join(',')}]');
   }
 
   /// Silenciar corta la voz en el acto; al reactivarla se dice la indicación
@@ -539,19 +563,58 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
         );
       case _Phase.running:
         final prompt = _prompt;
+        final session = _session;
+        final zone = prompt?.zone;
+        final manual = prompt != null && prompt.manual && zone != null;
+        // Una zona medida que no queda bien se puede pasar (la medida en vivo
+        // todavía se calibra en el E20; la guía no tiene que trabarse).
+        final skippable = prompt != null && !prompt.manual && zone != null && prompt.verdict != CoachVerdict.ok;
+        final swatch = manual && session != null ? CoachStep.forZone(session.target, zone)?.color : null;
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Región en vivo: con TalkBack, la indicación nueva se dice sola.
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                prompt == null ? l10n.coachStarting : coachPromptText(l10n, prompt),
-                key: const ValueKey('coach-prompt'),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  // Región en vivo: con TalkBack, la indicación nueva se dice sola.
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      prompt == null || session == null
+                          ? l10n.coachStarting
+                          : coachPromptText(l10n, prompt, session.target),
+                      key: const ValueKey('coach-prompt'),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                ),
+                if (swatch != null) ...[
+                  const SizedBox(width: 12),
+                  _Swatch(color: swatch),
+                ],
+              ],
             ),
+            if (manual) ...[
+              const SizedBox(height: 12),
+              FilledButton(
+                key: const ValueKey('coach-manual-done'),
+                onPressed: () => _confirm(zone),
+                child: Text(l10n.coachManualDone),
+              ),
+            ] else if (skippable)
+              Align(
+                alignment: Alignment.centerRight,
+                child: Tooltip(
+                  message: l10n.coachSkipZoneHint,
+                  child: TextButton(
+                    key: const ValueKey('coach-skip-zone'),
+                    onPressed: () => _confirm(zone),
+                    child: Text(l10n.coachSkipZone),
+                  ),
+                ),
+              ),
             const SizedBox(height: 12),
             // Mientras se mantiene apretado: el look virtual encima.
             Listener(
@@ -603,27 +666,37 @@ class _StepTile extends StatelessWidget {
             ? const Icon(Icons.check_circle, color: Colors.green)
             : CircleAvatar(radius: 14, child: Text('$number', style: const TextStyle(fontSize: 13))),
         title: Text(text),
-        trailing: swatch == null
-            ? null
-            : ExcludeSemantics(
-                child: Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Color(0xFF000000 | swatch.rgb),
-                    border: Border.all(color: Colors.black26),
-                  ),
-                ),
-              ),
+        trailing: swatch == null ? null : _Swatch(color: swatch),
         onTap: onTap,
       ),
     );
   }
 }
 
-/// Una ficha por zona del look con su estado: ✓ bien, ↑ falta, ↓ sobra,
-/// ~ tono, ? no se ve. La de la zona en foco va resaltada.
+/// Muestra del color de la receta (decorativa: el texto ya dice qué aplicar).
+class _Swatch extends StatelessWidget {
+  const _Swatch({required this.color});
+
+  final RecipeColor color;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Color(0xFF000000 | color.rgb),
+            border: Border.all(color: Colors.black26),
+          ),
+        ),
+      );
+}
+
+/// Una ficha por fase del look con su estado: ✓ bien, ↑ falta, ↓ sobra,
+/// ~ tono, ? no se ve, ✓ hueco = hecha a mano. La de la fase en foco va
+/// resaltada. En una fila que se desplaza: con todas las fases no entran en
+/// la pantalla del E20 sin tapar la cara.
 class _ZoneChips extends StatelessWidget {
   const _ZoneChips({required this.session});
 
@@ -633,19 +706,27 @@ class _ZoneChips extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final focus = session.focus;
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: [
-        for (final zone in session.target.zones)
-          Chip(
-            key: ValueKey('coach-zone-${zone.name}'),
-            visualDensity: VisualDensity.compact,
-            backgroundColor: zone == focus ? Colors.pink.shade100 : Colors.white,
-            avatar: Icon(_icon(session.verdicts[zone]), size: 18, color: _color(session.verdicts[zone])),
-            label: Text(coachZoneName(l10n, zone)),
-          ),
-      ],
+    final confirmed = session.confirmed;
+    final verdicts = session.verdicts;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final zone in session.target.zones)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: Chip(
+                key: ValueKey('coach-zone-${zone.name}'),
+                visualDensity: VisualDensity.compact,
+                backgroundColor: zone == focus ? Colors.pink.shade100 : Colors.white,
+                avatar: confirmed.contains(zone) && verdicts[zone] != CoachVerdict.ok
+                    ? const Icon(Icons.check_circle_outline, size: 18, color: Colors.green)
+                    : Icon(_icon(verdicts[zone]), size: 18, color: _color(verdicts[zone])),
+                label: Text(coachZoneName(l10n, zone)),
+              ),
+            ),
+        ],
+      ),
     );
   }
 

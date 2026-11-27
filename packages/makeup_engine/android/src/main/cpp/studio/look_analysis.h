@@ -3,7 +3,7 @@
 // Rectifica la foto a los tres mapas del motor (labios, cara y ojos) y mide
 // con sus máscaras: piel base, labios, delineado de labios, rubor (el
 // placement que más se aparta de la piel), sombras por región, delineado de
-// ojos (grosor) y wing (largo). En los mapas espejados (cara, ojos) cada
+// ojos (grosor), wing (largo), contorno, iluminador y cejas. En los mapas espejados (cara, ojos) cada
 // región sale del lado con más maquillaje que se vea (fotos de 3/4, looks de
 // un solo lado); un labio de dos colores se queda con uno (P8). Solo
 // números: la receta la arma Dart
@@ -51,13 +51,22 @@ inline constexpr int kLookSideMask = kLookLipsSplit + 1;             // lados us
 // foto de estudio tiene el brillo del iluminador y deformaba los colores.
 inline constexpr int kLookCheekSkin = kLookSideMask + 1;             // anillo alrededor del rubor elegido
 inline constexpr int kLookEyeSkin = kLookCheekSkin + kRegionFloats;  // ojera del lado del párpado elegido
-inline constexpr int kLookValueCount = kLookEyeSkin + kRegionFloats;
+// Guía de maquillaje (COACH.md), cada una del lado con más maquillaje:
+inline constexpr int kLookContour = kLookEyeSkin + kRegionFloats;    // máscara G del mapa de cara
+inline constexpr int kLookHighlight = kLookContour + kRegionFloats;  // máscara B del mapa de cara
+inline constexpr int kLookBrows = kLookHighlight + kRegionFloats;    // polígono de la ceja (landmarks)
+inline constexpr int kLookValueCount = kLookBrows + kRegionFloats;
 
 // Llena [out] (kLookValueCount floats) con las medidas de [image] y sus
 // [landmarks] (px de la foto). No toca status, distancia entre ojos ni yaw
 // (los pone quien llama). Devuelve false si no hay piel base: sin
 // referencia no se puede medir nada.
 bool analyzeLook(const StillImage& image, const float* landmarks, float* out);
+
+// true si (u, v) del espacio espejado (u = min(u, 1 - u)) cae dentro de la
+// ceja: el polígono de sus bordes superior e inferior (tools/uv_masks/face.json,
+// browUpper y browLower) en el UV canónico.
+bool insideBrowUv(float mirroredU, float v);
 
 // Escribe un bloque de región en out[offset..offset + kRegionFloats).
 void writeRegion(const RegionColor& color, float coverage, float* out, int offset);

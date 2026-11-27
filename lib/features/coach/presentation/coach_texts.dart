@@ -4,6 +4,14 @@ import '../domain/coach.dart';
 
 /// Nombre de una zona para mostrar y decir.
 String coachZoneName(AppLocalizations l10n, CoachZone zone) => switch (zone) {
+      CoachZone.primer => l10n.coachZonePrimer,
+      CoachZone.foundation => l10n.coachZoneFoundation,
+      CoachZone.concealer => l10n.coachZoneConcealer,
+      CoachZone.brows => l10n.coachZoneBrows,
+      CoachZone.lashes => l10n.coachZoneLashes,
+      CoachZone.contour => l10n.coachZoneContour,
+      CoachZone.highlight => l10n.coachZoneHighlight,
+      CoachZone.setting => l10n.coachZoneSetting,
       CoachZone.lips => l10n.coachZoneLips,
       CoachZone.lipLiner => l10n.coachZoneLipLiner,
       CoachZone.cheeks => l10n.coachZoneCheeks,
@@ -15,7 +23,8 @@ String coachZoneName(AppLocalizations l10n, CoachZone zone) => switch (zone) {
       CoachZone.shadowBrowBone => l10n.coachZoneShadowBrowBone,
     };
 
-/// Un paso del look sin cámara (el mismo texto en pantalla y en voz).
+/// Un paso del look (sin cámara, o un paso manual en vivo): el mismo texto
+/// en pantalla y en voz.
 String coachStepText(AppLocalizations l10n, CoachStep step) {
   final width = step.linerWidth;
   if (width != null) {
@@ -26,16 +35,31 @@ String coachStepText(AppLocalizations l10n, CoachStep step) {
     };
     return step.wing ? l10n.coachStepLinerWing(name) : l10n.coachStepLiner(name);
   }
-  final amount = switch (step.amount ?? CoachAmount.medium) {
+  final amountLevel = step.amount ?? CoachAmount.medium;
+  final amount = switch (amountLevel) {
     CoachAmount.light => l10n.coachAmountLight,
     CoachAmount.medium => l10n.coachAmountMedium,
     CoachAmount.strong => l10n.coachAmountStrong,
   };
-  return l10n.coachStepColor(coachZoneName(l10n, step.zone), amount);
+  return switch (step.zone) {
+    CoachZone.primer => l10n.coachStepPrimer,
+    CoachZone.concealer => l10n.coachStepConcealer,
+    CoachZone.setting => l10n.coachStepSetting,
+    CoachZone.brows => l10n.coachStepBrows(amount),
+    CoachZone.contour => l10n.coachStepContour(amount),
+    CoachZone.highlight => l10n.coachStepHighlight(amount),
+    CoachZone.lashes => l10n.coachStepLashes(switch (amountLevel) {
+        CoachAmount.light => l10n.coachLashCoatsOne,
+        CoachAmount.medium => l10n.coachLashCoatsTwo,
+        CoachAmount.strong => l10n.coachLashCoatsMany,
+      }),
+    _ => l10n.coachStepColor(coachZoneName(l10n, step.zone), amount),
+  };
 }
 
-/// La indicación completa (la misma en pantalla y en voz).
-String coachPromptText(AppLocalizations l10n, CoachPrompt prompt) {
+/// La indicación completa (la misma en pantalla y en voz). [target]: el del
+/// look, para el texto de un paso manual.
+String coachPromptText(AppLocalizations l10n, CoachPrompt prompt, CoachTarget target) {
   if (prompt.done) return l10n.coachDone;
   final issue = prompt.issue;
   if (issue != null) {
@@ -47,6 +71,10 @@ String coachPromptText(AppLocalizations l10n, CoachPrompt prompt) {
   }
   final zone = prompt.zone ?? CoachZone.lips;
   final name = coachZoneName(l10n, zone);
+  if (prompt.manual) {
+    final step = CoachStep.forZone(target, zone);
+    return step == null ? name : coachStepText(l10n, step);
+  }
   return switch (prompt.verdict ?? CoachVerdict.ok) {
     CoachVerdict.ok => l10n.coachVerdictOk(name),
     CoachVerdict.tooLittle => zone == CoachZone.eyeLiner ? l10n.coachLinerMissing : l10n.coachTooLittle(name),

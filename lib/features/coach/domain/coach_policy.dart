@@ -55,6 +55,16 @@ abstract final class CoachPolicy {
   /// Muestras de la referencia con la cara lavada.
   static const int referenceSamples = 2;
 
+  /// Fuerza media de las máscaras del contorno y del iluminador donde se
+  /// miden (mediana de G y B ≥ kRegionMaskThreshold en face_maps.h): un
+  /// contorno bien puesto pinta ~0,64 de su opacidad en esos texels. La
+  /// cantidad esperada es opacidad × esto.
+  static const double contourMaskStrength = 0.64;
+  static const double highlightMaskStrength = 0.78;
+
+  /// `lumaFollow` del iluminador en el motor (kHighlightLumaFollow).
+  static const double highlightLumaFollow = 0.4;
+
   /// Pasos sin cámara: una opacidad de receta (o un grosor de delineado,
   /// 0..1) debajo de esto se pide "suave" / "fino"; desde [stepStrongFrom],
   /// "cubriente" / "grueso"; en el medio, "cantidad media" / "medio".

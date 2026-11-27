@@ -31,11 +31,18 @@ LookMeasurements _measure({
   double eyeDistancePx = 220,
   PhotoLookStatus status = PhotoLookStatus.ok,
   double lipsCoverage = 0.9,
+  Oklab skin = _skin,
+  Oklab? brows,
+  Oklab? contour,
+  Oklab? highlight,
 }) =>
     LookMeasurements(
       status: status,
       eyeDistancePx: eyeDistancePx,
-      skin: _region(_skin),
+      skin: _region(skin),
+      brows: brows == null ? LookRegion.missing : _region(brows),
+      contour: contour == null ? LookRegion.missing : _region(contour),
+      highlight: highlight == null ? LookRegion.missing : _region(highlight),
       lips: lips == null ? LookRegion.missing : _region(lips, coverage: lipsCoverage),
       cheeks: cheeks == null ? LookRegion.missing : _region(cheeks),
       cheekSkin: _region(_skin),
@@ -54,6 +61,29 @@ final _baseline = LookMeasurements(status: PhotoLookStatus.ok, skin: _region(_sk
 MakeupRecipe _lipsRecipe({double opacity = 0.8}) =>
     MakeupRecipe(name: 'Rojo', lips: LipsSpec(color: _red, opacity: opacity, lumaFollow: 1));
 
+const _foundation = RecipeColor(0xD9A98B);
+const _browColor = RecipeColor(0x4A3428);
+const _contour = RecipeColor(0x7A5A4A);
+const _highlight = RecipeColor(0xF6E3C2);
+
+/// Un look con todas las fases que salen de la receta.
+MakeupRecipe _fullRecipe() => MakeupRecipe(
+      name: 'Completo',
+      lips: LipsSpec(color: _red, opacity: 0.8, lumaFollow: 1),
+      cheeks: const CheeksSpec(color: RecipeColor(0xE07A7A), opacity: 0.4),
+      eyes: EyesSpec(
+        shadow: const [EyeShadowLayer(color: RecipeColor(0x6A3A7A), opacity: 0.6, region: ShadowRegion.lid)],
+        liner: const EyeLinerSpec(color: RecipeColor(0x111111), opacity: 0.9, thickness: 0.4, wing: 0.5),
+        lashes: const LashesSpec(opacity: 0.8, volume: 0.7),
+        brows: const ColorLayer(color: _browColor, opacity: 0.5),
+      ),
+      skin: const SkinSpec(
+        foundation: FoundationSpec(color: _foundation, coverage: 0.4),
+        contour: ColorLayer(color: _contour, opacity: 0.3),
+        highlight: ColorLayer(color: _highlight, opacity: 0.35),
+      ),
+    );
+
 void main() {
   group('CoachTarget', () {
     test('toma las zonas de la receta en orden de aplicación', () {
@@ -70,14 +100,134 @@ void main() {
         ),
       );
       final target = CoachTarget.from(recipe);
-      // La sombra con opacidad 0,02 no se revisa: casi no se ve.
-      expect(target.zones, [CoachZone.shadowLid, CoachZone.eyeLiner, CoachZone.cheeks, CoachZone.lipLiner, CoachZone.lips]);
+      // La sombra con opacidad 0,02 no se revisa: casi no se ve. Con ojos y
+      // rubor van también primer, corrector y sellado.
+      expect(target.zones, [
+        CoachZone.primer,
+        CoachZone.concealer,
+        CoachZone.shadowLid,
+        CoachZone.eyeLiner,
+        CoachZone.cheeks,
+        CoachZone.lipLiner,
+        CoachZone.lips,
+        CoachZone.setting,
+      ]);
       expect(target.colors[CoachZone.lips]?.lumaFollow, CoachTarget.defaultLipsLumaFollow);
       expect(target.liner?.wing, 0.6);
     });
 
     test('una receta sin capas revisables queda vacía', () {
       expect(CoachTarget.from(MakeupRecipe(name: 'Nada')).isEmpty, isTrue);
+    });
+
+    test('todas las fases de un look completo, en orden de aplicación', () {
+      final target = CoachTarget.from(_fullRecipe());
+      expect(target.zones, [
+        CoachZone.primer,
+        CoachZone.foundation,
+        CoachZone.concealer,
+        CoachZone.brows,
+        CoachZone.shadowLid,
+        CoachZone.eyeLiner,
+        CoachZone.lashes,
+        CoachZone.contour,
+        CoachZone.cheeks,
+        CoachZone.highlight,
+        CoachZone.lips,
+        CoachZone.setting,
+      ]);
+      // La base usa la cobertura; contorno e iluminador, la fuerza de su máscara.
+      expect(target.colors[CoachZone.foundation]?.opacity, 0.4);
+      expect(target.colors[CoachZone.contour]?.expectedAmount, closeTo(0.3 * CoachPolicy.contourMaskStrength, 1e-9));
+      expect(target.colors[CoachZone.highlight]?.lumaFollow, CoachPolicy.highlightLumaFollow);
+      expect(target.colors[CoachZone.highlight]?.expectedAmount,
+          closeTo(0.35 * CoachPolicy.highlightMaskStrength, 1e-9));
+      expect(target.lashes?.volume, 0.7);
+    });
+
+    test('un look de labial solo no pide primer, corrector ni sellado', () {
+      final target = CoachTarget.from(_lipsRecipe());
+      expect(target.fixedSteps, isFalse);
+      expect(target.zones, [CoachZone.lips]);
+    });
+
+    test('qué fases son manuales, con y sin referencia', () {
+      for (final zone in [CoachZone.primer, CoachZone.concealer, CoachZone.lashes, CoachZone.setting]) {
+        expect(CoachTarget.isManual(zone, hasBaseline: true), isTrue, reason: zone.name);
+      }
+      for (final zone in [CoachZone.foundation, CoachZone.brows]) {
+        expect(CoachTarget.isManual(zone, hasBaseline: false), isTrue, reason: zone.name);
+        expect(CoachTarget.isManual(zone, hasBaseline: true), isFalse, reason: zone.name);
+      }
+      for (final zone in [CoachZone.contour, CoachZone.highlight, CoachZone.lips, CoachZone.eyeLiner]) {
+        expect(CoachTarget.isManual(zone, hasBaseline: false), isFalse, reason: zone.name);
+      }
+    });
+  });
+
+  group('CoachEvaluator: base, cejas, contorno e iluminador', () {
+    final target = CoachTarget.from(_fullRecipe());
+    const naturalBrow = Oklab(0.42, 0.02, 0.03);
+    final baseline = LookMeasurements(
+      status: PhotoLookStatus.ok,
+      skin: _region(_skin),
+      lips: _region(_naturalLip),
+      brows: _region(naturalBrow),
+    );
+
+    CoachVerdict zone(CoachZone zone, LookMeasurements m, {LookMeasurements? reference}) =>
+        CoachEvaluator.evaluateZone(zone, target, m, baseline: reference);
+
+    test('base: la piel actual contra la de la referencia', () {
+      expect(zone(CoachZone.foundation, _measure(), reference: baseline), CoachVerdict.tooLittle);
+      expect(
+        zone(CoachZone.foundation, _measure(skin: _paint(_skin, _foundation, 0.4)), reference: baseline),
+        CoachVerdict.ok,
+      );
+    });
+
+    test('cejas: la ceja actual contra la natural de la referencia', () {
+      expect(zone(CoachZone.brows, _measure(brows: naturalBrow), reference: baseline), CoachVerdict.tooLittle);
+      expect(
+        zone(CoachZone.brows, _measure(brows: _paint(naturalBrow, _browColor, 0.5)), reference: baseline),
+        CoachVerdict.ok,
+      );
+    });
+
+    test('contorno e iluminador: la cantidad que deja su máscara suave', () {
+      final contour = target.colors[CoachZone.contour];
+      final highlight = target.colors[CoachZone.highlight];
+      expect(contour, isNotNull);
+      expect(highlight, isNotNull);
+      final contourAmount = contour?.expectedAmount ?? 0;
+      final highlightAmount = highlight?.expectedAmount ?? 0;
+      final good = _measure(
+        contour: _paint(_skin, _contour, contourAmount),
+        highlight: _paint(_skin, _highlight, highlightAmount, lumaFollow: CoachPolicy.highlightLumaFollow),
+      );
+      expect(zone(CoachZone.contour, good), CoachVerdict.ok);
+      expect(zone(CoachZone.highlight, good), CoachVerdict.ok);
+      // Pintar la opacidad entera sobre la máscara es de más.
+      expect(zone(CoachZone.contour, _measure(contour: _paint(_skin, _contour, 0.6))), CoachVerdict.tooMuch);
+      expect(zone(CoachZone.contour, _measure(contour: _skin)), CoachVerdict.tooLittle);
+    });
+
+    test('las fases manuales no se evalúan', () {
+      final withoutReference = CoachEvaluator.evaluate(target, _measure());
+      for (final manual in [
+        CoachZone.primer,
+        CoachZone.foundation,
+        CoachZone.concealer,
+        CoachZone.brows,
+        CoachZone.lashes,
+        CoachZone.setting,
+      ]) {
+        expect(withoutReference.containsKey(manual), isFalse, reason: manual.name);
+      }
+      final withReference = CoachEvaluator.evaluate(target, _measure(), baseline: baseline);
+      expect(withReference.containsKey(CoachZone.foundation), isTrue);
+      expect(withReference.containsKey(CoachZone.brows), isTrue);
+      expect(withReference.containsKey(CoachZone.lashes), isFalse);
     });
   });
 
@@ -214,7 +364,12 @@ void main() {
           liner: const EyeLinerSpec(color: RecipeColor(0x111111), opacity: 0.9, thickness: 0.2),
         ),
       );
-      final steps = CoachStep.fromTarget(CoachTarget.from(recipe));
+      final all = CoachStep.fromTarget(CoachTarget.from(recipe));
+      // Primer, corrector y sellado van sin color ni cantidad.
+      expect(all.first, const CoachStep.plain(CoachZone.primer));
+      expect(all[1], const CoachStep.plain(CoachZone.concealer));
+      expect(all.last, const CoachStep.plain(CoachZone.setting));
+      final steps = [for (final step in all) if (!step.zone.isFixed) step];
       expect(steps.map((s) => s.zone), [CoachZone.shadowLid, CoachZone.eyeLiner, CoachZone.cheeks, CoachZone.lips]);
       expect(steps[0].amount, CoachAmount.medium);
       expect(steps[1], const CoachStep.liner(CoachLinerWidth.thin, wing: false));
@@ -235,12 +390,84 @@ void main() {
         name: 'Gato',
         eyes: EyesSpec(liner: const EyeLinerSpec(color: RecipeColor(0x111111), opacity: 0.9, thickness: 0.8, wing: 0.6)),
       );
-      expect(CoachStep.fromTarget(CoachTarget.from(recipe)), [const CoachStep.liner(CoachLinerWidth.thick, wing: true)]);
+      expect(CoachStep.fromTarget(CoachTarget.from(recipe)), [
+        const CoachStep.plain(CoachZone.primer),
+        const CoachStep.plain(CoachZone.concealer),
+        const CoachStep.liner(CoachLinerWidth.thick, wing: true),
+        const CoachStep.plain(CoachZone.setting),
+      ]);
+    });
+
+    test('todas las fases de un look completo; la máscara en capas según el volumen', () {
+      final steps = CoachStep.fromTarget(CoachTarget.from(_fullRecipe()));
+      expect(steps.map((s) => s.zone), CoachTarget.from(_fullRecipe()).zones);
+      final lashes = steps.firstWhere((s) => s.zone == CoachZone.lashes);
+      expect(lashes, const CoachStep.plain(CoachZone.lashes, amount: CoachAmount.strong));
+      expect(lashes.color, isNull);
+      final brows = steps.firstWhere((s) => s.zone == CoachZone.brows);
+      expect(brows.color, isNotNull);
+      expect(brows.amount, CoachAmount.medium);
     });
   });
 
   group('CoachSession', () {
     Duration s(int seconds) => Duration(seconds: seconds);
+
+    test('fases manuales: se dicen una vez, avanzan con "Hecho" y no dependen de la toma', () {
+      final session = CoachSession(CoachTarget.from(_fullRecipe()));
+      expect(session.current, const CoachPrompt.manual(CoachZone.primer));
+      expect(session.start(s(0)), const CoachPrompt.manual(CoachZone.primer));
+      // Sin cara (la mano delante) el paso manual sigue en pantalla y no se repite.
+      expect(session.add(_measure(status: PhotoLookStatus.noFace), s(1)), isNull);
+      expect(session.current, const CoachPrompt.manual(CoachZone.primer));
+      expect(session.add(_measure(), s(10)), isNull);
+      // Sin referencia, base y cejas también son manuales.
+      expect(session.confirm(CoachZone.primer, s(11)), const CoachPrompt.manual(CoachZone.foundation));
+      expect(session.confirm(CoachZone.foundation, s(12)), const CoachPrompt.manual(CoachZone.concealer));
+      expect(session.confirm(CoachZone.concealer, s(13)), const CoachPrompt.manual(CoachZone.brows));
+      // La muestra de s(10) ya midió las sombras (cara sin maquillaje): sigue la sombra.
+      expect(session.confirm(CoachZone.brows, s(14)), const CoachPrompt.zone(CoachZone.shadowLid, CoachVerdict.tooLittle));
+      expect(session.confirmed, {CoachZone.primer, CoachZone.foundation, CoachZone.concealer, CoachZone.brows});
+    });
+
+    test('las medidas quedan bien y la guía sigue con la máscara, después el sellado', () {
+      final recipe = MakeupRecipe(
+        name: 'Ojos y labios',
+        lips: LipsSpec(color: _red, opacity: 0.8, lumaFollow: 1),
+        eyes: EyesSpec(
+          shadow: const [EyeShadowLayer(color: RecipeColor(0x6A3A7A), opacity: 0.7, region: ShadowRegion.lid)],
+          lashes: const LashesSpec(opacity: 0.8, volume: 0.4),
+        ),
+      );
+      final session = CoachSession(CoachTarget.from(recipe))..baseline = _baseline;
+      session
+        ..confirm(CoachZone.primer, s(0))
+        ..confirm(CoachZone.concealer, s(0));
+      final lid = _paint(_skin, const RecipeColor(0x6A3A7A), 0.7);
+      final good = _measure(lips: _paint(_naturalLip, _red, 0.8), shadows: {ShadowRegion.lid: lid});
+      expect(session.add(good, s(1)), const CoachPrompt.manual(CoachZone.lashes));
+      expect(session.done, isFalse);
+      expect(session.confirm(CoachZone.lashes, s(2)), const CoachPrompt.manual(CoachZone.setting));
+      expect(session.confirm(CoachZone.setting, s(3)), const CoachPrompt.done());
+      expect(session.done, isTrue);
+    });
+
+    test('"Pasar" una zona medida que no se logra verificar', () {
+      final session = CoachSession(CoachTarget.from(_lipsRecipe()))..baseline = _baseline;
+      expect(session.add(_measure(lips: _naturalLip), s(0)), const CoachPrompt.zone(CoachZone.lips, CoachVerdict.tooLittle));
+      expect(session.confirm(CoachZone.lips, s(1)), const CoachPrompt.done());
+      expect(session.done, isTrue);
+      // Una zona fuera del look no cuenta.
+      expect(session.confirm(CoachZone.contour, s(2)), isNull);
+      expect(session.confirmed, {CoachZone.lips});
+    });
+
+    test('lo pendiente que no se ve se nombra (y se puede pasar)', () {
+      final session = CoachSession(CoachTarget.from(_lipsRecipe()))..baseline = _baseline;
+      session.add(_measure(lips: _naturalLip, lipsCoverage: 0.1), s(0));
+      expect(session.current, const CoachPrompt.zone(CoachZone.lips, CoachVerdict.notVisible));
+      expect(session.confirm(CoachZone.lips, s(1)), const CoachPrompt.done());
+    });
 
     test('la primera lectura vale; después hacen falta dos iguales para cambiar', () {
       final session = CoachSession(CoachTarget.from(_lipsRecipe()))..baseline = _baseline;
@@ -264,6 +491,12 @@ void main() {
         ]),
       );
       final session = CoachSession(CoachTarget.from(recipe))..baseline = _baseline;
+      // Primero los pasos manuales: primer y corrector.
+      expect(session.start(s(0)), const CoachPrompt.manual(CoachZone.primer));
+      expect(session.confirm(CoachZone.primer, s(0)), const CoachPrompt.manual(CoachZone.concealer));
+      // Sin medir todavía: el sellado no se adelanta.
+      expect(session.confirm(CoachZone.concealer, s(0)), isNull);
+      expect(session.focus, isNull);
       final bare = _measure(lips: _naturalLip);
       expect(session.add(bare, s(0)), const CoachPrompt.zone(CoachZone.shadowLid, CoachVerdict.tooLittle));
       expect(session.add(bare, s(3)), isNull);

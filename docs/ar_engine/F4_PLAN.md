@@ -206,5 +206,6 @@ Cambios:
 - **`gloss_score`:** el delta pasa de 0,12 a 0,18 y el pleno de 0,06 a 0,07 (también en `sample_region_reference.py`). La luz despareja de un labio mate (arriba en sombra) contaba como brillo. Un reflejo especular pasa de +0,3.
 - **Wing mínimo:** de 0,15 a 0,25. Las pestañas largas del ángulo externo daban un wing corto.
 - **Diagnóstico:** la línea `PHOTO` suma `cheekSkin`, `eyeSkin` y `lipsGloss`.
+- **Después (2026-11-03, guía):** `analyzeLook` suma al final `kLookContour`, `kLookHighlight` y `kLookBrows`, y la línea `PHOTO` sus colores. "Desde foto" todavía no los usa para armar la receta; ver COACH.md §"Todas las fases".
 
 Con los colores de esa foto (y pieles locales estimadas), el párpado pasa de `#020003` a `#44363D` (malva oscuro) y el rubor de `#962D0E` a `#B0533C`. Los valores reales salen de la próxima línea `PHOTO`.

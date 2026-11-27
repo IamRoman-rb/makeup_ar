@@ -485,6 +485,10 @@
     "@studioLayerIris": {
         "description": "Capa de color de iris de la receta (eyes.iris)."
     },
+    "studioLayerBrows": "Cejas",
+    "@studioLayerBrows": {
+        "description": "Capa de relleno de cejas de la receta (eyes.brows)."
+    },
     "myAiLooksTitle": "Mis looks con IA",
     "@myAiLooksTitle": {
         "description": "Título de la pantalla de looks generados por el usuario."
@@ -705,6 +709,27 @@
     "coachZoneShadowOuterV": "Sombra en la V externa",
     "coachZoneShadowInnerCorner": "Lagrimal",
     "coachZoneShadowBrowBone": "Bajo la ceja",
+    "coachZonePrimer": "Primer",
+    "coachZoneFoundation": "Base",
+    "coachZoneConcealer": "Corrector",
+    "coachZoneBrows": "Cejas",
+    "coachZoneLashes": "Máscara de pestañas",
+    "coachZoneContour": "Contorno",
+    "coachZoneHighlight": "Iluminador",
+    "coachZoneSetting": "Sellado",
+    "coachStepPrimer": "Primer: con la piel limpia e hidratada, aplicá una capa fina de primer en toda la cara.",
+    "coachStepConcealer": "Corrector: cubrí ojeras e imperfecciones con un tono igual o apenas más claro que la base y difuminá los bordes.",
+    "coachStepSetting": "Sellado: aplicá polvo traslúcido en la zona T o rociá spray fijador a unos 20 cm de la cara.",
+    "coachStepBrows": "Cejas: rellená los huecos con el color de la muestra {amount}, con trazos cortos en la dirección del vello, y peinalas.",
+    "coachStepLashes": "Máscara de pestañas: {coats}, desde la raíz hacia las puntas.",
+    "coachLashCoatsOne": "una capa",
+    "coachLashCoatsTwo": "dos capas",
+    "coachLashCoatsMany": "dos o tres capas, peinando entre una y otra",
+    "coachStepContour": "Contorno: aplicá el color de la muestra {amount} bajo el pómulo, en las sienes, a lo largo de la mandíbula y a los lados de la nariz, y difuminá.",
+    "coachStepHighlight": "Iluminador: aplicá el color de la muestra {amount} en lo alto del pómulo, el puente de la nariz, el arco de cupido, el centro de la frente y el mentón.",
+    "coachManualDone": "Hecho",
+    "coachSkipZone": "Pasar",
+    "coachSkipZoneHint": "Pasar a la fase siguiente sin verificar esta",
     "studioLocalOnly": "La IA todavía no está conectada: se muestra el preset más parecido a tu pedido.",
     "myAiLooksLocalOnly": "La IA todavía no está conectada: te sugerimos un look parecido.",
     "authErrorInvalidEmail": "El correo no es válido.",

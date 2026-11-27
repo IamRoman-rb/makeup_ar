@@ -61,7 +61,7 @@ final class RecipeValidator {
   static const _lipsKeys = {'color', 'opacity', 'finish', 'gloss', 'lumaFollow', 'liner'};
   static const _colorLayerKeys = {'color', 'opacity'};
   static const _cheeksKeys = {'color', 'opacity', 'spread', 'placement'};
-  static const _eyesKeys = {'shadow', 'liner', 'lashes', 'iris'};
+  static const _eyesKeys = {'shadow', 'liner', 'lashes', 'iris', 'brows'};
   static const _shadowKeys = {'color', 'opacity', 'region', 'finish'};
   static const _eyeLinerKeys = {'color', 'opacity', 'thickness', 'wing'};
   static const _lashesKeys = {'opacity', 'length', 'volume'};
@@ -156,7 +156,8 @@ final class RecipeValidator {
     final liner = map.containsKey('liner') ? _parseEyeLiner(ctx, map['liner'], '$path.liner') : null;
     final lashes = map.containsKey('lashes') ? _parseLashes(ctx, map['lashes'], '$path.lashes') : null;
     final iris = map.containsKey('iris') ? _parseColorLayer(ctx, map['iris'], '$path.iris') : null;
-    return EyesSpec(shadow: shadow, liner: liner, lashes: lashes, iris: iris);
+    final brows = map.containsKey('brows') ? _parseColorLayer(ctx, map['brows'], '$path.brows') : null;
+    return EyesSpec(shadow: shadow, liner: liner, lashes: lashes, iris: iris, brows: brows);
   }
 
   EyeShadowLayer? _parseShadow(_Context ctx, Object? json, String path) {

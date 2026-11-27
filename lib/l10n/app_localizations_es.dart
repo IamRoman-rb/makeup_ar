@@ -563,6 +563,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get studioLayerIris => 'Iris (lentes de color)';
 
   @override
+  String get studioLayerBrows => 'Cejas';
+
+  @override
   String get myAiLooksTitle => 'Mis looks con IA';
 
   @override
@@ -1044,6 +1047,82 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get coachZoneShadowBrowBone => 'Bajo la ceja';
+
+  @override
+  String get coachZonePrimer => 'Primer';
+
+  @override
+  String get coachZoneFoundation => 'Base';
+
+  @override
+  String get coachZoneConcealer => 'Corrector';
+
+  @override
+  String get coachZoneBrows => 'Cejas';
+
+  @override
+  String get coachZoneLashes => 'Máscara de pestañas';
+
+  @override
+  String get coachZoneContour => 'Contorno';
+
+  @override
+  String get coachZoneHighlight => 'Iluminador';
+
+  @override
+  String get coachZoneSetting => 'Sellado';
+
+  @override
+  String get coachStepPrimer =>
+      'Primer: con la piel limpia e hidratada, aplicá una capa fina de primer en toda la cara.';
+
+  @override
+  String get coachStepConcealer =>
+      'Corrector: cubrí ojeras e imperfecciones con un tono igual o apenas más claro que la base y difuminá los bordes.';
+
+  @override
+  String get coachStepSetting =>
+      'Sellado: aplicá polvo traslúcido en la zona T o rociá spray fijador a unos 20 cm de la cara.';
+
+  @override
+  String coachStepBrows(String amount) {
+    return 'Cejas: rellená los huecos con el color de la muestra $amount, con trazos cortos en la dirección del vello, y peinalas.';
+  }
+
+  @override
+  String coachStepLashes(String coats) {
+    return 'Máscara de pestañas: $coats, desde la raíz hacia las puntas.';
+  }
+
+  @override
+  String get coachLashCoatsOne => 'una capa';
+
+  @override
+  String get coachLashCoatsTwo => 'dos capas';
+
+  @override
+  String get coachLashCoatsMany =>
+      'dos o tres capas, peinando entre una y otra';
+
+  @override
+  String coachStepContour(String amount) {
+    return 'Contorno: aplicá el color de la muestra $amount bajo el pómulo, en las sienes, a lo largo de la mandíbula y a los lados de la nariz, y difuminá.';
+  }
+
+  @override
+  String coachStepHighlight(String amount) {
+    return 'Iluminador: aplicá el color de la muestra $amount en lo alto del pómulo, el puente de la nariz, el arco de cupido, el centro de la frente y el mentón.';
+  }
+
+  @override
+  String get coachManualDone => 'Hecho';
+
+  @override
+  String get coachSkipZone => 'Pasar';
+
+  @override
+  String get coachSkipZoneHint =>
+      'Pasar a la fase siguiente sin verificar esta';
 
   @override
   String get studioLocalOnly =>

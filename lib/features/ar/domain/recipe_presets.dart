@@ -99,6 +99,7 @@ abstract final class RecipePresets {
             {'color': '#A57B66', 'opacity': 0.25, 'region': 'lid', 'finish': 'matte'},
           ],
           'lashes': {'opacity': 0.5, 'length': 0.4, 'volume': 0.3},
+          'brows': {'color': '#6B5446', 'opacity': 0.3},
         },
       },
     ),
@@ -113,6 +114,7 @@ abstract final class RecipePresets {
         'eyes': {
           'liner': {'color': '#111111', 'opacity': 0.9, 'thickness': 0.5, 'wing': 0.4},
           'lashes': {'opacity': 0.8, 'length': 0.6, 'volume': 0.6},
+          'brows': {'color': '#4A3428', 'opacity': 0.45},
         },
       },
     ),
@@ -130,6 +132,7 @@ abstract final class RecipePresets {
           ],
           'liner': {'color': '#000000', 'opacity': 1.0, 'thickness': 0.7, 'wing': 0.6},
           'lashes': {'opacity': 0.9, 'length': 0.7, 'volume': 0.8},
+          'brows': {'color': '#1E1418', 'opacity': 0.6},
         },
         'skin': {
           'contour': {'color': '#6E5A5A', 'opacity': 0.3},
@@ -152,6 +155,7 @@ abstract final class RecipePresets {
           ],
           'liner': {'color': '#2A1A12', 'opacity': 0.85, 'thickness': 0.4, 'wing': 0.3},
           'lashes': {'opacity': 0.85, 'length': 0.6, 'volume': 0.7},
+          'brows': {'color': '#4E3526', 'opacity': 0.45},
         },
         'skin': {
           'highlight': {'color': '#F6E3C2', 'opacity': 0.35},
@@ -174,6 +178,7 @@ abstract final class RecipePresets {
             {'color': '#D9A0A8', 'opacity': 0.3, 'region': 'lid', 'finish': 'satin'},
           ],
           'lashes': {'opacity': 0.6, 'length': 0.5, 'volume': 0.4},
+          'brows': {'color': '#6B5446', 'opacity': 0.3},
         },
         'effects': [
           {'type': 'sheen', 'intensity': 0.25, 'region': 'cheeks_nose'},

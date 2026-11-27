@@ -101,5 +101,6 @@ EyesSpec _scaleEyes(EyesSpec eyes, double Function(double) scale) {
         : EyeLinerSpec(color: liner.color, opacity: scale(liner.opacity), thickness: liner.thickness, wing: liner.wing),
     lashes: lashes == null ? null : LashesSpec(opacity: scale(lashes.opacity), length: lashes.length, volume: lashes.volume),
     iris: iris == null ? null : ColorLayer(color: iris.color, opacity: scale(iris.opacity)),
+    brows: _scaleLayer(eyes.brows, scale),
   );
 }

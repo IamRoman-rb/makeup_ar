@@ -8,6 +8,10 @@
 /// `lumaFollow`). Se busca la `t` que mejor explica lo observado:
 /// - si con ninguna se parece, el tono no es el del look;
 /// - si es menor que la opacidad de la receta, falta; si es mayor, sobra.
+///
+/// Las fases que la cámara no puede verificar (primer, corrector, máscara de
+/// pestañas, sellado; base y cejas sin la referencia de cara lavada) son
+/// pasos manuales: la guía dice qué aplicar y espera "Hecho".
 library;
 
 import 'dart:math' as math;
@@ -18,18 +22,34 @@ import '../../studio/domain/image_recipe.dart';
 import '../../studio/domain/oklab.dart';
 import 'coach_policy.dart';
 
-/// Zonas que revisa la guía, en el orden en que se aplican (v1, sin cejas:
-/// no están en el esquema de recetas).
+/// Fases del maquillaje, en el orden en que se aplican: preparación y base,
+/// cejas y ojos, mejillas, labios y sellado.
 enum CoachZone {
+  /// Fija (no sale de la receta): hidratar y aplicar primer.
+  primer,
+  foundation,
+
+  /// Fija: corrector de ojeras e imperfecciones.
+  concealer,
+  brows,
   shadowLid,
   shadowCrease,
   shadowOuterV,
   shadowInnerCorner,
   shadowBrowBone,
   eyeLiner,
+  lashes,
+  contour,
   cheeks,
+  highlight,
   lipLiner,
-  lips;
+  lips,
+
+  /// Fija: polvo traslúcido o spray fijador.
+  setting;
+
+  /// Fases que no salen de la receta: van en todo look con piel u ojos.
+  bool get isFixed => this == primer || this == concealer || this == setting;
 
   static CoachZone shadow(ShadowRegion region) => switch (region) {
         ShadowRegion.lid => shadowLid,
@@ -82,11 +102,27 @@ enum CoachIssue { lookAtCamera, comeCloser, moreLight }
 
 /// Color de una capa de la receta.
 final class ColorTarget {
-  const ColorTarget({required this.color, required this.opacity, this.lumaFollow = 1});
+  const ColorTarget({required this.color, required this.opacity, this.lumaFollow = 1, this.maskStrength = 1});
 
   final Oklab color;
+
+  /// La de la receta (o la cobertura de la base).
   final double opacity;
   final double lumaFollow;
+
+  /// Fuerza media de la máscara del motor donde se mide la zona (contorno e
+  /// iluminador: máscaras suaves). La cantidad esperada es [expectedAmount].
+  final double maskStrength;
+
+  double get expectedAmount => opacity * maskStrength;
+}
+
+/// Máscara de pestañas de la receta (sin color: la del motor es negra).
+final class LashesTarget {
+  const LashesTarget({required this.opacity, this.volume});
+
+  final double opacity;
+  final double? volume;
 }
 
 /// Delineado de ojos de la receta (unidades de la receta, 0..1).
@@ -99,7 +135,7 @@ final class LinerTarget {
 
 /// Lo que pide el look, por zona.
 final class CoachTarget {
-  CoachTarget._(this.colors, this.liner);
+  CoachTarget._(this.colors, this.liner, this.lashes, {required this.fixedSteps});
 
   /// `lumaFollow` del labial si la receta no lo trae (el del motor,
   /// RecipeParams.kt) y grosor del delineado por defecto (ídem).
@@ -108,14 +144,31 @@ final class CoachTarget {
 
   factory CoachTarget.from(MakeupRecipe recipe) {
     final colors = <CoachZone, ColorTarget>{};
-    void add(CoachZone zone, RecipeColor color, double opacity, {double lumaFollow = 1}) {
+    void add(CoachZone zone, RecipeColor color, double opacity, {double lumaFollow = 1, double maskStrength = 1}) {
       if (opacity < CoachPolicy.minTargetOpacity) return;
       final previous = colors[zone];
       // Dos capas en la misma región: manda la más cubriente.
       if (previous != null && previous.opacity >= opacity) return;
-      colors[zone] = ColorTarget(color: Oklab.fromColor(color), opacity: opacity, lumaFollow: lumaFollow);
+      colors[zone] = ColorTarget(
+        color: Oklab.fromColor(color),
+        opacity: opacity,
+        lumaFollow: lumaFollow,
+        maskStrength: maskStrength,
+      );
     }
 
+    final skin = recipe.skin;
+    final foundation = skin?.foundation;
+    if (foundation != null) add(CoachZone.foundation, foundation.color, foundation.coverage);
+    final contour = skin?.contour;
+    if (contour != null) {
+      add(CoachZone.contour, contour.color, contour.opacity, maskStrength: CoachPolicy.contourMaskStrength);
+    }
+    final highlight = skin?.highlight;
+    if (highlight != null) {
+      add(CoachZone.highlight, highlight.color, highlight.opacity,
+          lumaFollow: CoachPolicy.highlightLumaFollow, maskStrength: CoachPolicy.highlightMaskStrength);
+    }
     final lips = recipe.lips;
     if (lips != null) {
       add(CoachZone.lips, lips.color, lips.opacity, lumaFollow: lips.lumaFollow ?? defaultLipsLumaFollow);
@@ -125,6 +178,8 @@ final class CoachTarget {
     final cheeks = recipe.cheeks;
     if (cheeks != null) add(CoachZone.cheeks, cheeks.color, cheeks.opacity);
     final eyes = recipe.eyes;
+    final brows = eyes?.brows;
+    if (brows != null) add(CoachZone.brows, brows.color, brows.opacity);
     for (final layer in eyes?.shadow ?? const <EyeShadowLayer>[]) {
       add(CoachZone.shadow(layer.region), layer.color, layer.opacity);
     }
@@ -132,19 +187,44 @@ final class CoachTarget {
     final linerTarget = liner == null || liner.opacity < CoachPolicy.minTargetOpacity
         ? null
         : LinerTarget(thickness: liner.thickness ?? defaultLinerThickness, wing: liner.wing ?? 0);
-    return CoachTarget._(Map.unmodifiable(colors), linerTarget);
+    final lashes = eyes?.lashes;
+    final lashesTarget = lashes == null || lashes.opacity < CoachPolicy.minTargetOpacity
+        ? null
+        : LashesTarget(opacity: lashes.opacity, volume: lashes.volume);
+    // Primer, corrector y sellado en todo look con piel u ojos: un look de
+    // labial solo no los pide.
+    final fixedSteps = linerTarget != null ||
+        lashesTarget != null ||
+        colors.keys.any((zone) => zone != CoachZone.lips && zone != CoachZone.lipLiner);
+    return CoachTarget._(Map.unmodifiable(colors), linerTarget, lashesTarget, fixedSteps: fixedSteps);
   }
 
   final Map<CoachZone, ColorTarget> colors;
   final LinerTarget? liner;
+  final LashesTarget? lashes;
 
-  /// Zonas a revisar, en orden de aplicación.
-  List<CoachZone> get zones => [
-        for (final zone in CoachZone.values)
-          if (colors.containsKey(zone) || (zone == CoachZone.eyeLiner && liner != null)) zone,
-      ];
+  /// El look lleva primer, corrector y sellado.
+  final bool fixedSteps;
+
+  /// Fases del look, en orden de aplicación.
+  late final List<CoachZone> zones = List.unmodifiable([
+    for (final zone in CoachZone.values)
+      if (colors.containsKey(zone) ||
+          (zone == CoachZone.eyeLiner && liner != null) ||
+          (zone == CoachZone.lashes && lashes != null) ||
+          (zone.isFixed && fixedSteps))
+        zone,
+  ]);
 
   bool get isEmpty => zones.isEmpty;
+
+  /// La cámara no verifica [zone]: la guía dice qué aplicar y espera "Hecho".
+  /// La base y las cejas se miden solo con la referencia de cara lavada (sin
+  /// ella no se sabe cuál era la piel ni la ceja natural).
+  static bool isManual(CoachZone zone, {required bool hasBaseline}) =>
+      zone.isFixed ||
+      zone == CoachZone.lashes ||
+      (!hasBaseline && (zone == CoachZone.foundation || zone == CoachZone.brows));
 }
 
 /// Cuánto producto pide una capa del look (pasos sin cámara).
@@ -165,6 +245,13 @@ final class CoachStep {
         color = null,
         amount = null;
 
+  /// Sin color: las fijas (sin cantidad) y la máscara de pestañas (cantidad
+  /// = capas).
+  const CoachStep.plain(this.zone, {this.amount})
+      : color = null,
+        linerWidth = null,
+        wing = false;
+
   final CoachZone zone;
 
   /// Color de la receta (null en el delineado de ojos: la receta no lo usa
@@ -178,18 +265,24 @@ final class CoachStep {
 
   /// Los pasos de [target], en orden de aplicación (las mismas zonas que
   /// revisa la guía en vivo).
-  static List<CoachStep> fromTarget(CoachTarget target) {
-    final steps = <CoachStep>[];
+  static List<CoachStep> fromTarget(CoachTarget target) => [
+        for (final zone in target.zones) ?forZone(target, zone),
+      ];
+
+  /// El paso de [zone] en [target] (también el texto de un paso manual en
+  /// vivo), o null si el look no la tiene.
+  static CoachStep? forZone(CoachTarget target, CoachZone zone) {
+    if (zone.isFixed) return target.fixedSteps ? CoachStep.plain(zone) : null;
     final liner = target.liner;
-    for (final zone in target.zones) {
-      final color = target.colors[zone];
-      if (zone == CoachZone.eyeLiner && liner != null) {
-        steps.add(CoachStep.liner(_width(liner.thickness), wing: liner.wing >= ImageRecipePolicy.wingMin));
-      } else if (color != null) {
-        steps.add(CoachStep.color(zone, color.color.toRecipeColor(), _amount(color.opacity)));
-      }
+    if (zone == CoachZone.eyeLiner) {
+      return liner == null ? null : CoachStep.liner(_width(liner.thickness), wing: liner.wing >= ImageRecipePolicy.wingMin);
     }
-    return steps;
+    final lashes = target.lashes;
+    if (zone == CoachZone.lashes) {
+      return lashes == null ? null : CoachStep.plain(zone, amount: _amount(lashes.volume ?? lashes.opacity));
+    }
+    final color = target.colors[zone];
+    return color == null ? null : CoachStep.color(zone, color.color.toRecipeColor(), _amount(color.opacity));
   }
 
   static CoachAmount _amount(double opacity) => opacity < CoachPolicy.stepLightBelow
@@ -220,9 +313,12 @@ final class CoachStep {
 abstract final class CoachEvaluator {
   /// Veredicto de cada zona de [target] con la medida [current] (status ok).
   /// [baseline]: la referencia con la cara lavada, si se tomó.
+  /// Las zonas manuales ([CoachTarget.isManual]) no se evalúan.
   static Map<CoachZone, CoachVerdict> evaluate(CoachTarget target, LookMeasurements current,
       {LookMeasurements? baseline}) => {
-        for (final zone in target.zones) zone: evaluateZone(zone, target, current, baseline: baseline),
+        for (final zone in target.zones)
+          if (!CoachTarget.isManual(zone, hasBaseline: baseline != null))
+            zone: evaluateZone(zone, target, current, baseline: baseline),
       };
 
   static CoachVerdict evaluateZone(CoachZone zone, CoachTarget target, LookMeasurements current,
@@ -245,7 +341,8 @@ abstract final class CoachEvaluator {
     final da = wanted.color.a - base.a;
     final db = wanted.color.b - base.b;
     final contrast2 = dl * dl + da * da + db * db;
-    final expected = Oklab(base.l + dl * wanted.opacity, base.a + da * wanted.opacity, base.b + db * wanted.opacity);
+    final target = wanted.expectedAmount;
+    final expected = Oklab(base.l + dl * target, base.a + da * target, base.b + db * target);
     if (contrast2 < CoachPolicy.minContrast * CoachPolicy.minContrast) {
       // El look casi no se distingue del color natural: solo el tono.
       return observed.distanceTo(expected) <= CoachPolicy.toneTolerance ? CoachVerdict.ok : _tone(observed, expected);
@@ -260,8 +357,8 @@ abstract final class CoachEvaluator {
     // poco contraste entre el look y el natural hace falta más evidencia para
     // decir que falta o que sobra (coach_calibration_test.dart).
     final slack = CoachPolicy.measurementNoise / math.sqrt(contrast2);
-    if (amount < wanted.opacity * (1 - CoachPolicy.amountLow) - slack) return CoachVerdict.tooLittle;
-    if (amount > wanted.opacity * (1 + CoachPolicy.amountHigh) + slack) return CoachVerdict.tooMuch;
+    if (amount < target * (1 - CoachPolicy.amountLow) - slack) return CoachVerdict.tooLittle;
+    if (amount > target * (1 + CoachPolicy.amountHigh) + slack) return CoachVerdict.tooMuch;
     return CoachVerdict.ok;
   }
 
@@ -302,6 +399,10 @@ abstract final class CoachEvaluator {
         CoachZone.lipLiner => m.lipLiner,
         CoachZone.cheeks => m.cheeks,
         CoachZone.eyeLiner => m.liner,
+        CoachZone.foundation => m.skin,
+        CoachZone.brows => m.brows,
+        CoachZone.contour => m.contour,
+        CoachZone.highlight => m.highlight,
         _ => m.eye(zone.shadowRegion ?? ShadowRegion.lid),
       };
 
@@ -326,6 +427,15 @@ abstract final class CoachEvaluator {
         return valid(baseline?.cheeks) ?? valid(current.cheekSkin) ?? skin;
       case CoachZone.eyeLiner:
         return skin;
+      case CoachZone.foundation:
+        // La piel de antes de la base: solo con la referencia.
+        return valid(baseline?.skin);
+      case CoachZone.brows:
+        // La ceja natural: solo con la referencia.
+        return valid(baseline?.brows);
+      case CoachZone.contour || CoachZone.highlight:
+        // Van sobre la base: la piel actual junto al rubor tiene la misma luz.
+        return valid(current.cheekSkin) ?? skin;
       default:
         final region = zone.shadowRegion ?? ShadowRegion.lid;
         return valid(baseline?.eye(region)) ?? valid(current.eyeSkin) ?? skin;
@@ -337,32 +447,53 @@ abstract final class CoachEvaluator {
 final class CoachPrompt {
   const CoachPrompt.zone(CoachZone this.zone, CoachVerdict this.verdict)
       : issue = null,
-        done = false;
+        done = false,
+        manual = false;
   const CoachPrompt.issue(CoachIssue this.issue)
       : zone = null,
         verdict = null,
-        done = false;
+        done = false,
+        manual = false;
   const CoachPrompt.done()
       : zone = null,
         verdict = null,
         issue = null,
-        done = true;
+        done = true,
+        manual = false;
+
+  /// Paso manual: qué aplicar en [zone]; avanza con "Hecho".
+  const CoachPrompt.manual(CoachZone this.zone)
+      : verdict = null,
+        issue = null,
+        done = false,
+        manual = true;
 
   final CoachZone? zone;
   final CoachVerdict? verdict;
   final CoachIssue? issue;
   final bool done;
+  final bool manual;
 
   @override
   bool operator ==(Object other) =>
-      other is CoachPrompt && other.zone == zone && other.verdict == verdict && other.issue == issue && other.done == done;
+      other is CoachPrompt &&
+      other.zone == zone &&
+      other.verdict == verdict &&
+      other.issue == issue &&
+      other.done == done &&
+      other.manual == manual;
 
   @override
-  int get hashCode => Object.hash(zone, verdict, issue, done);
+  int get hashCode => Object.hash(zone, verdict, issue, done, manual);
 }
 
-/// Estado de una guía: veredictos estables por zona (histéresis), la zona en
-/// foco y cuándo decir algo. El reloj se inyecta (tests).
+/// Estado de una guía: veredictos estables por zona (histéresis), las fases
+/// confirmadas a mano, la zona en foco y cuándo decir algo. El reloj se
+/// inyecta (tests).
+///
+/// La guía avanza fase por fase en orden de aplicación: una zona medida pasa
+/// sola cuando queda bien; una manual, con "Hecho" ([confirm]). [confirm]
+/// también pasa una zona medida que no se logra verificar ("Pasar").
 final class CoachSession {
   CoachSession(this.target);
 
@@ -372,6 +503,7 @@ final class CoachSession {
   LookMeasurements? baseline;
 
   final Map<CoachZone, CoachVerdict> _stable = {};
+  final Set<CoachZone> _confirmed = {};
   final Map<CoachZone, ({CoachVerdict verdict, int count})> _pending = {};
   CoachIssue? _issue;
   CoachPrompt? _lastSpoken;
@@ -384,27 +516,57 @@ final class CoachSession {
   /// Problema de la última toma (mirá de frente, acercate, falta luz).
   CoachIssue? get issue => _issue;
 
-  /// La primera zona, en orden de aplicación, que no está bien.
+  /// Zonas confirmadas a mano ("Hecho" o "Pasar").
+  Set<CoachZone> get confirmed => Set.unmodifiable(_confirmed);
+
+  /// [zone] se aplica sin verificar con la cámara (depende de la referencia).
+  bool isManual(CoachZone zone) => CoachTarget.isManual(zone, hasBaseline: baseline != null);
+
+  /// [zone] ya está: confirmada a mano o, si se mide, bien.
+  bool isSettled(CoachZone zone) =>
+      _confirmed.contains(zone) || (!isManual(zone) && _stable[zone] == CoachVerdict.ok);
+
+  /// La primera fase, en orden de aplicación, pendiente: una medida que no
+  /// está bien o una manual sin confirmar.
+  ///
+  /// Una medida que todavía no se midió o no se ve no frena a las medidas
+  /// siguientes (se miden todas a la vez), pero sí a las manuales: el sellado
+  /// no se pide antes de saber cómo quedaron los labios. Entonces no hay foco
+  /// y [current] pide la toma.
   CoachZone? get focus {
+    var unknown = false;
     for (final zone in target.zones) {
+      if (isSettled(zone)) continue;
+      if (isManual(zone)) return unknown ? null : zone;
       final verdict = _stable[zone];
-      if (verdict != null && verdict != CoachVerdict.ok && verdict != CoachVerdict.notVisible) return zone;
+      if (verdict == null || verdict == CoachVerdict.notVisible) {
+        unknown = true;
+        continue;
+      }
+      return zone;
     }
     return null;
   }
 
-  bool get done => target.zones.isNotEmpty && target.zones.every((zone) => _stable[zone] == CoachVerdict.ok);
+  bool get done => target.zones.isNotEmpty && target.zones.every(isSettled);
 
-  /// Lo que hay que mostrar ahora (null hasta la primera medida útil).
+  /// Lo que hay que mostrar ahora (null hasta la primera medida útil, salvo
+  /// que la fase en foco sea manual).
   CoachPrompt? get current {
+    final zone = focus;
+    // Un paso manual no depende de la toma: con la mano o la esponja delante
+    // de la cara sigue en pantalla.
+    if (zone != null && isManual(zone)) return CoachPrompt.manual(zone);
     final issue = _issue;
     if (issue != null) return CoachPrompt.issue(issue);
     if (done) return const CoachPrompt.done();
-    final zone = focus;
     if (zone != null) return CoachPrompt.zone(zone, _stable[zone] ?? CoachVerdict.ok);
-    // Lo que queda sin ok no se ve: que mire a la cámara.
-    if (target.zones.any((zone) => _stable[zone] == CoachVerdict.notVisible)) {
-      return const CoachPrompt.issue(CoachIssue.lookAtCamera);
+    // Lo que queda pendiente no se ve: se nombra la primera zona (así se
+    // puede pasar si no hay forma de que se vea, por ejemplo con anteojos).
+    for (final zone in target.zones) {
+      if (!isSettled(zone) && _stable[zone] == CoachVerdict.notVisible) {
+        return CoachPrompt.zone(zone, CoachVerdict.notVisible);
+      }
     }
     return null;
   }
@@ -424,6 +586,18 @@ final class CoachSession {
     raw.forEach(_confirm);
     return _toSpeak(now);
   }
+
+  /// Da por hecha [zone] en [now] ("Hecho" en un paso manual, "Pasar" en una
+  /// zona medida). Devuelve la indicación siguiente para decir, o null.
+  CoachPrompt? confirm(CoachZone zone, Duration now) {
+    if (!target.zones.contains(zone)) return null;
+    _confirmed.add(zone);
+    return _toSpeak(now);
+  }
+
+  /// La indicación para decir al empezar (el primer paso, si es manual), o
+  /// null.
+  CoachPrompt? start(Duration now) => _toSpeak(now);
 
   /// La indicación a decir al volver a activar la voz: la que está en
   /// pantalla, salvo que venga de una muestra inválida o sea "Listo" (que se
@@ -475,7 +649,8 @@ final class CoachSession {
     }
     final last = _lastSpoken;
     final lastAt = _lastSpokenAt;
-    final repeat = !prompt.done && lastAt != null && now - lastAt >= CoachPolicy.repeatAfter;
+    // Un paso manual se dice una vez: la usuaria lo está haciendo.
+    final repeat = !prompt.done && !prompt.manual && lastAt != null && now - lastAt >= CoachPolicy.repeatAfter;
     if (prompt == last && !repeat) return null;
     _lastSpoken = prompt;
     _lastSpokenAt = now;
@@ -527,6 +702,9 @@ LookMeasurements averageMeasurements(List<LookMeasurements> samples) {
     wingExtent: samples.fold(0.0, (s, m) => s + m.wingExtent) / samples.length,
     cheekSkin: avg((m) => m.cheekSkin),
     eyeSkin: avg((m) => m.eyeSkin),
+    contour: avg((m) => m.contour),
+    highlight: avg((m) => m.highlight),
+    brows: avg((m) => m.brows),
   );
 }
 

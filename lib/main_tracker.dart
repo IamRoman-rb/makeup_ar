@@ -253,7 +253,8 @@ class _TrackerHarnessState extends State<_TrackerHarness> {
           'worstFit=${_f(result.worstFitError, 4)} regions=[$regions] '
           'seen=[skin:${hex(measurements.skin)} lips:${hex(measurements.lips)}${measurements.lipsSplit ? '(2 colores)' : ''} '
           'cheeks:${hex(measurements.cheeks)} eyes:$eyes liner:${hex(measurements.liner)} '
-          'cheekSkin:${hex(measurements.cheekSkin)} eyeSkin:${hex(measurements.eyeSkin)}] '
+          'cheekSkin:${hex(measurements.cheekSkin)} eyeSkin:${hex(measurements.eyeSkin)} '
+          'contour:${hex(measurements.contour)} highlight:${hex(measurements.highlight)} brows:${hex(measurements.brows)}] '
           'lipsGloss=${_f(measurements.lips.gloss, 2)} sides=${measurements.sideMask}');
       final recipe = result.recipe;
       if (recipe == null) {
