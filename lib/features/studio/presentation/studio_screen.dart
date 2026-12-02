@@ -11,6 +11,7 @@ import '../../ar/domain/makeup_recipe.dart';
 import '../../ar/presentation/test_filter_view.dart';
 import '../domain/image_look.dart';
 import '../domain/image_recipe.dart';
+import '../domain/prompt_suggestions.dart';
 import '../domain/recipe_edits.dart';
 import '../domain/recipe_generator.dart';
 import '../domain/recipe_qa.dart';
@@ -455,6 +456,33 @@ class _StudioScreenState extends State<StudioScreen> {
         unavailable: l10n.testFilterUnavailable,
       );
 
+  /// Pedidos de ejemplo: un toque llena el prompt y genera.
+  Widget _suggestions(BuildContext context) {
+    final language = Localizations.localeOf(context).languageCode;
+    return SizedBox(
+      height: 56,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          for (final suggestion in PromptSuggestions.forLanguage(language))
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: ActionChip(
+                avatar: const Icon(Icons.auto_awesome, size: 16),
+                label: Text(suggestion),
+                onPressed: _busy
+                    ? null
+                    : () {
+                        _prompt.text = suggestion;
+                        _generate();
+                      },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -539,6 +567,7 @@ class _StudioScreenState extends State<StudioScreen> {
                         ),
                       ],
                     ),
+                    _suggestions(context),
                     if (widget.imageAnalyzer != null)
                       Wrap(
                         spacing: 8,
