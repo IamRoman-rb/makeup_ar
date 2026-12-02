@@ -18,6 +18,7 @@ import '../domain/recipe_qa.dart';
 import '../domain/studio_look.dart';
 import 'qa_panel.dart';
 import 'recipe_editor_panel.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 /// Elige una foto y devuelve sus bytes (null si se cancela).
 typedef ImageBytesPicker = Future<Uint8List?> Function();
@@ -502,7 +503,7 @@ class _StudioScreenState extends State<StudioScreen> {
         children: [
           Positioned.fill(
             child: ColoredBox(
-              color: Colors.black,
+              color: context.colors.cameraBackdrop,
               child: TestFilterView(
                 labels: _labels(l10n),
                 renderer: widget.renderer,
@@ -780,7 +781,7 @@ class _PaletteSheetState extends State<_PaletteSheet> {
                             color: Color(0xFF000000 | swatch.color.rgb),
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: swatch.color == color ? Theme.of(context).colorScheme.primary : Colors.black26,
+                              color: swatch.color == color ? Theme.of(context).colorScheme.primary : context.colors.divider,
                               width: swatch.color == color ? 3 : 1,
                             ),
                           ),

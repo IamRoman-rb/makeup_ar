@@ -9,6 +9,7 @@ import 'package:ar_makeup_app/features/ar/domain/i_makeup_renderer.dart';
 import 'package:ar_makeup_app/features/ar/presentation/test_filter_view.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart';
 import 'package:ar_makeup_app/shared/widgets/shared_bottom_nav.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 /// Espejo: cámara frontal en vivo con el motor AR nativo (`TestFilterView`).
 ///
@@ -192,7 +193,11 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
             : FilledButton.icon(
                 key: const ValueKey('camera-open-coach'),
                 onPressed: () => _openCoach(onOpenCoach),
-                style: FilledButton.styleFrom(backgroundColor: Colors.pink, minimumSize: const Size(48, 48)),
+                style: FilledButton.styleFrom(
+                  backgroundColor: context.colors.gold,
+                  foregroundColor: context.colors.onGold,
+                  minimumSize: const Size(48, 48),
+                ),
                 icon: const Icon(Icons.record_voice_over_outlined, size: 18),
                 label: Text(l10n.coachGuideMe),
               ),
@@ -204,16 +209,15 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
         child: CameraPreview(controller),
       );
     } else {
-      body = const Center(child: CircularProgressIndicator(color: Colors.pink));
+      body = Center(child: CircularProgressIndicator(color: context.colors.gold));
     }
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      // El video va sobre negro en los dos modos; la barra sigue el tema.
+      backgroundColor: context.colors.cameraBackdrop,
       appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        title: Text(look?.label ?? l10n.mirror, style: const TextStyle(color: Colors.white)),
+        backgroundColor: context.colors.surface,
+        title: Text(look?.label ?? l10n.mirror),
         actions: [
           if (onOpenTutorial != null)
             Padding(
@@ -222,8 +226,8 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
                 key: const ValueKey('camera-open-tutorial'),
                 onPressed: onOpenTutorial,
                 style: TextButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  backgroundColor: Colors.pink,
+                  foregroundColor: context.colors.onGold,
+                  backgroundColor: context.colors.gold,
                   shape: const StadiumBorder(),
                 ),
                 icon: const Icon(Icons.menu_book_outlined, size: 18),

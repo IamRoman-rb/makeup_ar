@@ -17,9 +17,16 @@ Las pantallas son: login, registro, catálogo (como admin), guardados, pasos, pe
 
 **Desbordes y letra grande:** el test usa la fuente de prueba de Flutter, que es mucho más ancha que Inter. Si una fila no desborda con esa fuente, en el teléfono aguanta letra grande del sistema (≈1,5–2×).
 
-**Colores:** `lib/shared/widgets/app_palette.dart` reúne los colores de texto con contraste verificado. `test/shared/app_palette_test.dart` calcula el contraste de cada token sobre el fondo, los chips y la crema. Reglas:
-- el dorado de la marca (`gold`, `#D4AF37`) da 2:1 sobre el fondo: solo va en íconos, bordes y rellenos. Para texto dorado, `goldText` (`#7A5C00`).
-- texto secundario: `muted` (gris 700). El gris 600 da 4,35 sobre el fondo rosado y no alcanza.
+**Colores (tema día/noche, 2026-12-02):**
+- `lib/shared/theme/app_colors.dart` reúne los tokens de los dos modos, y las pantallas los piden con `context.colors.<token>`.
+- `test/shared/app_colors_test.dart` calcula el contraste de cada token de texto (`ink`, `muted`, `goldText`, `danger`, `success`, `warning`) sobre el fondo, la superficie, la tarjeta y el chip, en día y en noche.
+- `test/shared/no_hardcoded_colors_test.dart` falla si una pantalla usa un color fijo; los datos (tonos de piel, colores de receta, portadas) están en su lista de excepciones con el motivo.
+- El modo se elige en Ajustes de la cuenta (Sistema / Día / Noche) y se guarda en el teléfono.
+
+Reglas:
+- **Dorado:** el de la marca (`gold`, `#D4AF37`) da 2:1 sobre el fondo claro, así que solo va en íconos, bordes y rellenos. Para texto dorado, `goldText` (`#7A5C00` de día, `#E2C46A` de noche).
+- **Texto secundario:** `muted`. De día es el gris 700; el gris 600 da 4,35 sobre el fondo rosado y no alcanza.
+- **Cámara:** el video va sobre `cameraBackdrop` (negro en los dos modos), con `onCamera` encima. Los botones sobre la cámara van en dorado con `onGold`; las barras y los paneles siguen el tema.
 
 ## 2. Qué se corrigió (2026-11-03)
 

@@ -22,6 +22,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     required this.danger,
     required this.dangerSurface,
     required this.warning,
+    required this.success,
     required this.warningSurface,
     required this.divider,
     required this.cameraBackdrop,
@@ -67,6 +68,9 @@ final class AppColors extends ThemeExtension<AppColors> {
 
   /// Avisos (borrador de los textos legales): [warning] sobre [warningSurface].
   final Color warning;
+
+  /// Bien hecho (fases de la guía, QA del Studio).
+  final Color success;
   final Color warningSurface;
 
   /// Líneas divisorias y bordes suaves.
@@ -93,6 +97,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     danger: Color(0xFFB3261E),
     dangerSurface: Color(0xFFFFEBEE),
     warning: Color(0xFF5C4800),
+    success: Color(0xFF1E7B34),
     warningSurface: Color(0xFFFFF3CD),
     divider: Color(0xFFE6DEDF),
     cameraBackdrop: Color(0xFF000000),
@@ -113,6 +118,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     danger: Color(0xFFF2B8B5),
     dangerSurface: Color(0xFF3B1F21),
     warning: Color(0xFFF5D77A),
+    success: Color(0xFF7BD88F),
     warningSurface: Color(0xFF3A3115),
     divider: Color(0xFF3A3335),
     cameraBackdrop: Color(0xFF000000),
@@ -134,6 +140,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     Color? danger,
     Color? dangerSurface,
     Color? warning,
+    Color? success,
     Color? warningSurface,
     Color? divider,
     Color? cameraBackdrop,
@@ -153,6 +160,7 @@ final class AppColors extends ThemeExtension<AppColors> {
         danger: danger ?? this.danger,
         dangerSurface: dangerSurface ?? this.dangerSurface,
         warning: warning ?? this.warning,
+        success: success ?? this.success,
         warningSurface: warningSurface ?? this.warningSurface,
         divider: divider ?? this.divider,
         cameraBackdrop: cameraBackdrop ?? this.cameraBackdrop,
@@ -177,6 +185,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       danger: mix(danger, other.danger),
       dangerSurface: mix(dangerSurface, other.dangerSurface),
       warning: mix(warning, other.warning),
+      success: mix(success, other.success),
       warningSurface: mix(warningSurface, other.warningSurface),
       divider: mix(divider, other.divider),
       cameraBackdrop: mix(cameraBackdrop, other.cameraBackdrop),

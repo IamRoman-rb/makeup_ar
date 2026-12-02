@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/recipe_qa.dart';
 import 'recipe_editor_panel.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 /// Semáforo del QA automático (F5, §10.10): un renglón por chequeo con su
 /// estado y el primer motivo. Con algo en rojo, el Studio no deja publicar.
@@ -77,8 +78,8 @@ class _QaRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (icon, color) = switch (level) {
-      QaLevel.pass => (Icons.check_circle, Colors.green),
-      QaLevel.warn => (Icons.warning_amber_rounded, Colors.amber.shade800),
+      QaLevel.pass => (Icons.check_circle, context.colors.success),
+      QaLevel.warn => (Icons.warning_amber_rounded, context.colors.warning),
       QaLevel.fail => (Icons.cancel, Theme.of(context).colorScheme.error),
     };
     return Padding(

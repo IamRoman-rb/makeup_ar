@@ -12,6 +12,7 @@ import '../domain/makeup_recipe.dart';
 import '../domain/recipe_adjustments.dart';
 import '../domain/recipe_presets.dart';
 import 'camera_permission_gate.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 /// Opción del selector: un preset local o "sin filtro" (paso directo).
 final class TestFilterOption {
@@ -444,7 +445,7 @@ class _TestFilterViewState extends State<TestFilterView> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(widget.labels.unavailable, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
+          child: Text(widget.labels.unavailable, textAlign: TextAlign.center, style: TextStyle(color: context.colors.onCamera)),
         ),
       );
     }
@@ -452,7 +453,7 @@ class _TestFilterViewState extends State<TestFilterView> {
       fit: StackFit.expand,
       children: [
         if (surface == null)
-          const Center(child: CircularProgressIndicator(color: Colors.pink))
+          Center(child: CircularProgressIndicator(color: context.colors.gold))
         else
           // Igual que el espejo: llena la pantalla recortando los bordes.
           ClipRect(
@@ -542,7 +543,8 @@ class _TestFilterViewState extends State<TestFilterView> {
   /// vuelve el look. Área táctil de 48 dp como mínimo; apretado se invierte
   /// (fondo blanco) para que se note sin mirar el texto.
   Widget _buildCompareButton() {
-    final foreground = _comparing ? Colors.black : Colors.white;
+    final camera = context.colors;
+    final foreground = _comparing ? camera.cameraBackdrop : camera.onCamera;
     return Semantics(
       button: true,
       label: widget.labels.compare,
@@ -559,9 +561,9 @@ class _TestFilterViewState extends State<TestFilterView> {
             decoration: BoxDecoration(
               // Negro al 65 %: el texto blanco mantiene más de 4,5:1 aunque la
               // cámara detrás sea blanca.
-              color: _comparing ? Colors.white : Colors.black.withValues(alpha: 0.65),
+              color: _comparing ? camera.onCamera : camera.cameraBackdrop.withValues(alpha: 0.65),
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white70, width: 1.5),
+              border: Border.all(color: camera.onCamera.withValues(alpha: 0.7), width: 1.5),
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -588,12 +590,11 @@ class _TestFilterViewState extends State<TestFilterView> {
   /// Slider que escala todas las opacidades del look elegido.
   Widget _buildIntensity() => Row(
         children: [
-          Text(widget.labels.intensity, style: const TextStyle(color: Colors.white, fontSize: 12)),
+          Text(widget.labels.intensity, style: TextStyle(color: context.colors.ink, fontSize: 12)),
           Expanded(
             child: Slider(
               value: _intensity,
               max: kMaxRecipeIntensity,
-              activeColor: Colors.pink,
               onChanged: (value) {
                 setState(() => _intensity = value);
                 unawaited(_applyLook());
@@ -613,7 +614,7 @@ class _TestFilterViewState extends State<TestFilterView> {
       case TestFilterControls.intensity:
         if (recipe == null) return null;
         return Container(
-          color: Colors.black54,
+          color: context.colors.surface.withValues(alpha: 0.94),
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
           child: _buildIntensity(),
         );
@@ -629,13 +630,13 @@ class _TestFilterViewState extends State<TestFilterView> {
     final showFinish = lips != null && (_zone == MakeupZone.all || _zone == MakeupZone.lips);
     final effectiveFinish = _finish ?? lips?.finish ?? LipFinish.satin;
     return Container(
-      color: Colors.black54,
+      color: context.colors.surface.withValues(alpha: 0.94),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(labels.note, style: const TextStyle(color: Colors.white70, fontSize: 11)),
+          Text(labels.note, style: TextStyle(color: context.colors.muted, fontSize: 11)),
           const SizedBox(height: 4),
           SizedBox(
             height: 40,
@@ -714,9 +715,9 @@ class _OptionChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: selected ? Colors.white24 : Colors.black38,
+          color: selected ? context.colors.gold.withValues(alpha: 0.28) : context.colors.chip,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: selected ? Colors.white : Colors.white30),
+          border: Border.all(color: selected ? context.colors.ink : context.colors.divider),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -727,11 +728,11 @@ class _OptionChip extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: color == null ? Colors.transparent : Color(0xFF000000 | color.rgb),
-                border: Border.all(color: Colors.white70),
+                border: Border.all(color: context.colors.divider),
               ),
             ),
             const SizedBox(width: 6),
-            Text(option.label, style: const TextStyle(color: Colors.white, fontSize: 13)),
+            Text(option.label, style: TextStyle(color: context.colors.ink, fontSize: 13)),
           ],
         ),
       ),

@@ -15,6 +15,7 @@ import '../data/engine_coach.dart';
 import '../domain/coach.dart';
 import '../domain/coach_policy.dart';
 import 'coach_texts.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 /// Guía de maquillaje (docs/ar_engine/COACH.md): la cámara muestra la cara
 /// real (sin maquillaje virtual) y cada ~1,5 s se mide y se compara con
@@ -357,10 +358,10 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
     return PopScope<Object?>(
       onPopInvokedWithResult: _onPop,
       child: Scaffold(
-        backgroundColor: Colors.black,
+        // La cámara va sobre negro en los dos modos; la barra sigue el tema.
+        backgroundColor: context.colors.cameraBackdrop,
         appBar: AppBar(
-          backgroundColor: Colors.black,
-          foregroundColor: Colors.white,
+          backgroundColor: context.colors.surface,
           title: Text(l10n.coachTitle),
           actions: [
             // Con lector de pantalla la voz propia no se usa: no hay qué silenciar.
@@ -658,12 +659,12 @@ class _StepTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final swatch = color;
     return Card(
-      color: current ? Colors.pink.shade50 : null,
+      color: current ? context.colors.gold.withValues(alpha: 0.18) : null,
       child: ListTile(
         selected: current,
-        selectedColor: Colors.black87,
+        selectedColor: context.colors.ink,
         leading: done
-            ? const Icon(Icons.check_circle, color: Colors.green)
+            ? Icon(Icons.check_circle, color: context.colors.success)
             : CircleAvatar(radius: 14, child: Text('$number', style: const TextStyle(fontSize: 13))),
         title: Text(text),
         trailing: swatch == null ? null : _Swatch(color: swatch),
@@ -687,7 +688,7 @@ class _Swatch extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: Color(0xFF000000 | color.rgb),
-            border: Border.all(color: Colors.black26),
+            border: Border.all(color: context.colors.divider),
           ),
         ),
       );
@@ -718,10 +719,10 @@ class _ZoneChips extends StatelessWidget {
               child: Chip(
                 key: ValueKey('coach-zone-${zone.name}'),
                 visualDensity: VisualDensity.compact,
-                backgroundColor: zone == focus ? Colors.pink.shade100 : Colors.white,
+                backgroundColor: zone == focus ? context.colors.gold.withValues(alpha: 0.35) : context.colors.surface,
                 avatar: confirmed.contains(zone) && verdicts[zone] != CoachVerdict.ok
-                    ? const Icon(Icons.check_circle_outline, size: 18, color: Colors.green)
-                    : Icon(_icon(verdicts[zone]), size: 18, color: _color(verdicts[zone])),
+                    ? Icon(Icons.check_circle_outline, size: 18, color: context.colors.success)
+                    : Icon(_icon(verdicts[zone]), size: 18, color: _color(context, verdicts[zone])),
                 label: Text(coachZoneName(l10n, zone)),
               ),
             ),
@@ -739,9 +740,9 @@ class _ZoneChips extends StatelessWidget {
         CoachVerdict.notVisible || CoachVerdict.tooFar => Icons.help_outline,
       };
 
-  static Color _color(CoachVerdict? verdict) => switch (verdict) {
-        CoachVerdict.ok => Colors.green,
-        null || CoachVerdict.notVisible || CoachVerdict.tooFar => Colors.grey,
-        _ => Colors.orange,
+  static Color _color(BuildContext context, CoachVerdict? verdict) => switch (verdict) {
+        CoachVerdict.ok => context.colors.success,
+        null || CoachVerdict.notVisible || CoachVerdict.tooFar => context.colors.muted,
+        _ => context.colors.warning,
       };
 }

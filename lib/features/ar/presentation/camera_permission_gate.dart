@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../l10n/app_localizations.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 /// Estado del permiso de cámara, sin tipos del plugin.
 enum CameraAccess {
@@ -117,26 +118,29 @@ class CameraDeniedView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final permanent = access == CameraAccess.permanentlyDenied;
+    // Va sobre el fondo de la cámara (negro en los dos modos).
+    final colors = context.colors;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.no_photography_outlined, color: Colors.white, size: 48),
+            Icon(Icons.no_photography_outlined, color: colors.onCamera, size: 48),
             const SizedBox(height: 16),
             Text(
               l10n == null ? fallbackText : '${l10n.cameraDeniedBody}\n\n${l10n.cameraRationaleBody}',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, height: 1.4),
+              style: TextStyle(color: colors.onCamera, height: 1.4),
             ),
             if (l10n != null) ...[
               const SizedBox(height: 20),
               FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: colors.gold, foregroundColor: colors.onGold),
                 onPressed: permanent ? onOpenSettings : onRetry,
                 child: Text(permanent ? l10n.cameraOpenSettings : l10n.cameraAllow),
               ),
-              if (permanent) TextButton(onPressed: onRetry, child: Text(l10n.cameraAllow, style: const TextStyle(color: Colors.white))),
+              if (permanent) TextButton(onPressed: onRetry, child: Text(l10n.cameraAllow, style: TextStyle(color: colors.onCamera))),
             ],
           ],
         ),

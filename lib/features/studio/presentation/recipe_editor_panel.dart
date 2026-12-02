@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../ar/domain/makeup_recipe.dart';
 import '../domain/recipe_edits.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 /// Editor de la receta elegida en el Studio: color HEX con muestra y
 /// cantidad por capa, acabado del labial y quitar capas. Cada cambio produce
@@ -97,7 +98,7 @@ class _LayerRow extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Color(0xFF000000 | color.rgb),
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.black26),
+                border: Border.all(color: context.colors.divider),
               ),
             ),
           ),

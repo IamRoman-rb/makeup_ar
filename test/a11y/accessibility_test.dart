@@ -33,6 +33,7 @@ import 'package:ar_makeup_app/features/vip/presentation/manage_subscription_scre
 import 'package:ar_makeup_app/features/vip/presentation/vip_paywall_screen.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart';
 import 'package:ar_makeup_app/shared/data/local_db/app_database.dart';
+import 'package:ar_makeup_app/shared/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -133,13 +134,20 @@ void main() {
 
   // La guía en marcha: el paso manual con "Hecho" y, después, una zona
   // medida con "Pasar" y la fila de fichas de todas las fases.
-  for (final locale in const ['es', 'en']) {
-    testWidgets('guía en marcha ($locale): cumple las guías de accesibilidad', (tester) async {
+  // Cada pantalla en los dos modos del tema (día y noche), con el tema real.
+  final variants = [
+    for (final (mode, theme) in [('día', AppTheme.light()), ('noche', AppTheme.dark())])
+      for (final locale in const ['es', 'en']) (mode: mode, theme: theme, locale: locale),
+  ];
+
+  for (final (:mode, :theme, :locale) in variants) {
+    testWidgets('guía en marcha ($locale, $mode): cumple las guías de accesibilidad', (tester) async {
       tester.view.physicalSize = const Size(720, 2800);
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.reset);
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(MaterialApp(
+        theme: theme,
         locale: Locale(locale),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -175,9 +183,9 @@ void main() {
     });
   }
 
-  for (final locale in const ['es', 'en']) {
+  for (final (:mode, :theme, :locale) in variants) {
     for (final MapEntry(key: name, value: build) in screens.entries) {
-      testWidgets('$name ($locale): cumple las guías de accesibilidad', (tester) async {
+      testWidgets('$name ($locale, $mode): cumple las guías de accesibilidad', (tester) async {
         // Ancho del E20 (720 px a 2x); alto de sobra para revisar toda la pantalla.
         tester.view.physicalSize = const Size(720, 2800);
         tester.view.devicePixelRatio = 2;
@@ -188,6 +196,7 @@ void main() {
           () => auth.signUp(email: 'ana@mail.com', password: 'secreta', profile: const UserProfile(name: 'Ana')),
         );
         await tester.pumpWidget(MaterialApp(
+          theme: theme,
           locale: Locale(locale),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,

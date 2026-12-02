@@ -24,6 +24,8 @@ void main() {
         expect(_contrast(c.muted, bg), greaterThanOrEqualTo(4.5));
         expect(_contrast(c.goldText, bg), greaterThanOrEqualTo(4.5));
         expect(_contrast(c.danger, bg), greaterThanOrEqualTo(4.5));
+        expect(_contrast(c.success, bg), greaterThanOrEqualTo(4.5));
+        expect(_contrast(c.warning, bg), greaterThanOrEqualTo(4.5));
       });
     }
 
