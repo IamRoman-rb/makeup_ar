@@ -606,5 +606,12 @@
     "coachTipBaseLess": "Passez l’éponge humide propre pour retirer l’excédent.",
     "coachTipTooDark": "Essayez une teinte plus claire, ou appliquez moins et estompez.",
     "coachTipTooLight": "Essayez une teinte plus foncée, ou superposez petit à petit.",
-    "coachTipOtherTone": "Vérifiez que le produit est de la même teinte que le look."
+    "coachTipOtherTone": "Vérifiez que le produit est de la même teinte que le look.",
+    "coachSummaryTitle": "Résumé",
+    "coachOutcomeRightAway": "réussi du premier coup",
+    "coachOutcomeCorrected": "corrigé",
+    "coachOutcomeSkipped": "passé sans vérifier",
+    "coachOutcomeManual": "fait à la main",
+    "coachOutcomePending": "en attente",
+    "coachBackToLook": "Retour au look"
 }

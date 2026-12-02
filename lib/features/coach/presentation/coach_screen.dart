@@ -637,6 +637,16 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
                 ),
               ),
             const SizedBox(height: 12),
+            if (prompt != null && prompt.done && session != null) ...[
+              _SummaryCard(summary: session.summary),
+              const SizedBox(height: 8),
+              FilledButton(
+                key: const ValueKey('coach-back-to-look'),
+                onPressed: () => Navigator.of(context).maybePop(),
+                child: Text(l10n.coachBackToLook),
+              ),
+              const SizedBox(height: 8),
+            ],
             // Mientras se mantiene apretado: el look virtual encima.
             Listener(
               onPointerDown: (_) => _setShowTarget(true),
@@ -653,6 +663,81 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
         );
     }
   }
+}
+
+/// Al terminar: cómo quedó cada zona del look (bien de entrada, corregida,
+/// pasada o a mano). Con muchas zonas se desplaza: el panel no tapa la cara.
+class _SummaryCard extends StatelessWidget {
+  const _SummaryCard({required this.summary});
+
+  final CoachSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      key: const ValueKey('coach-summary'),
+      constraints: const BoxConstraints(maxHeight: 180),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: colors.cream, borderRadius: BorderRadius.circular(16)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.coachSummaryTitle, style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          Flexible(
+            child: ListView(
+              shrinkWrap: true,
+              padding: EdgeInsets.zero,
+              children: [
+                for (final item in summary.zones)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: Row(
+                      children: [
+                        Icon(_icon(item.outcome), size: 18, color: _color(colors, item.outcome)),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '${coachZoneName(l10n, item.zone)}: ${_label(l10n, item.outcome)}',
+                            style: textTheme.bodyMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static IconData _icon(CoachOutcome outcome) => switch (outcome) {
+        CoachOutcome.rightAway => Icons.check_circle,
+        CoachOutcome.corrected => Icons.auto_fix_high,
+        CoachOutcome.skipped => Icons.skip_next,
+        CoachOutcome.manual => Icons.back_hand_outlined,
+        CoachOutcome.pending => Icons.radio_button_unchecked,
+      };
+
+  static Color _color(AppColors colors, CoachOutcome outcome) => switch (outcome) {
+        CoachOutcome.rightAway || CoachOutcome.corrected => colors.success,
+        CoachOutcome.skipped || CoachOutcome.pending => colors.warning,
+        CoachOutcome.manual => colors.muted,
+      };
+
+  static String _label(AppLocalizations l10n, CoachOutcome outcome) => switch (outcome) {
+        CoachOutcome.rightAway => l10n.coachOutcomeRightAway,
+        CoachOutcome.corrected => l10n.coachOutcomeCorrected,
+        CoachOutcome.skipped => l10n.coachOutcomeSkipped,
+        CoachOutcome.manual => l10n.coachOutcomeManual,
+        CoachOutcome.pending => l10n.coachOutcomePending,
+      };
 }
 
 /// Un paso sin cámara: número (o ✓ si ya está), la indicación y el color de

@@ -476,6 +476,38 @@ void main() {
       expect(session.confirmed, {CoachZone.lips});
     });
 
+    test('resumen: bien de entrada, corregido y pasado', () {
+      final good = _paint(_naturalLip, _red, 0.8);
+
+      final rightAway = CoachSession(CoachTarget.from(_lipsRecipe()))..baseline = _baseline;
+      rightAway.add(_measure(lips: good), s(0));
+      expect(rightAway.summary.zones.single.outcome, CoachOutcome.rightAway);
+
+      final corrected = CoachSession(CoachTarget.from(_lipsRecipe()))..baseline = _baseline;
+      corrected.add(_measure(lips: _naturalLip), s(0));
+      expect(corrected.summary.zones.single.outcome, CoachOutcome.pending);
+      corrected.add(_measure(lips: good), s(1));
+      corrected.add(_measure(lips: good), s(2));
+      final fixed = corrected.summary.zones.single;
+      expect(fixed.outcome, CoachOutcome.corrected);
+      expect(fixed.issue, CoachVerdict.tooLittle);
+
+      final skipped = CoachSession(CoachTarget.from(_lipsRecipe()))..baseline = _baseline;
+      skipped.add(_measure(lips: _naturalLip), s(0));
+      skipped.confirm(CoachZone.lips, s(1));
+      expect(skipped.summary.zones.single.outcome, CoachOutcome.skipped);
+      expect(skipped.summary.count(CoachOutcome.skipped), 1);
+    });
+
+    test('resumen: una zona que no se vio y se pasó no tiene problema registrado', () {
+      final session = CoachSession(CoachTarget.from(_lipsRecipe()))..baseline = _baseline;
+      session.add(_measure(lips: _naturalLip, lipsCoverage: 0.1), s(0));
+      session.confirm(CoachZone.lips, s(1));
+      final item = session.summary.zones.single;
+      expect(item.outcome, CoachOutcome.skipped);
+      expect(item.issue, isNull);
+    });
+
     test('lo pendiente que no se ve se nombra (y se puede pasar)', () {
       final session = CoachSession(CoachTarget.from(_lipsRecipe()))..baseline = _baseline;
       session.add(_measure(lips: _naturalLip, lipsCoverage: 0.1), s(0));

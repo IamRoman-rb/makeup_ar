@@ -2615,6 +2615,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check that the product is the same shade as the look.'**
   String get coachTipOtherTone;
+
+  /// No description provided for @coachSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get coachSummaryTitle;
+
+  /// No description provided for @coachOutcomeRightAway.
+  ///
+  /// In en, this message translates to:
+  /// **'right the first time'**
+  String get coachOutcomeRightAway;
+
+  /// No description provided for @coachOutcomeCorrected.
+  ///
+  /// In en, this message translates to:
+  /// **'corrected'**
+  String get coachOutcomeCorrected;
+
+  /// No description provided for @coachOutcomeSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'skipped without checking'**
+  String get coachOutcomeSkipped;
+
+  /// No description provided for @coachOutcomeManual.
+  ///
+  /// In en, this message translates to:
+  /// **'done by hand'**
+  String get coachOutcomeManual;
+
+  /// No description provided for @coachOutcomePending.
+  ///
+  /// In en, this message translates to:
+  /// **'pending'**
+  String get coachOutcomePending;
+
+  /// No description provided for @coachBackToLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the look'**
+  String get coachBackToLook;
 }
 
 class _AppLocalizationsDelegate

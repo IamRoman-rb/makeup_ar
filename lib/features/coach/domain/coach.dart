@@ -524,6 +524,11 @@ final class CoachSession {
 
   final Map<CoachZone, CoachVerdict> _stable = {};
   final Set<CoachZone> _confirmed = {};
+
+  /// Para el resumen: el primer problema estable de cada zona medida y las
+  /// zonas que se pasaron sin quedar bien.
+  final Map<CoachZone, CoachVerdict> _firstIssue = {};
+  final Set<CoachZone> _skipped = {};
   final Map<CoachZone, ({CoachVerdict verdict, int count})> _pending = {};
   CoachIssue? _issue;
   CoachPrompt? _lastSpoken;
@@ -611,6 +616,7 @@ final class CoachSession {
   /// zona medida). Devuelve la indicación siguiente para decir, o null.
   CoachPrompt? confirm(CoachZone zone, Duration now) {
     if (!target.zones.contains(zone)) return null;
+    if (!isManual(zone) && _stable[zone] != CoachVerdict.ok) _skipped.add(zone);
     _confirmed.add(zone);
     return _toSpeak(now);
   }
@@ -642,7 +648,7 @@ final class CoachSession {
   void _confirm(CoachZone zone, CoachVerdict verdict) {
     final stable = _stable[zone];
     if (stable == null) {
-      _stable[zone] = verdict;  // la primera lectura vale
+      _setStable(zone, verdict);  // la primera lectura vale
       return;
     }
     if (verdict == stable) {
@@ -652,12 +658,34 @@ final class CoachSession {
     final pending = _pending[zone];
     final count = pending != null && pending.verdict == verdict ? pending.count + 1 : 1;
     if (count >= CoachPolicy.confirmations) {
-      _stable[zone] = verdict;
+      _setStable(zone, verdict);
       _pending.remove(zone);
     } else {
       _pending[zone] = (verdict: verdict, count: count);
     }
   }
+
+  void _setStable(CoachZone zone, CoachVerdict verdict) {
+    _stable[zone] = verdict;
+    final problem = verdict != CoachVerdict.ok && verdict != CoachVerdict.notVisible && verdict != CoachVerdict.tooFar;
+    if (problem) _firstIssue.putIfAbsent(zone, () => verdict);
+  }
+
+  /// Cómo le fue a cada zona del look, en orden de aplicación (para mostrar
+  /// al terminar).
+  CoachSummary get summary => CoachSummary([
+        for (final zone in target.zones)
+          if (isManual(zone))
+            CoachZoneSummary(zone, CoachOutcome.manual)
+          else if (_skipped.contains(zone))
+            CoachZoneSummary(zone, CoachOutcome.skipped, issue: _firstIssue[zone])
+          else if (_stable[zone] != CoachVerdict.ok)
+            CoachZoneSummary(zone, CoachOutcome.pending, issue: _firstIssue[zone])
+          else if (_firstIssue[zone] case final issue?)
+            CoachZoneSummary(zone, CoachOutcome.corrected, issue: issue)
+          else
+            CoachZoneSummary(zone, CoachOutcome.rightAway),
+      ]);
 
   CoachPrompt? _toSpeak(Duration now) {
     final prompt = current;
@@ -743,4 +771,40 @@ abstract interface class ICoachVoice {
 
   /// Libera el motor de voz (al salir de la guía).
   Future<void> release();
+}
+
+/// Cómo terminó una zona en la guía.
+enum CoachOutcome {
+  /// Quedó bien desde la primera medida.
+  rightAway,
+
+  /// Tuvo un problema y se corrigió.
+  corrected,
+
+  /// Se pasó sin verificar ("Pasar").
+  skipped,
+
+  /// Paso manual, confirmado con "Hecho" (o todavía no).
+  manual,
+
+  /// Todavía no quedó bien (la guía no terminó).
+  pending,
+}
+
+/// Una zona del resumen: cómo terminó y, si tuvo uno, el primer problema.
+final class CoachZoneSummary {
+  const CoachZoneSummary(this.zone, this.outcome, {this.issue});
+
+  final CoachZone zone;
+  final CoachOutcome outcome;
+  final CoachVerdict? issue;
+}
+
+/// Resumen de la guía al terminar.
+final class CoachSummary {
+  const CoachSummary(this.zones);
+
+  final List<CoachZoneSummary> zones;
+
+  int count(CoachOutcome outcome) => zones.where((z) => z.outcome == outcome).length;
 }

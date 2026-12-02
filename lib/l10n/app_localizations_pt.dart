@@ -1474,4 +1474,25 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get coachTipOtherTone =>
       'Confira se o produto é do mesmo tom do look.';
+
+  @override
+  String get coachSummaryTitle => 'Resumo';
+
+  @override
+  String get coachOutcomeRightAway => 'certo de primeira';
+
+  @override
+  String get coachOutcomeCorrected => 'corrigido';
+
+  @override
+  String get coachOutcomeSkipped => 'pulado sem verificar';
+
+  @override
+  String get coachOutcomeManual => 'feito à mão';
+
+  @override
+  String get coachOutcomePending => 'pendente';
+
+  @override
+  String get coachBackToLook => 'Voltar ao look';
 }

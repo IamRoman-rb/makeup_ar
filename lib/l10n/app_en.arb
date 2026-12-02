@@ -1003,5 +1003,12 @@
     "coachTipBaseLess": "Press a clean damp sponge over it to remove the excess.",
     "coachTipTooDark": "Try a lighter shade, or apply less and blend.",
     "coachTipTooLight": "Try a deeper shade, or build up the product slowly.",
-    "coachTipOtherTone": "Check that the product is the same shade as the look."
+    "coachTipOtherTone": "Check that the product is the same shade as the look.",
+    "coachSummaryTitle": "Summary",
+    "coachOutcomeRightAway": "right the first time",
+    "coachOutcomeCorrected": "corrected",
+    "coachOutcomeSkipped": "skipped without checking",
+    "coachOutcomeManual": "done by hand",
+    "coachOutcomePending": "pending",
+    "coachBackToLook": "Back to the look"
 }

@@ -458,6 +458,10 @@ void main() {
       await _settle(tester);
       expect(find.text('¡Listo! Tu maquillaje coincide con el look.'), findsOneWidget);
       expect(voice.spoken.last, '¡Listo! Tu maquillaje coincide con el look.');
+      // Al terminar, el resumen dice que los labios se pasaron sin verificar.
+      expect(find.byKey(const ValueKey('coach-summary')), findsOneWidget);
+      expect(find.text('Labios: pasado sin verificar'), findsOneWidget);
+      expect(find.byKey(const ValueKey('coach-back-to-look')), findsOneWidget);
       await _close(tester);
     });
   });

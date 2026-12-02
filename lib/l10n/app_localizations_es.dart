@@ -1478,4 +1478,25 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get coachTipOtherTone =>
       'Revisá que el producto sea del mismo tono que el look.';
+
+  @override
+  String get coachSummaryTitle => 'Resumen';
+
+  @override
+  String get coachOutcomeRightAway => 'bien de entrada';
+
+  @override
+  String get coachOutcomeCorrected => 'corregido';
+
+  @override
+  String get coachOutcomeSkipped => 'pasado sin verificar';
+
+  @override
+  String get coachOutcomeManual => 'a mano';
+
+  @override
+  String get coachOutcomePending => 'pendiente';
+
+  @override
+  String get coachBackToLook => 'Volver al look';
 }

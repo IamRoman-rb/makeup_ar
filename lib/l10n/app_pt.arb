@@ -606,5 +606,12 @@
     "coachTipBaseLess": "Passe a esponja úmida limpa para tirar o excesso.",
     "coachTipTooDark": "Experimente um tom mais claro, ou aplique menos e esfume.",
     "coachTipTooLight": "Experimente um tom mais escuro, ou aumente o produto aos poucos.",
-    "coachTipOtherTone": "Confira se o produto é do mesmo tom do look."
+    "coachTipOtherTone": "Confira se o produto é do mesmo tom do look.",
+    "coachSummaryTitle": "Resumo",
+    "coachOutcomeRightAway": "certo de primeira",
+    "coachOutcomeCorrected": "corrigido",
+    "coachOutcomeSkipped": "pulado sem verificar",
+    "coachOutcomeManual": "feito à mão",
+    "coachOutcomePending": "pendente",
+    "coachBackToLook": "Voltar ao look"
 }
