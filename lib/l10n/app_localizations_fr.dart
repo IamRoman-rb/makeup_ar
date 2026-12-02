@@ -69,7 +69,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get joinSubtitle =>
-      'Rejoignez Lumière Beauty pour une expérience cosmétique unique.';
+      'Rejoignez GLAMOUR pour une expérience cosmétique unique.';
 
   @override
   String get fullName => 'Nom Complet';

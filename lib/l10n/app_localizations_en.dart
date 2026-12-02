@@ -67,8 +67,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createProfile => 'Create Your Profile';
 
   @override
-  String get joinSubtitle =>
-      'Join Lumière Beauty for a curated cosmetic experience.';
+  String get joinSubtitle => 'Join GLAMOUR for a curated cosmetic experience.';
 
   @override
   String get fullName => 'Full Name';

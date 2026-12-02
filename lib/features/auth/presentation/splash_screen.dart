@@ -100,15 +100,6 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                   letterSpacing: 4.0,
                 ),
               ),
-              const SizedBox(height: 10),
-              Text(
-                'Lumière Beauty',
-                style: GoogleFonts.inter(
-                  fontSize: 14,
-                  color: Colors.white70,
-                  letterSpacing: 2.0,
-                ),
-              ),
               if (_failed) ...[
                 const SizedBox(height: 30),
                 Text(
