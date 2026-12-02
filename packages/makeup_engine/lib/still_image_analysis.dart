@@ -81,6 +81,12 @@ final class FaceImageAnalysis {
     this.contour = FaceImageRegion.missing,
     this.highlight = FaceImageRegion.missing,
     this.brows = FaceImageRegion.missing,
+    this.cheeksOther = FaceImageRegion.missing,
+    this.lidOther = FaceImageRegion.missing,
+    this.contourOther = FaceImageRegion.missing,
+    this.highlightOther = FaceImageRegion.missing,
+    this.browsOther = FaceImageRegion.missing,
+    this.bestSides = 0,
   });
 
   // Índices de kLook* (look_analysis.h).
@@ -104,8 +110,15 @@ final class FaceImageAnalysis {
   static const int _highlight = _contour + regionFloats;
   static const int _brows = _highlight + regionFloats;
 
+  static const int _cheeksOther = _brows + regionFloats;
+  static const int _lidOther = _cheeksOther + regionFloats;
+  static const int _contourOther = _lidOther + regionFloats;
+  static const int _highlightOther = _contourOther + regionFloats;
+  static const int _browsOther = _highlightOther + regionFloats;
+  static const int _bestSides = _browsOther + regionFloats;
+
   /// Cantidad de valores que manda el nativo (kLookValueCount).
-  static const int valueCount = _brows + regionFloats;
+  static const int valueCount = _bestSides + 1;
 
   /// null si la lista no tiene el largo esperado o trae valores no finitos.
   static FaceImageAnalysis? fromValues(List<double> values) {
@@ -137,6 +150,12 @@ final class FaceImageAnalysis {
       contour: FaceImageRegion._at(values, _contour),
       highlight: FaceImageRegion._at(values, _highlight),
       brows: FaceImageRegion._at(values, _brows),
+      cheeksOther: FaceImageRegion._at(values, _cheeksOther),
+      lidOther: FaceImageRegion._at(values, _lidOther),
+      contourOther: FaceImageRegion._at(values, _contourOther),
+      highlightOther: FaceImageRegion._at(values, _highlightOther),
+      browsOther: FaceImageRegion._at(values, _browsOther),
+      bestSides: values[_bestSides].round(),
     );
   }
 
@@ -189,6 +208,18 @@ final class FaceImageAnalysis {
   final FaceImageRegion contour;
   final FaceImageRegion highlight;
   final FaceImageRegion brows;
+
+  /// El otro lado de rubor (mismo placement), párpado, contorno, iluminador y
+  /// cejas: la guía compara los dos para avisar si quedó desparejo.
+  final FaceImageRegion cheeksOther;
+  final FaceImageRegion lidOther;
+  final FaceImageRegion contourOther;
+  final FaceImageRegion highlightOther;
+  final FaceImageRegion browsOther;
+
+  /// Lado de la región elegida (0 = mitad u < 0,5 de la malla; el "otro" es
+  /// el contrario): bit 0 rubor, 1 párpado, 2 contorno, 3 iluminador, 4 cejas.
+  final int bestSides;
 }
 
 /// Un color de la paleta de un producto: sRGB [0, 1] y fracción del área.

@@ -186,6 +186,37 @@ TEST(look_unSoloLadoNoSeLava) {
   CHECK(values[makeup::kLookCheeks + makeup::kRegionA] > values[makeup::kLookSkin + makeup::kRegionA] + 0.02f);
 }
 
+// Asimetría (guía, COACH.md): con maquillaje de un solo lado, el "otro lado"
+// de rubor y párpado queda en la piel; con los dos lados, iguales.
+TEST(look_otroLadoParaLaAsimetria) {
+  synthetic::Look look;
+  look.oneSide = true;
+  const std::vector<float> one = analyze(look);
+  const int lid = eyeRegion(makeup::EyeRegion::kLid);
+  CHECK(one[makeup::kLookCheeksOther + makeup::kRegionValid] == 1.0f);
+  CHECK(one[makeup::kLookLidOther + makeup::kRegionValid] == 1.0f);
+  CHECK(makeup::deltaE(regionLab(one, makeup::kLookLidOther), labOf(look.skin)) < 0.02f);
+  CHECK(makeup::deltaE(regionLab(one, lid), regionLab(one, makeup::kLookLidOther)) > 0.05f);
+  CHECK(one[makeup::kLookCheeksOther + makeup::kRegionA] < one[makeup::kLookCheeks + makeup::kRegionA] - 0.01f);
+  // El lado elegido coincide con la máscara de diagnóstico (rubor y párpado).
+  const int best = static_cast<int>(one[makeup::kLookBestSides]);
+  const int mask = static_cast<int>(one[makeup::kLookSideMask]);
+  CHECK((best & 3) == (mask & 3));
+
+  synthetic::Look both;
+  both.contour = true;
+  both.highlight = true;
+  both.brows = true;
+  const std::vector<float> two = analyze(both);
+  CHECK(makeup::deltaE(regionLab(two, lid), regionLab(two, makeup::kLookLidOther)) < 0.02f);
+  CHECK(makeup::deltaE(regionLab(two, makeup::kLookCheeks), regionLab(two, makeup::kLookCheeksOther)) < 0.02f);
+  CHECK(makeup::deltaE(regionLab(two, makeup::kLookContour), regionLab(two, makeup::kLookContourOther)) < 0.02f);
+  CHECK(makeup::deltaE(regionLab(two, makeup::kLookHighlight), regionLab(two, makeup::kLookHighlightOther)) < 0.02f);
+  CHECK(makeup::deltaE(regionLab(two, makeup::kLookBrows), regionLab(two, makeup::kLookBrowsOther)) < 0.02f);
+  CHECK(static_cast<int>(two[makeup::kLookBestSides]) >= 0);
+  CHECK(static_cast<int>(two[makeup::kLookBestSides]) < 32);
+}
+
 // Foto de 3/4 (P8): con media cara de costado, la sombra sale del lado que se
 // ve con su cobertura entera (antes la cobertura juntaba los dos lados y
 // quedaba en ~0,5: la región se descartaba).

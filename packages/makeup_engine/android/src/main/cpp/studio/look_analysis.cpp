@@ -54,8 +54,9 @@ float unitByte(uint8_t value) { return static_cast<float>(value) * kByteToUnit; 
 // El lado con más maquillaje (mayor distancia a la piel) entre los que se ven
 // lo suficiente (kSideMinCoverage de su máscara). Así una foto de 3/4 usa el
 // lado visible y un look de un solo lado no se mezcla con el lado natural. Si
-// ninguno llega, el de mayor cobertura. Escribe el bloque y devuelve el lado.
-int writeBestSide(const SidePair& sides, const RegionColor& skin, float* out, int offset) {
+// ninguno llega, el de mayor cobertura. Escribe el bloque en [offset], el del
+// otro lado en [otherOffset] (si no es negativo) y devuelve el lado.
+int writeBestSide(const SidePair& sides, const RegionColor& skin, float* out, int offset, int otherOffset = -1) {
   RegionColor colors[kSides];
   int best = -1;
   float bestDistance = -1.0f;
@@ -70,6 +71,10 @@ int writeBestSide(const SidePair& sides, const RegionColor& skin, float* out, in
   }
   if (best < 0) best = sides[1].coverage() > sides[0].coverage() ? 1 : 0;
   writeRegion(colors[best], sides[best].coverage(), out, offset);
+  if (otherOffset >= 0) {
+    const int other = 1 - best;
+    writeRegion(colors[other], sides[other].coverage(), out, otherOffset);
+  }
   return best;
 }
 
@@ -240,6 +245,8 @@ int measureCheeks(const UvGrid& face, const RegionColor& skin, float* out) {
   int fallbackSide = 0;
   float fallbackCoverage = -1.0f;
   RegionColor fallbackColor;
+  RegionColor fallbackOther;
+  float fallbackOtherCoverage = 0.0f;
   for (int p = 0; p < mesh::kCheekPlacementCount; ++p) {
     const float* placement = mesh::kCheekPlacements[p];
     const float su = placement[2] * scale;
@@ -261,15 +268,24 @@ int measureCheeks(const UvGrid& face, const RegionColor& skin, float* out) {
         }
       }
     }
+    RegionColor colors[kSides];
+    float coverages[kSides] = {0.0f, 0.0f};
     for (int side = 0; side < face.sides; ++side) {
-      const RegionColor color = robustRegionColor(cheek[side].samples);
+      colors[side] = robustRegionColor(cheek[side].samples);
+      coverages[side] = cheek[side].coverage();
+    }
+    for (int side = 0; side < face.sides; ++side) {
+      const RegionColor& color = colors[side];
       if (!color.valid) continue;
-      const float coverage = cheek[side].coverage();
+      const float coverage = coverages[side];
+      const int other = 1 - side;
       if (coverage > fallbackCoverage) {
         fallbackCoverage = coverage;
         fallbackPlacement = p;
         fallbackSide = side;
         fallbackColor = color;
+        fallbackOther = colors[other];
+        fallbackOtherCoverage = coverages[other];
       }
       if (coverage < EngineConfig::kSideMinCoverage) continue;
       // Más se aparta de la piel en croma, más rubor hay ahí.
@@ -279,11 +295,14 @@ int measureCheeks(const UvGrid& face, const RegionColor& skin, float* out) {
         bestPlacement = p;
         bestSide = side;
         writeRegion(color, coverage, out, kLookCheeks);
+        // El mismo placement del otro lado: la guía compara los dos.
+        writeRegion(colors[other], coverages[other], out, kLookCheeksOther);
       }
     }
   }
   if (bestPlacement < 0) {
     writeRegion(fallbackColor, std::max(fallbackCoverage, 0.0f), out, kLookCheeks);
+    writeRegion(fallbackOther, fallbackOtherCoverage, out, kLookCheeksOther);
     bestPlacement = fallbackPlacement;
     bestSide = fallbackSide;
   }
@@ -293,8 +312,9 @@ int measureCheeks(const UvGrid& face, const RegionColor& skin, float* out) {
 }
 
 // Contorno (G) e iluminador (B) del mapa de cara, por lado; cada uno del lado
-// con más maquillaje.
-void measureContourHighlight(const UvGrid& face, const RegionColor& skin, float* out) {
+// con más maquillaje (y el otro lado aparte). Devuelve los bits de lado de
+// kLookBestSides.
+int measureContourHighlight(const UvGrid& face, const RegionColor& skin, float* out) {
   SidePair contour;
   SidePair highlight;
   for (int side = 0; side < face.sides; ++side) {
@@ -307,14 +327,15 @@ void measureContourHighlight(const UvGrid& face, const RegionColor& skin, float*
       }
     }
   }
-  writeBestSide(contour, skin, out, kLookContour);
-  writeBestSide(highlight, skin, out, kLookHighlight);
+  const int contourSide = writeBestSide(contour, skin, out, kLookContour, kLookContourOther);
+  const int highlightSide = writeBestSide(highlight, skin, out, kLookHighlight, kLookHighlightOther);
+  return (contourSide << 2) | (highlightSide << 3);
 }
 
 // Cejas: los texels de la grilla de cara dentro del polígono de la ceja, por
 // lado; gana el lado con más relleno. La grilla está en u espejado: el test es
 // el mismo para los dos lados, y solo se hace en las filas que cortan la ceja.
-void measureBrows(const UvGrid& face, const RegionColor& skin, float* out) {
+int measureBrows(const UvGrid& face, const RegionColor& skin, float* out) {
   float minV = 1.0f;
   float maxV = 0.0f;
   for (int landmark : kBrowPolygon) {
@@ -330,7 +351,7 @@ void measureBrows(const UvGrid& face, const RegionColor& skin, float* out) {
       for (int side = 0; side < face.sides; ++side) brows[side].add(face, face.index(side, col, row));
     }
   }
-  writeBestSide(brows, skin, out, kLookBrows);
+  return writeBestSide(brows, skin, out, kLookBrows, kLookBrowsOther);
 }
 
 // Ojera del lado [side] (P10): texels del mapa de ojos fuera de toda región,
@@ -457,7 +478,9 @@ int measureEyes(const UvGrid& eyes, const RegionColor& skin, float* out) {
   }
   int lidSide = 0;
   for (int region = 0; region < kLookEyeRegionCount; ++region) {
-    const int side = writeBestSide(regions[region], skin, out, kLookEyeRegions + region * kRegionFloats);
+    const bool lid = region == static_cast<int>(EyeRegion::kLid);
+    const int side =
+        writeBestSide(regions[region], skin, out, kLookEyeRegions + region * kRegionFloats, lid ? kLookLidOther : -1);
     if (region == static_cast<int>(EyeRegion::kLid)) lidSide = side;
   }
 
@@ -520,8 +543,8 @@ bool analyzeLook(const StillImage& image, const float* landmarks, float* out) {
               mesh::kLipsMapHeight, mesh::kLipsMapUvRect, false, &lips);
   measureLips(lips, skin, out);
   const int cheekSide = measureCheeks(face, skin, out);
-  measureContourHighlight(face, skin, out);
-  measureBrows(face, skin, out);
+  const int faceSides = measureContourHighlight(face, skin, out);
+  const int browSide = measureBrows(face, skin, out);
 
   UvGrid eyes;
   rectifyToUv(image, landmarks, mesh::kEyeRegionTriangles, mesh::kEyeRegionTriangleCount, mesh::kEyeMapWidth,
@@ -529,6 +552,7 @@ bool analyzeLook(const StillImage& image, const float* landmarks, float* out) {
   const int eyeSides = measureEyes(eyes, skin, out);
   // Bit 0: rubor, bit 1: párpado, bit 2: delineado (0 = mitad u < 0,5 de la malla).
   out[kLookSideMask] = static_cast<float>(cheekSide | (eyeSides << 1));
+  out[kLookBestSides] = static_cast<float>(cheekSide | ((eyeSides & 1) << 1) | faceSides | (browSide << 4));
   return true;
 }
 

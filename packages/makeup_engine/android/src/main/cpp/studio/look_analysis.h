@@ -55,7 +55,17 @@ inline constexpr int kLookEyeSkin = kLookCheekSkin + kRegionFloats;  // ojera de
 inline constexpr int kLookContour = kLookEyeSkin + kRegionFloats;    // máscara G del mapa de cara
 inline constexpr int kLookHighlight = kLookContour + kRegionFloats;  // máscara B del mapa de cara
 inline constexpr int kLookBrows = kLookHighlight + kRegionFloats;    // polígono de la ceja (landmarks)
-inline constexpr int kLookValueCount = kLookBrows + kRegionFloats;
+// El otro lado de cada región espejada (la guía compara izquierda y derecha:
+// docs/ar_engine/COACH.md). Al final, para no mover los índices de arriba.
+inline constexpr int kLookCheeksOther = kLookBrows + kRegionFloats;        // mismo placement que kLookCheeks
+inline constexpr int kLookLidOther = kLookCheeksOther + kRegionFloats;
+inline constexpr int kLookContourOther = kLookLidOther + kRegionFloats;
+inline constexpr int kLookHighlightOther = kLookContourOther + kRegionFloats;
+inline constexpr int kLookBrowsOther = kLookHighlightOther + kRegionFloats;
+// Lado elegido (el de arriba; el "otro" es el contrario): bit 0 rubor,
+// 1 párpado, 2 contorno, 3 iluminador, 4 cejas.
+inline constexpr int kLookBestSides = kLookBrowsOther + kRegionFloats;
+inline constexpr int kLookValueCount = kLookBestSides + 1;
 
 // Llena [out] (kLookValueCount floats) con las medidas de [image] y sus
 // [landmarks] (px de la foto). No toca status, distancia entre ojos ni yaw
