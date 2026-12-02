@@ -259,7 +259,8 @@ class _FilterEditorScreenState extends State<FilterEditorScreen> {
           DropdownButtonFormField<String>(
             initialValue: _category,
             dropdownColor: context.colors.surface,
-            style: TextStyle(color: context.colors.ink, fontSize: 16),
+            // Con la tipografía del tema: un TextStyle suelto reemplaza la familia.
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: context.colors.ink),
             decoration: _fieldDecoration(l10n.filterEditorCategory),
             items: kFilterCategories.map((category) => DropdownMenuItem(value: category, child: Text(lookCategoryLabel(l10n, category)))).toList(),
             onChanged: (value) {

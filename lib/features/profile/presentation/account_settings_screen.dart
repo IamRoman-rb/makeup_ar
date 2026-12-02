@@ -191,15 +191,12 @@ class ThemeModeSelector extends StatelessWidget {
         width: double.infinity,
         child: SegmentedButton<ThemeMode>(
           key: const ValueKey('theme-mode'),
+          // Sin íconos: con ellos, a 360 dp "Sistema" se parte en dos renglones.
           showSelectedIcon: false,
           segments: [
-            ButtonSegment(
-              value: ThemeMode.system,
-              icon: const Icon(Icons.brightness_auto_outlined),
-              label: Text(l10n.themeSystem),
-            ),
-            ButtonSegment(value: ThemeMode.light, icon: const Icon(Icons.light_mode_outlined), label: Text(l10n.themeLight)),
-            ButtonSegment(value: ThemeMode.dark, icon: const Icon(Icons.dark_mode_outlined), label: Text(l10n.themeDark)),
+            ButtonSegment(value: ThemeMode.system, label: Text(l10n.themeSystem)),
+            ButtonSegment(value: ThemeMode.light, label: Text(l10n.themeLight)),
+            ButtonSegment(value: ThemeMode.dark, label: Text(l10n.themeDark)),
           ],
           selected: {theme.mode},
           onSelectionChanged: (selection) => theme.setMode(selection.first),

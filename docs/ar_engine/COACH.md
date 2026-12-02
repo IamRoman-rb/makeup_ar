@@ -110,6 +110,8 @@ Todos los umbrales están en `CoachPolicy` (`coach_policy.dart`): son **valores 
 - Si la diferencia pasa `asymmetryTolerance` × la cantidad del look + √2 × ruido / contraste, el veredicto es `heavierLeft`/`heavierRight` (el lado de la usuaria con más producto).
 - `side0IsUserRight`: el lado 0 de la malla (u < 0,5) tiene el landmark 33, el ojo derecho de la persona en FaceMesh. Vale si el tracker recibe la imagen sin espejar. **A confirmar en el E20** (paso 8 del protocolo); si sale al revés, se invierte esa constante.
 
+**Revisión `perf-auditor` (2026-12-02), cambio del motor:** sin problemas. No agrega allocations (dos arreglos de 2 en el stack), no calcula `robustRegionColor` de más (reutiliza el del otro lado), no hay cruces JNI nuevos y el arreglo de `kLookValueCount` se dimensiona bien en JNI, la muestra en vivo, iOS y Dart. Costo nuevo: 5 bloques de 7 floats por muestra.
+
 **Resumen.** `CoachSession` guarda el primer problema estable de cada zona y las que se pasaron. `CoachSummary` arma, al llegar a "Listo", una tarjeta: bien de entrada, corregido, pasado sin verificar, a mano o pendiente. Tiene el botón "Volver al look".
 
 ## Límite conocido: resolución del delineado
