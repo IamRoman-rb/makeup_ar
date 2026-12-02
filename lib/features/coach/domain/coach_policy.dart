@@ -33,6 +33,20 @@ abstract final class CoachPolicy {
   static const double chromaLow = 0.25;
   static const double minChromaForHue = 0.03;
 
+  /// Asimetría: con la cantidad de la zona ya bien, si un lado tiene más que
+  /// el otro en más de esto (fracción de la cantidad del look, más el ruido de
+  /// los dos lados) se avisa de qué lado sobra. Solo de frente (|yawRatio|
+  /// hasta [maxYawForBalance]; de 3/4 la luz y la perspectiva oscurecen un
+  /// lado). Valores iniciales a calibrar en el E20.
+  static const double asymmetryTolerance = 0.35;
+  static const double maxYawForBalance = 0.08;
+
+  /// El lado 0 de la malla (u < 0,5) es el lado derecho de la usuaria: el
+  /// landmark 33 (ojo derecho de la persona en FaceMesh) tiene u 0,28. Vale si
+  /// el tracker recibe la imagen sin espejar; si en el E20 sale al revés,
+  /// cambiar esto (protocolo en COACH.md).
+  static const bool side0IsUserRight = true;
+
   /// Debajo de este ΔE entre el color del look y el natural no se puede decir
   /// cuánto hay: solo si el color coincide.
   static const double minContrast = 0.03;

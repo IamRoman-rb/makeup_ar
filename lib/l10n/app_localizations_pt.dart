@@ -1495,4 +1495,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get coachBackToLook => 'Voltar ao look';
+
+  @override
+  String coachHeavierLeft(String zone) {
+    return '$zone: ficou mais carregado do lado esquerdo.';
+  }
+
+  @override
+  String coachHeavierRight(String zone) {
+    return '$zone: ficou mais carregado do lado direito.';
+  }
+
+  @override
+  String get coachTipUneven =>
+      'Esfume esse lado ou aplique um pouco no outro até ficarem iguais.';
 }

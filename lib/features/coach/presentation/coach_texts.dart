@@ -84,6 +84,8 @@ String coachPromptText(AppLocalizations l10n, CoachPrompt prompt, CoachTarget ta
     CoachVerdict.otherTone => l10n.coachOtherTone(name),
     CoachVerdict.tooVivid => l10n.coachTooVivid(name),
     CoachVerdict.tooMuted => l10n.coachTooMuted(name),
+    CoachVerdict.heavierLeft => l10n.coachHeavierLeft(name),
+    CoachVerdict.heavierRight => l10n.coachHeavierRight(name),
     CoachVerdict.tooThin => l10n.coachLinerThin,
     CoachVerdict.tooThick => l10n.coachLinerThick,
     CoachVerdict.wingShort => l10n.coachWingShort,
@@ -138,6 +140,8 @@ String? coachTipText(AppLocalizations l10n, CoachPrompt prompt) {
       return l10n.coachTipWingShort;
     case CoachVerdict.wingLong:
       return l10n.coachTipWingLong;
+    case CoachVerdict.heavierLeft || CoachVerdict.heavierRight:
+      return l10n.coachTipUneven;
     case CoachVerdict.ok || CoachVerdict.notVisible || CoachVerdict.tooFar:
       return null;
     case CoachVerdict.tooLittle:

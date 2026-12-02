@@ -847,6 +847,7 @@ class _ZoneChips extends StatelessWidget {
         CoachVerdict.tooVivid ||
         CoachVerdict.tooMuted =>
           Icons.palette_outlined,
+        CoachVerdict.heavierLeft || CoachVerdict.heavierRight => Icons.compare_arrows,
         CoachVerdict.notVisible || CoachVerdict.tooFar => Icons.help_outline,
       };
 

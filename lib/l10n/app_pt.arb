@@ -613,5 +613,8 @@
     "coachOutcomeSkipped": "pulado sem verificar",
     "coachOutcomeManual": "feito à mão",
     "coachOutcomePending": "pendente",
-    "coachBackToLook": "Voltar ao look"
+    "coachBackToLook": "Voltar ao look",
+    "coachHeavierLeft": "{zone}: ficou mais carregado do lado esquerdo.",
+    "coachHeavierRight": "{zone}: ficou mais carregado do lado direito.",
+    "coachTipUneven": "Esfume esse lado ou aplique um pouco no outro até ficarem iguais."
 }

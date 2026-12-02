@@ -35,9 +35,15 @@ LookMeasurements _measure({
   Oklab? brows,
   Oklab? contour,
   Oklab? highlight,
+  Oklab? cheeksOther,
+  int bestSides = 0,
+  double yawRatio = 0,
 }) =>
     LookMeasurements(
       status: status,
+      yawRatio: yawRatio,
+      cheeksOther: cheeksOther == null ? LookRegion.missing : _region(cheeksOther),
+      bestSides: bestSides,
       eyeDistancePx: eyeDistancePx,
       skin: _region(skin),
       brows: brows == null ? LookRegion.missing : _region(brows),
@@ -318,6 +324,44 @@ void main() {
       );
       expect(CoachEvaluator.evaluate(t, heavy),
           {CoachZone.shadowLid: CoachVerdict.tooLittle, CoachZone.cheeks: CoachVerdict.tooMuch});
+    });
+  });
+
+  group('CoachEvaluator: asimetría', () {
+    const blush = RecipeColor(0xE07A7A);
+    final t = CoachTarget.from(MakeupRecipe(
+      name: 'Rubor',
+      cheeks: const CheeksSpec(color: blush, opacity: 0.5),
+    ));
+    CoachVerdict cheeks(LookMeasurements m) => CoachEvaluator.evaluate(t, m)[CoachZone.cheeks] ?? CoachVerdict.ok;
+
+    test('los dos lados parejos: bien', () {
+      final m = _measure(cheeks: _paint(_skin, blush, 0.5), cheeksOther: _paint(_skin, blush, 0.45));
+      expect(cheeks(m), CoachVerdict.ok);
+    });
+
+    test('un lado casi sin rubor: avisa el lado más cargado', () {
+      // Lado principal 0 = derecho de la usuaria (CoachPolicy.side0IsUserRight).
+      final right = _measure(cheeks: _paint(_skin, blush, 0.5), cheeksOther: _skin);
+      expect(cheeks(right), CoachPolicy.side0IsUserRight ? CoachVerdict.heavierRight : CoachVerdict.heavierLeft);
+      // Con el lado principal 1 el más cargado es el otro.
+      final left = _measure(cheeks: _paint(_skin, blush, 0.5), cheeksOther: _skin, bestSides: 1);
+      expect(cheeks(left), CoachPolicy.side0IsUserRight ? CoachVerdict.heavierLeft : CoachVerdict.heavierRight);
+    });
+
+    test('primero la cantidad: si falta, no se habla de los lados', () {
+      final m = _measure(cheeks: _skin, cheeksOther: _paint(_skin, blush, 0.5));
+      expect(cheeks(m), CoachVerdict.tooLittle);
+    });
+
+    test('con la cara girada o sin el otro lado no se juzga', () {
+      final turned = _measure(
+        cheeks: _paint(_skin, blush, 0.5),
+        cheeksOther: _paint(_skin, blush, 0.05),
+        yawRatio: CoachPolicy.maxYawForBalance + 0.05,
+      );
+      expect(cheeks(turned), CoachVerdict.ok);
+      expect(cheeks(_measure(cheeks: _paint(_skin, blush, 0.5))), CoachVerdict.ok);
     });
   });
 

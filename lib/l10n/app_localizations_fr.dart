@@ -1510,4 +1510,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get coachBackToLook => 'Retour au look';
+
+  @override
+  String coachHeavierLeft(String zone) {
+    return '$zone : plus chargé du côté gauche.';
+  }
+
+  @override
+  String coachHeavierRight(String zone) {
+    return '$zone : plus chargé du côté droit.';
+  }
+
+  @override
+  String get coachTipUneven =>
+      'Estompez ce côté ou ajoutez-en un peu de l’autre jusqu’à ce qu’ils soient égaux.';
 }

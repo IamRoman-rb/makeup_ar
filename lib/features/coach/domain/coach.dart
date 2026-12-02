@@ -89,6 +89,11 @@ enum CoachVerdict {
   tooVivid,
   tooMuted,
 
+  /// La cantidad está bien pero un lado tiene más que el otro: el lado
+  /// izquierdo o el derecho de la usuaria es el más cargado.
+  heavierLeft,
+  heavierRight,
+
   /// Delineado: grosor y largo del wing.
   tooThin,
   tooThick,
@@ -337,8 +342,57 @@ abstract final class CoachEvaluator {
     final observed = _measured(zone, current);
     final base = _base(zone, current, baseline);
     if (!_visible(observed) || base == null) return CoachVerdict.notVisible;
-    return colorVerdict(base, observed.color, wanted);
+    final verdict = colorVerdict(base, observed.color, wanted);
+    // Primero cuánto; con eso bien, si los dos lados quedaron parejos.
+    if (verdict != CoachVerdict.ok) return verdict;
+    return balance(zone, base, observed.color, wanted, current) ?? CoachVerdict.ok;
   }
+
+  /// Compara los dos lados de [zone] ([observed] es el lado principal): el
+  /// lado más cargado, o null si están parejos o no se puede juzgar (zona sin
+  /// dos lados, cara girada, el otro lado no se ve o poco contraste).
+  static CoachVerdict? balance(CoachZone zone, Oklab base, Oklab observed, ColorTarget wanted, LookMeasurements m) {
+    final bit = _sideBit(zone);
+    if (bit == null || m.yawRatio.abs() > CoachPolicy.maxYawForBalance) return null;
+    final other = _otherSide(zone, m);
+    if (!_visible(other)) return null;
+    final dl = (wanted.color.l - base.l) * wanted.lumaFollow;
+    final da = wanted.color.a - base.a;
+    final db = wanted.color.b - base.b;
+    final contrast2 = dl * dl + da * da + db * db;
+    if (contrast2 < CoachPolicy.minContrast * CoachPolicy.minContrast) return null;
+    double amount(Oklab c) =>
+        (((c.l - base.l) * dl + (c.a - base.a) * da + (c.b - base.b) * db) / contrast2).clamp(0.0, CoachPolicy.maxAmount);
+    final main = amount(observed);
+    final second = amount(other.color);
+    // Ruido de la medida en cada lado (como en colorVerdict); dos lados
+    // independientes: √2 veces el de uno.
+    final slack = math.sqrt2 * CoachPolicy.measurementNoise / math.sqrt(contrast2);
+    if ((main - second).abs() <= wanted.expectedAmount * CoachPolicy.asymmetryTolerance + slack) return null;
+    final mainSide = (m.bestSides >> bit) & 1;
+    final heavier = main > second ? mainSide : 1 - mainSide;
+    final heavierIsRight = (heavier == 0) == CoachPolicy.side0IsUserRight;
+    return heavierIsRight ? CoachVerdict.heavierRight : CoachVerdict.heavierLeft;
+  }
+
+  /// Bit de [LookMeasurements.bestSides] de las zonas con dos lados medidos.
+  static int? _sideBit(CoachZone zone) => switch (zone) {
+        CoachZone.cheeks => 0,
+        CoachZone.shadowLid => 1,
+        CoachZone.contour => 2,
+        CoachZone.highlight => 3,
+        CoachZone.brows => 4,
+        _ => null,
+      };
+
+  static LookRegion _otherSide(CoachZone zone, LookMeasurements m) => switch (zone) {
+        CoachZone.cheeks => m.cheeksOther,
+        CoachZone.shadowLid => m.lidOther,
+        CoachZone.contour => m.contourOther,
+        CoachZone.highlight => m.highlightOther,
+        CoachZone.brows => m.browsOther,
+        _ => LookRegion.missing,
+      };
 
   /// Compara un color observado sobre [base] con la capa [wanted].
   static CoachVerdict colorVerdict(Oklab base, Oklab observed, ColorTarget wanted) {

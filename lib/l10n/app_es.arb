@@ -919,5 +919,8 @@
     "coachOutcomeSkipped": "pasado sin verificar",
     "coachOutcomeManual": "a mano",
     "coachOutcomePending": "pendiente",
-    "coachBackToLook": "Volver al look"
+    "coachBackToLook": "Volver al look",
+    "coachHeavierLeft": "{zone}: quedó más cargado del lado izquierdo.",
+    "coachHeavierRight": "{zone}: quedó más cargado del lado derecho.",
+    "coachTipUneven": "Difuminá ese lado o sumá un poco del otro hasta que se vean iguales."
 }

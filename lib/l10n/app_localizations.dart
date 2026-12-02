@@ -2657,6 +2657,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to the look'**
   String get coachBackToLook;
+
+  /// No description provided for @coachHeavierLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{zone}: heavier on the left side.'**
+  String coachHeavierLeft(String zone);
+
+  /// No description provided for @coachHeavierRight.
+  ///
+  /// In en, this message translates to:
+  /// **'{zone}: heavier on the right side.'**
+  String coachHeavierRight(String zone);
+
+  /// No description provided for @coachTipUneven.
+  ///
+  /// In en, this message translates to:
+  /// **'Blend that side or add a little to the other until they match.'**
+  String get coachTipUneven;
 }
 
 class _AppLocalizationsDelegate

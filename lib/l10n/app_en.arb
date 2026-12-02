@@ -1010,5 +1010,10 @@
     "coachOutcomeSkipped": "skipped without checking",
     "coachOutcomeManual": "done by hand",
     "coachOutcomePending": "pending",
-    "coachBackToLook": "Back to the look"
+    "coachBackToLook": "Back to the look",
+    "coachHeavierLeft": "{zone}: heavier on the left side.",
+    "@coachHeavierLeft": {"placeholders": {"zone": {"type": "String"}}},
+    "coachHeavierRight": "{zone}: heavier on the right side.",
+    "@coachHeavierRight": {"placeholders": {"zone": {"type": "String"}}},
+    "coachTipUneven": "Blend that side or add a little to the other until they match."
 }

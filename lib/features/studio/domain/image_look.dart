@@ -47,6 +47,12 @@ final class LookMeasurements {
     this.contour = LookRegion.missing,
     this.highlight = LookRegion.missing,
     this.brows = LookRegion.missing,
+    this.cheeksOther = LookRegion.missing,
+    this.lidOther = LookRegion.missing,
+    this.contourOther = LookRegion.missing,
+    this.highlightOther = LookRegion.missing,
+    this.browsOther = LookRegion.missing,
+    this.bestSides = 0,
   });
 
   final PhotoLookStatus status;
@@ -90,6 +96,19 @@ final class LookMeasurements {
   final LookRegion contour;
   final LookRegion highlight;
   final LookRegion brows;
+
+  /// El otro lado de rubor (mismo placement), párpado, contorno, iluminador y
+  /// cejas: la guía compara los dos lados (asimetría).
+  final LookRegion cheeksOther;
+  final LookRegion lidOther;
+  final LookRegion contourOther;
+  final LookRegion highlightOther;
+  final LookRegion browsOther;
+
+  /// Lado de la región principal (0 = mitad u < 0,5 de la malla; la del
+  /// "otro" es la contraria): bit 0 rubor, 1 párpado, 2 contorno,
+  /// 3 iluminador, 4 cejas.
+  final int bestSides;
 
   LookRegion eye(ShadowRegion region) =>
       region.index < eyeRegions.length ? eyeRegions[region.index] : LookRegion.missing;
