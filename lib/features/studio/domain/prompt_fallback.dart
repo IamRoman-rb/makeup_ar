@@ -46,6 +46,7 @@ abstract final class PromptFallback {
     final colors = <(int, RecipeColor)>[];
     LipFinish? finish;
     var finishAt = -1;
+    double? intensity;
     for (var i = 0; i < words.length; i++) {
       final word = words[i];
       final zone = _find(_zones, word);
@@ -58,13 +59,18 @@ abstract final class PromptFallback {
         colors.add((i, color));
         continue;
       }
+      final wordIntensity = _find(_intensities, word);
+      if (wordIntensity != null) {
+        intensity ??= wordIntensity;
+        continue;
+      }
       final wordFinish = _find(_finishes, word);
       if (wordFinish != null && finish == null) {
         finish = wordFinish;
         finishAt = i;
       }
     }
-    if (colors.isEmpty && finish == null) return base;
+    if (colors.isEmpty && finish == null && intensity == null) return base;
 
     var recipe = base;
     var changed = false;
@@ -96,8 +102,29 @@ abstract final class PromptFallback {
       recipe = RecipeEdits.withLipFinish(recipe, finish);
       changed = true;
     }
+    if (intensity != null) {
+      recipe = _scaled(recipe, intensity);
+      changed = true;
+    }
     return changed ? RecipeEdits.withName(recipe, _title(prompt)) : base;
   }
+
+  /// Todas las capas con la cantidad multiplicada por [factor]; RecipeEdits
+  /// recorta al rango válido, así que "dramático" nunca pasa del máximo.
+  static MakeupRecipe _scaled(MakeupRecipe recipe, double factor) {
+    var result = recipe;
+    for (final layer in RecipeEdits.layersOf(recipe)) {
+      final value = RecipeEdits.valueOf(result, layer);
+      if (value == null) continue;
+      result = RecipeEdits.withAmount(result, layer, value.amount * factor);
+    }
+    return result;
+  }
+
+  /// Factor de "sutil" y de "intenso". "Natural" no entra: ya elige el preset
+  /// Natural, y escalarlo además lo dejaría casi invisible.
+  static const double subtleFactor = 0.6;
+  static const double boldFactor = 1.35;
 
   static T? _find<T>(List<_Term<T>> terms, String word) {
     for (final term in terms) {
@@ -170,6 +197,15 @@ abstract final class PromptFallback {
     _Term(RecipeColor(0xC9A13B), prefixes: ['dorad', 'golden', 'dourad'], exact: ['gold', 'oro', 'ouro', 'dore', 'doree', 'dores']),
     _Term(RecipeColor(0xB8BCC4), prefixes: ['platead', 'silver', 'pratead', 'argent'], exact: ['plata', 'prata']),
     _Term(RecipeColor(0x141414), prefixes: ['negr', 'black', 'noir'], exact: ['preto', 'preta', 'pretos', 'pretas']),
+  ];
+
+  static const List<_Term<double>> _intensities = [
+    _Term(subtleFactor,
+        prefixes: ['suave', 'sutil', 'subtle', 'soft', 'delicad', 'discret', 'leve', 'ligero', 'ligera', 'leger', 'legere'],
+        exact: ['light', 'leves']),
+    _Term(boldFactor,
+        prefixes: ['intens', 'dramat', 'fuerte', 'bold', 'audaz', 'marcad', 'carregad', 'forte'],
+        exact: ['strong']),
   ];
 
   static const List<_Term<LipFinish>> _finishes = [

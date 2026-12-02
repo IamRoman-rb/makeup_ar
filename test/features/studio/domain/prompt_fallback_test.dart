@@ -88,4 +88,24 @@ void main() {
       expect(result.recipe, isNotNull, reason: '$prompt: ${result.errors}');
     }
   });
+
+  test('intensidad: "suaves" baja y "dramáticos" sube la opacidad de los labios', () {
+    final plain = PromptFallback.recipeFor('labios rojos');
+    final subtle = PromptFallback.recipeFor('labios rojos suaves');
+    final bold = PromptFallback.recipeFor('labios rojos dramáticos');
+    final base = plain.lips?.opacity ?? 0;
+    expect(subtle.lips?.color, red);
+    expect(subtle.lips?.opacity ?? 1, lessThan(base));
+    expect(bold.lips?.opacity ?? 0, greaterThanOrEqualTo(base));
+    expect(bold.lips?.opacity ?? 2, lessThanOrEqualTo(1));
+  });
+
+  test('intensidad sola cambia el preset y la receta sigue validando', () {
+    for (final prompt in ['look sutil', 'soft glam', 'maquillaje intenso de noche', 'bold look', 'make forte']) {
+      final recipe = PromptFallback.recipeFor(prompt);
+      expect(recipe.name, isNot(RecipePresets.closestTo(prompt).recipe.name), reason: prompt);
+      final result = const RecipeValidator().validate(recipe.toJson());
+      expect(result.recipe, isNotNull, reason: '$prompt: ${result.errors}');
+    }
+  });
 }
