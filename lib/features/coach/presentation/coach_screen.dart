@@ -235,7 +235,7 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
   Future<void> _say(CoachPrompt prompt) async {
     final session = _session;
     if (!_active || session == null) return;
-    await _speak(coachPromptText(AppLocalizations.of(context)!, prompt, session.target));
+    await _speak(coachSpokenText(AppLocalizations.of(context)!, prompt, session.target));
   }
 
   /// Hay alguien mirando y la voz no está silenciada (también sin motor: los
@@ -571,6 +571,7 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
         // todavía se calibra en el E20; la guía no tiene que trabarse).
         final skippable = prompt != null && !prompt.manual && zone != null && prompt.verdict != CoachVerdict.ok;
         final swatch = manual && session != null ? CoachStep.forZone(session.target, zone)?.color : null;
+        final tip = prompt == null ? null : coachTipText(l10n, prompt);
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -597,6 +598,25 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
                 ],
               ],
             ),
+            // Cómo corregirlo, debajo de la indicación (también se dice).
+            if (tip != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.lightbulb_outline, size: 18, color: context.colors.goldText),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        tip,
+                        key: const ValueKey('coach-tip'),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.muted),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             if (manual) ...[
               const SizedBox(height: 12),
               FilledButton(

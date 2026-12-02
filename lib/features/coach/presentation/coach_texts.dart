@@ -92,3 +92,91 @@ String coachPromptText(AppLocalizations l10n, CoachPrompt prompt, CoachTarget ta
     CoachVerdict.tooFar => l10n.coachLinerTooFar,
   };
 }
+
+/// Grupos de zonas que comparten consejo (cómo se corrige es igual en todo el
+/// grupo: no hacen falta 17 × 14 textos).
+enum _TipGroup { lips, cheeks, eyes, liner, brows, base }
+
+_TipGroup? _tipGroup(CoachZone zone) => switch (zone) {
+      CoachZone.lips || CoachZone.lipLiner => _TipGroup.lips,
+      CoachZone.cheeks || CoachZone.contour || CoachZone.highlight => _TipGroup.cheeks,
+      CoachZone.shadowLid ||
+      CoachZone.shadowCrease ||
+      CoachZone.shadowOuterV ||
+      CoachZone.shadowInnerCorner ||
+      CoachZone.shadowBrowBone =>
+        _TipGroup.eyes,
+      CoachZone.eyeLiner => _TipGroup.liner,
+      CoachZone.brows => _TipGroup.brows,
+      CoachZone.foundation => _TipGroup.base,
+      // Fijas y pestañas: manuales, ya dicen qué aplicar.
+      CoachZone.primer || CoachZone.concealer || CoachZone.setting || CoachZone.lashes => null,
+    };
+
+/// Cómo corregir lo que dice la indicación ("difuminá con la brocha limpia
+/// hacia la sien"), o null si no hace falta: bien, listo, un aviso de la toma,
+/// un paso manual o una zona que no se ve (esas indicaciones ya dicen qué
+/// hacer).
+String? coachTipText(AppLocalizations l10n, CoachPrompt prompt) {
+  final zone = prompt.zone;
+  final verdict = prompt.verdict;
+  if (prompt.done || prompt.issue != null || prompt.manual || zone == null || verdict == null) return null;
+  final group = _tipGroup(zone);
+  if (group == null) return null;
+  switch (verdict) {
+    case CoachVerdict.tooDark:
+      return l10n.coachTipTooDark;
+    case CoachVerdict.tooLight:
+      return l10n.coachTipTooLight;
+    case CoachVerdict.otherTone:
+      return l10n.coachTipOtherTone;
+    case CoachVerdict.tooThin:
+      return l10n.coachTipLinerThin;
+    case CoachVerdict.tooThick:
+      return l10n.coachTipLinerThick;
+    case CoachVerdict.wingShort:
+      return l10n.coachTipWingShort;
+    case CoachVerdict.wingLong:
+      return l10n.coachTipWingLong;
+    case CoachVerdict.ok || CoachVerdict.notVisible || CoachVerdict.tooFar:
+      return null;
+    case CoachVerdict.tooLittle:
+      return switch (group) {
+        _TipGroup.lips => l10n.coachTipLipsMore,
+        _TipGroup.cheeks => l10n.coachTipCheeksMore,
+        _TipGroup.eyes => l10n.coachTipEyesMore,
+        _TipGroup.liner => l10n.coachTipLinerMissing,
+        _TipGroup.brows => l10n.coachTipBrowsMore,
+        _TipGroup.base => l10n.coachTipBaseMore,
+      };
+    case CoachVerdict.tooMuch:
+      return switch (group) {
+        _TipGroup.lips => l10n.coachTipLipsLess,
+        _TipGroup.cheeks => l10n.coachTipCheeksLess,
+        _TipGroup.eyes || _TipGroup.liner => l10n.coachTipEyesLess,
+        _TipGroup.brows => l10n.coachTipBrowsLess,
+        _TipGroup.base => l10n.coachTipBaseLess,
+      };
+    case CoachVerdict.tooVivid:
+      return switch (group) {
+        _TipGroup.lips => l10n.coachTipLipsVivid,
+        _TipGroup.cheeks || _TipGroup.base => l10n.coachTipCheeksVivid,
+        _TipGroup.eyes || _TipGroup.liner => l10n.coachTipEyesVivid,
+        _TipGroup.brows => l10n.coachTipBrowsLess,
+      };
+    case CoachVerdict.tooMuted:
+      return switch (group) {
+        _TipGroup.lips => l10n.coachTipLipsMuted,
+        _TipGroup.cheeks || _TipGroup.base => l10n.coachTipCheeksMuted,
+        _TipGroup.eyes || _TipGroup.liner => l10n.coachTipEyesMuted,
+        _TipGroup.brows => l10n.coachTipBrowsMore,
+      };
+  }
+}
+
+/// Lo que se dice en voz alta: la indicación y, si hay, el consejo.
+String coachSpokenText(AppLocalizations l10n, CoachPrompt prompt, CoachTarget target) {
+  final text = coachPromptText(l10n, prompt, target);
+  final tip = coachTipText(l10n, prompt);
+  return tip == null ? text : '$text $tip';
+}

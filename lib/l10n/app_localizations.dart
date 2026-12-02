@@ -2471,6 +2471,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{zone}: the color looks dull.'**
   String coachTooMuted(String zone);
+
+  /// No description provided for @coachTipLipsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another thin coat and blot your lips with a tissue.'**
+  String get coachTipLipsMore;
+
+  /// No description provided for @coachTipLipsLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Press a tissue on your lips to remove the excess.'**
+  String get coachTipLipsLess;
+
+  /// No description provided for @coachTipLipsVivid.
+  ///
+  /// In en, this message translates to:
+  /// **'Blot with a tissue and soften the edge with your fingertip.'**
+  String get coachTipLipsVivid;
+
+  /// No description provided for @coachTipLipsMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply straight from the lipstick, without blending.'**
+  String get coachTipLipsMuted;
+
+  /// No description provided for @coachTipCheeksMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load a little product on the brush and build it up slowly.'**
+  String get coachTipCheeksMore;
+
+  /// No description provided for @coachTipCheeksLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Blend with a clean brush in circles toward the temple.'**
+  String get coachTipCheeksLess;
+
+  /// No description provided for @coachTipCheeksVivid.
+  ///
+  /// In en, this message translates to:
+  /// **'Go over it with a sponge and a little foundation to soften it.'**
+  String get coachTipCheeksVivid;
+
+  /// No description provided for @coachTipCheeksMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another light pass of the same product.'**
+  String get coachTipCheeksMuted;
+
+  /// No description provided for @coachTipEyesMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up more product and pat it on.'**
+  String get coachTipEyesMore;
+
+  /// No description provided for @coachTipEyesLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Blend the edge with a clean brush.'**
+  String get coachTipEyesLess;
+
+  /// No description provided for @coachTipEyesVivid.
+  ///
+  /// In en, this message translates to:
+  /// **'Blend with a clean brush and a skin-tone shade on top.'**
+  String get coachTipEyesVivid;
+
+  /// No description provided for @coachTipEyesMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'Slightly dampen the brush so the color shows more.'**
+  String get coachTipEyesMuted;
+
+  /// No description provided for @coachTipLinerMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw the line in short strokes, from the inside out.'**
+  String get coachTipLinerMissing;
+
+  /// No description provided for @coachTipLinerThin.
+  ///
+  /// In en, this message translates to:
+  /// **'Go over it close to the lashes, in short strokes.'**
+  String get coachTipLinerThin;
+
+  /// No description provided for @coachTipLinerThick.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean up the top edge with a cotton swab.'**
+  String get coachTipLinerThick;
+
+  /// No description provided for @coachTipWingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend the wing following the line of the lower lid.'**
+  String get coachTipWingShort;
+
+  /// No description provided for @coachTipWingLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorten the tip with a cotton swab and a little makeup remover.'**
+  String get coachTipWingLong;
+
+  /// No description provided for @coachTipBrowsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in with short strokes in the direction of the hair.'**
+  String get coachTipBrowsMore;
+
+  /// No description provided for @coachTipBrowsLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Brush through the brow to soften it.'**
+  String get coachTipBrowsLess;
+
+  /// No description provided for @coachTipBaseMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another thin layer with a damp sponge.'**
+  String get coachTipBaseMore;
+
+  /// No description provided for @coachTipBaseLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Press a clean damp sponge over it to remove the excess.'**
+  String get coachTipBaseLess;
+
+  /// No description provided for @coachTipTooDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a lighter shade, or apply less and blend.'**
+  String get coachTipTooDark;
+
+  /// No description provided for @coachTipTooLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a deeper shade, or build up the product slowly.'**
+  String get coachTipTooLight;
+
+  /// No description provided for @coachTipOtherTone.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that the product is the same shade as the look.'**
+  String get coachTipOtherTone;
 }
 
 class _AppLocalizationsDelegate

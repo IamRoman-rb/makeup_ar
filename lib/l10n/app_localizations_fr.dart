@@ -1396,4 +1396,97 @@ class AppLocalizationsFr extends AppLocalizations {
   String coachTooMuted(String zone) {
     return '$zone : la couleur est trop terne.';
   }
+
+  @override
+  String get coachTipLipsMore =>
+      'Ajoutez une fine couche et pressez les lèvres avec un mouchoir.';
+
+  @override
+  String get coachTipLipsLess =>
+      'Pressez un mouchoir sur les lèvres pour retirer l’excédent.';
+
+  @override
+  String get coachTipLipsVivid =>
+      'Tamponnez avec un mouchoir et estompez le contour du bout du doigt.';
+
+  @override
+  String get coachTipLipsMuted =>
+      'Appliquez directement le rouge à lèvres, sans estomper.';
+
+  @override
+  String get coachTipCheeksMore =>
+      'Prenez peu de produit sur le pinceau et superposez petit à petit.';
+
+  @override
+  String get coachTipCheeksLess =>
+      'Estompez au pinceau propre en cercles vers la tempe.';
+
+  @override
+  String get coachTipCheeksVivid =>
+      'Passez l’éponge avec un peu de fond de teint pour l’adoucir.';
+
+  @override
+  String get coachTipCheeksMuted => 'Ajoutez un léger passage du même produit.';
+
+  @override
+  String get coachTipEyesMore =>
+      'Prenez plus de produit et appliquez-le en tapotant.';
+
+  @override
+  String get coachTipEyesLess => 'Estompez le bord avec un pinceau propre.';
+
+  @override
+  String get coachTipEyesVivid =>
+      'Estompez au pinceau propre avec une teinte chair par-dessus.';
+
+  @override
+  String get coachTipEyesMuted =>
+      'Humidifiez légèrement le pinceau pour intensifier la couleur.';
+
+  @override
+  String get coachTipLinerMissing =>
+      'Tracez la ligne par petits traits, de l’intérieur vers l’extérieur.';
+
+  @override
+  String get coachTipLinerThin =>
+      'Repassez au ras des cils, par petits traits.';
+
+  @override
+  String get coachTipLinerThick =>
+      'Nettoyez le bord supérieur avec un coton-tige.';
+
+  @override
+  String get coachTipWingShort =>
+      'Allongez la pointe dans le prolongement de la paupière inférieure.';
+
+  @override
+  String get coachTipWingLong =>
+      'Raccourcissez la pointe avec un coton-tige et un peu de démaquillant.';
+
+  @override
+  String get coachTipBrowsMore =>
+      'Remplissez par petits traits dans le sens du poil.';
+
+  @override
+  String get coachTipBrowsLess => 'Brossez le sourcil pour l’adoucir.';
+
+  @override
+  String get coachTipBaseMore =>
+      'Ajoutez une fine couche avec l’éponge humide.';
+
+  @override
+  String get coachTipBaseLess =>
+      'Passez l’éponge humide propre pour retirer l’excédent.';
+
+  @override
+  String get coachTipTooDark =>
+      'Essayez une teinte plus claire, ou appliquez moins et estompez.';
+
+  @override
+  String get coachTipTooLight =>
+      'Essayez une teinte plus foncée, ou superposez petit à petit.';
+
+  @override
+  String get coachTipOtherTone =>
+      'Vérifiez que le produit est de la même teinte que le look.';
 }

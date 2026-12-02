@@ -1383,4 +1383,95 @@ class AppLocalizationsPt extends AppLocalizations {
   String coachTooMuted(String zone) {
     return '$zone: a cor ficou apagada.';
   }
+
+  @override
+  String get coachTipLipsMore =>
+      'Passe mais uma camada fina e pressione os lábios com um lenço.';
+
+  @override
+  String get coachTipLipsLess =>
+      'Pressione um lenço nos lábios para tirar o excesso.';
+
+  @override
+  String get coachTipLipsVivid =>
+      'Pressione um lenço e esfume a borda com a ponta do dedo.';
+
+  @override
+  String get coachTipLipsMuted => 'Aplique direto do batom, sem esfumar.';
+
+  @override
+  String get coachTipCheeksMore =>
+      'Pegue pouco produto no pincel e vá aumentando aos poucos.';
+
+  @override
+  String get coachTipCheeksLess =>
+      'Esfume com o pincel limpo em círculos em direção à têmpora.';
+
+  @override
+  String get coachTipCheeksVivid =>
+      'Passe a esponja com um pouco de base para suavizar.';
+
+  @override
+  String get coachTipCheeksMuted =>
+      'Passe mais uma camada leve do mesmo produto.';
+
+  @override
+  String get coachTipEyesMore => 'Pegue mais produto e aplique com batidinhas.';
+
+  @override
+  String get coachTipEyesLess => 'Esfume a borda com um pincel limpo.';
+
+  @override
+  String get coachTipEyesVivid =>
+      'Esfume com um pincel limpo e um tom de pele por cima.';
+
+  @override
+  String get coachTipEyesMuted =>
+      'Umedeça levemente o pincel para a cor render mais.';
+
+  @override
+  String get coachTipLinerMissing =>
+      'Marque a linha em traços curtos, de dentro para fora.';
+
+  @override
+  String get coachTipLinerThin => 'Repasse rente aos cílios, em traços curtos.';
+
+  @override
+  String get coachTipLinerThick => 'Limpe a borda de cima com um cotonete.';
+
+  @override
+  String get coachTipWingShort =>
+      'Alongue o gatinho seguindo a linha da pálpebra inferior.';
+
+  @override
+  String get coachTipWingLong =>
+      'Encurte a ponta com um cotonete e um pouco de demaquilante.';
+
+  @override
+  String get coachTipBrowsMore =>
+      'Preencha com traços curtos na direção dos pelos.';
+
+  @override
+  String get coachTipBrowsLess =>
+      'Penteie a sobrancelha com a escovinha para suavizar.';
+
+  @override
+  String get coachTipBaseMore =>
+      'Aplique mais uma camada fina com a esponja úmida.';
+
+  @override
+  String get coachTipBaseLess =>
+      'Passe a esponja úmida limpa para tirar o excesso.';
+
+  @override
+  String get coachTipTooDark =>
+      'Experimente um tom mais claro, ou aplique menos e esfume.';
+
+  @override
+  String get coachTipTooLight =>
+      'Experimente um tom mais escuro, ou aumente o produto aos poucos.';
+
+  @override
+  String get coachTipOtherTone =>
+      'Confira se o produto é do mesmo tom do look.';
 }

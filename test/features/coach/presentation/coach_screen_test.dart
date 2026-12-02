@@ -119,6 +119,11 @@ Future<void> _settle(WidgetTester tester) async {
 /// Desmonta la pantalla: cancela el timer de muestras.
 Future<void> _close(WidgetTester tester) => tester.pumpWidget(const SizedBox());
 
+/// Indicación de labios sin color y el consejo que la sigue (coach_texts.dart).
+const _lipsMissing = 'Labios: falta color, sumá un poco más.';
+const _lipsTip = 'Sumá otra capa fina y presioná los labios con un pañuelo.';
+const _lipsMissingSpoken = '$_lipsMissing $_lipsTip';
+
 void main() {
   testWidgets('saltear: mide, dice qué falta y la cámara muestra la cara sin maquillaje', (tester) async {
     final renderer = FakeRenderer();
@@ -134,7 +139,7 @@ void main() {
     expect(sampler.calls, 1);
     const expected = 'Labios: falta color, sumá un poco más.';
     expect(find.text(expected), findsOneWidget);
-    expect(voice.spoken, [expected]);
+    expect(voice.spoken, [_lipsMissingSpoken]);
     expect(find.byKey(const ValueKey('coach-zone-lips')), findsOneWidget);
     // La cámara no pinta el look: la cara real.
     expect(renderer.recipes.every((r) => r == null), isTrue);
@@ -220,15 +225,14 @@ void main() {
     await _settle(tester);
     await tester.tap(find.byKey(const ValueKey('coach-skip')));
     await _settle(tester);
-    const expected = 'Labios: falta color, sumá un poco más.';
-    expect(voice.spoken, [expected]);
+    expect(voice.spoken, [_lipsMissingSpoken]);
     await tester.tap(find.byKey(const ValueKey('coach-mute')));
     await tester.pump();
     expect(find.byTooltip('Activar voz'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('coach-mute')));
     await _settle(tester);
     expect(find.byTooltip('Silenciar'), findsOneWidget);
-    expect(voice.spoken, [expected, expected]);
+    expect(voice.spoken, [_lipsMissingSpoken, _lipsMissingSpoken]);
     await _close(tester);
   });
 
@@ -242,7 +246,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1500));
     await _settle(tester);
     expect(find.text('Mirá de frente a la cámara.'), findsOneWidget);
-    expect(voice.spoken, ['Labios: falta color, sumá un poco más.']);
+    expect(voice.spoken, [_lipsMissingSpoken]);
     expect(find.byIcon(Icons.arrow_upward), findsOneWidget, reason: 'el veredicto de labios no cambia');
     await _close(tester);
   });
@@ -270,7 +274,7 @@ void main() {
     expect(sampler.pending, hasLength(2));
     sampler.pending.last.complete(_face(_naturalLip));
     await _settle(tester);
-    expect(voice.spoken, ['Labios: falta color, sumá un poco más.']);
+    expect(voice.spoken, [_lipsMissingSpoken]);
     await _close(tester);
   });
 
@@ -311,7 +315,7 @@ void main() {
     await _settle(tester);
     sampler.pending.last.complete(_face(_naturalLip));
     await _settle(tester);
-    expect(voice.spoken, ['Labios: falta color, sumá un poco más.']);
+    expect(voice.spoken, [_lipsMissingSpoken]);
     await _close(tester);
   });
 
@@ -594,7 +598,7 @@ void main() {
     expect(find.text(expected), findsOneWidget);
     expect(
       tester.getSemantics(find.byKey(const ValueKey('coach-prompt'))),
-      isSemantics(isLiveRegion: true, label: expected),
+      isSemantics(isLiveRegion: true, label: '$expected\n$_lipsTip'),
     );
     expect(voice.spoken, isEmpty);
     expect(find.byKey(const ValueKey('coach-mute')), findsNothing);

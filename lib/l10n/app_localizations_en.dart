@@ -1375,4 +1375,94 @@ class AppLocalizationsEn extends AppLocalizations {
   String coachTooMuted(String zone) {
     return '$zone: the color looks dull.';
   }
+
+  @override
+  String get coachTipLipsMore =>
+      'Add another thin coat and blot your lips with a tissue.';
+
+  @override
+  String get coachTipLipsLess =>
+      'Press a tissue on your lips to remove the excess.';
+
+  @override
+  String get coachTipLipsVivid =>
+      'Blot with a tissue and soften the edge with your fingertip.';
+
+  @override
+  String get coachTipLipsMuted =>
+      'Apply straight from the lipstick, without blending.';
+
+  @override
+  String get coachTipCheeksMore =>
+      'Load a little product on the brush and build it up slowly.';
+
+  @override
+  String get coachTipCheeksLess =>
+      'Blend with a clean brush in circles toward the temple.';
+
+  @override
+  String get coachTipCheeksVivid =>
+      'Go over it with a sponge and a little foundation to soften it.';
+
+  @override
+  String get coachTipCheeksMuted =>
+      'Add another light pass of the same product.';
+
+  @override
+  String get coachTipEyesMore => 'Pick up more product and pat it on.';
+
+  @override
+  String get coachTipEyesLess => 'Blend the edge with a clean brush.';
+
+  @override
+  String get coachTipEyesVivid =>
+      'Blend with a clean brush and a skin-tone shade on top.';
+
+  @override
+  String get coachTipEyesMuted =>
+      'Slightly dampen the brush so the color shows more.';
+
+  @override
+  String get coachTipLinerMissing =>
+      'Draw the line in short strokes, from the inside out.';
+
+  @override
+  String get coachTipLinerThin =>
+      'Go over it close to the lashes, in short strokes.';
+
+  @override
+  String get coachTipLinerThick => 'Clean up the top edge with a cotton swab.';
+
+  @override
+  String get coachTipWingShort =>
+      'Extend the wing following the line of the lower lid.';
+
+  @override
+  String get coachTipWingLong =>
+      'Shorten the tip with a cotton swab and a little makeup remover.';
+
+  @override
+  String get coachTipBrowsMore =>
+      'Fill in with short strokes in the direction of the hair.';
+
+  @override
+  String get coachTipBrowsLess => 'Brush through the brow to soften it.';
+
+  @override
+  String get coachTipBaseMore => 'Add another thin layer with a damp sponge.';
+
+  @override
+  String get coachTipBaseLess =>
+      'Press a clean damp sponge over it to remove the excess.';
+
+  @override
+  String get coachTipTooDark => 'Try a lighter shade, or apply less and blend.';
+
+  @override
+  String get coachTipTooLight =>
+      'Try a deeper shade, or build up the product slowly.';
+
+  @override
+  String get coachTipOtherTone =>
+      'Check that the product is the same shade as the look.';
 }

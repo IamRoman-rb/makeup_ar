@@ -1386,4 +1386,96 @@ class AppLocalizationsEs extends AppLocalizations {
   String coachTooMuted(String zone) {
     return '$zone: el color quedó apagado.';
   }
+
+  @override
+  String get coachTipLipsMore =>
+      'Sumá otra capa fina y presioná los labios con un pañuelo.';
+
+  @override
+  String get coachTipLipsLess =>
+      'Presioná un pañuelo sobre los labios para retirar el exceso.';
+
+  @override
+  String get coachTipLipsVivid =>
+      'Presioná un pañuelo y difuminá el borde con la yema del dedo.';
+
+  @override
+  String get coachTipLipsMuted => 'Aplicá directo del labial, sin difuminar.';
+
+  @override
+  String get coachTipCheeksMore =>
+      'Cargá poco producto en la brocha y sumalo de a poco.';
+
+  @override
+  String get coachTipCheeksLess =>
+      'Difuminá con la brocha limpia en círculos hacia la sien.';
+
+  @override
+  String get coachTipCheeksVivid =>
+      'Pasá la esponja con un poco de base para suavizarlo.';
+
+  @override
+  String get coachTipCheeksMuted =>
+      'Sumá otra pasada suave del mismo producto.';
+
+  @override
+  String get coachTipEyesMore =>
+      'Tomá más producto y aplicalo dando toquecitos.';
+
+  @override
+  String get coachTipEyesLess => 'Difuminá el borde con un pincel limpio.';
+
+  @override
+  String get coachTipEyesVivid =>
+      'Difuminá con un pincel limpio y un tono piel encima.';
+
+  @override
+  String get coachTipEyesMuted =>
+      'Humedecé apenas el pincel para que el color rinda más.';
+
+  @override
+  String get coachTipLinerMissing =>
+      'Marcá la línea en trazos cortos, de adentro hacia afuera.';
+
+  @override
+  String get coachTipLinerThin =>
+      'Repasá pegado a las pestañas, en trazos cortos.';
+
+  @override
+  String get coachTipLinerThick => 'Limpiá el borde de arriba con un hisopo.';
+
+  @override
+  String get coachTipWingShort =>
+      'Alargá la cola siguiendo la línea del párpado inferior.';
+
+  @override
+  String get coachTipWingLong =>
+      'Acortá la punta con un hisopo y un poco de desmaquillante.';
+
+  @override
+  String get coachTipBrowsMore =>
+      'Rellená con trazos cortos en la dirección del pelo.';
+
+  @override
+  String get coachTipBrowsLess =>
+      'Peiná la ceja con el cepillo para suavizarla.';
+
+  @override
+  String get coachTipBaseMore => 'Sumá otra capa fina con la esponja húmeda.';
+
+  @override
+  String get coachTipBaseLess =>
+      'Pasá la esponja húmeda limpia para retirar el exceso.';
+
+  @override
+  String get coachTipTooDark =>
+      'Probá un tono más claro, o aplicá menos y difuminá.';
+
+  @override
+  String get coachTipTooLight =>
+      'Probá un tono más oscuro, o sumá producto de a poco.';
+
+  @override
+  String get coachTipOtherTone =>
+      'Revisá que el producto sea del mismo tono que el look.';
 }
