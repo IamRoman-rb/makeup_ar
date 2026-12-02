@@ -13,6 +13,7 @@ import 'package:ar_makeup_app/features/vip/domain/subscription_terms.dart';
 import 'package:ar_makeup_app/features/vip/presentation/manage_subscription_screen.dart';
 import 'package:ar_makeup_app/features/vip/presentation/subscription_texts.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 /// Por qué no se muestra el catálogo. El texto se arma en build: _load corre
 /// desde initState, donde todavía no se puede leer AppLocalizations.
@@ -90,7 +91,7 @@ class _VipPaywallScreenState extends State<VipPaywallScreen> {
       if (!mounted) return;
       if (until != null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.vipPurchased), backgroundColor: Colors.green),
+          SnackBar(content: Text(l10n.vipPurchased)),
         );
         Navigator.pop(context, true);
       }
@@ -132,19 +133,14 @@ class _VipPaywallScreenState extends State<VipPaywallScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: const Color(0xFF121212),
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        elevation: 0,
-        title: Text(l10n.becomeVip, style: GoogleFonts.playfairDisplay(color: Colors.white, fontWeight: FontWeight.bold)),
-      ),
+      appBar: AppBar(title: Text(l10n.becomeVip)),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFFD4AF37)))
+          ? Center(child: CircularProgressIndicator(color: context.colors.gold))
           : _error != null
               ? Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
-                    child: Text(_errorText(l10n), style: const TextStyle(color: Colors.white70), textAlign: TextAlign.center),
+                    child: Text(_errorText(l10n), style: TextStyle(color: context.colors.muted), textAlign: TextAlign.center),
                   ),
                 )
               : _buildOffering(l10n),
@@ -155,7 +151,7 @@ class _VipPaywallScreenState extends State<VipPaywallScreen> {
                 padding: const EdgeInsets.all(16.0),
                 child: TextButton(
                   onPressed: _isPurchasing ? null : _restore,
-                  child: Text(l10n.vipRestore, style: const TextStyle(color: Colors.white54)),
+                  child: Text(l10n.vipRestore, style: TextStyle(color: context.colors.muted)),
                 ),
               ),
             ),
@@ -171,7 +167,7 @@ class _VipPaywallScreenState extends State<VipPaywallScreen> {
           padding: const EdgeInsets.all(24),
           child: Text(
             l10n.vipNoPlans,
-            style: const TextStyle(color: Colors.white70),
+            style: TextStyle(color: context.colors.muted),
             textAlign: TextAlign.center,
           ),
         ),
@@ -181,12 +177,12 @@ class _VipPaywallScreenState extends State<VipPaywallScreen> {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        const Icon(Icons.workspace_premium, color: Color(0xFFD4AF37), size: 60),
+        Icon(Icons.workspace_premium, color: context.colors.gold, size: 60),
         const SizedBox(height: 16),
         Text(
           l10n.vipHeadline,
           textAlign: TextAlign.center,
-          style: GoogleFonts.playfairDisplay(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+          style: GoogleFonts.playfairDisplay(color: context.colors.ink, fontSize: 20, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 30),
         for (final package in packages) _buildPackageTile(l10n, package),
@@ -194,7 +190,7 @@ class _VipPaywallScreenState extends State<VipPaywallScreen> {
           const SizedBox(height: 8),
           Text(
             l10n.vipAutoRenewNotice(Platform.isIOS || Platform.isMacOS ? 'App Store' : 'Google Play'),
-            style: GoogleFonts.inter(color: Colors.white70, fontSize: 12, height: 1.4),
+            style: GoogleFonts.inter(color: context.colors.muted, fontSize: 12, height: 1.4),
           ),
         ],
         const SizedBox(height: 12),
@@ -214,7 +210,7 @@ class _VipPaywallScreenState extends State<VipPaywallScreen> {
 
   Widget _footerLink(String label, VoidCallback onTap) => TextButton(
         onPressed: onTap,
-        child: Text(label, style: const TextStyle(color: Color(0xFFD4AF37), decoration: TextDecoration.underline)),
+        child: Text(label, style: TextStyle(color: context.colors.goldText, decoration: TextDecoration.underline)),
       );
 
   static SubscriptionTerms _terms(Package package) {
@@ -235,25 +231,25 @@ class _VipPaywallScreenState extends State<VipPaywallScreen> {
     final terms = _terms(package);
     final intro = introText(l10n, terms);
     return Card(
-      color: Colors.white12,
+      color: context.colors.cream,
       margin: const EdgeInsets.only(bottom: 16),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        title: Text(product.title, style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+        title: Text(product.title, style: GoogleFonts.inter(color: context.colors.ink, fontWeight: FontWeight.bold, fontSize: 16)),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (product.description.isNotEmpty)
-              Text(product.description, style: GoogleFonts.inter(color: Colors.white70, fontSize: 13)),
+              Text(product.description, style: GoogleFonts.inter(color: context.colors.muted, fontSize: 13)),
             const SizedBox(height: 4),
-            Text(priceText(l10n, terms), style: GoogleFonts.inter(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-            if (intro != null) Text(intro, style: GoogleFonts.inter(color: const Color(0xFFD4AF37), fontSize: 13)),
+            Text(priceText(l10n, terms), style: GoogleFonts.inter(color: context.colors.ink, fontSize: 13, fontWeight: FontWeight.w600)),
+            if (intro != null) Text(intro, style: GoogleFonts.inter(color: context.colors.goldText, fontSize: 13)),
           ],
         ),
         trailing: _isPurchasing
-            ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFD4AF37)))
-            : Text(product.priceString, style: GoogleFonts.inter(color: const Color(0xFFD4AF37), fontWeight: FontWeight.bold, fontSize: 16)),
+            ? SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2, color: context.colors.gold))
+            : Text(product.priceString, style: GoogleFonts.inter(color: context.colors.goldText, fontWeight: FontWeight.bold, fontSize: 16)),
         onTap: _isPurchasing ? null : () => _buy(package),
       ),
     );

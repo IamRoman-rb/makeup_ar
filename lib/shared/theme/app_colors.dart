@@ -21,6 +21,8 @@ final class AppColors extends ThemeExtension<AppColors> {
     required this.onGold,
     required this.danger,
     required this.dangerSurface,
+    required this.warning,
+    required this.warningSurface,
     required this.divider,
     required this.cameraBackdrop,
     required this.onCamera,
@@ -63,6 +65,10 @@ final class AppColors extends ThemeExtension<AppColors> {
   /// Fondo de los avisos de peligro (borrar la cuenta): [danger] se lee encima.
   final Color dangerSurface;
 
+  /// Avisos (borrador de los textos legales): [warning] sobre [warningSurface].
+  final Color warning;
+  final Color warningSurface;
+
   /// Líneas divisorias y bordes suaves.
   final Color divider;
 
@@ -86,6 +92,8 @@ final class AppColors extends ThemeExtension<AppColors> {
     onGold: Color(0xFF1A1A1A),
     danger: Color(0xFFB3261E),
     dangerSurface: Color(0xFFFFEBEE),
+    warning: Color(0xFF5C4800),
+    warningSurface: Color(0xFFFFF3CD),
     divider: Color(0xFFE6DEDF),
     cameraBackdrop: Color(0xFF000000),
     onCamera: Color(0xFFFFFFFF),
@@ -104,6 +112,8 @@ final class AppColors extends ThemeExtension<AppColors> {
     onGold: Color(0xFF1A1A1A),
     danger: Color(0xFFF2B8B5),
     dangerSurface: Color(0xFF3B1F21),
+    warning: Color(0xFFF5D77A),
+    warningSurface: Color(0xFF3A3115),
     divider: Color(0xFF3A3335),
     cameraBackdrop: Color(0xFF000000),
     onCamera: Color(0xFFFFFFFF),
@@ -123,6 +133,8 @@ final class AppColors extends ThemeExtension<AppColors> {
     Color? onGold,
     Color? danger,
     Color? dangerSurface,
+    Color? warning,
+    Color? warningSurface,
     Color? divider,
     Color? cameraBackdrop,
     Color? onCamera,
@@ -140,6 +152,8 @@ final class AppColors extends ThemeExtension<AppColors> {
         onGold: onGold ?? this.onGold,
         danger: danger ?? this.danger,
         dangerSurface: dangerSurface ?? this.dangerSurface,
+        warning: warning ?? this.warning,
+        warningSurface: warningSurface ?? this.warningSurface,
         divider: divider ?? this.divider,
         cameraBackdrop: cameraBackdrop ?? this.cameraBackdrop,
         onCamera: onCamera ?? this.onCamera,
@@ -162,6 +176,8 @@ final class AppColors extends ThemeExtension<AppColors> {
       onGold: mix(onGold, other.onGold),
       danger: mix(danger, other.danger),
       dangerSurface: mix(dangerSurface, other.dangerSurface),
+      warning: mix(warning, other.warning),
+      warningSurface: mix(warningSurface, other.warningSurface),
       divider: mix(divider, other.divider),
       cameraBackdrop: mix(cameraBackdrop, other.cameraBackdrop),
       onCamera: mix(onCamera, other.onCamera),

@@ -12,6 +12,7 @@ import '../domain/account_data_export.dart';
 import '../domain/legal_document.dart';
 import '../domain/legal_info.dart';
 import 'legal_document_screen.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 /// Privacidad y datos: qué guarda la app, copia de los datos (acceso),
 /// accesos a corregir y borrar, documentos legales, contacto del responsable
@@ -38,12 +39,11 @@ class PrivacyCenterScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context).textTheme;
-    const ink = Color(0xFF1A1A1A);
+    final ink = context.colors.ink;
     final user = AppServices.auth.currentUser;
     final contact = info.fields.firstWhere((field) => field.key == 'privacyEmail').display;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFDF7F8),
       appBar: AppBar(
         title: Text(l10n.privacyCenterTitle),
         backgroundColor: Colors.transparent,
@@ -126,8 +126,8 @@ class _DataRow extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(flex: 2, child: Text(label, style: theme.bodyMedium?.copyWith(color: const Color(0xFF555555)))),
-            Expanded(flex: 3, child: Text(value.isEmpty ? '—' : value, style: theme.bodyMedium?.copyWith(color: const Color(0xFF1A1A1A)))),
+            Expanded(flex: 2, child: Text(label, style: theme.bodyMedium?.copyWith(color: context.colors.muted))),
+            Expanded(flex: 3, child: Text(value.isEmpty ? '—' : value, style: theme.bodyMedium?.copyWith(color: context.colors.ink))),
           ],
         ),
       ),
@@ -146,8 +146,8 @@ class _LinkTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: Icon(icon, color: const Color(0xFF444444)),
-      title: Text(label, style: const TextStyle(color: Color(0xFF1A1A1A))),
+      leading: Icon(icon, color: context.colors.ink),
+      title: Text(label, style: TextStyle(color: context.colors.ink)),
       trailing: const Icon(Icons.chevron_right),
       onTap: onTap,
     );

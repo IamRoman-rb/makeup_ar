@@ -6,6 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../ar/domain/makeup_recipe.dart';
 import '../../studio/domain/recipe_generator.dart';
 import '../domain/ai_look.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 /// "Mis looks con IA" (versión reducida del Studio para usuarios finales,
 /// §10.13 del informe): pedido -> 3 variantes -> probar en AR -> guardar.
@@ -271,7 +272,7 @@ class _LookTile extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Color(0xFF000000 | color.rgb),
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.black12),
+                    border: Border.all(color: context.colors.divider),
                   ),
                 ),
             ],

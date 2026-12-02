@@ -32,6 +32,7 @@ void main() {
       expect(_contrast(c.onGold, c.gold), greaterThanOrEqualTo(4.5));
       expect(_contrast(c.onCamera, c.cameraBackdrop), greaterThanOrEqualTo(4.5));
       expect(_contrast(c.danger, c.dangerSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrast(c.warning, c.warningSurface), greaterThanOrEqualTo(4.5));
     });
   }
 

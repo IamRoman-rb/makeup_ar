@@ -43,10 +43,7 @@ class SharedBottomNav extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!; // <-- 2. Instancia del traductor
 
     return BottomNavigationBar(
-      type: BottomNavigationBarType.fixed,
-      backgroundColor: const Color(0xFFFDF7F8),
-      selectedItemColor: const Color(0xFFE91E63),
-      unselectedItemColor: Colors.grey,
+      // Colores y fondo del tema (bottomNavigationBarTheme): dorado de la marca.
       selectedLabelStyle: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 12),
       unselectedLabelStyle: GoogleFonts.inter(fontWeight: FontWeight.normal, fontSize: 12),
       currentIndex: currentIndex,

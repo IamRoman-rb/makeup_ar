@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../data/vip_service.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 /// Cómo cancelar o gestionar el VIP (Ley 24.240 y Res. SC 316/2018: la baja
 /// tiene que ser tan fácil de encontrar como el alta; App Store 3.1.2).
@@ -34,9 +35,8 @@ class _ManageSubscriptionScreenState extends State<ManageSubscriptionScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context).textTheme;
-    const ink = Color(0xFF1A1A1A);
+    final ink = context.colors.ink;
     return Scaffold(
-      backgroundColor: const Color(0xFFFDF7F8),
       appBar: AppBar(
         title: Text(l10n.manageSubscription),
         backgroundColor: Colors.transparent,

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/legal_document.dart';
 import '../domain/legal_info.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 /// Carga el texto de un asset (rootBundle en la app; un mapa en los tests).
 typedef LegalTextLoader = Future<String> Function(String assetPath);
@@ -52,11 +53,10 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
       LegalDocumentKind.terms => l10n.termsOfService,
     };
     return Scaffold(
-      backgroundColor: const Color(0xFFFDF7F8),
       appBar: AppBar(
         title: Text(title),
         backgroundColor: Colors.transparent,
-        foregroundColor: const Color(0xFF1A1A1A),
+        foregroundColor: context.colors.ink,
         elevation: 0,
       ),
       body: FutureBuilder<List<LegalBlock>>(
@@ -64,7 +64,7 @@ class _LegalDocumentScreenState extends State<LegalDocumentScreen> {
         builder: (context, snapshot) {
           if (snapshot.hasError) return Center(child: Text(l10n.legalLoadError));
           final blocks = snapshot.data;
-          if (blocks == null) return const Center(child: CircularProgressIndicator(color: Color(0xFFD4AF37)));
+          if (blocks == null) return Center(child: CircularProgressIndicator(color: context.colors.gold));
           return SelectionArea(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
@@ -92,18 +92,18 @@ class LegalDraftBanner extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF3CD),
-        border: Border.all(color: const Color(0xFF8A6D00)),
+        color: context.colors.warningSurface,
+        border: Border.all(color: context.colors.warning),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         children: [
-          const Icon(Icons.warning_amber_rounded, color: Color(0xFF5C4800)),
+          Icon(Icons.warning_amber_rounded, color: context.colors.warning),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               text,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: const Color(0xFF3D3000), fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.warning, fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -120,7 +120,7 @@ class _LegalBlockView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
-    const ink = Color(0xFF1A1A1A);
+    final ink = context.colors.ink;
     return switch (block.type) {
       LegalBlockType.title => Padding(
           padding: const EdgeInsets.only(bottom: 12),
