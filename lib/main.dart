@@ -71,6 +71,12 @@ class _ARMakeupAppState extends State<ARMakeupApp> {
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
         themeMode: AppServices.theme.mode,
+        // Pantallas sin AppBar (catálogo, perfil): la barra de estado sigue
+        // al modo; las que tienen AppBar la fijan desde appBarTheme.
+        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: AppTheme.overlayFor(Theme.of(context).brightness),
+          child: child ?? const SizedBox.shrink(),
+        ),
         home: home,
       ),
       child: const SplashScreen(),

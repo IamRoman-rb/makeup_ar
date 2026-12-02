@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
@@ -7,6 +8,19 @@ import 'app_colors.dart';
 /// cada pantalla pintaba a mano (barra, botones, campos, chips, navegación)
 /// sale de acá.
 abstract final class AppTheme {
+  /// Íconos de la barra de estado legibles sobre el fondo del modo: oscuros
+  /// de día, claros de noche. Barra de navegación del sistema del color de la
+  /// superficie.
+  static SystemUiOverlayStyle overlayFor(Brightness brightness) {
+    final colors = brightness == Brightness.dark ? AppColors.dark : AppColors.light;
+    final base = brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
+    return base.copyWith(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: colors.surface,
+      systemNavigationBarIconBrightness: brightness == Brightness.dark ? Brightness.light : Brightness.dark,
+    );
+  }
+
   static ThemeData? _light;
   static ThemeData? _dark;
 
@@ -52,6 +66,7 @@ abstract final class AppTheme {
         foregroundColor: c.ink,
         elevation: 0,
         centerTitle: true,
+        systemOverlayStyle: overlayFor(brightness),
         iconTheme: IconThemeData(color: c.ink),
         titleTextStyle: GoogleFonts.playfairDisplay(fontSize: 22, fontWeight: FontWeight.bold, color: c.ink),
       ),
@@ -88,8 +103,9 @@ abstract final class AppTheme {
         labelStyle: TextStyle(color: c.muted),
         hintStyle: TextStyle(color: c.muted),
         floatingLabelStyle: TextStyle(color: c.ink),
-        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: c.divider)),
-        focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: c.ink, width: 1.5)),
+        // Sin enabledBorder/focusedBorder: tendrían prioridad sobre el border
+        // de cada campo (el buscador sin borde, el contorno de Mis looks).
+        // Los colores salen del esquema: muted en reposo, goldText enfocado.
         errorStyle: TextStyle(color: c.danger),
       ),
       chipTheme: ChipThemeData(
