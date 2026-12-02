@@ -5,6 +5,7 @@ import 'package:ar_makeup_app/features/catalog/presentation/catalog_screen.dart'
 import 'package:ar_makeup_app/app_services.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart';
 import 'package:ar_makeup_app/startup_trace.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 /// Tiempo mínimo con el logo en pantalla. Antes eran 3 s fijos: en el E20 el
 /// splash era el 65 % del arranque (docs/ar_engine/STARTUP.md).
@@ -81,7 +82,6 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1A1A1A), // Fondo negro premium
       body: Center(
         child: FadeTransition(
           opacity: _fadeAnimation,
@@ -89,14 +89,15 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               // Cuando tengas tu logo, puedes cambiar este Icon por un Image.asset
-              const Icon(Icons.auto_awesome, color: Color(0xFFD4AF37), size: 60),
+              Icon(Icons.auto_awesome, color: context.colors.gold, size: 60),
               const SizedBox(height: 20),
               Text(
                 'GLAMOUR',
                 style: GoogleFonts.playfairDisplay(
                   fontSize: 40,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFFD4AF37),
+                  // goldText: el dorado de la marca no llega a 3:1 sobre el fondo claro.
+                  color: context.colors.goldText,
                   letterSpacing: 4.0,
                 ),
               ),
@@ -105,12 +106,12 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 Text(
                   AppLocalizations.of(context)!.startupError,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.inter(color: Colors.white70, fontSize: 13),
+                  style: GoogleFonts.inter(color: context.colors.muted, fontSize: 13),
                 ),
                 TextButton(
                   onPressed: () => _navigateToNext(retry: true),
                   child: Text(AppLocalizations.of(context)!.commonRetry,
-                      style: const TextStyle(color: Color(0xFFD4AF37))),
+                      style: TextStyle(color: context.colors.goldText)),
                 ),
               ],
             ],

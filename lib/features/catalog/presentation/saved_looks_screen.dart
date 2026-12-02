@@ -6,7 +6,7 @@ import 'package:ar_makeup_app/features/catalog/domain/catalog_look.dart';
 import 'package:ar_makeup_app/features/catalog/presentation/step_by_step_screen.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart'; // <-- 1. Importación del traductor
 import 'package:ar_makeup_app/features/catalog/presentation/catalog_labels.dart';
-import 'package:ar_makeup_app/shared/widgets/app_palette.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 class SavedLooksScreen extends StatefulWidget {
   const SavedLooksScreen({super.key});
@@ -28,9 +28,9 @@ class _SavedLooksScreenState extends State<SavedLooksScreen> {
       return Container(
         height: 350,
         width: double.infinity,
-        color: const Color(0xFFF5F5F5),
-        child: const Center(
-          child: Icon(Icons.auto_awesome, color: Color(0xFFD4AF37), size: 40),
+        color: context.colors.chip,
+        child: Center(
+          child: Icon(Icons.auto_awesome, color: context.colors.gold, size: 40),
         ),
       );
     }
@@ -64,19 +64,14 @@ class _SavedLooksScreenState extends State<SavedLooksScreen> {
     if (user == null) return Scaffold(body: Center(child: Text(l10n.loginFirst)));
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFDF7F8),
       appBar: AppBar(
-        title: Text(l10n.mySavedLooks, style: GoogleFonts.playfairDisplay(color: const Color(0xFF1A1A1A), fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF1A1A1A)),
-        centerTitle: true,
+        title: Text(l10n.mySavedLooks, style: GoogleFonts.playfairDisplay(color: context.colors.ink, fontWeight: FontWeight.bold)),
       ),
       body: StreamBuilder<Set<String>>(
         stream: _savedStream,
         builder: (context, savedSnapshot) {
           if (savedSnapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator(color: Color(0xFFD4AF37)));
+            return Center(child: CircularProgressIndicator(color: context.colors.gold));
           }
 
           final savedLooks = savedSnapshot.data ?? const <String>{};
@@ -86,7 +81,7 @@ class _SavedLooksScreenState extends State<SavedLooksScreen> {
               child: Text(
                 l10n.noSavedLooks, // <-- Mensaje de vacío traducido
                 textAlign: TextAlign.center,
-                style: GoogleFonts.inter(color: AppPalette.muted, fontSize: 14, height: 1.5),
+                style: GoogleFonts.inter(color: context.colors.muted, fontSize: 14, height: 1.5),
               ),
             );
           }
@@ -95,7 +90,7 @@ class _SavedLooksScreenState extends State<SavedLooksScreen> {
             stream: _looksStream,
             builder: (context, looksSnapshot) {
               if (looksSnapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator(color: Color(0xFFD4AF37)));
+                return Center(child: CircularProgressIndicator(color: context.colors.gold));
               }
               final allLooks = looksSnapshot.data;
               if (looksSnapshot.hasError || allLooks == null) {
@@ -138,7 +133,7 @@ class _SavedLooksScreenState extends State<SavedLooksScreen> {
                                   onTap: () => AppServices.savedLooks.toggle(userId: user.id, lookId: look.id),
                                   child: Container(
                                     padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.9), shape: BoxShape.circle),
+                                    decoration: BoxDecoration(color: context.colors.surface.withValues(alpha: 0.9), shape: BoxShape.circle),
                                     child: const Icon(Icons.favorite, color: Color(0xFFE91E63), size: 20),
                                   ),
                                 ),
@@ -146,9 +141,9 @@ class _SavedLooksScreenState extends State<SavedLooksScreen> {
                             ],
                           ),
                           const SizedBox(height: 15),
-                          Text(name, style: GoogleFonts.playfairDisplay(fontSize: 24, fontWeight: FontWeight.bold, color: const Color(0xFF1A1A1A))),
+                          Text(name, style: GoogleFonts.playfairDisplay(fontSize: 24, fontWeight: FontWeight.bold, color: context.colors.ink)),
                           const SizedBox(height: 5),
-                          Text(lookCategoryLabel(l10n, category), style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: AppPalette.goldText, letterSpacing: 1.2)),
+                          Text(lookCategoryLabel(l10n, category), style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: context.colors.goldText, letterSpacing: 1.2)),
                         ],
                       ),
                     ),

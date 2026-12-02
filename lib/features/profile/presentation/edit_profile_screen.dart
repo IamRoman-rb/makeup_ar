@@ -10,7 +10,7 @@ import 'package:ar_makeup_app/features/legal/domain/legal_info.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart'; // <-- 1. Importación del traductor
 import 'package:ar_makeup_app/features/profile/presentation/profile_labels.dart';
 import 'package:ar_makeup_app/shared/data/picked_files.dart';
-import 'package:ar_makeup_app/shared/widgets/app_palette.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -117,7 +117,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       firstDate: DateTime(1900),
       lastDate: DateTime.now(),
       builder: (context, child) {
-        return Theme(data: Theme.of(context).copyWith(colorScheme: const ColorScheme.light(primary: Color(0xFF1A1A1A))), child: child!);
+        return Theme(data: Theme.of(context).copyWith(colorScheme: ColorScheme.light(primary: context.colors.ink)), child: child!);
       },
     );
     if (picked != null) setState(() => _selectedDate = picked);
@@ -162,7 +162,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       debugPrint('Perfil sin guardar (${e.runtimeType})');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.errorSaving, style: GoogleFonts.inter()), backgroundColor: Colors.red.shade800),
+          SnackBar(content: Text(l10n.errorSaving, style: GoogleFonts.inter()), backgroundColor: context.colors.danger),
         );
       }
     } finally {
@@ -172,15 +172,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) return const Scaffold(backgroundColor: Color(0xFFFDF7F8), body: Center(child: CircularProgressIndicator(color: Color(0xFFD4AF37))));
+    if (_isLoading) return Scaffold(backgroundColor: context.colors.background, body: Center(child: CircularProgressIndicator(color: context.colors.gold)));
 
     final l10n = AppLocalizations.of(context)!; // <-- 2. Instancia del traductor para la vista
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFDF7F8),
       appBar: AppBar(
-        title: Text(l10n.editProfile, style: GoogleFonts.playfairDisplay(color: const Color(0xFF1A1A1A), fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.transparent, elevation: 0, iconTheme: const IconThemeData(color: Color(0xFF1A1A1A)), centerTitle: true,
+        title: Text(l10n.editProfile, style: GoogleFonts.playfairDisplay(color: context.colors.ink, fontWeight: FontWeight.bold)),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 30.0),
@@ -200,17 +198,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     children: [
                       CircleAvatar(
                         radius: 50,
-                        backgroundColor: Colors.grey.shade300,
+                        backgroundColor: context.colors.divider,
                         backgroundImage: _avatarImage(),
-                        child: _avatarImage() == null ? const Icon(Icons.person, size: 50, color: Colors.white) : null,
+                        child: _avatarImage() == null ? Icon(Icons.person, size: 50, color: context.colors.surface) : null,
                       ),
                       Positioned(
                         bottom: 0,
                         right: 0,
                         child: Container(
                           padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(color: const Color(0xFFD4AF37), shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
-                          child: const Icon(Icons.camera_alt, color: Colors.white, size: 16),
+                          decoration: BoxDecoration(color: context.colors.gold, shape: BoxShape.circle, border: Border.all(color: context.colors.background, width: 2)),
+                          child: Icon(Icons.camera_alt, color: context.colors.onGold, size: 16),
                         ),
                       ),
                     ],
@@ -224,11 +222,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   onPressed: _clearPhoto,
                   icon: const Icon(Icons.delete_outline),
                   label: Text(l10n.removePhoto),
-                  style: TextButton.styleFrom(foregroundColor: Colors.red.shade800),
+                  style: TextButton.styleFrom(foregroundColor: context.colors.danger),
                 ),
               ),
             Center(
-              child: Text(l10n.profilePhotoNotice, textAlign: TextAlign.center, style: GoogleFonts.inter(fontSize: 12, color: Colors.grey.shade700)),
+              child: Text(l10n.profilePhotoNotice, textAlign: TextAlign.center, style: GoogleFonts.inter(fontSize: 12, color: context.colors.muted)),
             ),
             const SizedBox(height: 22),
 
@@ -244,14 +242,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     child: InputDecorator(
                       decoration: InputDecoration(
                         labelText: l10n.dob, // Fecha de Nacimiento traducida
-                        labelStyle: GoogleFonts.inter(color: Colors.grey.shade700, fontSize: 12),
-                        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey.shade300)),
+                        labelStyle: GoogleFonts.inter(color: context.colors.muted, fontSize: 12),
+                        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: context.colors.divider)),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Flexible(child: Text(_selectedDate == null ? 'mm/dd/yyyy' : DateFormat('MM/dd/yyyy').format(_selectedDate!), style: GoogleFonts.inter(color: _selectedDate == null ? Colors.grey.shade400 : const Color(0xFF1A1A1A)))),
-                          const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
+                          Flexible(child: Text(_selectedDate == null ? 'mm/dd/yyyy' : DateFormat('MM/dd/yyyy').format(_selectedDate!), style: GoogleFonts.inter(color: _selectedDate == null ? context.colors.muted : context.colors.ink))),
+                          Icon(Icons.calendar_today, size: 16, color: context.colors.muted),
                         ],
                       ),
                     ),
@@ -261,24 +259,24 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
             const SizedBox(height: 30),
 
-            Text(l10n.skinType, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.grey.shade700)),
+            Text(l10n.skinType, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.muted)),
             const SizedBox(height: 10),
             Wrap(
               spacing: 10, runSpacing: 10,
               children: skinTypes.map((type) {
                 final isSelected = _selectedSkinType == type;
                 return ChoiceChip(
-                  label: Text(skinTypeLabel(l10n, type), style: GoogleFonts.inter(color: isSelected ? const Color(0xFF1A1A1A) : AppPalette.muted, fontSize: 12)),
+                  label: Text(skinTypeLabel(l10n, type), style: GoogleFonts.inter(color: isSelected ? context.colors.ink : context.colors.muted, fontSize: 12)),
                   selected: isSelected,
                   onSelected: (selected) => setState(() => _selectedSkinType = type),
-                  backgroundColor: Colors.transparent, selectedColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: isSelected ? const Color(0xFF1A1A1A) : Colors.grey.shade300)),
+                  backgroundColor: Colors.transparent, selectedColor: context.colors.surface,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: isSelected ? context.colors.ink : context.colors.divider)),
                 );
               }).toList(),
             ),
             const SizedBox(height: 25),
 
-            Text(l10n.skinTone, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.grey.shade700)),
+            Text(l10n.skinTone, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.muted)),
             const SizedBox(height: 15),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -288,7 +286,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   onTap: () => setState(() => _selectedSkinTone = tone['name']),
                   child: Column(
                     children: [
-                      Container(width: 50, height: 50, decoration: BoxDecoration(color: tone['color'], shape: BoxShape.circle, border: Border.all(color: isSelected ? const Color(0xFF1A1A1A) : Colors.transparent, width: 2))),
+                      Container(width: 50, height: 50, decoration: BoxDecoration(color: tone['color'], shape: BoxShape.circle, border: Border.all(color: isSelected ? context.colors.ink : Colors.transparent, width: 2))),
                       const SizedBox(height: 8),
                       Text(skinToneLabel(l10n, tone['name'] as String), style: GoogleFonts.inter(fontSize: 11, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
                     ],
@@ -298,18 +296,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
             const SizedBox(height: 25),
 
-            Text(l10n.personalTastes, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.grey.shade700)),
+            Text(l10n.personalTastes, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.muted)),
             const SizedBox(height: 10),
             Wrap(
               spacing: 10, runSpacing: 10,
               children: preferences.map((pref) {
                 final isSelected = _selectedPreferences.contains(pref);
                 return FilterChip(
-                  label: Text(preferenceLabel(l10n, pref), style: GoogleFonts.inter(color: isSelected ? const Color(0xFF1A1A1A) : AppPalette.muted, fontSize: 12)),
+                  label: Text(preferenceLabel(l10n, pref), style: GoogleFonts.inter(color: isSelected ? context.colors.ink : context.colors.muted, fontSize: 12)),
                   selected: isSelected,
                   onSelected: (selected) { setState(() { selected ? _selectedPreferences.add(pref) : _selectedPreferences.remove(pref); }); },
-                  backgroundColor: Colors.transparent, selectedColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: isSelected ? const Color(0xFF1A1A1A) : Colors.grey.shade300)),
+                  backgroundColor: Colors.transparent, selectedColor: context.colors.surface,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: isSelected ? context.colors.ink : context.colors.divider)),
                 );
               }).toList(),
             ),
@@ -319,13 +317,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               width: double.infinity, height: 55,
               child: ElevatedButton(
                 onPressed: _isSaving ? null : _updateProfile,
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1A1A1A), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30))),
+                style: ElevatedButton.styleFrom(backgroundColor: context.colors.ink, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30))),
                 child: _isSaving
-                    ? const CircularProgressIndicator(color: Colors.white)
+                    ? CircularProgressIndicator(color: context.colors.onInk)
                     : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Flexible(child: Text(l10n.updateProfile, textAlign: TextAlign.center, style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.bold))),
+                  Flexible(child: Text(l10n.updateProfile, textAlign: TextAlign.center, style: GoogleFonts.inter(color: context.colors.onInk, fontWeight: FontWeight.bold))),
                   const SizedBox(width: 10),
-                  const Icon(Icons.check, color: Colors.white, size: 20)
+                  Icon(Icons.check, color: context.colors.onInk, size: 20)
                 ]),
               ),
             ),
@@ -353,10 +351,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       controller: controller,
       keyboardType: isNumber ? TextInputType.number : TextInputType.text,
       decoration: InputDecoration(
-        labelText: label, labelStyle: GoogleFonts.inter(color: Colors.grey.shade700, fontSize: 12),
-        hintText: hint, hintStyle: GoogleFonts.inter(color: Colors.grey.shade300),
-        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey.shade300)),
-        focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFF1A1A1A))),
+        labelText: label, labelStyle: GoogleFonts.inter(color: context.colors.muted, fontSize: 12),
+        hintText: hint, hintStyle: GoogleFonts.inter(color: context.colors.divider),
+        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: context.colors.divider)),
+        focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: context.colors.ink)),
         floatingLabelBehavior: FloatingLabelBehavior.always,
       ),
     );

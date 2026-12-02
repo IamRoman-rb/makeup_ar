@@ -15,7 +15,7 @@ import 'package:ar_makeup_app/shared/widgets/shared_bottom_nav.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart'; // <-- 1. Importamos el traductor
 import 'package:ar_makeup_app/features/catalog/presentation/catalog_labels.dart';
 import 'package:ar_makeup_app/features/catalog/presentation/look_cover.dart';
-import 'package:ar_makeup_app/shared/widgets/app_palette.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 class CatalogScreen extends StatefulWidget {
   const CatalogScreen({super.key});
@@ -143,13 +143,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
         final savedLooks = savedSnapshot.data ?? const <String>{};
 
         return Scaffold(
-      backgroundColor: const Color(0xFFFDF7F8),
       floatingActionButton: isAdmin
           ? FloatingActionButton(
-              backgroundColor: const Color(0xFF1A1A1A),
+              backgroundColor: context.colors.ink,
               tooltip: l10n.catalogCreateLookTooltip,
               onPressed: () => _openAdminMenu(context, user.id),
-              child: const Icon(Icons.add, color: Colors.white),
+              child: Icon(Icons.add, color: context.colors.onInk),
             )
           : null,
       body: SafeArea(
@@ -161,27 +160,27 @@ class _CatalogScreenState extends State<CatalogScreen> {
               children: [
                 const SizedBox(height: 20),
                 // Título traducido
-                Text(l10n.discoverLooks, style: GoogleFonts.playfairDisplay(fontSize: 32, fontWeight: FontWeight.bold, color: const Color(0xFF1A1A1A))),
+                Text(l10n.discoverLooks, style: GoogleFonts.playfairDisplay(fontSize: 32, fontWeight: FontWeight.bold, color: context.colors.ink)),
                 const SizedBox(height: 20),
 
                 // BARRA DE BÚSQUEDA
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 15),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.colors.surface,
                     borderRadius: BorderRadius.circular(25),
                     boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10, offset: const Offset(0, 5))],
                   ),
                   child: TextField(
                     controller: _searchController,
-                    style: GoogleFonts.inter(color: const Color(0xFF1A1A1A)),
+                    style: GoogleFonts.inter(color: context.colors.ink),
                     decoration: InputDecoration(
-                      icon: const Icon(Icons.search, color: Colors.grey),
+                      icon: Icon(Icons.search, color: context.colors.muted),
                       hintText: l10n.searchHint, // Placeholder traducido
-                      hintStyle: GoogleFonts.inter(color: Colors.grey, fontSize: 14),
+                      hintStyle: GoogleFonts.inter(color: context.colors.muted, fontSize: 14),
                       border: InputBorder.none,
                       suffixIcon: _searchQuery.isNotEmpty
-                          ? IconButton(icon: const Icon(Icons.clear, color: Colors.grey, size: 18), onPressed: () => _searchController.clear())
+                          ? IconButton(icon: Icon(Icons.clear, color: context.colors.muted, size: 18), onPressed: () => _searchController.clear())
                           : null,
                     ),
                   ),
@@ -207,14 +206,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           margin: const EdgeInsets.only(right: 10, top: 4, bottom: 4),
                           padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
                           decoration: BoxDecoration(
-                            color: isSelected ? const Color(0xFF1A1A1A) : Colors.white,
+                            color: isSelected ? context.colors.ink : context.colors.surface,
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: isSelected ? const Color(0xFF1A1A1A) : Colors.grey.shade300),
+                            border: Border.all(color: isSelected ? context.colors.ink : context.colors.divider),
                           ),
                           child: Text(
                             displayCategories[index], // Muestra el texto en el idioma actual
                             style: GoogleFonts.inter(
-                              color: isSelected ? Colors.white : const Color(0xFF1A1A1A),
+                              color: isSelected ? context.colors.onInk : context.colors.ink,
                               fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                             ),
                           ),
@@ -230,7 +229,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 StreamBuilder<List<CatalogLook>>(
                         stream: _looksStream,
                         builder: (context, snapshot) {
-                          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Color(0xFFD4AF37)));
+                          if (snapshot.connectionState == ConnectionState.waiting) return Center(child: CircularProgressIndicator(color: context.colors.gold));
 
                           if (snapshot.hasError) {
                             return Padding(padding: const EdgeInsets.all(40.0), child: Text(l10n.catalogLoadError('${snapshot.error}')));
@@ -266,7 +265,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                       ? l10n.noResultsFor(_searchQuery, displayCategories[selectedCategoryIndex])
                                       : l10n.noLooksFound(displayCategories[selectedCategoryIndex]),
                                   textAlign: TextAlign.center,
-                                  style: GoogleFonts.inter(color: AppPalette.muted),
+                                  style: GoogleFonts.inter(color: context.colors.muted),
                                 )
                             );
                           }
@@ -311,7 +310,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                               onTap: () => AppServices.savedLooks.toggle(userId: user.id, lookId: look.id),
                                               icon: Icon(
                                                 isSaved ? Icons.favorite : Icons.favorite_border,
-                                                color: isSaved ? const Color(0xFFE91E63) : AppPalette.muted,
+                                                color: isSaved ? const Color(0xFFE91E63) : context.colors.muted,
                                                 size: 20,
                                               ),
                                             ),
@@ -325,15 +324,15 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                                 onTap: () => Navigator.push(context, MaterialPageRoute(
                                                   builder: (_) => FilterEditorScreen(lookId: look.id),
                                                 )),
-                                                icon: const Icon(Icons.edit_outlined, color: Color(0xFF1A1A1A), size: 20),
+                                                icon: Icon(Icons.edit_outlined, color: context.colors.ink, size: 20),
                                               ),
                                             ),
                                         ],
                                       ),
                                       const SizedBox(height: 15),
-                                      Text(name, style: GoogleFonts.playfairDisplay(fontSize: 24, fontWeight: FontWeight.bold, color: const Color(0xFF1A1A1A))),
+                                      Text(name, style: GoogleFonts.playfairDisplay(fontSize: 24, fontWeight: FontWeight.bold, color: context.colors.ink)),
                                       const SizedBox(height: 5),
-                                      Text(lookCategoryLabel(l10n, category), style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: AppPalette.goldText, letterSpacing: 1.2)),
+                                      Text(lookCategoryLabel(l10n, category), style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: context.colors.goldText, letterSpacing: 1.2)),
                                     ],
                                   ),
                                 ),
@@ -390,7 +389,7 @@ class _CardIconButton extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.9),
+                  color: context.colors.surface.withValues(alpha: 0.9),
                   shape: BoxShape.circle,
                   boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
                 ),

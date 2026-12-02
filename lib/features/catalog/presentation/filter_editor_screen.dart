@@ -6,6 +6,7 @@ import 'package:ar_makeup_app/features/auth/domain/app_user.dart';
 import 'package:ar_makeup_app/features/catalog/domain/catalog_look.dart';
 import 'package:ar_makeup_app/features/catalog/presentation/catalog_labels.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 const List<String> kFilterCategories = ['Lips', 'Eyes', 'Complexion'];
 
@@ -134,7 +135,7 @@ class _FilterEditorScreenState extends State<FilterEditorScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.filterEditorSaved), backgroundColor: Colors.green),
+          SnackBar(content: Text(l10n.filterEditorSaved)),
         );
         Navigator.pop(context);
       }
@@ -154,12 +155,11 @@ class _FilterEditorScreenState extends State<FilterEditorScreen> {
     final confirm = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          backgroundColor: const Color(0xFF1E1E1E),
-          title: Text(l10n.filterEditorDeleteTitle, style: const TextStyle(color: Colors.white)),
-          content: Text(l10n.filterEditorDeleteBody, style: const TextStyle(color: Colors.white70)),
+          title: Text(l10n.filterEditorDeleteTitle, style: TextStyle(color: context.colors.ink)),
+          content: Text(l10n.filterEditorDeleteBody, style: TextStyle(color: context.colors.muted)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.commonCancel, style: const TextStyle(color: Colors.white54))),
-            TextButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.commonDelete, style: const TextStyle(color: Colors.redAccent))),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.commonCancel, style: TextStyle(color: context.colors.muted))),
+            TextButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.commonDelete, style: TextStyle(color: context.colors.danger))),
           ],
         )
     );
@@ -170,7 +170,7 @@ class _FilterEditorScreenState extends State<FilterEditorScreen> {
         await AppServices.catalog.deleteLook(lookId);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.filterEditorDeleted), backgroundColor: Colors.red),
+            SnackBar(content: Text(l10n.filterEditorDeleted)),
           );
           Navigator.pop(context);
         }
@@ -206,12 +206,11 @@ class _FilterEditorScreenState extends State<FilterEditorScreen> {
 
         if (!isAdmin) {
           return Scaffold(
-            backgroundColor: const Color(0xFF121212),
-            appBar: AppBar(backgroundColor: Colors.black, elevation: 0),
+            appBar: AppBar(),
             body: Center(
               child: Text(
                 AppLocalizations.of(context)!.filterEditorAdminOnly,
-                style: GoogleFonts.inter(color: Colors.white70),
+                style: GoogleFonts.inter(color: context.colors.muted),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -228,43 +227,39 @@ class _FilterEditorScreenState extends State<FilterEditorScreen> {
     final isEditing = widget.lookId != null;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF121212),
       appBar: AppBar(
         title: Text(isEditing ? l10n.filterEditorEditTitle : l10n.filterEditorNewTitle, style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        elevation: 0,
         actions: [
           if (isEditing)
             IconButton(
-              icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+              icon: Icon(Icons.delete_outline, color: context.colors.danger),
               onPressed: _isSaving ? null : _deleteLook,
               tooltip: l10n.filterEditorDeleteTooltip,
             ),
           _isSaving
-              ? const Padding(padding: EdgeInsets.all(16.0), child: CircularProgressIndicator(color: Colors.pink))
+              ? Padding(padding: EdgeInsets.all(16.0), child: CircularProgressIndicator(color: context.colors.goldText))
               : IconButton(
-            icon: const Icon(Icons.cloud_upload_rounded, color: Colors.pinkAccent),
+            icon: Icon(Icons.cloud_upload_rounded, color: context.colors.goldText),
             onPressed: _saveLook,
             tooltip: l10n.save,
           )
         ],
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Colors.pinkAccent))
+          ? Center(child: CircularProgressIndicator(color: context.colors.goldText))
           : ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
           TextField(
             controller: _nameController,
-            style: const TextStyle(color: Colors.white, fontSize: 18),
+            style: TextStyle(color: context.colors.ink, fontSize: 18),
             decoration: _fieldDecoration(l10n.filterEditorName),
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
             initialValue: _category,
-            dropdownColor: const Color(0xFF1E1E1E),
-            style: const TextStyle(color: Colors.white, fontSize: 16),
+            dropdownColor: context.colors.surface,
+            style: TextStyle(color: context.colors.ink, fontSize: 16),
             decoration: _fieldDecoration(l10n.filterEditorCategory),
             items: kFilterCategories.map((category) => DropdownMenuItem(value: category, child: Text(lookCategoryLabel(l10n, category)))).toList(),
             onChanged: (value) {
@@ -274,31 +269,31 @@ class _FilterEditorScreenState extends State<FilterEditorScreen> {
           const SizedBox(height: 16),
           TextField(
             controller: _imageController,
-            style: const TextStyle(color: Colors.white),
+            style: TextStyle(color: context.colors.ink),
             decoration: _fieldDecoration(l10n.filterEditorCoverUrl),
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _videoController,
-            style: const TextStyle(color: Colors.white),
+            style: TextStyle(color: context.colors.ink),
             decoration: _fieldDecoration(l10n.filterEditorVideoUrl),
           ),
           const SizedBox(height: 28),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(child: Text(l10n.filterEditorSteps, style: GoogleFonts.inter(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold))),
+              Flexible(child: Text(l10n.filterEditorSteps, style: GoogleFonts.inter(color: context.colors.ink, fontSize: 18, fontWeight: FontWeight.bold))),
               TextButton.icon(
                 onPressed: _addStep,
-                icon: const Icon(Icons.add, color: Colors.pinkAccent),
-                label: Text(l10n.filterEditorAddStep, style: const TextStyle(color: Colors.pinkAccent)),
+                icon: Icon(Icons.add, color: context.colors.goldText),
+                label: Text(l10n.filterEditorAddStep, style: TextStyle(color: context.colors.goldText)),
               ),
             ],
           ),
           if (_steps.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 20),
-              child: Text(l10n.filterEditorNoSteps, style: GoogleFonts.inter(color: Colors.white70)),
+              child: Text(l10n.filterEditorNoSteps, style: GoogleFonts.inter(color: context.colors.muted)),
             ),
           for (int i = 0; i < _steps.length; i++) _buildStepCard(i),
           const SizedBox(height: 40),
@@ -310,9 +305,9 @@ class _FilterEditorScreenState extends State<FilterEditorScreen> {
   InputDecoration _fieldDecoration(String label) {
     return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(color: Colors.white54),
+      labelStyle: TextStyle(color: context.colors.muted),
       filled: true,
-      fillColor: Colors.white10,
+      fillColor: context.colors.chip,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
     );
   }
@@ -322,7 +317,7 @@ class _FilterEditorScreenState extends State<FilterEditorScreen> {
     final step = _steps[index];
 
     return Card(
-      color: Colors.white12,
+      color: context.colors.cream,
       margin: const EdgeInsets.only(bottom: 16),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
@@ -333,9 +328,9 @@ class _FilterEditorScreenState extends State<FilterEditorScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Flexible(child: Text(l10n.filterEditorStep(index + 1), style: GoogleFonts.inter(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold))),
+                Flexible(child: Text(l10n.filterEditorStep(index + 1), style: GoogleFonts.inter(color: context.colors.ink, fontSize: 16, fontWeight: FontWeight.bold))),
                 IconButton(
-                  icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
+                  icon: Icon(Icons.delete_outline, color: context.colors.danger, size: 20),
                   onPressed: () => _removeStep(index),
                   tooltip: l10n.filterEditorRemoveStep,
                 ),
@@ -344,19 +339,19 @@ class _FilterEditorScreenState extends State<FilterEditorScreen> {
             const SizedBox(height: 8),
             TextField(
               controller: step.title,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: context.colors.ink),
               decoration: _fieldDecoration(l10n.filterEditorStepTitle),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: step.image,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: context.colors.ink),
               decoration: _fieldDecoration(l10n.filterEditorStepImage),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: step.description,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: context.colors.ink),
               maxLines: 3,
               decoration: _fieldDecoration(l10n.filterEditorStepDescription),
             ),

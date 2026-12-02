@@ -17,7 +17,7 @@ import 'package:ar_makeup_app/features/my_looks/presentation/my_looks_screen.dar
 import 'package:ar_makeup_app/features/legal/presentation/privacy_center_screen.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart'; // <-- 1. Importación del traductor
 import 'package:ar_makeup_app/features/profile/presentation/profile_labels.dart';
-import 'package:ar_makeup_app/shared/widgets/app_palette.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -39,7 +39,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (_userId == null) return Scaffold(body: Center(child: Text(l10n.loginFirst)));
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFDF7F8),
       body: SafeArea(
         child: StreamBuilder<AppUser?>(
             stream: _userStream,
@@ -76,11 +75,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         children: [
                           CircleAvatar(
                             radius: 50,
-                            backgroundColor: Colors.grey.shade300,
+                            backgroundColor: context.colors.divider,
                             // Sin foto, un ícono local (antes una foto de Unsplash en cada apertura).
                             // Decodificada al tamaño del círculo, no a la de la foto.
                             backgroundImage: hasPhoto ? ResizeImage(FileImage(File(photoPath)), width: 300) : null,
-                            child: hasPhoto ? null : Icon(Icons.person, size: 56, color: Colors.grey.shade600),
+                            child: hasPhoto ? null : Icon(Icons.person, size: 56, color: context.colors.muted),
                           ),
                           Positioned(
                             bottom: 0,
@@ -98,12 +97,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     alignment: Alignment.bottomRight,
                                     child: Container(
                                       padding: const EdgeInsets.all(8),
-                                      decoration: const BoxDecoration(
-                                        color: Color(0xFFD4AF37),
+                                      decoration: BoxDecoration(
+                                        color: context.colors.gold,
                                         shape: BoxShape.circle,
                                         boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 4)],
                                       ),
-                                      child: const Icon(Icons.edit, color: Colors.white, size: 16),
+                                      child: Icon(Icons.edit, color: context.colors.onGold, size: 16),
                                     ),
                                   ),
                                 ),
@@ -114,33 +113,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    Text(nombre, style: GoogleFonts.playfairDisplay(fontSize: 28, fontWeight: FontWeight.bold, color: const Color(0xFF1A1A1A))),
+                    Text(nombre, style: GoogleFonts.playfairDisplay(fontSize: 28, fontWeight: FontWeight.bold, color: context.colors.ink)),
                     const SizedBox(height: 5),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 40),
-                      child: Text(descripcion, textAlign: TextAlign.center, style: GoogleFonts.inter(fontSize: 14, color: AppPalette.muted, height: 1.5)),
+                      child: Text(descripcion, textAlign: TextAlign.center, style: GoogleFonts.inter(fontSize: 14, color: context.colors.muted, height: 1.5)),
                     ),
                     const SizedBox(height: 25),
 
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                      decoration: BoxDecoration(color: const Color(0xFFF5EFE6), borderRadius: BorderRadius.circular(25)),
+                      decoration: BoxDecoration(color: context.colors.cream, borderRadius: BorderRadius.circular(25)),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Column(
                             children: [
-                              Text(l10n.skinTypeLabel, style: GoogleFonts.inter(fontSize: 10, color: AppPalette.muted)), // <-- Traducido
-                              Text(skinTypeLabel(l10n, tipoPiel), style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: AppPalette.goldText)),
+                              Text(l10n.skinTypeLabel, style: GoogleFonts.inter(fontSize: 10, color: context.colors.muted)), // <-- Traducido
+                              Text(skinTypeLabel(l10n, tipoPiel), style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: context.colors.goldText)),
                             ],
                           ),
                           const SizedBox(width: 20),
-                          Container(height: 20, width: 1, color: Colors.grey.shade300),
+                          Container(height: 20, width: 1, color: context.colors.divider),
                           const SizedBox(width: 20),
                           Column(
                             children: [
-                              Text(l10n.toneLabel, style: GoogleFonts.inter(fontSize: 10, color: AppPalette.muted)), // <-- Traducido
-                              Text(skinToneLabel(l10n, tonoPiel), style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: AppPalette.goldText)),
+                              Text(l10n.toneLabel, style: GoogleFonts.inter(fontSize: 10, color: context.colors.muted)), // <-- Traducido
+                              Text(skinToneLabel(l10n, tonoPiel), style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: context.colors.goldText)),
                             ],
                           ),
                         ],
@@ -168,16 +167,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Flexible(child: Text(l10n.mySavedLooks, style: GoogleFonts.playfairDisplay(fontSize: 22, fontWeight: FontWeight.bold, color: const Color(0xFF1A1A1A)))), // <-- Traducido
+                          Flexible(child: Text(l10n.mySavedLooks, style: GoogleFonts.playfairDisplay(fontSize: 22, fontWeight: FontWeight.bold, color: context.colors.ink))), // <-- Traducido
                           // Botón de texto: área táctil de 48 dp y anunciado como botón.
                           TextButton(
                             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const SavedLooksScreen())),
                             style: TextButton.styleFrom(
-                              foregroundColor: AppPalette.goldText,
+                              foregroundColor: context.colors.goldText,
                               minimumSize: const Size(48, 48),
                               padding: const EdgeInsets.symmetric(horizontal: 8),
                             ),
-                            child: Text(l10n.viewAll, style: GoogleFonts.inter(fontSize: 12, color: AppPalette.goldText, fontWeight: FontWeight.w600)),
+                            child: Text(l10n.viewAll, style: GoogleFonts.inter(fontSize: 12, color: context.colors.goldText, fontWeight: FontWeight.w600)),
                           ),
                         ],
                       ),
@@ -191,8 +190,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         children: [
                           // Locales: sin pedirle fotos a un servicio externo en cada apertura.
                           Expanded(child: _decorativeTile(const [Color(0xFFE8B4B8), Color(0xFFB3122D)], Icons.brush_outlined)),
-                          const SizedBox(width: 15),
-                          Expanded(child: _decorativeTile(const [Color(0xFFF5EFE6), Color(0xFFD4AF37)], Icons.auto_awesome)),
+                          SizedBox(width: 15),
+                          Expanded(child: _decorativeTile([context.colors.cream, context.colors.gold], Icons.auto_awesome)),
                         ],
                       ),
                     ),
@@ -202,8 +201,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: OutlinedButton.icon(
-                          icon: const Icon(Icons.auto_awesome, color: Color(0xFFD4AF37)),
-                          label: Text(l10n.myAiLooksTitle, style: GoogleFonts.inter(color: const Color(0xFF1A1A1A), fontWeight: FontWeight.w600)),
+                          icon: Icon(Icons.auto_awesome, color: context.colors.gold),
+                          label: Text(l10n.myAiLooksTitle, style: GoogleFonts.inter(color: context.colors.ink, fontWeight: FontWeight.w600)),
                           style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                           onPressed: () => Navigator.push(context, MaterialPageRoute(
                             builder: (_) => MyLooksScreen(
@@ -231,7 +230,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: Text(l10n.settings, style: GoogleFonts.playfairDisplay(fontSize: 22, fontWeight: FontWeight.bold, color: const Color(0xFF1A1A1A))), // <-- Traducido
+                        child: Text(l10n.settings, style: GoogleFonts.playfairDisplay(fontSize: 22, fontWeight: FontWeight.bold, color: context.colors.ink)), // <-- Traducido
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -266,12 +265,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             child: Container(
                               margin: const EdgeInsets.only(bottom: 10),
                               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-                              decoration: BoxDecoration(color: Colors.red.shade50, borderRadius: BorderRadius.circular(15)),
+                              decoration: BoxDecoration(color: context.colors.dangerSurface, borderRadius: BorderRadius.circular(15)),
                               child: Row(
                                 children: [
-                                  Icon(Icons.logout, color: Colors.red.shade800, size: 22),
+                                  Icon(Icons.logout, color: context.colors.danger, size: 22),
                                   const SizedBox(width: 15),
-                                  Text(l10n.logOut, style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.red.shade800)), // <-- Traducido
+                                  Text(l10n.logOut, style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600, color: context.colors.danger)), // <-- Traducido
                                 ],
                               ),
                             ),
@@ -295,15 +294,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
       width: 100,
       padding: const EdgeInsets.symmetric(vertical: 20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 10, offset: const Offset(0, 5))],
       ),
       child: Column(
         children: [
-          Text(number, style: GoogleFonts.playfairDisplay(fontSize: 24, fontWeight: FontWeight.bold, color: const Color(0xFF1A1A1A))),
+          Text(number, style: GoogleFonts.playfairDisplay(fontSize: 24, fontWeight: FontWeight.bold, color: context.colors.ink)),
           const SizedBox(height: 5),
-          Text(label, textAlign: TextAlign.center, style: GoogleFonts.inter(fontSize: 11, color: AppPalette.muted)),
+          Text(label, textAlign: TextAlign.center, style: GoogleFonts.inter(fontSize: 11, color: context.colors.muted)),
         ],
       ),
     );
@@ -314,7 +313,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: Colors.white,
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(15),
         child: InkWell(
           borderRadius: BorderRadius.circular(15),
@@ -323,12 +322,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
             child: Row(
               children: [
-                Icon(icon, color: Colors.grey.shade700, size: 22),
+                Icon(icon, color: context.colors.muted, size: 22),
                 const SizedBox(width: 15),
                 Expanded(
-                  child: Text(title, style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500, color: const Color(0xFF1A1A1A))),
+                  child: Text(title, style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500, color: context.colors.ink)),
                 ),
-                const Icon(Icons.chevron_right, color: Colors.grey, size: 20),
+                Icon(Icons.chevron_right, color: context.colors.muted, size: 20),
               ],
             ),
           ),

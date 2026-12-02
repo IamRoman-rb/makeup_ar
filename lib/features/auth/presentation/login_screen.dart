@@ -7,7 +7,7 @@ import 'package:ar_makeup_app/app_services.dart';
 import 'package:ar_makeup_app/features/auth/presentation/auth_messages.dart';
 import 'package:ar_makeup_app/features/catalog/presentation/catalog_screen.dart';
 import 'package:ar_makeup_app/features/auth/presentation/signup_screen.dart';
-import 'package:ar_makeup_app/shared/widgets/app_palette.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -65,7 +65,6 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: const Color(0xFFFDF7F8),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 30.0),
@@ -78,7 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 style: GoogleFonts.playfairDisplay(
                   fontSize: 36,
                   fontWeight: FontWeight.bold,
-                  color: AppPalette.goldText, // Dorado para texto (contraste)
+                  color: context.colors.goldText, // Dorado para texto (contraste)
                   letterSpacing: 2.0,
                 ),
               ),
@@ -88,13 +87,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 style: GoogleFonts.playfairDisplay(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF1A1A1A),
+                  color: context.colors.ink,
                 ),
               ),
               const SizedBox(height: 10),
               Text(
                 l10n.loginSubtitle,
-                style: GoogleFonts.inter(fontSize: 14, color: AppPalette.muted),
+                style: GoogleFonts.inter(fontSize: 14, color: context.colors.muted),
               ),
               const SizedBox(height: 40),
 
@@ -103,9 +102,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 controller: _emailController,
                 decoration: InputDecoration(
                   hintText: l10n.emailOrUser,
-                  hintStyle: GoogleFonts.inter(color: Colors.grey.shade400),
-                  enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey.shade300)),
-                  focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFF1A1A1A))),
+                  hintStyle: GoogleFonts.inter(color: context.colors.muted),
+                  enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: context.colors.divider)),
+                  focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: context.colors.ink)),
                 ),
               ),
               const SizedBox(height: 20),
@@ -116,11 +115,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 obscureText: _obscurePassword,
                 decoration: InputDecoration(
                   hintText: l10n.password,
-                  hintStyle: GoogleFonts.inter(color: Colors.grey.shade400),
-                  enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.grey.shade300)),
-                  focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFF1A1A1A))),
+                  hintStyle: GoogleFonts.inter(color: context.colors.muted),
+                  enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: context.colors.divider)),
+                  focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: context.colors.ink)),
                   suffixIcon: IconButton(
-                    icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility, color: Colors.grey),
+                    icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility, color: context.colors.muted),
                     tooltip: _obscurePassword ? l10n.showPassword : l10n.hidePassword,
                     onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                   ),
@@ -132,7 +131,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 alignment: Alignment.centerRight,
                 child: Text(
                   l10n.forgotPassword,
-                  style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.grey.shade700),
+                  style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.muted),
                 ),
               ),
               const SizedBox(height: 30),
@@ -144,17 +143,17 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: ElevatedButton(
                   onPressed: _isLoading ? null : _login,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1A1A1A),
+                    backgroundColor: context.colors.ink,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                   ),
                   child: _isLoading
-                      ? const CircularProgressIndicator(color: Colors.white)
+                      ? CircularProgressIndicator(color: context.colors.onInk)
                       : Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(l10n.logIn, style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
+                      Text(l10n.logIn, style: GoogleFonts.inter(color: context.colors.onInk, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
                       const SizedBox(width: 10),
-                      const Icon(Icons.arrow_forward, color: Colors.white, size: 20),
+                      Icon(Icons.arrow_forward, color: context.colors.onInk, size: 20),
                     ],
                   ),
                 ),
@@ -167,17 +166,17 @@ class _LoginScreenState extends State<LoginScreen> {
                 alignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Text(l10n.noAccount, style: GoogleFonts.inter(color: AppPalette.muted)),
+                  Text(l10n.noAccount, style: GoogleFonts.inter(color: context.colors.muted)),
                   TextButton(
                     onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const SignUpScreen())),
                     style: TextButton.styleFrom(
-                      foregroundColor: AppPalette.ink,
+                      foregroundColor: context.colors.ink,
                       minimumSize: const Size(48, 48),
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                     ),
                     child: Text(
                       l10n.signUp,
-                      style: GoogleFonts.inter(color: AppPalette.ink, fontWeight: FontWeight.bold, decoration: TextDecoration.underline),
+                      style: GoogleFonts.inter(color: context.colors.ink, fontWeight: FontWeight.bold, decoration: TextDecoration.underline),
                     ),
                   ),
                 ],

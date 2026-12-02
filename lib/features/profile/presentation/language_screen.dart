@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 import 'package:ar_makeup_app/main.dart'; // Necesario para acceder a ARMakeupApp.setLocale
 import 'package:ar_makeup_app/l10n/app_localizations.dart'; // <-- 1. Importación del traductor
 
@@ -13,14 +14,10 @@ class LanguageScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!; // <-- 2. Instancia del traductor
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFDF7F8),
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF1A1A1A)),
         title: Text(
           l10n.selectLanguageTitle, // <-- Traducido
-          style: GoogleFonts.playfairDisplay(color: const Color(0xFF1A1A1A), fontWeight: FontWeight.bold),
+          style: GoogleFonts.playfairDisplay(color: context.colors.ink, fontWeight: FontWeight.bold),
         ),
       ),
       body: Padding(
@@ -30,7 +27,7 @@ class LanguageScreen extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               l10n.selectLanguageDesc, // <-- Traducido
-              style: GoogleFonts.inter(color: Colors.grey.shade700, fontSize: 16),
+              style: GoogleFonts.inter(color: context.colors.muted, fontSize: 16),
             ),
             const SizedBox(height: 30),
 
@@ -91,10 +88,10 @@ class LanguageScreen extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.colors.surface,
           borderRadius: BorderRadius.circular(15),
           border: Border.all(
-            color: isSelected ? const Color(0xFFD4AF37) : Colors.transparent, // Borde dorado si está seleccionado
+            color: isSelected ? context.colors.gold : Colors.transparent, // Borde dorado si está seleccionado
             width: 2,
           ),
           boxShadow: [
@@ -110,12 +107,12 @@ class LanguageScreen extends StatelessWidget {
               style: GoogleFonts.inter(
                   fontSize: 16,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                  color: const Color(0xFF1A1A1A)
+                  color: context.colors.ink
               ),
             ),
             const Spacer(),
             if (isSelected)
-              const Icon(Icons.check_circle, color: Color(0xFFD4AF37)), // Check dorado
+              Icon(Icons.check_circle, color: context.colors.gold), // Check dorado
           ],
         ),
       ),

@@ -12,7 +12,7 @@ import 'package:ar_makeup_app/features/coach/presentation/coach_screen.dart';
 import 'package:ar_makeup_app/features/ar/presentation/test_filter_view.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart';
 import 'package:ar_makeup_app/features/vip/presentation/vip_paywall_screen.dart';
-import 'package:ar_makeup_app/shared/widgets/app_palette.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 class StepByStepScreen extends StatefulWidget {
   final String lookId;
@@ -50,7 +50,7 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
       stream: _lookStream,
       builder: (context, lookSnapshot) {
         if (lookSnapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator(color: Color(0xFFD4AF37))));
+          return Scaffold(body: Center(child: CircularProgressIndicator(color: context.colors.gold)));
         }
 
         if (lookSnapshot.hasError) {
@@ -70,24 +70,23 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
             final isPremium = userSnapshot.data?.canSeePremiumAt(DateTime.now()) ?? false;
 
             return Scaffold(
-              backgroundColor: const Color(0xFFFDF7F8),
               appBar: AppBar(
                 backgroundColor: Colors.transparent,
                 elevation: 0,
                 leading: IconButton(
-                  icon: const Icon(Icons.arrow_back, color: Color(0xFF1A1A1A)),
+                  icon: Icon(Icons.arrow_back, color: context.colors.ink),
                   tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                   onPressed: () => Navigator.pop(context),
                 ),
                 title: Text(
                   lookName,
-                  style: GoogleFonts.playfairDisplay(color: const Color(0xFF1A1A1A), fontWeight: FontWeight.bold, fontSize: 20),
+                  style: GoogleFonts.playfairDisplay(color: context.colors.ink, fontWeight: FontWeight.bold, fontSize: 20),
                 ),
                 centerTitle: true,
                 actions: [
                   // Con receta del Studio: el espejo abre con este look puesto.
                   IconButton(
-                    icon: Icon(recipe == null ? Icons.camera_front_outlined : Icons.auto_awesome, color: const Color(0xFF1A1A1A)),
+                    icon: Icon(recipe == null ? Icons.camera_front_outlined : Icons.auto_awesome, color: context.colors.ink),
                     tooltip: recipe == null ? l10n.mirror : l10n.tryOnAr,
                     onPressed: () {
                       // El video no compite con la cámara y el motor AR.
@@ -129,7 +128,7 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
         child: Text(
           AppLocalizations.of(context)!.stepsEmpty,
           textAlign: TextAlign.center,
-          style: GoogleFonts.inter(color: AppPalette.muted, fontSize: 15),
+          style: GoogleFonts.inter(color: context.colors.muted, fontSize: 15),
         ),
       ),
     );
@@ -163,7 +162,7 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
                   width: _currentPage == index ? 24 : 8,
                   height: 8,
                   decoration: BoxDecoration(
-                    color: _currentPage == index ? const Color(0xFFD4AF37) : Colors.grey.shade300,
+                    color: _currentPage == index ? context.colors.gold : context.colors.divider,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -204,8 +203,8 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
                               fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) => Container(
                                 height: 300,
-                                color: Colors.grey.shade200,
-                                child: Icon(Icons.image_not_supported_outlined, color: Colors.grey.shade400),
+                                color: context.colors.divider,
+                                child: Icon(Icons.image_not_supported_outlined, color: context.colors.muted),
                               ),
                             ),
                           ),
@@ -214,7 +213,7 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
 
                       Text(
                         '${AppLocalizations.of(context)!.stepLabel} ${index + 1}',
-                        style: GoogleFonts.inter(color: AppPalette.goldText, fontWeight: FontWeight.bold, letterSpacing: 2.0, fontSize: 12),
+                        style: GoogleFonts.inter(color: context.colors.goldText, fontWeight: FontWeight.bold, letterSpacing: 2.0, fontSize: 12),
                       ),
                       const SizedBox(height: 10),
 
@@ -222,7 +221,7 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
                         Text(
                           title,
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.playfairDisplay(fontSize: 26, fontWeight: FontWeight.bold, color: const Color(0xFF1A1A1A)),
+                          style: GoogleFonts.playfairDisplay(fontSize: 26, fontWeight: FontWeight.bold, color: context.colors.ink),
                         ),
                         const SizedBox(height: 20),
                       ],
@@ -230,7 +229,7 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
                       Text(
                         description,
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.inter(fontSize: 15, color: Colors.grey.shade700, height: 1.6),
+                        style: GoogleFonts.inter(fontSize: 15, color: context.colors.muted, height: 1.6),
                       ),
                       const SizedBox(height: 20),
                     ],
@@ -252,7 +251,7 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
                       : () => _pageController.previousPage(duration: const Duration(milliseconds: 300), curve: Curves.easeInOut),
                   child: Text(
                     AppLocalizations.of(context)!.backBtn,
-                    style: GoogleFonts.inter(color: _currentPage == 0 ? Colors.grey.shade400 : Colors.grey.shade700, fontWeight: FontWeight.w600),
+                    style: GoogleFonts.inter(color: _currentPage == 0 ? context.colors.muted : context.colors.muted, fontWeight: FontWeight.w600),
                   ),
                 ),
                 ElevatedButton(
@@ -264,13 +263,13 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1A1A1A),
+                    backgroundColor: context.colors.ink,
                     padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
                   ),
                   child: Text(
                     _currentPage == steps.length - 1 ? AppLocalizations.of(context)!.finishBtn : AppLocalizations.of(context)!.nextStepBtn,
-                    style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.bold),
+                    style: GoogleFonts.inter(color: context.colors.onInk, fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
@@ -415,12 +414,12 @@ class _TutorialVideoSectionState extends State<TutorialVideoSection> with Widget
       height: 220,
       width: double.infinity,
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A1A),
+        color: context.colors.ink,
         borderRadius: BorderRadius.circular(20),
         // Sin imagen de red de terceros (antes picsum.photos en cada apertura).
         gradient: showVideoPlayer
             ? null
-            : const LinearGradient(
+            : LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [Color(0xFF2A2418), Color(0xFF1A1A1A), Color(0xFF3A2E14)],
@@ -439,11 +438,11 @@ class _TutorialVideoSectionState extends State<TutorialVideoSection> with Widget
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Icon(Icons.videocam_off_outlined, color: Color(0xFFD4AF37), size: 35),
+        Icon(Icons.videocam_off_outlined, color: context.colors.gold, size: 35),
         const SizedBox(height: 10),
-        Text(AppLocalizations.of(context)!.tutorialNoVideoTitle, style: GoogleFonts.playfairDisplay(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+        Text(AppLocalizations.of(context)!.tutorialNoVideoTitle, style: GoogleFonts.playfairDisplay(color: context.colors.onCamera, fontSize: 18, fontWeight: FontWeight.bold)),
         const SizedBox(height: 5),
-        Text(AppLocalizations.of(context)!.tutorialNoVideoBody, style: GoogleFonts.inter(color: Colors.white70, fontSize: 13), textAlign: TextAlign.center),
+        Text(AppLocalizations.of(context)!.tutorialNoVideoBody, style: GoogleFonts.inter(color: context.colors.onCamera.withValues(alpha: 0.75), fontSize: 13), textAlign: TextAlign.center),
       ],
     );
   }
@@ -451,7 +450,7 @@ class _TutorialVideoSectionState extends State<TutorialVideoSection> with Widget
   Widget _buildVideoPlayer() {
     final controller = _controller;
     if (controller == null || !controller.value.isInitialized) {
-      return const Center(child: CircularProgressIndicator(color: Color(0xFFD4AF37)));
+      return Center(child: CircularProgressIndicator(color: context.colors.gold));
     }
 
     return GestureDetector(
@@ -464,7 +463,7 @@ class _TutorialVideoSectionState extends State<TutorialVideoSection> with Widget
             fit: BoxFit.cover,
             child: SizedBox(width: controller.value.size.width, height: controller.value.size.height, child: VideoPlayer(controller)),
           ),
-          if (!controller.value.isPlaying) const Icon(Icons.play_circle_fill, color: Color(0xFFD4AF37), size: 60),
+          if (!controller.value.isPlaying) Icon(Icons.play_circle_fill, color: context.colors.gold, size: 60),
         ],
       ),
     );
@@ -474,17 +473,17 @@ class _TutorialVideoSectionState extends State<TutorialVideoSection> with Widget
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Icon(Icons.lock_outline, color: Color(0xFFD4AF37), size: 35),
+        Icon(Icons.lock_outline, color: context.colors.gold, size: 35),
         const SizedBox(height: 10),
-        Text(AppLocalizations.of(context)!.tutorialVipTitle, style: GoogleFonts.playfairDisplay(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+        Text(AppLocalizations.of(context)!.tutorialVipTitle, style: GoogleFonts.playfairDisplay(color: context.colors.onCamera, fontSize: 20, fontWeight: FontWeight.bold)),
         const SizedBox(height: 5),
-        Text(AppLocalizations.of(context)!.tutorialVipBody, style: GoogleFonts.inter(color: Colors.white70, fontSize: 13)),
+        Text(AppLocalizations.of(context)!.tutorialVipBody, style: GoogleFonts.inter(color: context.colors.onCamera.withValues(alpha: 0.75), fontSize: 13)),
         const SizedBox(height: 15),
         ElevatedButton(
           onPressed: _openVipPaywall,
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFD4AF37),
-            foregroundColor: Colors.black,
+            backgroundColor: context.colors.gold,
+            foregroundColor: context.colors.onGold,
             elevation: 0,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
           ),
