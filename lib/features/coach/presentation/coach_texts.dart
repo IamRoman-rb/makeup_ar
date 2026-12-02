@@ -82,6 +82,8 @@ String coachPromptText(AppLocalizations l10n, CoachPrompt prompt, CoachTarget ta
     CoachVerdict.tooDark => l10n.coachTooDark(name),
     CoachVerdict.tooLight => l10n.coachTooLight(name),
     CoachVerdict.otherTone => l10n.coachOtherTone(name),
+    CoachVerdict.tooVivid => l10n.coachTooVivid(name),
+    CoachVerdict.tooMuted => l10n.coachTooMuted(name),
     CoachVerdict.tooThin => l10n.coachLinerThin,
     CoachVerdict.tooThick => l10n.coachLinerThick,
     CoachVerdict.wingShort => l10n.coachWingShort,

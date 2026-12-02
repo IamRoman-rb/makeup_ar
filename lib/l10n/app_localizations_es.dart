@@ -1376,4 +1376,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get appearanceDesc =>
       'Elegí el modo día o noche, o seguí el del teléfono.';
+
+  @override
+  String coachTooVivid(String zone) {
+    return '$zone: el color quedó muy intenso.';
+  }
+
+  @override
+  String coachTooMuted(String zone) {
+    return '$zone: el color quedó apagado.';
+  }
 }

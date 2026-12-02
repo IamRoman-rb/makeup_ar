@@ -268,6 +268,20 @@ void main() {
       expect(lips(Oklab(expected.l, 0.05, -0.12)), CoachVerdict.otherTone);
     });
 
+    test('mismo tono con otra saturación: muy intenso o apagado', () {
+      final expected = _paint(_naturalLip, _red, 0.8);
+      Oklab scaled(double factor) => Oklab(expected.l, expected.a * factor, expected.b * factor);
+      expect(lips(scaled(1.8)), CoachVerdict.tooVivid);
+      expect(lips(scaled(0.35)), CoachVerdict.tooMuted);
+      // Dentro de la tolerancia de croma no cambia el veredicto de cantidad.
+      expect(lips(scaled(1.05)), CoachVerdict.ok);
+    });
+
+    test('sin croma el hue no cuenta: un gris no es "apagado", es otro tono', () {
+      final expected = _paint(_naturalLip, _red, 0.8);
+      expect(lips(Oklab(expected.l, 0.005, 0.0)), isNot(CoachVerdict.tooMuted));
+    });
+
     test('sin referencia estima el labio natural desde la piel', () {
       final estimated = Oklab(_skin.l + CoachPolicy.naturalLipDeltaL, _skin.a + CoachPolicy.naturalLipDeltaA, _skin.b);
       expect(lips(_paint(estimated, _red, 0.8), withBaseline: false), CoachVerdict.ok);

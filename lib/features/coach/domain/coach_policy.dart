@@ -23,6 +23,16 @@ abstract final class CoachPolicy {
   /// Hasta dónde se busca la cantidad (× la del color de la receta).
   static const double maxAmount = 1.5;
 
+  /// Muy intenso / apagado: el hue observado está a menos de esto (radianes,
+  /// ~20°) del esperado, y la croma lo supera en más de [chromaHigh] o queda
+  /// por debajo en más de [chromaLow] (fracciones de la croma esperada). Con
+  /// menos croma que [minChromaForHue] el color es casi gris y el hue no se
+  /// mide. Valores iniciales a calibrar en el E20.
+  static const double hueTolerance = 0.35;
+  static const double chromaHigh = 0.25;
+  static const double chromaLow = 0.25;
+  static const double minChromaForHue = 0.03;
+
   /// Debajo de este ΔE entre el color del look y el natural no se puede decir
   /// cuánto hay: solo si el color coincide.
   static const double minContrast = 0.03;

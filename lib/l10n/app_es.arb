@@ -886,5 +886,7 @@
     "themeSystem": "Sistema",
     "themeLight": "Día",
     "themeDark": "Noche",
-    "appearanceDesc": "Elegí el modo día o noche, o seguí el del teléfono."
+    "appearanceDesc": "Elegí el modo día o noche, o seguí el del teléfono.",
+    "coachTooVivid": "{zone}: el color quedó muy intenso.",
+    "coachTooMuted": "{zone}: el color quedó apagado."
 }

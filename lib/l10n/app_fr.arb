@@ -580,5 +580,7 @@
     "themeSystem": "Système",
     "themeLight": "Jour",
     "themeDark": "Nuit",
-    "appearanceDesc": "Choisissez le mode jour ou nuit, ou suivez celui du téléphone."
+    "appearanceDesc": "Choisissez le mode jour ou nuit, ou suivez celui du téléphone.",
+    "coachTooVivid": "{zone} : la couleur est trop intense.",
+    "coachTooMuted": "{zone} : la couleur est trop terne."
 }

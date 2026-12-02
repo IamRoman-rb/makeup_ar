@@ -1386,4 +1386,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get appearanceDesc =>
       'Choisissez le mode jour ou nuit, ou suivez celui du téléphone.';
+
+  @override
+  String coachTooVivid(String zone) {
+    return '$zone : la couleur est trop intense.';
+  }
+
+  @override
+  String coachTooMuted(String zone) {
+    return '$zone : la couleur est trop terne.';
+  }
 }

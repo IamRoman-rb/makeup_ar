@@ -975,5 +975,9 @@
     "themeLight": "Day",
     "themeDark": "Night",
     "appearanceDesc": "Choose day or night mode, or follow the phone.",
-    "@appearance": {"description": "Title of the day/night mode section in Account Settings."}
+    "@appearance": {"description": "Title of the day/night mode section in Account Settings."},
+    "coachTooVivid": "{zone}: the color is too intense.",
+    "@coachTooVivid": {"placeholders": {"zone": {"type": "String"}}},
+    "coachTooMuted": "{zone}: the color looks dull.",
+    "@coachTooMuted": {"placeholders": {"zone": {"type": "String"}}}
 }

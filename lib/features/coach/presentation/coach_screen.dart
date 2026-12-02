@@ -736,7 +736,12 @@ class _ZoneChips extends StatelessWidget {
         CoachVerdict.ok => Icons.check_circle,
         CoachVerdict.tooLittle || CoachVerdict.tooThin || CoachVerdict.wingShort => Icons.arrow_upward,
         CoachVerdict.tooMuch || CoachVerdict.tooThick || CoachVerdict.wingLong => Icons.arrow_downward,
-        CoachVerdict.tooDark || CoachVerdict.tooLight || CoachVerdict.otherTone => Icons.palette_outlined,
+        CoachVerdict.tooDark ||
+        CoachVerdict.tooLight ||
+        CoachVerdict.otherTone ||
+        CoachVerdict.tooVivid ||
+        CoachVerdict.tooMuted =>
+          Icons.palette_outlined,
         CoachVerdict.notVisible || CoachVerdict.tooFar => Icons.help_outline,
       };
 

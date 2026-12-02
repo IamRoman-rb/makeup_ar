@@ -84,6 +84,11 @@ enum CoachVerdict {
   tooLight,
   otherTone,
 
+  /// El tono es el del look pero más saturado ("muy intenso") o más lavado
+  /// ("apagado"): mismo hue, otra croma.
+  tooVivid,
+  tooMuted,
+
   /// Delineado: grosor y largo del wing.
   tooThin,
   tooThick,
@@ -366,7 +371,22 @@ abstract final class CoachEvaluator {
     final dl = observed.l - expected.l;
     final dc = observed.chromaDistanceTo(expected);
     if (dl.abs() >= dc) return dl < 0 ? CoachVerdict.tooDark : CoachVerdict.tooLight;
-    return CoachVerdict.otherTone;
+    return _chroma(observed, expected) ?? CoachVerdict.otherTone;
+  }
+
+  /// Mismo tono (hue) que el look con otra saturación: muy intenso o apagado.
+  /// null si el hue es otro o si alguno de los dos colores es casi gris (sin
+  /// croma el hue no dice nada).
+  static CoachVerdict? _chroma(Oklab observed, Oklab expected) {
+    final co = math.sqrt(observed.a * observed.a + observed.b * observed.b);
+    final ce = math.sqrt(expected.a * expected.a + expected.b * expected.b);
+    if (ce < CoachPolicy.minChromaForHue || co < CoachPolicy.minChromaForHue) return null;
+    var dh = (math.atan2(observed.b, observed.a) - math.atan2(expected.b, expected.a)).abs();
+    if (dh > math.pi) dh = 2 * math.pi - dh;
+    if (dh > CoachPolicy.hueTolerance) return null;
+    if (co > ce * (1 + CoachPolicy.chromaHigh)) return CoachVerdict.tooVivid;
+    if (co < ce * (1 - CoachPolicy.chromaLow)) return CoachVerdict.tooMuted;
+    return null;
   }
 
   static CoachVerdict _liner(LinerTarget wanted, LookMeasurements current) {

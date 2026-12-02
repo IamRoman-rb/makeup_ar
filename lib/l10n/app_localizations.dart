@@ -2459,6 +2459,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose day or night mode, or follow the phone.'**
   String get appearanceDesc;
+
+  /// No description provided for @coachTooVivid.
+  ///
+  /// In en, this message translates to:
+  /// **'{zone}: the color is too intense.'**
+  String coachTooVivid(String zone);
+
+  /// No description provided for @coachTooMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'{zone}: the color looks dull.'**
+  String coachTooMuted(String zone);
 }
 
 class _AppLocalizationsDelegate
