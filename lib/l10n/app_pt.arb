@@ -575,5 +575,10 @@
     "showPassword": "Mostrar senha",
     "hidePassword": "Ocultar senha",
     "saveLookTooltip": "Salvar look",
-    "unsaveLookTooltip": "Remover dos salvos"
+    "unsaveLookTooltip": "Remover dos salvos",
+    "appearance": "Aparência",
+    "themeSystem": "Sistema",
+    "themeLight": "Dia",
+    "themeDark": "Noite",
+    "appearanceDesc": "Escolha o modo dia ou noite, ou siga o do celular."
 }

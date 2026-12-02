@@ -881,5 +881,10 @@
     "showPassword": "Mostrar contraseña",
     "hidePassword": "Ocultar contraseña",
     "saveLookTooltip": "Guardar look",
-    "unsaveLookTooltip": "Quitar de guardados"
+    "unsaveLookTooltip": "Quitar de guardados",
+    "appearance": "Apariencia",
+    "themeSystem": "Sistema",
+    "themeLight": "Día",
+    "themeDark": "Noche",
+    "appearanceDesc": "Elegí el modo día o noche, o seguí el del teléfono."
 }

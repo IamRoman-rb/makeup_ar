@@ -1370,4 +1370,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get unsaveLookTooltip => 'Retirer des favoris';
+
+  @override
+  String get appearance => 'Apparence';
+
+  @override
+  String get themeSystem => 'Système';
+
+  @override
+  String get themeLight => 'Jour';
+
+  @override
+  String get themeDark => 'Nuit';
+
+  @override
+  String get appearanceDesc =>
+      'Choisissez le mode jour ou nuit, ou suivez celui du téléphone.';
 }

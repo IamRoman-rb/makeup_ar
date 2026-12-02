@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'app_services.dart';
 import 'l10n/app_localizations.dart';
 import 'package:ar_makeup_app/features/auth/presentation/splash_screen.dart';
+import 'shared/theme/app_theme.dart';
 import 'startup_trace.dart';
 
 void main() {
@@ -58,16 +59,21 @@ class _ARMakeupAppState extends State<ARMakeupApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
-      debugShowCheckedModeBanner: false,
-      locale: _locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: ThemeData(
-        primaryColor: const Color(0xFFD4AF37), // Dorado
+    // Cambiar de modo reconstruye solo el MaterialApp: la navegación sigue.
+    return ListenableBuilder(
+      listenable: AppServices.theme,
+      builder: (context, home) => MaterialApp(
+        onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
+        debugShowCheckedModeBanner: false,
+        locale: _locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: AppServices.theme.mode,
+        home: home,
       ),
-      home: const SplashScreen(),
+      child: const SplashScreen(),
     );
   }
 }

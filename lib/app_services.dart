@@ -17,6 +17,7 @@ import 'package:ar_makeup_app/features/studio/domain/recipe_generator.dart';
 import 'package:ar_makeup_app/features/studio/domain/studio_look.dart';
 import 'package:ar_makeup_app/features/vip/data/vip_service.dart';
 import 'package:ar_makeup_app/shared/data/local_db/app_database.dart';
+import 'package:ar_makeup_app/shared/theme/theme_controller.dart';
 import 'package:ar_makeup_app/startup_trace.dart';
 
 /// Servicios de la app: la base local, los repositorios y RevenueCat.
@@ -33,6 +34,10 @@ abstract final class AppServices {
   static ProfilePhotoStore? _photos;
   static IRecipeGenerator _generator = const LocalRecipeGenerator();
 
+  /// Modo día/noche. Existe desde el arranque (en el modo del sistema) y
+  /// [ready] carga el elegido, así el splash no parpadea al cambiar.
+  static ThemeController theme = ThemeController(FileThemePreferenceStore());
+
   /// Completa cuando todo está listo; si falla, el splash ofrece [retry].
   static Future<void> get ready => _ready ??= _init();
 
@@ -44,6 +49,9 @@ abstract final class AppServices {
 
   static Future<void> _init() async {
     // Un reintento no abre la base dos veces si la primera vez llegó a hacerlo.
+    // El modo guardado se lee en paralelo con la base; si falla, queda el del
+    // sistema (no frena el arranque).
+    final themeLoaded = theme.load().catchError((Object _) {});
     final database = _database ??= AppDatabase.open(seed: CatalogSeed.insertPresets);
     final auth = _auth ??= DriftAuthRepository(database);
     final AppUser? user;
@@ -59,6 +67,7 @@ abstract final class AppServices {
       rethrow;
     }
     StartupTrace.mark('db');
+    await themeLoaded;
     await VipService.configure();
     StartupTrace.mark('revenuecat');
     if (user != null) unawaited(refreshVip(user.id));

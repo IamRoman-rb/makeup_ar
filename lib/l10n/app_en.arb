@@ -969,5 +969,11 @@
     "unsaveLookTooltip": "Remove from saved",
     "@unsaveLookTooltip": {
         "description": "Corazón de la tarjeta del catálogo, ya guardado."
-    }
+    },
+    "appearance": "Appearance",
+    "themeSystem": "System",
+    "themeLight": "Day",
+    "themeDark": "Night",
+    "appearanceDesc": "Choose day or night mode, or follow the phone.",
+    "@appearance": {"description": "Title of the day/night mode section in Account Settings."}
 }

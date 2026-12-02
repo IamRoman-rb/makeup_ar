@@ -4,8 +4,8 @@ import 'package:ar_makeup_app/app_services.dart';
 import 'package:ar_makeup_app/features/auth/data/account_deletion.dart';
 import 'package:ar_makeup_app/features/auth/presentation/auth_messages.dart';
 import 'package:ar_makeup_app/features/auth/presentation/login_screen.dart';
-import 'package:ar_makeup_app/l10n/app_localizations.dart'; // <-- Importación del traductor
-import 'package:ar_makeup_app/shared/widgets/app_palette.dart';
+import 'package:ar_makeup_app/l10n/app_localizations.dart';
+import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 class AccountSettingsScreen extends StatefulWidget {
   const AccountSettingsScreen({super.key});
@@ -30,40 +30,35 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
     if (!mounted) return;
     messenger.showSnackBar(SnackBar(
       content: Text(failure == null ? l10n.passwordChanged : authFailureText(l10n, failure), style: GoogleFonts.inter()),
-      backgroundColor: failure == null ? const Color(0xFF1A1A1A) : null,
     ));
   }
 
   Future<void> _deleteAccountConfirmation() async {
-    final l10n = AppLocalizations.of(context)!; // Traductor para el diálogo
+    final l10n = AppLocalizations.of(context)!;
 
     showDialog(
       context: context,
       builder: (BuildContext context) {
+        final colors = context.colors;
         return AlertDialog(
-          backgroundColor: Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Text(l10n.deleteAccount, style: GoogleFonts.playfairDisplay(fontWeight: FontWeight.bold, color: Colors.red.shade700)),
+          title: Text(l10n.deleteAccount, style: GoogleFonts.playfairDisplay(fontWeight: FontWeight.bold, color: colors.danger)),
           content: Text(
             l10n.deleteAccountDesc,
-            style: GoogleFonts.inter(color: Colors.grey.shade700, height: 1.5),
+            style: GoogleFonts.inter(color: colors.muted, height: 1.5),
           ),
           actions: [
             TextButton(
-              // Usamos la traducción nativa de Flutter para "Cancel"
-              child: Text(MaterialLocalizations.of(context).cancelButtonLabel, style: GoogleFonts.inter(color: AppPalette.muted)),
+              child: Text(MaterialLocalizations.of(context).cancelButtonLabel, style: GoogleFonts.inter(color: colors.muted)),
               onPressed: () => Navigator.of(context).pop(),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red.shade600,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-              ),
+              style: ElevatedButton.styleFrom(backgroundColor: colors.danger, foregroundColor: colors.dangerSurface),
               onPressed: () async {
                 Navigator.of(context).pop();
                 await _performAccountDeletion();
               },
-              child: Text(l10n.deleteAccount, style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.bold)),
+              child: Text(l10n.deleteAccount, style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
             ),
           ],
         );
@@ -100,69 +95,62 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final user = AppServices.auth.currentUser;
-    final l10n = AppLocalizations.of(context)!; // <-- Instancia del traductor para toda la vista
+    final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
+    final sectionTitle = GoogleFonts.playfairDisplay(fontSize: 20, fontWeight: FontWeight.bold, color: colors.ink);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFDF7F8),
-      appBar: AppBar(
-        title: Text(l10n.accountSettings, style: GoogleFonts.playfairDisplay(color: const Color(0xFF1A1A1A), fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Color(0xFF1A1A1A)),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text(l10n.accountSettings)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(25.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // SECCIÓN: SEGURIDAD
-            Text(l10n.security, style: GoogleFonts.playfairDisplay(fontSize: 20, fontWeight: FontWeight.bold, color: const Color(0xFF1A1A1A))),
+            Text(l10n.security, style: sectionTitle),
             const SizedBox(height: 15),
 
-            _buildInfoRow(l10n.email, user?.email ?? 'No email'),
+            _InfoRow(label: l10n.email, value: user?.email ?? 'No email'),
             const Divider(height: 30),
 
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(l10n.changePassword, style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w500, color: const Color(0xFF1A1A1A))),
-              subtitle: Text(l10n.changePasswordDesc, style: GoogleFonts.inter(fontSize: 12, color: AppPalette.muted)),
-              trailing: ElevatedButton(
-                onPressed: _changePassword,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFF1A1A1A),
-                  side: BorderSide(color: Colors.grey.shade300),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                  elevation: 0,
-                ),
-                child: Text(l10n.changeBtn),
-              ),
+              title: Text(l10n.changePassword, style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w500, color: colors.ink)),
+              subtitle: Text(l10n.changePasswordDesc, style: GoogleFonts.inter(fontSize: 12, color: colors.muted)),
+              trailing: OutlinedButton(onPressed: _changePassword, child: Text(l10n.changeBtn)),
             ),
             // Sin sección de notificaciones: la app no manda notificaciones ni
             // mails, y unos interruptores que no hacen nada serían engañosos.
+            const SizedBox(height: 40),
+
+            // SECCIÓN: APARIENCIA (modo día/noche, guardado en el teléfono)
+            Text(l10n.appearance, style: sectionTitle),
+            const SizedBox(height: 6),
+            Text(l10n.appearanceDesc, style: GoogleFonts.inter(fontSize: 13, color: colors.muted)),
+            const SizedBox(height: 15),
+            const ThemeModeSelector(),
             const SizedBox(height: 50),
 
             // SECCIÓN: PELIGRO
-            Text(l10n.dangerZone, style: GoogleFonts.playfairDisplay(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.red.shade700)),
+            Text(l10n.dangerZone, style: sectionTitle.copyWith(color: colors.danger)),
             const SizedBox(height: 15),
 
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.red.shade50,
+                color: colors.dangerSurface,
                 borderRadius: BorderRadius.circular(15),
-                border: Border.all(color: Colors.red.shade100),
+                border: Border.all(color: colors.danger.withValues(alpha: 0.3)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l10n.deleteAccount, style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.red.shade700)),
+                  Text(l10n.deleteAccount, style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.bold, color: colors.danger)),
                   const SizedBox(height: 10),
                   Text(
                     l10n.deleteAccountDesc,
-                    // red.shade300 sobre red.shade50 no llegaba al contraste 4,5:1 (WCAG AA).
-                    style: GoogleFonts.inter(fontSize: 13, color: Colors.red.shade900, height: 1.4),
+                    // danger sobre dangerSurface: ≥ 4,5:1 en los dos modos (app_colors_test).
+                    style: GoogleFonts.inter(fontSize: 13, color: colors.danger, height: 1.4),
                   ),
                   const SizedBox(height: 20),
                   SizedBox(
@@ -170,9 +158,8 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                     child: OutlinedButton(
                       onPressed: _deleting ? null : _deleteAccountConfirmation,
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.red.shade700,
-                        side: BorderSide(color: Colors.red.shade200),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+                        foregroundColor: colors.danger,
+                        side: BorderSide(color: colors.danger.withValues(alpha: 0.5)),
                         padding: const EdgeInsets.symmetric(vertical: 15),
                       ),
                       child: Text(l10n.deleteMyAccountBtn, style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -187,9 +174,38 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
       ),
     );
   }
+}
 
-  Widget _buildInfoRow(String label, String value) {
-    return _InfoRow(label: label, value: value);
+/// Sistema / Día / Noche. Cambia el modo en el acto y lo guarda en el
+/// teléfono (ThemeController).
+class ThemeModeSelector extends StatelessWidget {
+  const ThemeModeSelector({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = AppServices.theme;
+    return ListenableBuilder(
+      listenable: theme,
+      builder: (context, _) => SizedBox(
+        width: double.infinity,
+        child: SegmentedButton<ThemeMode>(
+          key: const ValueKey('theme-mode'),
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(
+              value: ThemeMode.system,
+              icon: const Icon(Icons.brightness_auto_outlined),
+              label: Text(l10n.themeSystem),
+            ),
+            ButtonSegment(value: ThemeMode.light, icon: const Icon(Icons.light_mode_outlined), label: Text(l10n.themeLight)),
+            ButtonSegment(value: ThemeMode.dark, icon: const Icon(Icons.dark_mode_outlined), label: Text(l10n.themeDark)),
+          ],
+          selected: {theme.mode},
+          onSelectionChanged: (selection) => theme.setMode(selection.first),
+        ),
+      ),
+    );
   }
 }
 
@@ -217,8 +233,8 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
     return AlertDialog(
-      backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: Text(l10n.changePassword, style: GoogleFonts.playfairDisplay(fontWeight: FontWeight.bold)),
       content: Column(
@@ -242,12 +258,11 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(MaterialLocalizations.of(context).cancelButtonLabel, style: GoogleFonts.inter(color: AppPalette.muted)),
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel, style: GoogleFonts.inter(color: colors.muted)),
         ),
         ElevatedButton(
-          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1A1A1A)),
           onPressed: () => Navigator.pop(context, (current: _current.text.trim(), next: _next.text.trim())),
-          child: Text(l10n.changeBtn, style: GoogleFonts.inter(color: Colors.white)),
+          child: Text(l10n.changeBtn),
         ),
       ],
     );
@@ -262,6 +277,7 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     // Wrap en lugar de Row con elipsis: con letra grande el valor baja a la
     // línea siguiente y se lee entero (antes quedaba "…").
     return Wrap(
@@ -269,10 +285,10 @@ class _InfoRow extends StatelessWidget {
       spacing: 15,
       runSpacing: 4,
       children: [
-        Text(label, style: GoogleFonts.inter(fontSize: 15, color: AppPalette.muted)),
+        Text(label, style: GoogleFonts.inter(fontSize: 15, color: colors.muted)),
         Text(
           value,
-          style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600, color: const Color(0xFF1A1A1A)),
+          style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600, color: colors.ink),
         ),
       ],
     );

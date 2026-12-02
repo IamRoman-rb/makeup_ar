@@ -1360,4 +1360,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get unsaveLookTooltip => 'Quitar de guardados';
+
+  @override
+  String get appearance => 'Apariencia';
+
+  @override
+  String get themeSystem => 'Sistema';
+
+  @override
+  String get themeLight => 'Día';
+
+  @override
+  String get themeDark => 'Noche';
+
+  @override
+  String get appearanceDesc =>
+      'Elegí el modo día o noche, o seguí el del teléfono.';
 }

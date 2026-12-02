@@ -575,5 +575,10 @@
     "showPassword": "Afficher le mot de passe",
     "hidePassword": "Masquer le mot de passe",
     "saveLookTooltip": "Enregistrer le look",
-    "unsaveLookTooltip": "Retirer des favoris"
+    "unsaveLookTooltip": "Retirer des favoris",
+    "appearance": "Apparence",
+    "themeSystem": "Système",
+    "themeLight": "Jour",
+    "themeDark": "Nuit",
+    "appearanceDesc": "Choisissez le mode jour ou nuit, ou suivez celui du téléphone."
 }

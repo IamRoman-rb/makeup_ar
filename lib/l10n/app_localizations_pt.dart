@@ -1357,4 +1357,20 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get unsaveLookTooltip => 'Remover dos salvos';
+
+  @override
+  String get appearance => 'Aparência';
+
+  @override
+  String get themeSystem => 'Sistema';
+
+  @override
+  String get themeLight => 'Dia';
+
+  @override
+  String get themeDark => 'Noite';
+
+  @override
+  String get appearanceDesc =>
+      'Escolha o modo dia ou noite, ou siga o do celular.';
 }
