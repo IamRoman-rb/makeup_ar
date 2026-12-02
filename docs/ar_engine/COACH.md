@@ -95,6 +95,23 @@ Pedido de la clienta: mientras la usuaria se maquilla de verdad, la app compara 
 
 Todos los umbrales están en `CoachPolicy` (`coach_policy.dart`): son **valores iniciales a calibrar en el E20**.
 
+## Guía v2 (2026-12-02)
+
+**Muy intenso / apagado.** Cuando el color no es el del look y domina la croma, se mira el hue en OKLab:
+- si está a menos de `hueTolerance` (~20°) del esperado y la croma lo supera en más de `chromaHigh`, el veredicto es `tooVivid` ("quedó muy intenso");
+- con el mismo hue y la croma por debajo en más de `chromaLow`, `tooMuted` ("quedó apagado");
+- con menos croma que `minChromaForHue` (casi gris) el hue no se mide y queda `otherTone`.
+
+**Consejos.** `coachTipText` (`coach_texts.dart`) da cómo corregir cada indicación, por grupo de zonas (labios, mejillas, sombras, delineado, cejas, base) y veredicto. Se muestra debajo de la indicación y la voz lo dice después. Con TalkBack, la región en vivo lee los dos. Sin consejo cuando está bien, no se ve, es un aviso de la toma o un paso manual.
+
+**Asimetría izquierda/derecha.**
+- El motor ya medía los dos lados de rubor, párpado, contorno, iluminador y cejas y se quedaba con uno. Ahora exporta también el otro, al final del layout de `look_analysis.h` (`kLookCheeksOther`, `kLookLidOther`, `kLookContourOther`, `kLookHighlightOther`, `kLookBrowsOther`) y `kLookBestSides` (bit por región: qué lado es el principal). Los índices viejos no se movieron; el tamaño viaja por la config.
+- `CoachEvaluator.balance` proyecta los dos lados sobre el eje del look (como `colorVerdict`). Solo se evalúa si la cantidad de la zona ya está bien, la cara está de frente (`|yawRatio| ≤ maxYawForBalance`) y el otro lado se ve.
+- Si la diferencia pasa `asymmetryTolerance` × la cantidad del look + √2 × ruido / contraste, el veredicto es `heavierLeft`/`heavierRight` (el lado de la usuaria con más producto).
+- `side0IsUserRight`: el lado 0 de la malla (u < 0,5) tiene el landmark 33, el ojo derecho de la persona en FaceMesh. Vale si el tracker recibe la imagen sin espejar. **A confirmar en el E20** (paso 8 del protocolo); si sale al revés, se invierte esa constante.
+
+**Resumen.** `CoachSession` guarda el primer problema estable de cada zona y las que se pasaron. `CoachSummary` arma, al llegar a "Listo", una tarjeta: bien de entrada, corregido, pasado sin verificar, a mano o pendiente. Tiene el botón "Volver al look".
+
 ## Límite conocido: resolución del delineado
 
 - En la cámara frontal a 720p, con la cara a ~30 cm, un delineado fino mide 1–2 px.
@@ -131,7 +148,13 @@ Todos los umbrales están en `CoachPolicy` (`coach_policy.dart`): son **valores 
    - sin referencia, base y cejas también piden "Hecho";
    - contorno, iluminador y cejas: probar sin producto, con poco y con la cantidad del look. Si alguno no llega a "bien" con el look bien puesto, anotá cuál y pasame su línea `COACH`;
    - "Pasar" en una zona que no queda bien tiene que seguir con la siguiente.
-7. **Logcat:** pasame las líneas `COACH`, en particular `ms=` (cuánto tarda cada medición) y `hz=` (que el tracker no baje de su tasa). Si alguna indicación no coincide con lo que ves, anotá cuál era y qué tenías puesto: con eso calibro `CoachPolicy`. La línea `COACH` trae también `confirmed=` (lo hecho a mano o pasado); la `PHOTO` del arnés, los colores de `contour`, `highlight` y `brows`.
+8. **Guía v2:**
+   - un labial del mismo tono pero mucho más saturado (o un gloss muy pigmentado): "quedó muy intenso"; uno lavado o mezclado con bálsamo: "quedó apagado";
+   - rubor bien puesto de **un solo lado**, mirando de frente: tiene que decir "más cargado del lado X", y X tiene que ser tu lado con rubor (si dice el otro, avisame: se invierte `side0IsUserRight`);
+   - el mismo rubor con la cara girada: no tiene que hablar de los lados;
+   - debajo de cada indicación tiene que aparecer el consejo (💡) y la voz decirlo después;
+   - al terminar, la tarjeta de resumen con cada zona y "Volver al look".
+9. **Logcat:** pasame las líneas `COACH`, en particular `ms=` (cuánto tarda cada medición) y `hz=` (que el tracker no baje de su tasa). Si alguna indicación no coincide con lo que ves, anotá cuál era y qué tenías puesto: con eso calibro `CoachPolicy`. La línea `COACH` trae también `confirmed=` (lo hecho a mano o pasado); la `PHOTO` del arnés, los colores de `contour`, `highlight` y `brows`.
 
 ## Revisión `perf-auditor` (2026-10-20)
 
