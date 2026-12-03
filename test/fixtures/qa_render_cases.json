@@ -2380,6 +2380,363 @@
   "maxShading": 1.6
  },
  {
+  "recipe": "Degradé coral",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "lips",
+  "camera": [
+   0.903172,
+   0.652832,
+   0.641015
+  ],
+  "out": [
+   0.916526,
+   0.556871,
+   0.485845
+  ],
+  "maxShading": 1.099609
+ },
+ {
+  "recipe": "Degradé coral",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "cheeks",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.919212,
+   0.737605,
+   0.642683
+  ],
+  "maxShading": 1.039111
+ },
+ {
+  "recipe": "Degradé coral",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "shadow0",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.907039,
+   0.759431,
+   0.666138
+  ],
+  "maxShading": 1.088916
+ },
+ {
+  "recipe": "Degradé coral",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "lips",
+  "camera": [
+   0.796575,
+   0.55644,
+   0.545826
+  ],
+  "out": [
+   0.860505,
+   0.508297,
+   0.439406
+  ],
+  "maxShading": 1.099609
+ },
+ {
+  "recipe": "Degradé coral",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "cheeks",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.86742,
+   0.658603,
+   0.551516
+  ],
+  "maxShading": 1.039111
+ },
+ {
+  "recipe": "Degradé coral",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "shadow0",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.856981,
+   0.681904,
+   0.577107
+  ],
+  "maxShading": 1.088916
+ },
+ {
+  "recipe": "Degradé coral",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "lips",
+  "camera": [
+   0.667978,
+   0.44157,
+   0.432725
+  ],
+  "out": [
+   0.79158,
+   0.448933,
+   0.382867
+  ],
+  "maxShading": 1.099609
+ },
+ {
+  "recipe": "Degradé coral",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "cheeks",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.789413,
+   0.567876,
+   0.454748
+  ],
+  "maxShading": 1.039111
+ },
+ {
+  "recipe": "Degradé coral",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "shadow0",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.781194,
+   0.593266,
+   0.483586
+  ],
+  "maxShading": 1.088916
+ },
+ {
+  "recipe": "Degradé coral",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "lips",
+  "camera": [
+   0.50907,
+   0.302416,
+   0.296593
+  ],
+  "out": [
+   0.703856,
+   0.374033,
+   0.311939
+  ],
+  "maxShading": 1.099609
+ },
+ {
+  "recipe": "Degradé coral",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "cheeks",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.675479,
+   0.460395,
+   0.358258
+  ],
+  "maxShading": 1.039111
+ },
+ {
+  "recipe": "Degradé coral",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "shadow0",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.67056,
+   0.489196,
+   0.391983
+  ],
+  "maxShading": 1.088916
+ },
+ {
+  "recipe": "Degradé coral",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "lips",
+  "camera": [
+   0.338438,
+   0.1574,
+   0.157487
+  ],
+  "out": [
+   0.605364,
+   0.290736,
+   0.23373
+  ],
+  "maxShading": 1.099609
+ },
+ {
+  "recipe": "Degradé coral",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "cheeks",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.527511,
+   0.353775,
+   0.286433
+  ],
+  "maxShading": 1.039111
+ },
+ {
+  "recipe": "Degradé coral",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "shadow0",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.527714,
+   0.387674,
+   0.325456
+  ],
+  "maxShading": 1.088916
+ },
+ {
+  "recipe": "Degradé coral",
+  "tone": 2,
+  "light": "warm",
+  "layer": "lips",
+  "camera": [
+   0.706671,
+   0.438395,
+   0.383733
+  ],
+  "out": [
+   0.820911,
+   0.446495,
+   0.351713
+  ],
+  "maxShading": 1.076758
+ },
+ {
+  "recipe": "Degradé coral",
+  "tone": 2,
+  "light": "warm",
+  "layer": "cheeks",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.826849,
+   0.564371,
+   0.41192
+  ],
+  "maxShading": 1.017432
+ },
+ {
+  "recipe": "Degradé coral",
+  "tone": 2,
+  "light": "warm",
+  "layer": "shadow0",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.81784,
+   0.58996,
+   0.442389
+  ],
+  "maxShading": 1.066357
+ },
+ {
+  "recipe": "Degradé coral",
+  "tone": 2,
+  "light": "cool",
+  "layer": "lips",
+  "camera": [
+   0.633889,
+   0.444105,
+   0.469215
+  ],
+  "out": [
+   0.765846,
+   0.451209,
+   0.405592
+  ],
+  "maxShading": 1.120703
+ },
+ {
+  "recipe": "Degradé coral",
+  "tone": 2,
+  "light": "cool",
+  "layer": "cheeks",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.756514,
+   0.570824,
+   0.486583
+  ],
+  "maxShading": 1.059033
+ },
+ {
+  "recipe": "Degradé coral",
+  "tone": 2,
+  "light": "cool",
+  "layer": "shadow0",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.749002,
+   0.596063,
+   0.514477
+  ],
+  "maxShading": 1.109863
+ },
+ {
   "recipe": "Rosado fresco",
   "tone": 0,
   "light": "neutral",

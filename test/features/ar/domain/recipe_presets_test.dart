@@ -3,10 +3,15 @@ import 'package:ar_makeup_app/features/ar/domain/recipe_validator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('hay 5 presets con ids y nombres únicos', () {
-    expect(RecipePresets.all, hasLength(5));
-    expect(RecipePresets.all.map((p) => p.id).toSet(), hasLength(5));
-    expect(RecipePresets.all.map((p) => p.recipe.name).toSet(), hasLength(5));
+  test('hay 6 presets con ids y nombres únicos', () {
+    expect(RecipePresets.all, hasLength(6));
+    expect(RecipePresets.all.map((p) => p.id).toSet(), hasLength(6));
+    expect(RecipePresets.all.map((p) => p.recipe.name).toSet(), hasLength(6));
+  });
+
+  test('Degradé coral trae el degradé hacia el centro', () {
+    final lips = RecipePresets.byId('coral_gradient').recipe.lips;
+    expect(lips?.gradient?.spread, 0.75);
   });
 
   test('cada preset valida contra el esquema y sobrevive ida y vuelta', () {
@@ -34,6 +39,8 @@ void main() {
       'glam dorado con glitter para fiesta': 'golden_glam',
       'rosa fresco y glossy': 'fresh_pink',
       'ROSADO PRIMAVERA': 'fresh_pink',
+      'labios degradé coreanos': 'coral_gradient',
+      'korean gradient lips': 'coral_gradient',
     };
     expectations.forEach((prompt, expectedId) {
       test('"$prompt" → $expectedId', () {

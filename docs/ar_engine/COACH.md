@@ -119,6 +119,10 @@ Todos los umbrales están en `CoachPolicy` (`coach_policy.dart`): son **valores 
 - **Párpado inferior** (`CoachZone.shadowLowerLid`): zona medida, después de las sombras de arriba en el orden de aplicación. Usa la medida del motor (FACE.md §13, F4_PLAN P12) y entra en el aviso de asimetría (bit 5 de `bestSides`). Textos en el grupo de ojos.
 - **Corrector:** sigue siendo un paso manual ("Hecho"). Si la receta trae `skin.concealer`, el paso muestra su color y "suave / media / cubriente", como los demás. Medirlo en vivo queda para cuando se calibre en el E20: la ojera cambia mucho con la luz y sin la referencia de cara lavada no se sabe cuánto había.
 
+## Labial degradé (2026-12-03)
+
+Con `lips.gradient`, la zona de labios sigue comparando el color de la receta, que es el del borde. El centro no se evalúa aparte: con la boca en movimiento la medida del centro es inestable y, si el centro está bien, el borde también suele estarlo. Queda para cuando se calibre la guía en el E20.
+
 ## Límite conocido: resolución del delineado
 
 - En la cámara frontal a 720p, con la cara a ~30 cm, un delineado fino mide 1–2 px.

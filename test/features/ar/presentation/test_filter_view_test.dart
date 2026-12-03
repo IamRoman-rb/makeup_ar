@@ -416,8 +416,11 @@ void main() {
     ));
     await tester.pumpAndSettle();
     // La lista de looks se construye a demanda: hay que desplazarla.
-    final looks = find.ancestor(of: find.text('Natural'), matching: find.byType(Scrollable));
-    await tester.scrollUntilVisible(find.text('Prueba'), 200, scrollable: looks.first);
+    // Se fija el Scrollable una vez: al desplazar, "Natural" sale de pantalla.
+    final looks = tester.widget<Scrollable>(
+      find.ancestor(of: find.text('Natural'), matching: find.byType(Scrollable)).first,
+    );
+    await tester.scrollUntilVisible(find.text('Prueba'), 200, scrollable: find.byWidget(looks));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Prueba'));
     await tester.pumpAndSettle();

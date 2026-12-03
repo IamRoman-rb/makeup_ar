@@ -41,7 +41,7 @@ import gen_face_maps as fm  # noqa: E402
 import gen_lips_maps as lm  # noqa: E402
 from face_shading import (Layer, adapt_oklab, blend, compose, freckle_alpha, freckle_lab,  # noqa: E402
                           glitter_sparkle, lash_alpha, layer_over, scene_gain, sheen_gain)
-from lip_shading import (LipLiner, LipParams, from_ok, hex_to_srgb, lin_to_srgb, liner_alpha, shade,  # noqa: E402
+from lip_shading import (LipGradient, LipLiner, LipParams, from_ok, hex_to_srgb, lin_to_srgb, liner_alpha, shade,  # noqa: E402
                          srgb_to_oklab, to_ok)
 
 PRESETS_DART = ROOT / "lib/features/ar/domain/recipe_presets.dart"
@@ -132,6 +132,7 @@ class Maps:
         self.side = (self.u > 0.5).astype(float)
         lips = sample(lips_rg8, lips_rect, self.u, self.v)
         self.lips_mask, self.lips_gloss, self.lips_liner = lips[..., 0], lips[..., 1], lips[..., 2]
+        self.lips_depth = lips[..., 3]
 
         points = np.stack([self.mirrored.ravel(), self.v.ravel()], axis=1)
         shape = self.u.shape
@@ -308,7 +309,11 @@ def apply_recipe(camera: np.ndarray, maps: Maps, recipe: dict, k: dict[str, floa
             gy, gx = np.gradient(maps.lips_liner)
             liner = liner_alpha(maps.lips_liner, spec, np.abs(gx) + np.abs(gy))
             liner_lab = spec.target_lab
-        result = shade(camera, maps.lips_mask, maps.lips_gloss, params, liner=liner, liner_lab=liner_lab)
+        gradient = None
+        if lips.get("gradient"):
+            gradient = LipGradient(color(lips["gradient"]["color"]), lips["gradient"]["spread"])
+        result = shade(camera, maps.lips_mask, maps.lips_gloss, params, liner=liner, liner_lab=liner_lab,
+                       gradient=gradient, depth=maps.lips_depth)
         out = blend(out, *layer_over(result, camera, 1.0 - (1.0 - w) * (1.0 - liner)))
     return np.clip(out, 0, 1)
 

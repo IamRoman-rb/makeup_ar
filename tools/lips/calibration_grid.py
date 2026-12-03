@@ -26,7 +26,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "tools" / "uv_masks"))
-from lip_shading import LipParams, from_ok, lin_to_srgb, shade, srgb_to_oklab, hex_to_srgb, to_ok  # noqa: E402
+from lip_shading import LipGradient, LipParams, from_ok, lin_to_srgb, shade, srgb_to_oklab, hex_to_srgb, to_ok  # noqa: E402
 from gen_lips_maps import png_bytes  # noqa: E402
 
 PRESETS_DART = ROOT / "lib" / "features" / "ar" / "domain" / "recipe_presets.dart"
@@ -66,9 +66,16 @@ def presets() -> list[tuple[str, dict]]:
     """(nombre, lips) de cada preset, en el orden del archivo Dart."""
     text = PRESETS_DART.read_text(encoding="utf-8")
     out = []
-    for match in re.finditer(r"'name': '([^']+)',\s*'lips': \{([^}]*)\}", text):
+    for match in re.finditer(r"'name': '([^']+)',\s*'lips': \{((?:[^{}]|\{[^{}]*\})*)\}", text):
+        body = match.group(2)
         lips = {}
-        for key, value in re.findall(r"'(\w+)': ('[^']*'|[0-9.]+)", match.group(2)):
+        # El degradé es un mapa anidado: se lee aparte (si no, su 'color' pisaba el del labial).
+        nested = re.search(r"'gradient': \{([^}]*)\}", body)
+        if nested:
+            lips["gradient"] = {key: value.strip("'") if value.startswith("'") else float(value)
+                                for key, value in re.findall(r"'(\w+)': ('[^']*'|[0-9.]+)", nested.group(1))}
+            body = body.replace(nested.group(0), "")
+        for key, value in re.findall(r"'(\w+)': ('[^']*'|[0-9.]+)", body):
             lips[key] = value.strip("'") if value.startswith("'") else float(value)
         out.append((match.group(1), lips))
     return out
@@ -101,7 +108,11 @@ def lip_geometry(width: int, height: int):
     highlight = np.exp(-((x / 0.30) ** 2 + ((y - 0.25) / 0.08) ** 2))
     gloss = np.exp(-((x / 0.38) ** 2 + ((y - 0.27) / 0.12) ** 2))
     gloss += 0.45 * np.exp(-(((np.abs(x) - 0.28) / 0.18) ** 2 + ((y + 0.30) / 0.08) ** 2))
-    return mask, light, highlight, np.clip(gloss, 0, 1)
+    # Profundidad hacia la boca (canal A del mapa, gen_lips_maps.py): fracción
+    # del espesor desde el borde externo, menos hacia las comisuras.
+    depth = np.where(y < mid, (y - top) / np.maximum(mid - top, 1e-3), (bottom - y) / np.maximum(bottom - mid, 1e-3))
+    depth = np.clip(depth, 0.0, 1.0) * (1.0 - 0.75 * x * x)
+    return mask, light, highlight, np.clip(gloss, 0, 1), depth
 
 
 def bare_face(skin: np.ndarray, lip: np.ndarray, mask, light, highlight) -> np.ndarray:
@@ -137,7 +148,7 @@ def lip_params(lips: dict, lip_lightness: float, k: dict[str, float]) -> tuple[L
 def main() -> int:
     k = engine_constants()
     looks = presets()
-    mask, light, highlight, gloss_map = lip_geometry(CELL_W, CELL_H)
+    mask, light, highlight, gloss_map, depth = lip_geometry(CELL_W, CELL_H)
     rng = np.random.default_rng(5)
     sparkle_cells = (rng.uniform(size=(CELL_H // 3 + 1, CELL_W // 3 + 1)) > 0.94).astype(float)
     sparkle = np.kron(sparkle_cells, np.ones((3, 3)))[:CELL_H, :CELL_W]
@@ -163,7 +174,10 @@ def main() -> int:
         cells = []
         for col, (_, lips) in enumerate(looks, start=1):
             params, sparkle_k = lip_params(lips, lip_lightness, k)
-            out = shade(camera, mask, gloss_map, params, sparkle=sparkle * sparkle_k)
+            grad = lips.get("gradient")
+            gradient = (LipGradient(srgb_to_oklab(hex_to_srgb(grad["color"])), float(grad["spread"]))
+                        if grad else None)
+            out = shade(camera, mask, gloss_map, params, sparkle=sparkle * sparkle_k, gradient=gradient, depth=depth)
             x0 = GAP + col * (CELL_W + GAP)
             canvas[y0:y0 + CELL_H, x0:x0 + CELL_W] = out
             # Color medio fuera del reflejo (gloss_map bajo) vs. la receta.
