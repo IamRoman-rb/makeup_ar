@@ -25,6 +25,14 @@ Leídas del archivo `LICENSE` de cada paquete en la caché local.
 
 Quitada en esta rama: `no_screenshot` (sin uso).
 
+## Servidor de IA (`server/`, no va en la app)
+
+| Paquete | Licencia |
+|---|---|
+| @anthropic-ai/sdk | MIT |
+| ajv | MIT |
+| typescript, @types/node (solo desarrollo) | Apache-2.0 / MIT |
+
 ## Nativo y datos dentro del motor
 
 | Componente | Licencia | Dónde | Visible en la app |

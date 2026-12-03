@@ -71,3 +71,4 @@ Severidad: Alta = impide publicar o expone a usuarios; Media = incumplimiento pr
 | H17 | Info | `firestore.rules` y functions | AUDIT.md §5 | Sin cambios | No se usan; CLAUDE.md exige confirmación para tocarlas |
 | H18 | Info | Copia de seguridad del sistema | `AndroidManifest.xml` | Decisión del operador | Declarado en la política |
 | H19 | Info | iOS sin privacy manifest ni Podfile | `ios/` | Pendiente (Mac) | `IOS.md` |
+| H20 | Media | IA con Claude (looks y guía): texto del usuario sale a nuestro servidor y a Anthropic; micrófono para preguntas por voz | `server/`, `coach_ask_sheet.dart`, `CoachListener.kt` | **Parcial** | Sin imágenes, logs sin texto, contadores mínimos, permiso del micrófono con explicación previa y solo texto enviado; política actualizada en 4 idiomas con `[REVISAR]` (Anthropic como encargado, transferencia internacional, hosting). Pendiente: revisión legal, plazo de borrado de contadores, Play Integrity (`RELEASE_CHECKLIST.md` B12–B14) |

@@ -59,7 +59,7 @@ Plan para el servidor (no implementado):
 2. Subida: filas con `dirty = true`, en orden de `updated_at`; al confirmar, `dirty = false`.
 3. Bajada: cambios con `updated_at` mayor al último sincronizado; gana el `updated_at` más nuevo.
 4. `is_admin` y `premium_until` vuelven a ser del servidor (el webhook de RevenueCat).
-5. La IA del Studio llama al servidor. **La key del LLM vive en el servidor, nunca en la app** (CLAUDE.md). La nueva implementación de `IRecipeGenerator` reemplaza a `LocalRecipeGenerator` en `AppServices` y vuelve a validar cada variante.
+5. **Hecho para la IA (2026-12-03):** `server/` con Claude, ver `AI_SERVER.md`. Lo que sigue es el plan original. La IA del Studio llama al servidor. **La key del LLM vive en el servidor, nunca en la app** (CLAUDE.md). La nueva implementación de `IRecipeGenerator` reemplaza a `LocalRecipeGenerator` en `AppServices` y vuelve a validar cada variante.
 
 ## Decisiones y límites
 
