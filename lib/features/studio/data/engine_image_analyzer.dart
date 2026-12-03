@@ -74,6 +74,8 @@ final class EngineImageAnalyzer implements IImageLookAnalyzer {
     highlightOther: _region(analysis.highlightOther),
     browsOther: _region(analysis.browsOther),
     lowerLidOther: _region(analysis.lowerLidOther),
+    lipCenter: _region(analysis.lipCenter),
+    lipEdge: _region(analysis.lipEdge),
     bestSides: analysis.bestSides,
   );
 

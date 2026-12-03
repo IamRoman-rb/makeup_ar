@@ -37,6 +37,9 @@ struct Look {
   // Otro color de labio en la mitad u >= 0,5 (labio bicolor).
   bool bicolor = false;
   float lip2[3] = {0.85f, 0.55f, 0.55f};
+  // Labio degradé: otro color donde la profundidad (canal A) pasa de 0,5.
+  bool gradient = false;
+  float lipCenter[3] = {0.55f, 0.05f, 0.18f};
   // Ahumado: color oscuro en la V externa y en degradé desde la línea de
   // pestañas, encima de la sombra del párpado.
   bool smoky = false;
@@ -120,8 +123,10 @@ inline void paint(const Look& look, float u, float v, float out[3]) {
   }
   if (mapTexel(makeup::mesh::kLipsMapUvRect, makeup::mesh::kLipsMapWidth, makeup::mesh::kLipsMapHeight, u, v, &col,
                &row)) {
-    const float mask = makeup::mesh::kLipsMapRgba[(static_cast<size_t>(row) * makeup::mesh::kLipsMapWidth + col) * 4] / 255.0f;
-    mix(out, look.bicolor && u >= 0.5f ? look.lip2 : look.lip, mask);
+    const size_t texel = (static_cast<size_t>(row) * makeup::mesh::kLipsMapWidth + col) * 4;
+    const float mask = makeup::mesh::kLipsMapRgba[texel] / 255.0f;
+    const bool inner = look.gradient && makeup::mesh::kLipsMapRgba[texel + 3] >= 128;
+    mix(out, inner ? look.lipCenter : (look.bicolor && u >= 0.5f ? look.lip2 : look.lip), mask);
   }
 }
 

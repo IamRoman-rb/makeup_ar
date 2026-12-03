@@ -89,6 +89,8 @@ final class FaceImageAnalysis {
     this.bestSides = 0,
     this.lowerLid = FaceImageRegion.missing,
     this.lowerLidOther = FaceImageRegion.missing,
+    this.lipCenter = FaceImageRegion.missing,
+    this.lipEdge = FaceImageRegion.missing,
   });
 
   // Índices de kLook* (look_analysis.h).
@@ -120,9 +122,11 @@ final class FaceImageAnalysis {
   static const int _bestSides = _browsOther + regionFloats;
   static const int _lowerLid = _bestSides + 1;
   static const int _lowerLidOther = _lowerLid + regionFloats;
+  static const int _lipCenter = _lowerLidOther + regionFloats;
+  static const int _lipEdge = _lipCenter + regionFloats;
 
   /// Cantidad de valores que manda el nativo (kLookValueCount).
-  static const int valueCount = _lowerLidOther + regionFloats;
+  static const int valueCount = _lipEdge + regionFloats;
 
   /// null si la lista no tiene el largo esperado o trae valores no finitos.
   static FaceImageAnalysis? fromValues(List<double> values) {
@@ -162,6 +166,8 @@ final class FaceImageAnalysis {
       bestSides: values[_bestSides].round(),
       lowerLid: FaceImageRegion._at(values, _lowerLid),
       lowerLidOther: FaceImageRegion._at(values, _lowerLidOther),
+      lipCenter: FaceImageRegion._at(values, _lipCenter),
+      lipEdge: FaceImageRegion._at(values, _lipEdge),
     );
   }
 
@@ -232,6 +238,11 @@ final class FaceImageAnalysis {
   /// lado con más maquillaje, y la del otro lado.
   final FaceImageRegion lowerLid;
   final FaceImageRegion lowerLidOther;
+
+  /// Labio degradé: centro de la boca y borde externo (canal A del mapa de
+  /// labios: profundidad hacia la boca).
+  final FaceImageRegion lipCenter;
+  final FaceImageRegion lipEdge;
 }
 
 /// Un color de la paleta de un producto: sRGB [0, 1] y fracción del área.

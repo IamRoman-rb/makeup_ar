@@ -181,6 +181,8 @@ void measureLips(const UvGrid& lips, const RegionColor& skin, float* out) {
   Accumulator all;
   Accumulator ring;
   Accumulator interior;
+  Accumulator center;
+  Accumulator edge;
   for (int row = 0; row < lips.height; ++row) {
     for (int col = 0; col < lips.width; ++col) {
       const uint8_t* map = &mesh::kLipsMapRgba[(static_cast<size_t>(row) * lips.width + col) * 4];
@@ -191,6 +193,12 @@ void measureLips(const UvGrid& lips, const RegionColor& skin, float* out) {
       all.add(lips, index);
       if (distance < EngineConfig::kLipLinerEdge) ring.add(lips, index);
       if (mask >= 0.9f && distance > 0.5f) interior.add(lips, index);
+      // Degradé: centro de la boca y borde externo sin el anillo del delineado.
+      const float depth = unitByte(map[3]);
+      if (depth >= EngineConfig::kLipGradientCenterDepth) center.add(lips, index);
+      if (mask >= 0.9f && depth <= EngineConfig::kLipGradientEdgeDepth && distance >= EngineConfig::kLipLinerEdge) {
+        edge.add(lips, index);
+      }
     }
   }
   // La cobertura es la del labio entero; el color, el del grupo elegido.
@@ -201,6 +209,8 @@ void measureLips(const UvGrid& lips, const RegionColor& skin, float* out) {
   out[kLookLipsSplit] = split ? 1.0f : 0.0f;
   ring.write(out, kLookLipLiner);
   interior.write(out, kLookLipInterior);
+  center.write(out, kLookLipCenter);
+  edge.write(out, kLookLipEdge);
 }
 
 // Peso de la gaussiana del rubor [placement] con spread 0,5 en (u, v)
