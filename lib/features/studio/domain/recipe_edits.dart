@@ -17,6 +17,7 @@ enum RecipeLayer {
   lipLiner(['lips', 'liner']),
   cheeks(['cheeks']),
   foundation(['skin', 'foundation'], amountKey: 'coverage'),
+  concealer(['skin', 'concealer']),
   contour(['skin', 'contour']),
   highlight(['skin', 'highlight']),
   eyeLiner(['eyes', 'liner']),
@@ -100,6 +101,8 @@ abstract final class RecipeEdits {
         json['cheeks'] = {'color': hex, 'opacity': 0.35, 'spread': 0.5, 'placement': CheekPlacement.apple.wireName};
       case RecipeLayer.foundation:
         region('skin')['foundation'] = {'color': hex, 'coverage': 0.3};
+      case RecipeLayer.concealer:
+        region('skin')['concealer'] = {'color': hex, 'opacity': 0.5};
       case RecipeLayer.contour:
         region('skin')['contour'] = {'color': hex, 'opacity': 0.3};
       case RecipeLayer.highlight:

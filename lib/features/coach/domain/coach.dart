@@ -37,6 +37,9 @@ enum CoachZone {
   shadowOuterV,
   shadowInnerCorner,
   shadowBrowBone,
+
+  /// Párpado inferior (ahumado bajo las pestañas inferiores).
+  shadowLowerLid,
   eyeLiner,
   lashes,
   contour,
@@ -57,6 +60,7 @@ enum CoachZone {
         ShadowRegion.outerV => shadowOuterV,
         ShadowRegion.innerCorner => shadowInnerCorner,
         ShadowRegion.browBone => shadowBrowBone,
+        ShadowRegion.lowerLid => shadowLowerLid,
       };
 
   ShadowRegion? get shadowRegion => switch (this) {
@@ -65,6 +69,7 @@ enum CoachZone {
         shadowOuterV => ShadowRegion.outerV,
         shadowInnerCorner => ShadowRegion.innerCorner,
         shadowBrowBone => ShadowRegion.browBone,
+        shadowLowerLid => ShadowRegion.lowerLid,
         _ => null,
       };
 }

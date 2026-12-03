@@ -1524,4 +1524,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get coachTipUneven =>
       'Estompez ce côté ou ajoutez-en un peu de l’autre jusqu’à ce qu’ils soient égaux.';
+
+  @override
+  String get coachZoneShadowLowerLid => 'Paupière inférieure';
+
+  @override
+  String get studioLayerConcealer => 'Anticernes';
 }

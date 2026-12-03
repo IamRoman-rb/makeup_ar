@@ -101,7 +101,10 @@ enum ShadowRegion implements WireEnum {
   crease('crease'),
   outerV('outer_v'),
   innerCorner('inner_corner'),
-  browBone('brow_bone');
+  browBone('brow_bone'),
+
+  /// Banda bajo la línea de pestañas inferior (ahumado inferior).
+  lowerLid('lower_lid');
 
   const ShadowRegion(this.wireName);
 
@@ -295,14 +298,18 @@ final class FoundationSpec {
 }
 
 final class SkinSpec {
-  const SkinSpec({this.foundation, this.contour, this.highlight});
+  const SkinSpec({this.foundation, this.concealer, this.contour, this.highlight});
 
   final FoundationSpec? foundation;
+
+  /// Corrector de ojeras: tapa la sombra de la ojera con su color.
+  final ColorLayer? concealer;
   final ColorLayer? contour;
   final ColorLayer? highlight;
 
   Map<String, Object?> toJson() => {
         if (foundation != null) 'foundation': foundation?.toJson(),
+        if (concealer != null) 'concealer': concealer?.toJson(),
         if (contour != null) 'contour': contour?.toJson(),
         if (highlight != null) 'highlight': highlight?.toJson(),
       };

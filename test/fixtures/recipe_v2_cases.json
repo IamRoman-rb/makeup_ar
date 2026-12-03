@@ -2305,6 +2305,216 @@
           }
         }
       }
+    },
+    {
+      "id": "lower_lid_y_corrector",
+      "group": "extra",
+      "valid": true,
+      "description": "Sombra en el párpado inferior y corrector de ojeras",
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Ahumado inferior y corrector",
+        "lips": {
+          "color": "#B3122D",
+          "opacity": 0.85,
+          "finish": "gloss",
+          "gloss": 0.6,
+          "lumaFollow": 0.35
+        },
+        "cheeks": {
+          "color": "#E8837A",
+          "opacity": 0.28,
+          "spread": 0.7
+        },
+        "eyes": {
+          "shadow": [
+            {
+              "color": "#5B3A29",
+              "opacity": 0.4,
+              "region": "lid"
+            },
+            {
+              "color": "#2B1B17",
+              "opacity": 0.5,
+              "region": "outer_v"
+            },
+            {
+              "color": "#3E6B66",
+              "opacity": 0.6,
+              "region": "lower_lid"
+            }
+          ],
+          "liner": {
+            "color": "#111111",
+            "opacity": 0.9,
+            "thickness": 0.5,
+            "wing": 0.3
+          }
+        },
+        "skin": {
+          "foundation": {
+            "color": "#D9A98B",
+            "coverage": 0.35
+          },
+          "concealer": {
+            "color": "#E8C4A8",
+            "opacity": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "region_sombra_desconocida",
+      "group": "extra",
+      "valid": false,
+      "description": "eyes.shadow[].region fuera del enum",
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Rojo clásico",
+        "lips": {
+          "color": "#B3122D",
+          "opacity": 0.85,
+          "finish": "gloss",
+          "gloss": 0.6,
+          "lumaFollow": 0.35
+        },
+        "cheeks": {
+          "color": "#E8837A",
+          "opacity": 0.28,
+          "spread": 0.7
+        },
+        "eyes": {
+          "shadow": [
+            {
+              "color": "#5B3A29",
+              "opacity": 0.4,
+              "region": "under_eye"
+            },
+            {
+              "color": "#2B1B17",
+              "opacity": 0.5,
+              "region": "outer_v"
+            }
+          ],
+          "liner": {
+            "color": "#111111",
+            "opacity": 0.9,
+            "thickness": 0.5,
+            "wing": 0.3
+          }
+        },
+        "skin": {
+          "foundation": {
+            "color": "#D9A98B",
+            "coverage": 0.35
+          }
+        }
+      }
+    },
+    {
+      "id": "corrector_opacidad_1_4",
+      "group": "extra",
+      "valid": false,
+      "description": "skin.concealer.opacity 1.4",
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Rojo clásico",
+        "lips": {
+          "color": "#B3122D",
+          "opacity": 0.85,
+          "finish": "gloss",
+          "gloss": 0.6,
+          "lumaFollow": 0.35
+        },
+        "cheeks": {
+          "color": "#E8837A",
+          "opacity": 0.28,
+          "spread": 0.7
+        },
+        "eyes": {
+          "shadow": [
+            {
+              "color": "#5B3A29",
+              "opacity": 0.4,
+              "region": "lid"
+            },
+            {
+              "color": "#2B1B17",
+              "opacity": 0.5,
+              "region": "outer_v"
+            }
+          ],
+          "liner": {
+            "color": "#111111",
+            "opacity": 0.9,
+            "thickness": 0.5,
+            "wing": 0.3
+          }
+        },
+        "skin": {
+          "foundation": {
+            "color": "#D9A98B",
+            "coverage": 0.35
+          },
+          "concealer": {
+            "color": "#E8C4A8",
+            "opacity": 1.4
+          }
+        }
+      }
+    },
+    {
+      "id": "corrector_clave_extra",
+      "group": "extra",
+      "valid": false,
+      "description": "skin.concealer con una clave fuera del esquema",
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Rojo clásico",
+        "lips": {
+          "color": "#B3122D",
+          "opacity": 0.85,
+          "finish": "gloss",
+          "gloss": 0.6,
+          "lumaFollow": 0.35
+        },
+        "cheeks": {
+          "color": "#E8837A",
+          "opacity": 0.28,
+          "spread": 0.7
+        },
+        "eyes": {
+          "shadow": [
+            {
+              "color": "#5B3A29",
+              "opacity": 0.4,
+              "region": "lid"
+            },
+            {
+              "color": "#2B1B17",
+              "opacity": 0.5,
+              "region": "outer_v"
+            }
+          ],
+          "liner": {
+            "color": "#111111",
+            "opacity": 0.9,
+            "thickness": 0.5,
+            "wing": 0.3
+          }
+        },
+        "skin": {
+          "foundation": {
+            "color": "#D9A98B",
+            "coverage": 0.35
+          },
+          "concealer": {
+            "color": "#E8C4A8",
+            "opacity": 0.5,
+            "coverage": 0.5
+          }
+        }
+      }
     }
   ]
 }

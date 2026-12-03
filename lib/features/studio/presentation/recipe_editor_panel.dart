@@ -20,6 +20,7 @@ class RecipeEditorPanel extends StatelessWidget {
         RecipeLayer.lipLiner => l10n.studioLayerLipLiner,
         RecipeLayer.cheeks => l10n.studioLayerCheeks,
         RecipeLayer.foundation => l10n.studioLayerFoundation,
+        RecipeLayer.concealer => l10n.studioLayerConcealer,
         RecipeLayer.contour => l10n.studioLayerContour,
         RecipeLayer.highlight => l10n.studioLayerHighlight,
         RecipeLayer.eyeLiner => l10n.studioLayerEyeLiner,

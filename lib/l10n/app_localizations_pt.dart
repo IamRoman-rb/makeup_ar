@@ -1509,4 +1509,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get coachTipUneven =>
       'Esfume esse lado ou aplique um pouco no outro até ficarem iguais.';
+
+  @override
+  String get coachZoneShadowLowerLid => 'Pálpebra inferior';
+
+  @override
+  String get studioLayerConcealer => 'Corretivo';
 }

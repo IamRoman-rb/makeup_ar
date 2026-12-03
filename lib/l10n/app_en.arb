@@ -1015,5 +1015,7 @@
     "@coachHeavierLeft": {"placeholders": {"zone": {"type": "String"}}},
     "coachHeavierRight": "{zone}: heavier on the right side.",
     "@coachHeavierRight": {"placeholders": {"zone": {"type": "String"}}},
-    "coachTipUneven": "Blend that side or add a little to the other until they match."
+    "coachTipUneven": "Blend that side or add a little to the other until they match.",
+    "coachZoneShadowLowerLid": "Lower lid",
+    "studioLayerConcealer": "Concealer"
 }

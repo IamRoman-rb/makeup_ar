@@ -1500,4 +1500,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coachTipUneven =>
       'Blend that side or add a little to the other until they match.';
+
+  @override
+  String get coachZoneShadowLowerLid => 'Lower lid';
+
+  @override
+  String get studioLayerConcealer => 'Concealer';
 }

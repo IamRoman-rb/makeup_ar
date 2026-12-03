@@ -51,7 +51,7 @@
             "properties": {
               "color": { "$ref": "#/$defs/hex" },
               "opacity": { "$ref": "#/$defs/unit" },
-              "region": { "enum": ["lid", "crease", "outer_v", "inner_corner", "brow_bone"] },
+              "region": { "enum": ["lid", "crease", "outer_v", "inner_corner", "brow_bone", "lower_lid"] },
               "finish": { "enum": ["matte", "satin", "shimmer"] }
             }
           }
@@ -106,6 +106,12 @@
           "additionalProperties": false,
           "required": ["color", "coverage"],
           "properties": { "color": { "$ref": "#/$defs/hex" }, "coverage": { "$ref": "#/$defs/unit" } }
+        },
+        "concealer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["color", "opacity"],
+          "properties": { "color": { "$ref": "#/$defs/hex" }, "opacity": { "$ref": "#/$defs/unit" } }
         },
         "contour": {
           "type": "object",

@@ -126,4 +126,29 @@ void main() {
     expect(RecipeEdits.withName(red, '   ').name, red.name);
     expect(RecipeEdits.withName(red, 'x' * 80).name.length, RecipeLimits.nameMaxLength);
   });
+
+  test('corrector y párpado inferior: se agregan, se editan y vuelven del JSON', () {
+    final peach = RecipeColor.tryParse('#E8C4A8');
+    final teal = RecipeColor.tryParse('#3E6B66');
+    expect(peach, isNotNull);
+    expect(teal, isNotNull);
+    if (peach == null || teal == null) return;
+    final withConcealer = RecipeEdits.withColorOrAdd(red, RecipeLayer.concealer, peach);
+    expect(withConcealer.skin?.concealer?.color, peach);
+    expect(RecipeEdits.layersOf(withConcealer), contains(RecipeLayer.concealer));
+    expect(RecipeEdits.valueOf(withConcealer, RecipeLayer.concealer)?.amount, 0.5);
+    final lighter = RecipeEdits.withAmount(withConcealer, RecipeLayer.concealer, 0.3);
+    expect(lighter.skin?.concealer?.opacity, closeTo(0.3, 1e-9));
+
+    final lowerLid = MakeupRecipe(
+      name: 'Ahumado inferior',
+      eyes: EyesSpec(shadow: [EyeShadowLayer(color: teal, opacity: 0.6, region: ShadowRegion.lowerLid)]),
+      skin: SkinSpec(concealer: ColorLayer(color: peach, opacity: 0.5)),
+    );
+    final parsed = valid.validate(lowerLid.toJson());
+    expect(parsed.isValid, isTrue);
+    expect(parsed.recipe?.eyes?.shadow?.single.region, ShadowRegion.lowerLid);
+    expect(parsed.recipe?.skin?.concealer?.color, peach);
+    expect(lowerLid.toJson()['eyes'], containsPair('shadow', [containsPair('region', 'lower_lid')]));
+  });
 }

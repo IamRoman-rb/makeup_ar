@@ -2675,6 +2675,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Blend that side or add a little to the other until they match.'**
   String get coachTipUneven;
+
+  /// No description provided for @coachZoneShadowLowerLid.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower lid'**
+  String get coachZoneShadowLowerLid;
+
+  /// No description provided for @studioLayerConcealer.
+  ///
+  /// In en, this message translates to:
+  /// **'Concealer'**
+  String get studioLayerConcealer;
 }
 
 class _AppLocalizationsDelegate

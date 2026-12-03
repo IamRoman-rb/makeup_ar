@@ -616,5 +616,7 @@
     "coachBackToLook": "Voltar ao look",
     "coachHeavierLeft": "{zone}: ficou mais carregado do lado esquerdo.",
     "coachHeavierRight": "{zone}: ficou mais carregado do lado direito.",
-    "coachTipUneven": "Esfume esse lado ou aplique um pouco no outro até ficarem iguais."
+    "coachTipUneven": "Esfume esse lado ou aplique um pouco no outro até ficarem iguais.",
+    "coachZoneShadowLowerLid": "Pálpebra inferior",
+    "studioLayerConcealer": "Corretivo"
 }

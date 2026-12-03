@@ -65,7 +65,7 @@ final class RecipeValidator {
   static const _shadowKeys = {'color', 'opacity', 'region', 'finish'};
   static const _eyeLinerKeys = {'color', 'opacity', 'thickness', 'wing'};
   static const _lashesKeys = {'opacity', 'length', 'volume'};
-  static const _skinKeys = {'foundation', 'contour', 'highlight'};
+  static const _skinKeys = {'foundation', 'concealer', 'contour', 'highlight'};
   static const _foundationKeys = {'color', 'coverage'};
   static const _effectKeys = {'type', 'intensity', 'region'};
 
@@ -196,9 +196,11 @@ final class RecipeValidator {
     final map = ctx.object(json, path, _skinKeys, const {});
     if (map == null) return null;
     final foundation = map.containsKey('foundation') ? _parseFoundation(ctx, map['foundation'], '$path.foundation') : null;
+    final concealer =
+        map.containsKey('concealer') ? _parseColorLayer(ctx, map['concealer'], '$path.concealer') : null;
     final contour = map.containsKey('contour') ? _parseColorLayer(ctx, map['contour'], '$path.contour') : null;
     final highlight = map.containsKey('highlight') ? _parseColorLayer(ctx, map['highlight'], '$path.highlight') : null;
-    return SkinSpec(foundation: foundation, contour: contour, highlight: highlight);
+    return SkinSpec(foundation: foundation, concealer: concealer, contour: contour, highlight: highlight);
   }
 
   FoundationSpec? _parseFoundation(_Context ctx, Object? json, String path) {

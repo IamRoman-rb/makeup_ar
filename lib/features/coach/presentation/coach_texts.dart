@@ -21,6 +21,7 @@ String coachZoneName(AppLocalizations l10n, CoachZone zone) => switch (zone) {
       CoachZone.shadowOuterV => l10n.coachZoneShadowOuterV,
       CoachZone.shadowInnerCorner => l10n.coachZoneShadowInnerCorner,
       CoachZone.shadowBrowBone => l10n.coachZoneShadowBrowBone,
+      CoachZone.shadowLowerLid => l10n.coachZoneShadowLowerLid,
     };
 
 /// Un paso del look (sin cámara, o un paso manual en vivo): el mismo texto
@@ -106,7 +107,8 @@ _TipGroup? _tipGroup(CoachZone zone) => switch (zone) {
       CoachZone.shadowCrease ||
       CoachZone.shadowOuterV ||
       CoachZone.shadowInnerCorner ||
-      CoachZone.shadowBrowBone =>
+      CoachZone.shadowBrowBone ||
+      CoachZone.shadowLowerLid =>
         _TipGroup.eyes,
       CoachZone.eyeLiner => _TipGroup.liner,
       CoachZone.brows => _TipGroup.brows,
