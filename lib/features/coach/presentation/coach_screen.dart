@@ -157,6 +157,8 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
       _timer?.cancel();
       _timer = null;
       unawaited(_voice.stop());
+      // El micrófono no sigue abierto con la app en segundo plano.
+      unawaited(_listener?.cancel());
       setState(() => _inForeground = false);
     } else if (state == AppLifecycleState.resumed && !_inForeground) {
       setState(() => _inForeground = true);
@@ -232,7 +234,9 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
   /// Una muestra a la vez: si la anterior no terminó, esta se descarta.
   Future<void> _tick() async {
     final session = _session;
-    if (_inFlight || session == null || !_active) return;
+    // Con el panel de preguntas abierto la medición no se ve: no compite por
+    // CPU con el tracker ni con la respuesta de la IA (perf-auditor).
+    if (_inFlight || session == null || !_active || _askOpen) return;
     _inFlight = true;
     final epoch = _epoch;
     try {
@@ -289,7 +293,7 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
   bool get _screenReader => MediaQuery.accessibleNavigationOf(context);
 
   Future<void> _speak(String text) async {
-    if (!_canSpeak) return;
+    if (!mounted || !_canSpeak) return;
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     final spoken = await _voice.speak(text, locale: _locale(context));

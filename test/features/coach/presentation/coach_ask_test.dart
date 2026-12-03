@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -51,6 +53,19 @@ final class _Assistant implements ICoachAssistant {
     this.look = look;
     return next;
   }
+}
+
+final class _SlowAssistant implements ICoachAssistant {
+  final Completer<CoachAnswer> reply = Completer();
+
+  @override
+  Future<CoachAnswer> ask({
+    required String locale,
+    required Map<String, Object?> look,
+    required Map<String, Object?> state,
+    required List<CoachChatMessage> messages,
+  }) =>
+      reply.future;
 }
 
 final class _Listener implements ICoachListener {
@@ -173,6 +188,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(opened, 1);
     expect(voice.spoken, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('se cierra el panel mientras espera: la respuesta queda y se dice igual', (tester) async {
+    final slow = _SlowAssistant();
+    await pump(tester, withAssistant: slow);
+    await tester.tap(find.byKey(const ValueKey('coach-ask')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('coach-ask-input')), '¿y el rubor?');
+    await tester.tap(find.byKey(const ValueKey('coach-ask-send')));
+    await tester.pump();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    slow.reply.complete(const CoachAnswer.reply('Dos toques en el pómulo.', leftToday: 18));
+    await tester.pumpAndSettle();
+    expect(voice.spoken.last, 'Dos toques en el pómulo.');
+    await tester.tap(find.byKey(const ValueKey('coach-ask')));
+    await tester.pumpAndSettle();
+    expect(find.text('¿y el rubor?'), findsOneWidget);
+    expect(find.text('Dos toques en el pómulo.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

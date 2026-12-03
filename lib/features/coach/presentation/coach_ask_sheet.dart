@@ -91,8 +91,18 @@ class _CoachAskSheetState extends State<CoachAskSheet> {
       state: widget.state(),
       messages: List.unmodifiable(widget.conversation),
     );
-    if (!mounted) return;
     final reply = answer.reply;
+    if (!mounted) {
+      // Se cerró el panel mientras esperaba: la respuesta (ya cobrada en el
+      // cupo) queda en la conversación para la próxima vez y se dice igual.
+      if (reply != null) {
+        widget.conversation.add(CoachChatMessage.assistant(reply));
+        widget.onReply(reply);
+      } else {
+        widget.conversation.removeLast();
+      }
+      return;
+    }
     setState(() {
       _sending = false;
       if (reply != null) {

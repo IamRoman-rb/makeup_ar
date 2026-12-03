@@ -3,6 +3,8 @@ package com.makeupar.makeup_engine
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -16,18 +18,29 @@ import android.speech.SpeechRecognizer
  *
  * Hilo de plataforma (SpeechRecognizer lo exige). Una escucha a la vez: un
  * pedido nuevo cancela el anterior, que responde "canceled".
+ *
+ * Memoria (E20, 2 GB): el reconocedor se crea por escucha y se destruye al
+ * responder, así no queda ligado el servicio de voz (otro proceso) durante
+ * toda la guía. Cada escucha lleva un número: una respuesta tardía de una
+ * escucha vieja (p. ej. ERROR_CLIENT después de cancel) se ignora. Si el
+ * servicio nunca responde, a los [TIMEOUT_MS] se contesta "error".
  */
 internal class CoachListener(private val context: Context) {
+    private val handler = Handler(Looper.getMainLooper())
     private var recognizer: SpeechRecognizer? = null
     private var pending: ((Map<String, Any?>) -> Unit)? = null
+    private var generation = 0
+    private val timeout = Runnable { finish(generation, result(STATUS_ERROR)) }
 
     fun listen(locale: String, onResult: (Map<String, Any?>) -> Unit) {
-        answer(result(STATUS_CANCELED))
+        cancel()
         if (!SpeechRecognizer.isRecognitionAvailable(context)) {
             onResult(result(STATUS_UNAVAILABLE))
             return
         }
-        val current = recognizer ?: SpeechRecognizer.createSpeechRecognizer(context).also { recognizer = it }
+        val id = ++generation
+        val current = SpeechRecognizer.createSpeechRecognizer(context)
+        recognizer = current
         pending = onResult
         current.setRecognitionListener(object : RecognitionListener {
             override fun onResults(results: Bundle?) {
@@ -35,10 +48,10 @@ internal class CoachListener(private val context: Context) {
                     ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                     ?.firstOrNull()
                     ?.trim()
-                answer(if (text.isNullOrEmpty()) result(STATUS_NO_MATCH) else result(STATUS_OK, text))
+                finish(id, if (text.isNullOrEmpty()) result(STATUS_NO_MATCH) else result(STATUS_OK, text))
             }
 
-            override fun onError(error: Int) = answer(result(statusForError(error)))
+            override fun onError(error: Int) = finish(id, result(statusForError(error)))
 
             override fun onReadyForSpeech(params: Bundle?) = Unit
             override fun onBeginningOfSpeech() = Unit
@@ -55,22 +68,25 @@ internal class CoachListener(private val context: Context) {
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
             putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
         }
+        handler.postDelayed(timeout, TIMEOUT_MS)
         current.startListening(intent)
     }
 
-    /** Corta la escucha (botón o salida de la guía): responde "canceled". */
-    fun cancel() {
-        recognizer?.cancel()
-        answer(result(STATUS_CANCELED))
-    }
+    /** Corta la escucha (botón, segundo plano o salida de la guía): responde "canceled". */
+    fun cancel() = finish(generation, result(STATUS_CANCELED))
 
-    fun shutdown() {
-        cancel()
-        recognizer?.destroy()
-        recognizer = null
-    }
+    fun shutdown() = cancel()
 
-    private fun answer(value: Map<String, Any?>) {
+    /** Responde la escucha [id] (si sigue siendo la actual) y libera el reconocedor. */
+    private fun finish(id: Int, value: Map<String, Any?>) {
+        if (id != generation) return
+        handler.removeCallbacks(timeout)
+        recognizer?.let { old ->
+            recognizer = null
+            old.cancel()
+            // No se destruye dentro de su propio callback: se deja para después.
+            handler.post { old.destroy() }
+        }
         val callback = pending ?: return
         pending = null
         callback(value)
@@ -85,6 +101,9 @@ internal class CoachListener(private val context: Context) {
         const val STATUS_BUSY = "busy"
         const val STATUS_CANCELED = "canceled"
         const val STATUS_ERROR = "error"
+
+        /** Si el servicio de voz nunca contesta, el panel no queda "escuchando". */
+        const val TIMEOUT_MS = 20_000L
 
         fun result(status: String, text: String? = null): Map<String, Any?> = mapOf("status" to status, "text" to text)
 
