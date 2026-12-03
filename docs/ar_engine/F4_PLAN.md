@@ -209,3 +209,19 @@ Cambios:
 - **Después (2026-11-03, guía):** `analyzeLook` suma al final `kLookContour`, `kLookHighlight` y `kLookBrows`, y la línea `PHOTO` sus colores. "Desde foto" todavía no los usa para armar la receta; ver COACH.md §"Todas las fases".
 
 Con los colores de esa foto (y pieles locales estimadas), el párpado pasa de `#020003` a `#44363D` (malva oscuro) y el rubor de `#962D0E` a `#B0533C`. Los valores reales salen de la próxima línea `PHOTO`.
+
+## P11: contorno e iluminador desde la foto (2026-12-02)
+
+`analyzeLook` ya medía contorno, iluminador y cejas (para la guía) y "Desde foto" no los usaba: una foto esculpida salía sin esas capas.
+
+- **Contorno:** si la región es más oscura que la piel de la mejilla en más de `contourMinDeltaL` (0,05 de L), `skin.contour`.
+- **Iluminador:** si es más clara en más de `highlightMinDeltaL` (0,04), `skin.highlight`. Usa `lumaFollow` 0,4, como el motor.
+- **Máscara suave:** `solve` recibe la fuerza de la máscara donde se mide (contorno 0,64, iluminador 0,78; las mismas de `CoachPolicy`). El motor pinta opacidad × fuerza; la opacidad de la receta parte de la política (0,5) y sube si el color no entra en gamut.
+- **Umbrales altos a propósito:** debajo del pómulo hay sombra natural y arriba un reflejo aunque no haya producto. A calibrar con fotos reales (línea `PHOTO`, que ya trae los colores de `contour` y `highlight`).
+- **Lo que no se copia:**
+  - la base (copiaría el tono de piel de otra persona);
+  - las cejas (el motor todavía no las dibuja; solo cambiarían lo que exige la guía).
+- **Tests** (`image_recipe_test.dart`):
+  - se despejan y reproducen la foto con error < 0,02;
+  - la sombra natural y un reflejo leve no cuentan;
+  - la guía da "bien" al look armado desde la misma foto (las dos features usan el mismo modelo).

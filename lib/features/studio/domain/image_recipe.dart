@@ -58,6 +58,23 @@ abstract final class ImageRecipePolicy {
   static const double matteBelow = 0.15;
   static const double satinBelow = 0.5;
 
+  /// Contorno e iluminador (máscaras suaves del mapa de cara). La mediana de
+  /// la región recibe esta fuerza de la máscara: lo pintado es
+  /// opacidad × fuerza (mismos valores que CoachPolicy y face_maps.h). El
+  /// iluminador sigue la luz con kHighlightLumaFollow.
+  static const double contourOpacity = 0.5;
+  static const double highlightOpacity = 0.5;
+  static const double contourMaskStrength = 0.64;
+  static const double highlightMaskStrength = 0.78;
+  static const double highlightLumaFollow = 0.4;
+
+  /// Presencia: el contorno más oscuro que la piel de la mejilla y el
+  /// iluminador más claro, en L OKLab. Altos a propósito: debajo del pómulo
+  /// hay sombra natural y arriba un reflejo aunque no haya producto (a
+  /// calibrar con fotos reales en el E20).
+  static const double contourMinDeltaL = 0.05;
+  static const double highlightMinDeltaL = 0.04;
+
   /// Por debajo de esta confianza la región se descarta.
   static const double minConfidence = 0.4;
 
@@ -115,22 +132,32 @@ abstract final class ImageRecipeBuilder {
   /// Despeja el color de una capa con opacidad [policy] sobre [base] para que
   /// el motor reproduzca [observed]. Si el color sale del gamut, sube la
   /// opacidad (60 pasos hasta 1, como el script de referencia).
-  static SolvedLayer solve(Oklab base, Oklab observed, double policy, {double lumaFollow = 1}) {
+  ///
+  /// [maskStrength]: fuerza de la máscara donde se midió (contorno e
+  /// iluminador): el motor pinta opacidad × fuerza. La opacidad devuelta es
+  /// la de la receta.
+  static SolvedLayer solve(Oklab base, Oklab observed, double policy,
+      {double lumaFollow = 1, double maskStrength = 1}) {
     const steps = 60;
     for (var i = 0; i < steps; i++) {
-      final w = policy + (1 - policy) * i / (steps - 1);
+      final opacity = policy + (1 - policy) * i / (steps - 1);
+      final w = opacity * maskStrength;
       final target = Oklab(
         (base.l + (observed.l - base.l) / (w * lumaFollow)).clamp(0.0, 1.0),
         base.a + (observed.a - base.a) / w,
         base.b + (observed.b - base.b) / w,
       );
       if (target.inGamut) {
-        return SolvedLayer(color: target, opacity: w, fitError: fitError(base, observed, target, w, lumaFollow));
+        return SolvedLayer(color: target, opacity: opacity, fitError: fitError(base, observed, target, w, lumaFollow));
       }
     }
     // Ni con opacidad 1 entra: el color observado, recortado al gamut.
     final clipped = Oklab.fromColor(observed.toRecipeColor());
-    return SolvedLayer(color: clipped, opacity: 1, fitError: fitError(base, observed, clipped, 1, lumaFollow));
+    return SolvedLayer(
+      color: clipped,
+      opacity: 1,
+      fitError: fitError(base, observed, clipped, maskStrength, lumaFollow),
+    );
   }
 
   /// ΔE OK entre lo que el motor pinta sobre [base] con ([target], [w]) y [observed].
@@ -208,6 +235,39 @@ abstract final class ImageRecipeBuilder {
         ImageRegionReport(layer: RecipeLayer.cheeks, confidence: confidence(cheeks), fitError: solved.fitError),
       );
     }
+
+    // Contorno (más oscuro) e iluminador (más claro) que la piel de la
+    // mejilla, con la misma luz. La base no: copiaría el tono de piel de otra
+    // persona. Las cejas tampoco: el motor todavía no las dibuja.
+    final skinLayers = <String, Object?>{};
+    final contour = m.contour;
+    if (usable(contour) && cheekBase.l - contour.color.l > ImageRecipePolicy.contourMinDeltaL) {
+      final solved = solve(
+        cheekBase,
+        contour.color,
+        ImageRecipePolicy.contourOpacity,
+        maskStrength: ImageRecipePolicy.contourMaskStrength,
+      );
+      skinLayers['contour'] = {'color': solved.color.toRecipeColor().toHex(), 'opacity': _round(solved.opacity)};
+      reports.add(
+        ImageRegionReport(layer: RecipeLayer.contour, confidence: confidence(contour), fitError: solved.fitError),
+      );
+    }
+    final highlight = m.highlight;
+    if (usable(highlight) && highlight.color.l - cheekBase.l > ImageRecipePolicy.highlightMinDeltaL) {
+      final solved = solve(
+        cheekBase,
+        highlight.color,
+        ImageRecipePolicy.highlightOpacity,
+        lumaFollow: ImageRecipePolicy.highlightLumaFollow,
+        maskStrength: ImageRecipePolicy.highlightMaskStrength,
+      );
+      skinLayers['highlight'] = {'color': solved.color.toRecipeColor().toHex(), 'opacity': _round(solved.opacity)};
+      reports.add(
+        ImageRegionReport(layer: RecipeLayer.highlight, confidence: confidence(highlight), fitError: solved.fitError),
+      );
+    }
+    if (skinLayers.isNotEmpty) json['skin'] = skinLayers;
 
     // Sombras: las regiones que se apartan de la piel, hasta 4 (las de más
     // contraste), sin repetir un color casi igual. El hueso de la ceja solo

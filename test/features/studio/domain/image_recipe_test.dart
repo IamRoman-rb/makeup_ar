@@ -1,5 +1,6 @@
 import 'package:ar_makeup_app/features/ar/domain/makeup_recipe.dart';
 import 'package:ar_makeup_app/features/ar/domain/recipe_validator.dart';
+import 'package:ar_makeup_app/features/coach/domain/coach.dart';
 import 'package:ar_makeup_app/features/studio/domain/image_look.dart';
 import 'package:ar_makeup_app/features/studio/domain/image_recipe.dart';
 import 'package:ar_makeup_app/features/studio/domain/oklab.dart';
@@ -170,6 +171,68 @@ void main() {
     expect(recipe?.lips?.finish, LipFinish.matte);
     expect(recipe?.cheeks, isNull);
     expect(recipe?.eyes, isNull);
+  });
+
+  group('contorno e iluminador', () {
+    final contourColor = Oklab.fromSrgb(0.55, 0.38, 0.30);
+    final highlightColor = Oklab.fromSrgb(0.98, 0.93, 0.85);
+    // Como lo pinta el motor: opacidad × fuerza de la máscara; el iluminador
+    // con lumaFollow 0,4.
+    final contoured = render(skin, contourColor, 0.6 * ImageRecipePolicy.contourMaskStrength);
+    final lit = render(
+      skin,
+      highlightColor,
+      0.7 * ImageRecipePolicy.highlightMaskStrength,
+      lumaFollow: ImageRecipePolicy.highlightLumaFollow,
+    );
+
+    LookMeasurements photo({required Oklab contour, required Oklab highlight}) => LookMeasurements(
+          status: PhotoLookStatus.ok,
+          skin: region(skin),
+          cheekSkin: region(skin),
+          lips: region(render(skin, red, 0.8, lumaFollow: ImageRecipePolicy.lipsLumaFollow)),
+          contour: region(contour),
+          highlight: region(highlight),
+        );
+
+    test('se despejan con la máscara y reproducen la foto', () {
+      final result = ImageRecipeBuilder.build(photo(contour: contoured, highlight: lit), name: 'Esculpido');
+      final recipe = result.recipe;
+      expect(recipe?.skin?.contour, isNotNull);
+      expect(recipe?.skin?.highlight, isNotNull);
+      expect(recipe?.skin?.foundation, isNull, reason: 'la base copiaría la piel de otra persona');
+      expect(result.worstFitError, lessThan(ImageRecipePolicy.maxFitError));
+      final layers = result.regions.map((r) => r.layer).toSet();
+      expect(layers, containsAll([RecipeLayer.contour, RecipeLayer.highlight]));
+      // Pasa el esquema (y las variantes también).
+      expect(valid.validate(recipe?.toJson() ?? const {}).isValid, isTrue);
+      for (final variant in ImageRecipeBuilder.variants(recipe ?? MakeupRecipe(name: 'x'), names: ['a', 'b', 'c'])) {
+        expect(valid.validate(variant.toJson()).isValid, isTrue);
+      }
+    });
+
+    test('la sombra natural del pómulo y un reflejo leve no son producto', () {
+      final natural = photo(
+        contour: Oklab(skin.l - 0.03, skin.a, skin.b),
+        highlight: Oklab(skin.l + 0.02, skin.a, skin.b),
+      );
+      final recipe = ImageRecipeBuilder.build(natural, name: 'Natural').recipe;
+      expect(recipe?.skin, isNull);
+      // Un "iluminador" más oscuro que la piel tampoco.
+      final dark = ImageRecipeBuilder.build(photo(contour: skin, highlight: contoured), name: 'x').recipe;
+      expect(dark?.skin?.highlight, isNull);
+    });
+
+    test('la guía da por bien el look armado desde la misma foto', () {
+      final measured = photo(contour: contoured, highlight: lit);
+      final recipe = ImageRecipeBuilder.build(measured, name: 'Esculpido').recipe;
+      expect(recipe, isNotNull);
+      if (recipe == null) return;
+      final target = CoachTarget.from(recipe);
+      for (final zone in [CoachZone.contour, CoachZone.highlight]) {
+        expect(CoachEvaluator.evaluateZone(zone, target, measured), CoachVerdict.ok, reason: '$zone');
+      }
+    });
   });
 
   test('delineado de labios más oscuro que el centro', () {
