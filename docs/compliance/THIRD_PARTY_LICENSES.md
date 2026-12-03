@@ -30,6 +30,7 @@ Quitada en esta rama: `no_screenshot` (sin uso).
 |---|---|---|---|
 | Modelos MediaPipe Face Landmarker (`face_detector.tflite`, `face_landmarks_detector.tflite`) | Apache 2.0 | `packages/makeup_engine/third_party/mediapipe_face_landmarker/` | Sí (`assets/legal/apache-2.0.txt`) |
 | Malla canónica MediaPipe face geometry | Apache 2.0 | `packages/makeup_engine/third_party/mediapipe_face_geometry/` | Sí (misma entrada) |
+| Estimador de edad (`age_estimator.tflite`, opcional; todavía no está en el repo) entrenado con **FairFace** (Kärkkäinen y Joo, 2021) | Datos: CC BY 4.0 (exige atribución). Pesos: propios | `tools/model/age/`; el modelo va en `packages/makeup_engine/android/src/main/assets/makeup_engine/models/` | Sí, solo si la app trae el modelo (`main.dart`, `EngineAgeEstimator.isAvailable`) |
 | LiteRT (`com.google.ai.edge.litert`) | Apache 2.0 | Gradle del plugin | No automáticamente: las licencias de dependencias Android no las junta Flutter. Agregar con el plugin de licencias de Google o a mano si el abogado lo pide |
 | SDK nativo de RevenueCat (purchases-android / purchases-ios) | MIT | Transitivo de `purchases_flutter` | Ídem |
 

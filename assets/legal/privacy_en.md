@@ -19,6 +19,7 @@ The app has no server of its own. Your account, profile, saved looks and profile
 - Makeup guide: measures colours and positions of your face on the phone during the session. No image is stored.
 - Reference and product photos (Studio): analysed on the phone; only numbers (colours and intensities) are kept. The photo is neither stored nor uploaded. Use photos of yourself or with the permission of the person shown.
 - Saved looks and "My looks": the makeup recipes you save.
+- Age check (biometric data, with your explicit consent): when you sign up and while you use the camera, a model estimates on the phone whether you may be under 18. Only the yes/no result is used at that moment: neither the image, the score nor any template of your face is stored, and nothing leaves the phone. If the check suggests you may be a minor, the account is not created or the camera is closed. [REVISAR: biometric data (Law 25,326, arts. 2 and 7; GDPR art. 9 if applicable), legal basis, and that there is no appeal with an ID document.]
 
 ## Third parties that receive data
 
@@ -50,6 +51,8 @@ The data subject has the right to access their personal data free of charge at i
 ## Minors
 
 You must be at least {{minimumAge}} years old to create an account. [REVISAR: minimum age, parental consent (art. 26 Civil and Commercial Code) and Law 26,061.]
+
+The app also estimates age with the camera (see "Age check"). The estimate can be wrong, especially close to 18: the threshold is set so that some young adults are also kept out. For now there is no other way to verify age within the app.
 
 ## Security
 

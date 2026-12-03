@@ -439,6 +439,27 @@ internal class EngineSession(
         return null
     }
 
+    /**
+     * Hilo de fondo. Control de edad (docs/ar_engine/AGE_GUARD.md): pide una
+     * muestra de la cara y deja en [out] el recorte para el estimador. false
+     * si en [timeoutMs] no hubo una cara útil. El recorte no se guarda.
+     */
+    fun sampleAgeInput(out: FloatArray, timeoutMs: Long = LOOK_SAMPLE_TIMEOUT_MS): Boolean {
+        synchronized(sampleLock) {
+            if (released || nativeDestroyed) return false
+            NativeBridge.nativeLookSampleRequest(nativeHandle)
+        }
+        val deadline = SystemClock.uptimeMillis() + timeoutMs
+        while (SystemClock.uptimeMillis() < deadline) {
+            synchronized(sampleLock) {
+                if (released || nativeDestroyed) return false
+                if (NativeBridge.nativeAgeSampleTake(nativeHandle, out)) return true
+            }
+            Thread.sleep(LOOK_SAMPLE_POLL_MS)
+        }
+        return false
+    }
+
     /** Hilo de plataforma. Ajuste en vivo del arnés (TRACKER.md §9). */
     fun setTrackerTuning(minCutoff: Float, beta: Float, smoothMesh: Boolean, lipEdge: Boolean, lipContour: Boolean) {
         if (released) return

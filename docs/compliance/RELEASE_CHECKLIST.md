@@ -17,6 +17,7 @@ Nada de esto se hizo de forma remota: no se desplegó nada, no se publicó la ap
 | B7 | Sin URL pública de política de privacidad ni de solicitud de borrado de cuenta (las exigen Play y App Store) | Publicar el texto final en una web del operador y cargar las URLs en las consolas | Consolas |
 | B8 | Formularios Data Safety (Play) y App Privacy (Apple) | Cargar con el borrador de `DATA_INVENTORY.md` §6, revisado | Consolas |
 | B9 | iOS sin `PrivacyInfo.xcprivacy`, sin `PERMISSION_CAMERA=1` en el Podfile y textos de permisos solo en español | Pasos en `docs/ar_engine/IOS.md` (necesita una Mac) | `ios/` |
+| B11 | Control de edad por cámara (dato biométrico) | Revisar con un abogado antes de publicar: dato biométrico, Ley 25.326, RGPD art. 9; no hay apelación con documento. Si se publica con el modelo: entrenarlo y evaluarlo (`docs/ar_engine/AGE_GUARD.md` §2), revisar el reporte por grupo, copiar `age_estimator.tflite` y `age_estimator.json` a los assets del plugin y verificar que aparezca la atribución de FairFace en "Licencias de terceros" | `docs/ar_engine/AGE_GUARD.md`, `LEGAL_MATRIX.md` |
 | B10 | Probar en el E20 el permiso de cámara nuevo, la foto de perfil re-codificada (orientación EXIF) y el borrado de cuenta | Recorrido del §5 | Teléfono |
 
 ## 2. Datos que tiene que completar el operador

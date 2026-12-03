@@ -62,3 +62,8 @@ El Swift del ajuste y de la guía se escribió sin compilador: ver el checklist 
 
 - **Render:** Glam dorado de cerca, con luz de frente: los destellos del párpado y del glitter tienen que verse dorados, no blancos ni amarillo plano. Si se ven apagados, el color normalizado puede necesitar más intensidad (`kShadowShimmerSparkle`, `kGlitterSparkle`).
 - **fps:** protocolo de `motor_ar_propio.md` §11.5 con Glam dorado contra `main` antes de este cambio. No suma lecturas de textura; el brillo de ojos pasa de float a vec3.
+
+## Control de edad (2026-12-03; AGE_GUARD.md §7)
+
+- **Sin modelo (hoy):** registrarse y abrir el Espejo: no aparece el consentimiento y el Espejo sigue sin tracker (sin costo nuevo).
+- **Con modelo** (después de entrenar): ms por lectura (`makeup_age`), fps del Espejo (tracker prestado ~1,5 s cada 4 s) y de un filtro, escaneo con luz buena y baja, falsos bloqueos de adultas de 20 a 25.

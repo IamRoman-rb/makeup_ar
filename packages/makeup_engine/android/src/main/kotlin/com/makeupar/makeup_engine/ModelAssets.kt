@@ -7,7 +7,10 @@ import java.io.File
 internal object ModelAssets {
     const val DETECTOR = "face_detector.tflite"
     const val LANDMARKS = "face_landmarks_detector.tflite"
-    private const val ASSET_DIR = "makeup_engine/models"
+    // Control de edad (tools/model/age; docs/ar_engine/AGE_GUARD.md): opcionales.
+    const val AGE_ESTIMATOR = "age_estimator.tflite"
+    const val AGE_THRESHOLD = "age_estimator.json"
+    const val ASSET_DIR = "makeup_engine/models"
 
     /**
      * Devuelve la ruta de un archivo con el modelo: CompiledModel lee de un

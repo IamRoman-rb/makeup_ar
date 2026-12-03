@@ -19,6 +19,7 @@ O app não tem servidor próprio. Sua conta, seu perfil, seus looks salvos e sua
 - Guia de maquiagem: mede cores e posições do seu rosto no telefone durante a sessão. Nenhuma imagem é guardada.
 - Fotos de referência e de produto (Studio): analisadas no telefone; ficam só números (cores e intensidades). A foto não é guardada nem enviada. Use fotos suas ou com permissão da pessoa que aparece.
 - Looks salvos e "Meus looks": as receitas de maquiagem que você salva.
+- Verificação de idade (dado biométrico, com seu consentimento explícito): ao se cadastrar e enquanto você usa a câmera, um modelo estima no celular se você pode ter menos de 18 anos. Só o resultado sim/não é usado naquele momento: a imagem, a pontuação e nenhum modelo do seu rosto são guardados, e nada sai do celular. Se a verificação indicar que você pode ser menor, a conta não é criada ou a câmera é fechada. [REVISAR: dado biométrico (Lei 25.326, arts. 2 e 7; RGPD art. 9 se aplicável), base legal e que não há recurso com documento.]
 
 ## Terceiros que recebem dados
 
@@ -50,6 +51,8 @@ O titular dos dados pessoais tem a faculdade de exercer o direito de acesso a el
 ## Menores de idade
 
 Para criar uma conta é preciso ter pelo menos {{minimumAge}} anos. [REVISAR: idade mínima, consentimento de pais ou responsáveis (art. 26 do Código Civil e Comercial) e Lei 26.061.]
+
+Além disso, o app estima a idade com a câmera (ver "Verificação de idade"). A estimativa pode errar, principalmente perto dos 18 anos: o limite deixa de fora também alguns adultos jovens. Por enquanto não há outra forma de verificar a idade no app.
 
 ## Segurança
 

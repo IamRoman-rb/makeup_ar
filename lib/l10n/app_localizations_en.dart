@@ -1524,4 +1524,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studioEffectGlitter => 'Glitter';
+
+  @override
+  String get ageScanTitle => 'Age check';
+
+  @override
+  String get ageScanConsentBody =>
+      'This app is for adults (18+) only. To check, the camera estimates your age for a few seconds. This is biometric data: it is processed only on this phone, neither the image nor the result is stored, and nothing leaves the phone. Only the yes/no answer is used to create your account. While you use the camera, the same check repeats every few seconds.';
+
+  @override
+  String get ageScanAccept => 'I agree, start';
+
+  @override
+  String get ageScanCancel => 'Cancel';
+
+  @override
+  String get ageScanLook =>
+      'Look at the camera in good light with your face uncovered.';
+
+  @override
+  String ageScanProgress(int done, int total) {
+    return 'Reading… $done of $total';
+  }
+
+  @override
+  String get ageScanTimedOut =>
+      'We could not see your face clearly. Try more light and face the camera.';
+
+  @override
+  String get ageScanRetry => 'Try again';
+
+  @override
+  String get ageScanDeclined =>
+      'The account cannot be created without the age check.';
+
+  @override
+  String get ageScanMinor =>
+      'We cannot create the account: the age check suggests you may be under 18. The estimate can be wrong, but for now there is no other way to verify age.';
+
+  @override
+  String get ageBlockedLive =>
+      'The camera was closed: the age check suggests you may be under 18. This app is for adults only.';
+
+  @override
+  String get ageBlockedBack => 'Back';
+
+  @override
+  String get privacyAgeCheck =>
+      'Age check: with your consent, the camera estimates on the phone whether you may be under 18. Neither the image nor the result is stored, so it does not appear among your data.';
 }

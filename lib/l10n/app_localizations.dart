@@ -2717,6 +2717,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Glitter'**
   String get studioEffectGlitter;
+
+  /// No description provided for @ageScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Age check'**
+  String get ageScanTitle;
+
+  /// No description provided for @ageScanConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is for adults (18+) only. To check, the camera estimates your age for a few seconds. This is biometric data: it is processed only on this phone, neither the image nor the result is stored, and nothing leaves the phone. Only the yes/no answer is used to create your account. While you use the camera, the same check repeats every few seconds.'**
+  String get ageScanConsentBody;
+
+  /// No description provided for @ageScanAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree, start'**
+  String get ageScanAccept;
+
+  /// No description provided for @ageScanCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get ageScanCancel;
+
+  /// No description provided for @ageScanLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at the camera in good light with your face uncovered.'**
+  String get ageScanLook;
+
+  /// No description provided for @ageScanProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading… {done} of {total}'**
+  String ageScanProgress(int done, int total);
+
+  /// No description provided for @ageScanTimedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not see your face clearly. Try more light and face the camera.'**
+  String get ageScanTimedOut;
+
+  /// No description provided for @ageScanRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get ageScanRetry;
+
+  /// No description provided for @ageScanDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'The account cannot be created without the age check.'**
+  String get ageScanDeclined;
+
+  /// No description provided for @ageScanMinor.
+  ///
+  /// In en, this message translates to:
+  /// **'We cannot create the account: the age check suggests you may be under 18. The estimate can be wrong, but for now there is no other way to verify age.'**
+  String get ageScanMinor;
+
+  /// No description provided for @ageBlockedLive.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera was closed: the age check suggests you may be under 18. This app is for adults only.'**
+  String get ageBlockedLive;
+
+  /// No description provided for @ageBlockedBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get ageBlockedBack;
+
+  /// No description provided for @privacyAgeCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Age check: with your consent, the camera estimates on the phone whether you may be under 18. Neither the image nor the result is stored, so it does not appear among your data.'**
+  String get privacyAgeCheck;
 }
 
 class _AppLocalizationsDelegate

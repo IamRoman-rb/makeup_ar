@@ -55,6 +55,8 @@ class PrivacyCenterScreen extends StatelessWidget {
         children: [
           if (!info.isFinal) LegalDraftBanner(text: l10n.legalDraftBanner),
           Text(l10n.privacyCenterIntro, style: theme.bodyLarge?.copyWith(color: ink, height: 1.4)),
+          const SizedBox(height: 12),
+          Text(l10n.privacyAgeCheck, style: theme.bodyMedium?.copyWith(color: ink, height: 1.4)),
           if (user != null) ...[
             const SizedBox(height: 24),
             Semantics(header: true, child: Text(l10n.privacyYourData, style: theme.titleMedium?.copyWith(color: ink, fontWeight: FontWeight.bold))),

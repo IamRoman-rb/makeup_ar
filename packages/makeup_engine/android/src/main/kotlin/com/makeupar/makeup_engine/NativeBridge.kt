@@ -24,6 +24,8 @@ internal object NativeBridge {
     const val CONFIG_LANDMARK_COUNT = 6
     const val CONFIG_STILL_MAX_SIDE = 7
     const val CONFIG_LOOK_VALUE_COUNT = 8
+    const val CONFIG_AGE_INPUT_SIZE = 9
+    const val CONFIG_AGE_MIN_INTERVAL_MS = 10
 
     // Índices de nativeGetStats(); mismo orden que StatIndex en frame_stats.h.
     const val STAT_FRAMES = 0
@@ -148,6 +150,12 @@ internal object NativeBridge {
 
     /** Guía: la muestra lista medida (CONFIG_LOOK_VALUE_COUNT floats), o null si no hay. */
     @JvmStatic external fun nativeLookSampleTake(handle: Long): FloatArray?
+
+    /**
+     * Control de edad: si hay muestra lista, llena [out] (CONFIG_AGE_INPUT_SIZE² × 3,
+     * RGB [0,1]) con el recorte de la cara y la descarta. false sin muestra o sin cara útil.
+     */
+    @JvmStatic external fun nativeAgeSampleTake(handle: Long, out: FloatArray): Boolean
 
     /**
      * Arnés: One Euro del tracker (se recorta a rango), malla suave, borde real

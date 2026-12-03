@@ -163,6 +163,8 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
         zoneSkin: l10n.testFilterZoneSkin,
         unavailable: l10n.testFilterUnavailable,
         screenCaptured: l10n.testFilterScreenCaptured,
+        ageBlocked: l10n.ageBlockedLive,
+        ageBlockedBack: l10n.ageBlockedBack,
       );
 
   @override

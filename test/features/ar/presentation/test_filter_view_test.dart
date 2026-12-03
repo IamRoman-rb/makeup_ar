@@ -1,3 +1,4 @@
+import 'package:ar_makeup_app/features/age_guard/domain/age_guard.dart';
 import 'package:ar_makeup_app/features/ar/domain/i_makeup_renderer.dart';
 import 'package:ar_makeup_app/features/ar/domain/makeup_recipe.dart';
 import 'package:ar_makeup_app/features/ar/domain/recipe_adjustments.dart';
@@ -60,6 +61,21 @@ final class FakeRenderer implements IMakeupRenderer {
   Future<void> stop() async => stops++;
 }
 
+/// Estimador de edad de prueba: devuelve las lecturas en orden (la última se repite).
+final class FakeAgeEstimator implements IAgeEstimator {
+  FakeAgeEstimator(this.readings, {this.available = true});
+
+  final List<AgeReading> readings;
+  final bool available;
+  int calls = 0;
+
+  @override
+  Future<bool> isAvailable() async => available;
+
+  @override
+  Future<AgeReading> estimate() async => readings[(calls++).clamp(0, readings.length - 1)];
+}
+
 void main() {
   const labels = TestFilterLabels(
     noFilter: 'Sin filtro',
@@ -104,6 +120,103 @@ void main() {
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }
+  });
+
+  group('control de edad en vivo', () {
+    const blockedLabels = TestFilterLabels(
+      noFilter: 'Sin filtro',
+      intensity: 'Intensidad',
+      note: 'nota',
+      showPoints: 'Ver puntos',
+      compare: 'Comparar',
+      matte: 'Mate',
+      satin: 'Satinado',
+      gloss: 'Brillo',
+      shimmer: 'Shimmer',
+      zoneAll: 'Todo',
+      zoneLips: 'Labios',
+      zoneEyes: 'Ojos',
+      zoneCheeks: 'Mejillas',
+      zoneSkin: 'Piel',
+      unavailable: 'No disponible',
+      ageBlocked: 'Podrías ser menor',
+      ageBlockedBack: 'Volver',
+    );
+    const minor = AgeReading.ok(0.9, 0.4);
+    const adult = AgeReading.ok(0.1, 0.4);
+
+    testWidgets('3 de 5 lecturas de menor cierran la cámara y muestran el aviso', (tester) async {
+      final renderer = FakeRenderer();
+      final estimator = FakeAgeEstimator([adult, minor, minor, minor]);
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(body: TestFilterView(labels: blockedLabels, renderer: renderer, ageEstimator: estimator)),
+      ));
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(seconds: 4));
+      }
+      expect(find.text('Podrías ser menor'), findsNothing);
+      expect(renderer.stops, 0);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pump();
+      expect(find.text('Podrías ser menor'), findsOneWidget);
+      expect(find.text('Volver'), findsOneWidget);
+      expect(renderer.stops, 1);
+      expect(find.byType(Texture), findsNothing);
+      // Bloqueado: no pide más lecturas.
+      await tester.pump(const Duration(seconds: 12));
+      expect(estimator.calls, 4);
+    });
+
+    testWidgets('sin modelo deja de preguntar y el Espejo sigue sin tracker', (tester) async {
+      final renderer = FakeRenderer();
+      final estimator = FakeAgeEstimator(const [], available: false);
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: TestFilterView(labels: blockedLabels, renderer: renderer, ageEstimator: estimator, mirrorOnly: true)),
+      ));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 20));
+      expect(estimator.calls, 0);
+      expect(renderer.tracking, isNot(contains(true)));
+      expect(find.text('Podrías ser menor'), findsNothing);
+    });
+
+    testWidgets('lectura no_model en vivo también apaga el control', (tester) async {
+      final estimator = FakeAgeEstimator([const AgeReading(AgeReadingStatus.noModel)]);
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(body: TestFilterView(labels: blockedLabels, renderer: FakeRenderer(), ageEstimator: estimator)),
+      ));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 20));
+      expect(estimator.calls, 1);
+    });
+
+    testWidgets('con modelo, el Espejo presta el tracker solo durante la lectura', (tester) async {
+      final renderer = FakeRenderer();
+      final estimator = FakeAgeEstimator([adult]);
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: TestFilterView(labels: blockedLabels, renderer: renderer, ageEstimator: estimator, mirrorOnly: true)),
+      ));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pump();
+      expect(estimator.calls, 1);
+      expect(renderer.tracking, containsAllInOrder([true, false]));
+      expect(renderer.tracking.last, isFalse);
+    });
+
+    testWidgets('ageGuard: false no lee', (tester) async {
+      final estimator = FakeAgeEstimator([minor]);
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: TestFilterView(labels: blockedLabels, renderer: FakeRenderer(), ageEstimator: estimator, ageGuard: false)),
+      ));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 20));
+      expect(estimator.calls, 0);
+    });
   });
 
   testWidgets('Android: el Espejo no pide métricas (la sesión ya tiene FLAG_SECURE)', (tester) async {

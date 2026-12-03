@@ -1,4 +1,5 @@
 import 'package:ar_makeup_app/app_services.dart';
+import 'package:ar_makeup_app/features/age_guard/domain/age_guard.dart';
 import 'package:ar_makeup_app/features/auth/data/drift_auth_repository.dart';
 import 'package:ar_makeup_app/features/auth/domain/password_hasher.dart';
 import 'package:ar_makeup_app/features/auth/presentation/signup_screen.dart';
@@ -13,7 +14,8 @@ import '../../../helpers/memory_database.dart';
 void main() {
   setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  Future<DriftAuthRepository> pumpSignUp(WidgetTester tester, {int minimumAge = 0}) async {
+  Future<DriftAuthRepository> pumpSignUp(WidgetTester tester,
+      {int minimumAge = 0, AgeVerificationOutcome? ageOutcome = AgeVerificationOutcome.unavailable}) async {
     final db = memoryDatabaseForWidgets();
     addTearDown(db.close);
     final auth = DriftAuthRepository(db, hasher: const PasswordHasher(iterations: 1));
@@ -25,7 +27,11 @@ void main() {
       locale: const Locale('es'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: SignUpScreen(legalInfo: LegalInfo(minimumAge: minimumAge), clock: () => DateTime(2026, 11, 2)),
+      home: SignUpScreen(
+        legalInfo: LegalInfo(minimumAge: minimumAge),
+        clock: () => DateTime(2026, 11, 2),
+        ageScan: (_) async => ageOutcome,
+      ),
     ));
     return auth;
   }
@@ -76,5 +82,40 @@ void main() {
     await submit(tester);
     expect(find.text('Para crear una cuenta tenés que tener al menos 30 años.'), findsOneWidget);
     expect(auth.currentUser, isNull);
+  });
+
+  Future<void> acceptAndSubmit(WidgetTester tester, {bool settle = true}) async {
+    await fillForm(tester);
+    final accept = find.byKey(const ValueKey('accept-legal'));
+    await tester.ensureVisible(accept);
+    await tester.tap(accept);
+    await tester.pump();
+    await submit(tester);
+    if (settle) await tester.pumpAndSettle();
+  }
+
+  testWidgets('control de edad: "puede ser menor" no crea la cuenta y avisa', (tester) async {
+    final auth = await pumpSignUp(tester, ageOutcome: AgeVerificationOutcome.possibleMinor);
+    await acceptAndSubmit(tester);
+    expect(find.byKey(const ValueKey('age-scan-minor')), findsOneWidget);
+    expect(auth.currentUser, isNull);
+  });
+
+  testWidgets('control de edad: cancelar el escaneo no crea la cuenta', (tester) async {
+    final auth = await pumpSignUp(tester, ageOutcome: null);
+    await acceptAndSubmit(tester);
+    expect(find.text('Sin la verificación de edad no se puede crear la cuenta.'), findsOneWidget);
+    expect(auth.currentUser, isNull);
+  });
+
+  testWidgets('control de edad: adulta sigue al alta de la cuenta', (tester) async {
+    await pumpSignUp(tester, ageOutcome: AgeVerificationOutcome.adult);
+    // Sin asentar: el alta sigue con la base y navega al catálogo (cubierto
+    // en signup_and_password_test); acá solo importa que el escaneo no corta.
+    await acceptAndSubmit(tester, settle: false);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('age-scan-minor')), findsNothing);
+    expect(find.text('Sin la verificación de edad no se puede crear la cuenta.'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsWidgets); // alta en curso
   });
 }

@@ -210,6 +210,38 @@ void main() {
     await expectLater(MakeupEngine().sampleLiveLook(), throwsA(isA<MakeupEngineException>()));
   });
 
+  test('hasAgeEstimator: false sin respuesta', () async {
+    handler = (_) => true;
+    expect(await MakeupEngine().hasAgeEstimator(), isTrue);
+    expect(calls.single.method, 'hasAgeEstimator');
+    handler = (_) => null;
+    expect(await MakeupEngine().hasAgeEstimator(), isFalse);
+  });
+
+  test('estimateAge parsea la lectura y convierte errores en estados', () async {
+    handler = (_) => {'status': 'ok', 'minorProbability': 0.8, 'threshold': 0.42};
+    final estimate = await MakeupEngine().estimateAge();
+    expect(calls.single.method, 'estimateAge');
+    expect(estimate.status, AgeEstimateStatus.ok);
+    expect(estimate.minorProbability, 0.8);
+    expect(estimate.threshold, 0.42);
+
+    handler = (_) => {'status': 'no_model'};
+    expect((await MakeupEngine().estimateAge()).status, AgeEstimateStatus.noModel);
+    handler = (_) => {'status': 'no_face'};
+    expect((await MakeupEngine().estimateAge()).status, AgeEstimateStatus.noFace);
+    handler = (_) => {'status': 'no_session'};
+    expect((await MakeupEngine().estimateAge()).status, AgeEstimateStatus.noSession);
+    handler = (_) => {'status': 'raro'};
+    expect((await MakeupEngine().estimateAge()).status, AgeEstimateStatus.unavailable);
+    handler = (_) => {'status': 'ok', 'minorProbability': 1.5, 'threshold': 0.4};
+    expect((await MakeupEngine().estimateAge()).status, AgeEstimateStatus.failed);
+    handler = (_) => {'status': 'ok'};
+    expect((await MakeupEngine().estimateAge()).status, AgeEstimateStatus.failed);
+    handler = (_) => throw PlatformException(code: 'x');
+    expect((await MakeupEngine().estimateAge()).status, AgeEstimateStatus.failed);
+  });
+
   test('coachSpeak manda texto e idioma; sin respuesta es false', () async {
     handler = (_) => true;
     expect(await MakeupEngine().coachSpeak('Falta color', locale: 'es'), isTrue);

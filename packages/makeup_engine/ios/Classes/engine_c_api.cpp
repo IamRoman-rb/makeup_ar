@@ -93,6 +93,8 @@ void makeup_get_config(int32_t* out, int32_t count) {
   out[makeup::kConfigLandmarkCount] = EngineConfig::kLandmarkCount;
   out[makeup::kConfigStillMaxSide] = EngineConfig::kStillMaxSide;
   out[makeup::kConfigLookValueCount] = makeup::kLookValueCount;
+  out[makeup::kConfigAgeInputSize] = EngineConfig::kAgeInputSize;
+  out[makeup::kConfigAgeMinIntervalMs] = EngineConfig::kAgeMinIntervalMs;
 }
 
 MakeupEngine* makeup_create(void) { return new MakeupEngine(); }

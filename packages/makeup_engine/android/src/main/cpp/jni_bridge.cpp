@@ -16,6 +16,7 @@
 
 #include "engine_config.h"
 #include "renderer.h"
+#include "studio/age_crop.h"
 #include "studio/live_look_sample.h"
 #include "studio/look_analysis.h"
 #include "studio/palette.h"
@@ -103,6 +104,8 @@ jintArray nativeGetConfig(JNIEnv* env, jclass) {
   values[makeup::kConfigLandmarkCount] = EngineConfig::kLandmarkCount;
   values[makeup::kConfigStillMaxSide] = EngineConfig::kStillMaxSide;
   values[makeup::kConfigLookValueCount] = makeup::kLookValueCount;
+  values[makeup::kConfigAgeInputSize] = EngineConfig::kAgeInputSize;
+  values[makeup::kConfigAgeMinIntervalMs] = EngineConfig::kAgeMinIntervalMs;
   jintArray result = env->NewIntArray(makeup::kConfigCount);
   if (result != nullptr) env->SetIntArrayRegion(result, 0, makeup::kConfigCount, values);
   return result;
@@ -440,6 +443,28 @@ jfloatArray nativeLookSampleTake(JNIEnv* env, jclass, jlong handle) {
   return toFloatArray(env, values.data(), makeup::kLookValueCount);
 }
 
+// Control de edad (docs/ar_engine/AGE_GUARD.md). Hilo del analizador: si hay
+// una muestra lista, llena [out] (kAgeInputSize² × 3, RGB [0,1]) con el
+// recorte de la cara y la descarta. false si todavía no hay muestra o la cara
+// no sirve (chica o puntos inválidos; también la descarta). El recorte no
+// sale de la memoria del proceso.
+jboolean nativeAgeSampleTake(JNIEnv* env, jclass, jlong handle, jfloatArray out) {
+  if (out == nullptr || env->GetArrayLength(out) < makeup::kAgeInputFloats) return JNI_FALSE;
+  makeup::Renderer& renderer = fromHandle(handle)->renderer;
+  const uint8_t* pixels = nullptr;
+  const float* points = nullptr;
+  float imageScale = 1.0f;
+  if (!renderer.peekLookSample(&pixels, &points, &imageScale)) return JNI_FALSE;
+  jfloat* dst = env->GetFloatArrayElements(out, nullptr);
+  bool ok = false;
+  if (dst != nullptr) {
+    ok = makeup::ageCropFromSample(pixels, makeup::LookSamplePass::kSize, points, dst);
+    env->ReleaseFloatArrayElements(out, dst, ok ? 0 : JNI_ABORT);
+  }
+  renderer.releaseLookSample();
+  return ok ? JNI_TRUE : JNI_FALSE;
+}
+
 // Swatches × kPaletteSwatchFloats (r, g, b sRGB [0,1], fracción), por área.
 jfloatArray nativeStillPalette(JNIEnv* env, jclass, jintArray argb, jint width, jint height) {
   makeup::StillImage image;
@@ -506,6 +531,7 @@ const JNINativeMethod kMethods[] = {
     {"nativeStillPalette", "([III)[F", reinterpret_cast<void*>(nativeStillPalette)},
     {"nativeLookSampleRequest", "(J)V", reinterpret_cast<void*>(nativeLookSampleRequest)},
     {"nativeLookSampleTake", "(J)[F", reinterpret_cast<void*>(nativeLookSampleTake)},
+    {"nativeAgeSampleTake", "(J[F)Z", reinterpret_cast<void*>(nativeAgeSampleTake)},
 };
 
 }  // namespace

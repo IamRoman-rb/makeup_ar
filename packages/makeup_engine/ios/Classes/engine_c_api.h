@@ -33,7 +33,10 @@ enum {
   MAKEUP_CONFIG_LANDMARK_COUNT = 6,
   MAKEUP_CONFIG_STILL_MAX_SIDE = 7,
   MAKEUP_CONFIG_LOOK_VALUE_COUNT = 8,
-  MAKEUP_CONFIG_COUNT = 9,
+  // Control de edad (AGE_GUARD.md): iOS todavía no tiene estimador.
+  MAKEUP_CONFIG_AGE_INPUT_SIZE = 9,
+  MAKEUP_CONFIG_AGE_MIN_INTERVAL_MS = 10,
+  MAKEUP_CONFIG_COUNT = 11,
 };
 
 // Tamaños de los arreglos de stats (frame_stats.h, tracking_state.h).
