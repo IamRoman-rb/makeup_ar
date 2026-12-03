@@ -187,7 +187,7 @@ void makeup_set_eye_shadow(MakeupEngine* engine, int32_t slot, bool enabled, flo
                            float opacity, int32_t region, int32_t finish) {
   makeup::EyeShadowStyle style;
   style.color = colorLayer(enabled, r, g, b, opacity);
-  style.region = enumOr(region, makeup::EyeRegion::kBrowBone);
+  style.region = enumOr(region, makeup::EyeRegion::kLowerLid);
   style.finish = enumOr(finish, makeup::ShadowFinish::kShimmer);
   engine->renderer.setEyeShadow(slot, style);
 }

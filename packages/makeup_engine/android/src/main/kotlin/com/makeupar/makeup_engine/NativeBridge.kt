@@ -78,11 +78,13 @@ internal object NativeBridge {
     const val SKIN_FOUNDATION = 0
     const val SKIN_CONTOUR = 1
     const val SKIN_HIGHLIGHT = 2
+    const val SKIN_CONCEALER = 3
     const val EYE_REGION_LID = 0
     const val EYE_REGION_CREASE = 1
     const val EYE_REGION_OUTER_V = 2
     const val EYE_REGION_INNER_CORNER = 3
     const val EYE_REGION_BROW_BONE = 4
+    const val EYE_REGION_LOWER_LID = 5
     const val SHADOW_FINISH_MATTE = 0
     const val SHADOW_FINISH_SATIN = 1
     const val SHADOW_FINISH_SHIMMER = 2
@@ -190,7 +192,7 @@ internal object NativeBridge {
         placement: Int,
     )
 
-    /** Base (coverage), contorno o iluminador (opacidad): [layer] = SKIN_*. */
+    /** Base (coverage), contorno, iluminador o corrector (opacidad): [layer] = SKIN_*. */
     @JvmStatic external fun nativeSetSkinLayer(
         handle: Long,
         layer: Int,

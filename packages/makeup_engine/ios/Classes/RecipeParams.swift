@@ -12,6 +12,7 @@ enum EngineConst {
   static let cheekApple: Int32 = 0, cheekHigh: Int32 = 1, cheekLow: Int32 = 2
   static let eyeLid: Int32 = 0, eyeCrease: Int32 = 1, eyeOuterV: Int32 = 2, eyeInnerCorner: Int32 = 3
   static let eyeBrowBone: Int32 = 4
+  static let eyeLowerLid: Int32 = 5
   static let shadowMatte: Int32 = 0, shadowSatin: Int32 = 1, shadowShimmer: Int32 = 2
   static let maxEyeShadows = 4
   static let effectFreckles: Int32 = 0, effectGlitter: Int32 = 1, effectSheen: Int32 = 2
@@ -103,6 +104,7 @@ struct ShadowParams {
     let regions: [String: Int32] = [
       "lid": EngineConst.eyeLid, "crease": EngineConst.eyeCrease, "outer_v": EngineConst.eyeOuterV,
       "inner_corner": EngineConst.eyeInnerCorner, "brow_bone": EngineConst.eyeBrowBone,
+      "lower_lid": EngineConst.eyeLowerLid,
     ]
     let finishes: [String: Int32] = [
       "matte": EngineConst.shadowMatte, "satin": EngineConst.shadowSatin, "shimmer": EngineConst.shadowShimmer,
@@ -185,7 +187,8 @@ struct EffectParams {
 struct RecipeParams {
   var lips = LipParams()
   var cheeks = CheekParams()
-  var skin = [ColorParams.disabled, ColorParams.disabled, ColorParams.disabled]  // base, contorno, iluminador
+  // Base, contorno, iluminador, corrector (orden de SkinLayer en face_style.h).
+  var skin = [ColorParams.disabled, ColorParams.disabled, ColorParams.disabled, ColorParams.disabled]
   var eyes = EyesParams()
   var effects = EffectParams.list(nil)
 
@@ -198,6 +201,7 @@ struct RecipeParams {
         ColorParams.from(skin["foundation"] as? [String: Any], amountKey: "coverage"),
         ColorParams.from(skin["contour"] as? [String: Any], amountKey: "opacity"),
         ColorParams.from(skin["highlight"] as? [String: Any], amountKey: "opacity"),
+        ColorParams.from(skin["concealer"] as? [String: Any], amountKey: "opacity"),
       ]
     }
     out.eyes = EyesParams.from(recipe?["eyes"] as? [String: Any])

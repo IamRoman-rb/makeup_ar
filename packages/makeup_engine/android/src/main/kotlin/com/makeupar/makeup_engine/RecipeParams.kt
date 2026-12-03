@@ -174,10 +174,15 @@ internal data class CheekParams(val color: ColorParams, val spread: Float, val p
     }
 }
 
-/** Base (coverage), contorno e iluminador (opacidad). */
-internal data class SkinParams(val foundation: ColorParams, val contour: ColorParams, val highlight: ColorParams) {
+/** Base (coverage), contorno, iluminador y corrector de ojeras (opacidad). */
+internal data class SkinParams(
+    val foundation: ColorParams,
+    val contour: ColorParams,
+    val highlight: ColorParams,
+    val concealer: ColorParams = ColorParams.DISABLED,
+) {
     /** En el orden de NativeBridge.SKIN_*. */
-    val layers: List<ColorParams> get() = listOf(foundation, contour, highlight)
+    val layers: List<ColorParams> get() = listOf(foundation, contour, highlight, concealer)
 
     companion object {
         val DISABLED = SkinParams(ColorParams.DISABLED, ColorParams.DISABLED, ColorParams.DISABLED)
@@ -188,6 +193,7 @@ internal data class SkinParams(val foundation: ColorParams, val contour: ColorPa
                 foundation = ColorParams.fromMap(skin["foundation"] as? Map<*, *>, "coverage"),
                 contour = ColorParams.fromMap(skin["contour"] as? Map<*, *>, "opacity"),
                 highlight = ColorParams.fromMap(skin["highlight"] as? Map<*, *>, "opacity"),
+                concealer = ColorParams.fromMap(skin["concealer"] as? Map<*, *>, "opacity"),
             )
         }
     }
@@ -203,6 +209,7 @@ internal data class ShadowParams(val color: ColorParams, val region: Int, val fi
             "outer_v" to NativeBridge.EYE_REGION_OUTER_V,
             "inner_corner" to NativeBridge.EYE_REGION_INNER_CORNER,
             "brow_bone" to NativeBridge.EYE_REGION_BROW_BONE,
+            "lower_lid" to NativeBridge.EYE_REGION_LOWER_LID,
         )
         private val FINISHES = mapOf(
             "matte" to NativeBridge.SHADOW_FINISH_MATTE,

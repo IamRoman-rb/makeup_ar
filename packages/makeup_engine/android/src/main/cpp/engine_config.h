@@ -202,6 +202,10 @@ struct EngineConfig {
   // (grilla de calibración, tools/makeup/calibration_grid.py).
   static constexpr float kHighlightLumaFollow = 0.4f;
   static constexpr float kHighlightShine = 0.16f;
+  // Corrector de ojeras: cuánto levanta el sombreado de la ojera hacia el de
+  // la piel media con opacidad 1 (0 = copia la sombra, 1 = la tapa entera).
+  // Calibrado con tools/makeup/calibration_grid.py; a confirmar en el E20.
+  static constexpr float kConcealerShadingLift = 0.7f;
   // Brillo de las sombras satinadas y destellos de las shimmer (con opacidad 1).
   static constexpr float kShadowSatinShine = 0.08f;
   static constexpr float kShadowShimmerSparkle = 0.5f;

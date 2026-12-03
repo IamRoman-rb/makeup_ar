@@ -96,7 +96,8 @@ class RecipeParamsTest {
         assertNear(0.35f, params.skin.foundation.amount)
         assertFalse(params.skin.contour.enabled)
         assertTrue(params.skin.highlight.enabled)
-        assertEquals(3, params.skin.layers.size)
+        assertEquals(4, params.skin.layers.size)
+        assertFalse(params.skin.layers[NativeBridge.SKIN_CONCEALER].enabled)
 
         val shadows = params.eyes.shadows
         assertEquals(NativeBridge.MAX_EYE_SHADOWS, shadows.size)
@@ -213,5 +214,23 @@ class RecipeParamsTest {
         assertEquals(NativeBridge.SHADOW_FINISH_MATTE, shadows[2].finish)
         assertEquals(NativeBridge.EYE_REGION_OUTER_V, shadows[3].region)
         assertFalse(params.eyes.liner.color.enabled)
+    }
+
+    @Test
+    fun `párpado inferior y corrector de ojeras`() {
+        val params = RecipeParams.fromMap(
+            mapOf(
+                "skin" to mapOf("concealer" to mapOf("color" to "#E8C4A8", "opacity" to 0.5)),
+                "eyes" to mapOf(
+                    "shadow" to listOf(mapOf("color" to "#3E6B66", "opacity" to 0.6, "region" to "lower_lid")),
+                ),
+            ),
+        )
+        val concealer = params.skin.layers[NativeBridge.SKIN_CONCEALER]
+        assertTrue(concealer.enabled)
+        assertNear(0.5f, concealer.amount)
+        assertFalse(params.skin.foundation.enabled)
+        assertEquals(NativeBridge.EYE_REGION_LOWER_LID, params.eyes.shadows[0].region)
+        assertTrue(params.eyes.shadows[0].color.enabled)
     }
 }

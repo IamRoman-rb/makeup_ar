@@ -18,7 +18,7 @@ void main() {
     expect(lips.lips, isNotNull);
     expect([lips.cheeks, lips.eyes, lips.skin], everyElement(isNull));
     final eyes = adjustRecipe(glam, zone: MakeupZone.eyes);
-    expect(eyes.eyes?.shadow?.length, 3);
+    expect(eyes.eyes?.shadow?.length, 4);
     expect([eyes.lips, eyes.cheeks, eyes.skin], everyElement(isNull));
     final cheeks = adjustRecipe(glam, zone: MakeupZone.cheeks);
     expect(cheeks.cheeks?.placement, CheekPlacement.high);
@@ -31,6 +31,20 @@ void main() {
     // El glitter de Glam dorado es de los ojos: sale con "Ojos", no con "Labios".
     expect(eyes.effects?.single.type, EffectType.glitter);
     expect(lips.effects, isEmpty);
+  });
+
+  test('el corrector va con la piel y escala con la intensidad', () {
+    final red = preset('classic_red');
+    final json = red.toJson();
+    json['skin'] = {
+      'concealer': {'color': '#E8C4A8', 'opacity': 0.6},
+    };
+    final withConcealer = const RecipeValidator().validate(json).recipe;
+    expect(withConcealer, isNotNull);
+    if (withConcealer == null) return;
+    final half = adjustRecipe(withConcealer, zone: MakeupZone.skin, intensity: 0.5);
+    expect(half.skin?.concealer?.opacity, closeTo(0.3, 1e-9));
+    expect(adjustRecipe(withConcealer, zone: MakeupZone.lips).skin, isNull);
   });
 
   test('la intensidad escala todas las opacidades y se recorta a 1', () {

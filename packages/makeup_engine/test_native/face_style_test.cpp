@@ -121,6 +121,35 @@ TEST(estiloOjos_sombrasYRegiones) {
   CHECK(!empty.any());
 }
 
+// Corrector: capa aparte (no ocupa un slot de las 4 de cara) y con su levante.
+TEST(estiloCara_corrector) {
+  ColorLayer skin[makeup::kSkinLayerCount];
+  skin[static_cast<int>(makeup::SkinLayer::kConcealer)] = layer(0.93f, 0.8f, 0.7f, 0.5f);
+  const makeup::FaceUniforms face = makeup::resolveFace(skin, CheekStyle{});
+  CHECK(face.any());
+  CHECK_NEAR(face.concealerAmount, 0.5, 1e-6);
+  CHECK(face.concealerLab[0] > 0.8f);
+  CHECK_NEAR(face.concealerLift, makeup::EngineConfig::kConcealerShadingLift, 1e-6);
+  for (int i = 0; i < makeup::kFaceLayerCount; ++i) CHECK_NEAR(face.amount[i], 0.0, 0.0);
+  // Apagado: sin corrector.
+  skin[static_cast<int>(makeup::SkinLayer::kConcealer)].enabled = false;
+  CHECK(!makeup::resolveFace(skin, CheekStyle{}).any());
+}
+
+TEST(estiloOjos_parpadoInferior) {
+  EyeShadowStyle shadows[makeup::kMaxEyeShadows];
+  shadows[1].color = layer(0.24f, 0.42f, 0.4f, 0.6f);
+  shadows[1].region = EyeRegion::kLowerLid;
+  shadows[2].color = layer(0.24f, 0.42f, 0.4f, 0.6f);
+  shadows[2].region = static_cast<EyeRegion>(9);  // inválida: cae al párpado
+  const makeup::EyeUniforms eyes = makeup::resolveEyes(shadows, LinerStyle{}, makeup::LashStyle{});
+  CHECK_NEAR(eyes.shadowSelectLowerLid[1], 1.0, 0.0);
+  CHECK_NEAR(eyes.shadowSelectB[1], 0.0, 0.0);
+  for (int k = 0; k < 4; ++k) CHECK_NEAR(eyes.shadowSelectA[1][k], 0.0, 0.0);
+  CHECK_NEAR(eyes.shadowSelectA[2][0], 1.0, 0.0);
+  CHECK_NEAR(eyes.shadowSelectLowerLid[2], 0.0, 0.0);
+}
+
 TEST(estiloOjos_delineado) {
   EyeShadowStyle shadows[makeup::kMaxEyeShadows];
   LinerStyle thin;

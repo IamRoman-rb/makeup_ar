@@ -51,6 +51,7 @@ MakeupRecipe adjustRecipe(
         ? null
         : SkinSpec(
             foundation: _scaleFoundation(skin.foundation, scale),
+            concealer: _scaleLayer(skin.concealer, scale),
             contour: _scaleLayer(skin.contour, scale),
             highlight: _scaleLayer(skin.highlight, scale),
           ),

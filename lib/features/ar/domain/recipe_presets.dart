@@ -129,6 +129,7 @@ abstract final class RecipePresets {
           'shadow': [
             {'color': '#2B1B2E', 'opacity': 0.6, 'region': 'lid', 'finish': 'matte'},
             {'color': '#120A12', 'opacity': 0.55, 'region': 'outer_v', 'finish': 'matte'},
+            {'color': '#2B1B2E', 'opacity': 0.5, 'region': 'lower_lid', 'finish': 'matte'},
           ],
           'liner': {'color': '#000000', 'opacity': 1.0, 'thickness': 0.7, 'wing': 0.6},
           'lashes': {'opacity': 0.9, 'length': 0.7, 'volume': 0.8},
@@ -152,6 +153,7 @@ abstract final class RecipePresets {
             {'color': '#C9A15A', 'opacity': 0.5, 'region': 'lid', 'finish': 'shimmer'},
             {'color': '#6B4423', 'opacity': 0.45, 'region': 'crease', 'finish': 'matte'},
             {'color': '#F1D9A6', 'opacity': 0.4, 'region': 'inner_corner', 'finish': 'shimmer'},
+            {'color': '#6B4423', 'opacity': 0.35, 'region': 'lower_lid', 'finish': 'matte'},
           ],
           'liner': {'color': '#2A1A12', 'opacity': 0.85, 'thickness': 0.4, 'wing': 0.3},
           'lashes': {'opacity': 0.85, 'length': 0.6, 'volume': 0.7},

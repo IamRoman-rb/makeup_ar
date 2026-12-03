@@ -121,6 +121,9 @@ def layers_of(recipe: dict, k: dict):
     skin = recipe.get("skin", {})
     if "foundation" in skin:
         out.append(("foundation", "face", skin["foundation"]["color"], skin["foundation"]["coverage"], 1.0, 0.0))
+    if "concealer" in skin:
+        # En la región media (sombreado 1) el levante del corrector no cambia nada.
+        out.append(("concealer", "face", skin["concealer"]["color"], skin["concealer"]["opacity"], 1.0, 0.0))
     if "contour" in skin:
         out.append(("contour", "face", skin["contour"]["color"], skin["contour"]["opacity"], 1.0, 0.0))
     if "highlight" in skin:

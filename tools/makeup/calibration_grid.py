@@ -4,7 +4,7 @@ Pinta una cara sintética frontal directamente en el espacio UV de la malla
 canónica (las UV son casi una proyección frontal) y le aplica cada preset de
 lib/features/ar/domain/recipe_presets.dart con la misma matemática y los mismos
 mapas que el motor:
-  - pasada de cara (base, contorno, rubor, iluminador): face_shading.compose
+  - pasada de cara (base, corrector, contorno, rubor, iluminador): face_shading.compose
     con los mapas de tools/uv_masks/gen_face_maps.py;
   - pasada de ojos (sombras y delineado): ídem con los mapas de ojos;
   - labios: tools/lips/lip_shading.shade con el mapa de gen_lips_maps.py;
@@ -17,6 +17,10 @@ Salida: docs/ar_engine/img/face_calibration.png
   filas 1..5  piel muy clara -> profunda
   filas 6, 7  piel media con luz cálida y fría: el maquillaje, adaptado a la
               luz con la ganancia gray-world del fondo (scene_light.cpp)
+  columnas de prueba (al final): delineado de labios y corrector de ojeras
+              (un tono más claro que la piel de cada fila: un corrector fijo
+              queda grisáceo en pieles profundas, por eso ningún preset lo trae).
+La cara sintética tiene ojeras leves (la luz baja en la zona del corrector).
 
 Uso:  python tools/makeup/calibration_grid.py
 """
@@ -57,7 +61,7 @@ SKIN_TONES = [(0.86, 0.045, 65.0), (0.78, 0.060, 60.0), (0.68, 0.070, 58.0), (0.
 LIGHT_ROWS = [(SKIN_TONES[2], np.array([1.15, 1.0, 0.78])), (SKIN_TONES[2], np.array([0.88, 1.0, 1.18]))]
 CHEEK_PLACEMENTS = {"apple": 0, "high": 1, "low": 2}
 EYE_REGION_CHANNEL = {"lid": ("A", 0), "crease": ("A", 1), "outer_v": ("A", 2), "inner_corner": ("A", 3),
-                      "brow_bone": ("B", 0)}
+                      "brow_bone": ("B", 0), "lower_lid": ("D", 0)}
 
 
 def lch(lightness: float, chroma: float, hue_deg: float) -> np.ndarray:
@@ -107,8 +111,8 @@ class Maps:
     def __init__(self):
         geo = fm.Geometry(json.loads(fm.PARAMS.read_text(encoding="utf-8")))
         face_params = json.loads(fm.PARAMS.read_text(encoding="utf-8"))
-        rgb, face_rect, self.cheeks = fm.build_face(face_params, geo)
-        a8, b8, eye_rect, *_, c8 = fm.build_eyes(face_params, geo)
+        rgb, face_rect, self.cheeks, concealer8 = fm.build_face(face_params, geo)
+        a8, b8, eye_rect, *_, c8, d8 = fm.build_eyes(face_params, geo)
         lips_rg8, lips_rect, *_ = lm.build(json.loads(lm.PARAMS.read_text(encoding="utf-8")))
 
         us = np.linspace(U_RANGE[0], U_RANGE[1], CELL_W)
@@ -117,12 +121,14 @@ class Maps:
         self.mirrored = np.minimum(self.u, 1.0 - self.u)
         face = sample(rgb, face_rect, self.mirrored, self.v)
         self.skin, self.contour, self.highlight, self.cheeks_nose = (face[..., i] for i in range(4))
+        self.concealer = sample(concealer8[..., None], face_rect, self.mirrored, self.v)[..., 0]
         # Coordenadas del mapa de media cara (las de los efectos de face.frag).
         self.face_map_uv = np.stack([(self.mirrored - face_rect[0]) / face_rect[2],
                                      (self.v - face_rect[1]) / face_rect[3]], axis=-1)
         self.eye_a = sample(a8, eye_rect, self.mirrored, self.v)
         self.eye_b = sample(b8, eye_rect, self.mirrored, self.v)
         self.eye_c = sample(c8, eye_rect, self.mirrored, self.v)
+        self.eye_d = sample(d8[..., None], eye_rect, self.mirrored, self.v)
         self.side = (self.u > 0.5).astype(float)
         lips = sample(lips_rg8, lips_rect, self.u, self.v)
         self.lips_mask, self.lips_gloss, self.lips_liner = lips[..., 0], lips[..., 1], lips[..., 2]
@@ -153,6 +159,7 @@ def bare_face(maps: Maps, skin_lch) -> np.ndarray:
     u, v = maps.u, maps.v
     light = 1.0 - 0.30 * ((u - 0.5) / 0.5) ** 2 - 0.25 * np.clip(0.3 - v, 0, None)
     light += 0.05 * np.exp(-(((u - 0.5) / 0.02) ** 2 + ((v - 0.52) / 0.06) ** 2))  # puente de la nariz
+    light -= 0.12 * maps.concealer  # ojeras leves: lo que tapa el corrector
     rng = np.random.default_rng(3)
     light += rng.normal(0, 0.006, size=u.shape)
     lab = np.broadcast_to(lch(skin_l, skin_c, skin_h), u.shape + (3,)).copy()
@@ -181,11 +188,15 @@ def apply_recipe(camera: np.ndarray, maps: Maps, recipe: dict, k: dict[str, floa
     def adapt(value: np.ndarray) -> np.ndarray:
         return value if light_gain is None else adapt_oklab(value, light_gain)
 
-    # Pasada de cara: base, contorno, rubor, iluminador.
+    # Pasada de cara: base, corrector, contorno, rubor, iluminador.
     layers = []
     skin = recipe.get("skin", {})
     if "foundation" in skin:
         layers.append(Layer(color(skin["foundation"]["color"]), maps.skin * skin["foundation"]["coverage"]))
+    if "concealer" in skin:
+        layers.append(Layer(color(skin["concealer"]["color"]), maps.concealer * skin["concealer"]["opacity"],
+                            shading_lift=k["kConcealerShadingLift"]))
+    after_concealer = len(layers)
     if "contour" in skin:
         layers.append(Layer(color(skin["contour"]["color"]), maps.contour * skin["contour"]["opacity"]))
     cheeks = recipe.get("cheeks")
@@ -217,7 +228,7 @@ def apply_recipe(camera: np.ndarray, maps: Maps, recipe: dict, k: dict[str, floa
             # Capa con el color de la piel media (compose lo multiplica por el
             # sombreado de cada píxel, como el shader con la piel del píxel).
             skin_lab = np.median(camera_lab[maps.skin > 0.9], axis=0)
-            layers.insert(1 if layers else 0,
+            layers.insert(after_concealer,
                           Layer(freckle_lab(skin_lab), alpha * mask * k_int * k["kFreckleOpacity"]))
         elif kind == "sheen":
             gain = gain * sheen_gain(shading, mask * k_int * k["kSheenGain"])
@@ -236,7 +247,7 @@ def apply_recipe(camera: np.ndarray, maps: Maps, recipe: dict, k: dict[str, floa
     layers = []
     for shadow in eyes.get("shadow", [])[:4]:
         channel_map, index = EYE_REGION_CHANNEL[shadow["region"]]
-        mask = (maps.eye_a if channel_map == "A" else maps.eye_b)[..., index]
+        mask = {"A": maps.eye_a, "B": maps.eye_b, "D": maps.eye_d}[channel_map][..., index]
         finish = shadow.get("finish", "matte")
         shine = k["kShadowSatinShine"] if finish in ("satin", "shimmer") else 0.0
         layers.append(Layer(color(shadow["color"]), mask * shadow["opacity"], shine=shine))
@@ -307,6 +318,8 @@ def main() -> int:
     red = next(r for r in looks if r["name"] == "Rojo clásico")
     looks.append({**red, "name": "Rojo + delineado (prueba)",
                   "lips": {**red["lips"], "liner": {"color": "#6E0A1A", "opacity": 0.8}}})
+    natural = next(r for r in looks if r["name"] == "Natural")
+    looks.append({**natural, "name": "Natural + corrector (prueba)", "_concealer_per_tone": 0.6})
     maps = Maps()
     columns = 1 + len(looks)
     width = columns * CELL_W + (columns + 1) * GAP
@@ -318,19 +331,24 @@ def main() -> int:
         lips = recipe.get("lips")
         if lips:
             canvas[GAP:GAP + SWATCH_H, x0:x0 + CELL_W] = hex_to_srgb(lips["color"])
-    scenes = [(bare_face(maps, tone), None) for tone in SKIN_TONES]
+    scenes = [(bare_face(maps, tone), None, tone) for tone in SKIN_TONES]
     for tone, tint in LIGHT_ROWS:
         tint = tint / (tint @ np.array([0.2126, 0.7152, 0.0722]))
         camera = lin_to_srgb(np.clip(np.power(bare_face(maps, tone), 2.2) * tint, 0.0, 1.0))
         # Como el motor: gray-world sin la cara (acá, el fondo).
         gain = scene_gain(camera, k["kLightAdaptDegree"], k["kLightAdaptGainMin"], k["kLightAdaptGainMax"],
                           include=~maps.oval)
-        scenes.append((camera, gain))
-    for row, (camera, gain) in enumerate(scenes):
+        scenes.append((camera, gain, tone))
+    for row, (camera, gain, tone) in enumerate(scenes):
         y0 = 2 * GAP + SWATCH_H + row * (CELL_H + GAP)
         canvas[y0:y0 + CELL_H, GAP:GAP + CELL_W] = camera
         for col, recipe in enumerate(looks, start=1):
             x0 = GAP + col * (CELL_W + GAP)
+            opacity = recipe.get("_concealer_per_tone")
+            if opacity is not None:
+                lighter = lin_to_srgb(np.clip(from_ok(lch(tone[0] + 0.06, tone[1] * 0.9, tone[2] + 5.0)), 0, 1))
+                hex_color = "#" + "".join(f"{round(float(c) * 255):02X}" for c in lighter)
+                recipe = {**recipe, "skin": {"concealer": {"color": hex_color, "opacity": opacity}}}
             canvas[y0:y0 + CELL_H, x0:x0 + CELL_W] = apply_recipe(camera, maps, recipe, k, gain)
     pixels = (np.clip(canvas, 0, 1) * 255 + 0.5).astype(np.uint8)
     OUTPUT.write_bytes(lm.png_bytes(pixels))

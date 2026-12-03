@@ -72,6 +72,15 @@ void main() {
     expect(report.levelOf(QaCheckKind.consistency), QaLevel.fail);
   });
 
+  test('corrector claro fijo sobre piel profunda: calcáreo, falla', () {
+    final report = RecipeQa.check(recipe({
+      'skin': {
+        'concealer': {'color': '#F4E4D8', 'opacity': 0.7},
+      },
+    }));
+    expect(report.issues.where((i) => i.reason == QaReason.chalky).map((i) => i.layer), contains(RecipeLayer.concealer));
+  });
+
   test('labial pálido sobre piel profunda: ceniza, aviso', () {
     final report = RecipeQa.check(recipe({
       'lips': {'color': '#F2C6C2', 'opacity': 0.9},

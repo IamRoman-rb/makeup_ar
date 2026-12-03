@@ -219,7 +219,7 @@ void nativeSetEyeShadow(JNIEnv*, jclass, jlong handle, jint slot, jboolean enabl
                         jfloat b, jfloat opacity, jint region, jint finish) {
   makeup::EyeShadowStyle style;
   style.color = colorLayer(enabled, r, g, b, opacity);
-  style.region = enumOr(region, makeup::EyeRegion::kBrowBone);
+  style.region = enumOr(region, makeup::EyeRegion::kLowerLid);
   style.finish = enumOr(finish, makeup::ShadowFinish::kShimmer);
   fromHandle(handle)->renderer.setEyeShadow(slot, style);
 }

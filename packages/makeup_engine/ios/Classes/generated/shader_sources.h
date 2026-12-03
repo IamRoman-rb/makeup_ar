@@ -736,7 +736,11 @@ inline constexpr char k_face_frag[] = R"GLSL(#version 300 es
 //   a_i   = mscara_i  intensidad_i  orientacin   (mscaras: mapa de cara;
 //           el rubor es piel  gaussiana analtica)
 //   s     = L_pxel / L_piel_medida                  (sombreado de la piel real)
-//   por capa, en orden (base, contorno, rubor, iluminador):
+//   corrector (despus de la base, a_c = mapa del corrector  intensidad 
+//           orientacin): su color se sombrea con
+//           s_c = mix(s, max(s, 1), a_c  levante), as tapa la ojera (ms
+//           oscura que la piel media) sin oscurecer la piel ya iluminada
+//   por capa, en orden (base, corrector, contorno, rubor, iluminador):
 //           L     = mix(L, (color_i  s).L, a_i  lumaFollow_i)
 //           ab    = mix(ab, (color_i  s).ab, a_i)
 //           brillo = mix(brillo, brillo_i, a_i)       (solo el iluminador tiene)
@@ -744,13 +748,21 @@ inline constexpr char k_face_frag[] = R"GLSL(#version 300 es
 //   + brillo  iluminado(s), aditivo en lineal
 //   salida: layerOver(color, cmara, 1 - (1 - a_i)) (blending premultiplicado)
 //
-// Lecturas de textura por fragmento: 2 (mapa de cara RGBA8 de ~115 KB y, solo
-// donde hay alguna capa, la cmara).
+// Lecturas de textura por fragmento: 3 (mapa de cara RGBA8 de ~115 KB; mapa
+// del corrector R8 de ~29 KB, solo si la receta tiene corrector: rama por
+// uniform; y, solo donde hay alguna capa, la cmara).
 // Uniforms:
 //   uCamera        samplerExternalOES  frame de cmara (sRGB), unidad 0.
 //   uFaceMap       sampler2D  mapa de cara RGBA8 (mesh/face_maps.h), unidad 2:
 //                             .r piel, .g contorno, .b iluminador, .a zona de
 //                             efectos mejillas + nariz, [0,1].
+//   uConcealerMap  sampler2D  mapa del corrector R8 (mesh/face_maps.h),
+//                             unidad 6: la ojera ya multiplicada por la piel, [0,1].
+//   uConcealerLab  vec3   OKLab del corrector.
+//   uConcealerAmount float opacidad del corrector  fundido, [0,1]; 0 = sin
+//                         corrector (no se lee su mapa).
+//   uConcealerLift float  cunto levanta el sombreado de la ojera con
+//                         opacidad 1, [0,1] (engine_config.h).
 //   uSkinLightness float  L OKLab medida de la piel, [0,1] (o 0,55 si no hay);
 //                         Renderer la limita a >= 0,1.
 //   uLayerLab[4]   vec3   OKLab de cada capa (L en [0,1], a/b en 0,4), en el
@@ -784,11 +796,15 @@ precision mediump float;
 uniform mediump samplerExternalOES uCamera;
 // mediump explcito: el default de sampler2D en ES 3.00 es lowp.
 uniform mediump sampler2D uFaceMap;
+uniform mediump sampler2D uConcealerMap;
 uniform highp float uSkinLightness;
 uniform highp vec3 uLayerLab[4];
 uniform vec4 uLayerAmount;
 uniform vec4 uLayerLumaFollow;
 uniform float uHighlightShine;
+uniform highp vec3 uConcealerLab;
+uniform float uConcealerAmount;
+uniform float uConcealerLift;
 #ifdef EFFECTS
 uniform vec3 uEffectAmount;
 uniform vec3 uEffectOnSkin;
@@ -826,6 +842,11 @@ void main() {
   // Rubor analtico: la coordenada ya viene escalada por los sigmas.
   float cheek = exp(-0.5 * dot(vCheek, vCheek));
   vec4 a = clamp(vec4(map.r, map.g, map.r * cheek, map.b) * uLayerAmount * vFacing, 0.0, 1.0);
+  // Rama por uniform: una receta sin corrector no lee su mapa.
+  float concealer = 0.0;
+  if (uConcealerAmount > 0.0) {
+    concealer = clamp(texture(uConcealerMap, vMapUv).r * uConcealerAmount * vFacing, 0.0, 1.0);
+  }
   vec3 effect = vec3(0.0);  // pecas, glitter, sheen ya por mscara
   float freckle = 0.0;
 #ifdef EFFECTS
@@ -847,7 +868,7 @@ void main() {
 #endif
   // Sin ninguna capa en el pxel (fuera de la piel o receta sin cara): no
   // cambia nada. Coherente por zonas grandes.
-  if (a.x + a.y + a.z + a.w + freckle + effect.y + effect.z <= 0.0) {
+  if (a.x + a.y + a.z + a.w + concealer + freckle + effect.y + effect.z <= 0.0) {
     fragColor = vec4(0.0);
     return;
   }
@@ -866,6 +887,8 @@ void main() {
   highp float keep = 1.0;
   float shine = 0.0;
   mixLayer(lab, keep, shine, uLayerLab[0] * shading, a.x, uLayerLumaFollow.x, 0.0);
+  highp float concealerShading = mix(shading, max(shading, 1.0), concealer * uConcealerLift);
+  mixLayer(lab, keep, shine, uConcealerLab * concealerShading, concealer, 1.0, 0.0);
 #ifdef EFFECTS
   // Color de las pecas: la piel (ya con la base) ms oscura y ms clida.
   highp vec3 freckleLab = lab * FRECKLE_SCALE;
@@ -896,7 +919,8 @@ inline constexpr char k_eyes_frag[] = R"GLSL(#version 300 es
 // delineado y las pestaas encima, en una sola pasada. Especificacin y tests:
 // tools/makeup/face_shading.py (compose); si cambia uno, cambia el otro.
 //
-//   sombra_i  a = (mapaA  selectA_i + mapaB.r  selectB_i)  opacidad  orientacin
+//   sombra_i  a = (mapaA  selectA_i + mapaB.r  selectB_i + inferior  selectInf_i)
+//                  opacidad  orientacin
 //   pestaas  a = max(hebras, raz)  opacidad + hebras inferiores  opacidad_inf
 //             (hebras procedurales en coordenadas de la lnea, ver lashStrands)
 //   delineado a = max(lnea, wing)  opacidad  orientacin, con
@@ -913,8 +937,9 @@ inline constexpr char k_eyes_frag[] = R"GLSL(#version 300 es
 //   sin SHIMMER  sombras mate / satinadas.
 //   SHIMMER      adems destellos por celdas del mapa (hash, sin texturas).
 //
-// Lecturas de textura por fragmento: 4 (mapas de ojos A, B y C, RGBA8 de
-// 120 KB cada uno, y, solo donde hay alguna capa, la cmara).
+// Lecturas de textura por fragmento: 5 (mapas de ojos A, B y C, RGBA8 de
+// 120 KB cada uno; mapa del prpado inferior R8 de 30 KB, solo si algn slot
+// lo usa: rama por uniform; y, solo donde hay alguna capa, la cmara).
 // Uniforms:
 //   uCamera         samplerExternalOES  frame de cmara (sRGB), unidad 0.
 //   uEyeMapA        sampler2D  RGBA8 (mesh/eye_maps.h), unidad 3: prpado,
@@ -928,6 +953,9 @@ inline constexpr char k_eyes_frag[] = R"GLSL(#version 300 es
 //   uShadowSelect[4] vec4  selector one-hot de la regin de cada sombra sobre
 //                          el mapa A (0 si la regin es el hueso de la ceja).
 //   uShadowBrowBone vec4   1 en los slots cuya regin es el hueso de la ceja.
+//   uShadowLowerLid vec4   1 en los slots cuya regin es el prpado inferior.
+//   uLowerLidMap    sampler2D  R8 (mesh/eye_maps.h), unidad 7: prpado
+//                              inferior, [0,1].
 //   uShadowShine    vec4   brillo aditivo (lineal) por slot, [0, ~0,2].
 //   uLinerLab       vec3   OKLab del delineado.
 //   uLinerAmount    float  opacidad del delineado  fundido, [0,1].
@@ -964,11 +992,13 @@ uniform mediump samplerExternalOES uCamera;
 uniform mediump sampler2D uEyeMapA;
 uniform mediump sampler2D uEyeMapB;
 uniform mediump sampler2D uEyeMapC;
+uniform mediump sampler2D uLowerLidMap;
 uniform highp float uSkinLightness;
 uniform highp vec3 uShadowLab[4];
 uniform vec4 uShadowAmount;
 uniform vec4 uShadowSelect[4];
 uniform vec4 uShadowBrowBone;
+uniform vec4 uShadowLowerLid;
 uniform vec4 uShadowShine;
 uniform highp vec3 uLinerLab;
 uniform float uLinerAmount;
@@ -1094,6 +1124,10 @@ void main() {
   vec4 regions = vec4(dot(mapA, uShadowSelect[0]), dot(mapA, uShadowSelect[1]),
                       dot(mapA, uShadowSelect[2]), dot(mapA, uShadowSelect[3])) +
                  mapB.r * uShadowBrowBone;
+  // Rama por uniform: sin sombra en el prpado inferior no se lee su mapa.
+  if (dot(uShadowLowerLid, vec4(1.0)) > 0.0) {
+    regions += texture(uLowerLidMap, vMapUv).r * uShadowLowerLid;
+  }
   vec4 a = clamp(regions * uShadowAmount * vFacing, 0.0, 1.0);
   // Borde del delineado de al menos ~1,5 px de pantalla: con thickness bajo el
   // borde de la receta mide menos de un pxel y titilaba con el tracker.

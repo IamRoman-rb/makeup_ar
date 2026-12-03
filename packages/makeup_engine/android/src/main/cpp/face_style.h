@@ -7,13 +7,14 @@ namespace makeup {
 
 // Mismo orden que las constantes de NativeBridge.kt.
 enum class CheekPlacement : int { kApple = 0, kHigh = 1, kLow = 2 };
-enum class SkinLayer : int { kFoundation = 0, kContour = 1, kHighlight = 2 };
-enum class EyeRegion : int { kLid = 0, kCrease = 1, kOuterV = 2, kInnerCorner = 3, kBrowBone = 4 };
+// El corrector va al final para no mover los índices del puente.
+enum class SkinLayer : int { kFoundation = 0, kContour = 1, kHighlight = 2, kConcealer = 3 };
+enum class EyeRegion : int { kLid = 0, kCrease = 1, kOuterV = 2, kInnerCorner = 3, kBrowBone = 4, kLowerLid = 5 };
 enum class ShadowFinish : int { kMatte = 0, kSatin = 1, kShimmer = 2 };
 enum class EffectType : int { kFreckles = 0, kGlitter = 1, kSheen = 2 };
 enum class EffectRegion : int { kCheeksNose = 0, kEyes = 1, kLips = 2, kFullFace = 3 };
 
-inline constexpr int kSkinLayerCount = 3;
+inline constexpr int kSkinLayerCount = 4;
 inline constexpr int kMaxEyeShadows = 4;
 inline constexpr int kMaxEffects = 3;
 inline constexpr int kEffectTypeCount = 3;
@@ -95,6 +96,11 @@ struct FaceUniforms {
   float cheekMatrix[4] = {0.0f, 0.0f, 0.0f, 0.0f};
   float cheekOffset[2] = {0.0f, 0.0f};
   float highlightShine = 0.0f;  // brillo aditivo máximo del iluminador
+  // Corrector de ojeras (mapa propio, mesh/face_maps.h): capa después de la
+  // base que además levanta el sombreado de la ojera hacia el de la piel.
+  float concealerLab[3] = {0.0f, 0.0f, 0.0f};
+  float concealerAmount = 0.0f;  // 0 = sin corrector
+  float concealerLift = 0.0f;    // cuánto del sombreado levanta con a = 1, [0,1]
   // Efectos de la pasada de cara (variante EFFECTS), por EffectType: pecas
   // (opacidad), glitter (brillo de cada destello), sheen (brillo). onSkin = 1
   // si la región es full_face (piel), 0 si es cheeks_nose (canal A).
@@ -111,9 +117,11 @@ struct FaceUniforms {
 struct EyeUniforms {
   float shadowLab[kMaxEyeShadows][3] = {};
   float shadowAmount[kMaxEyeShadows] = {};  // 0 = slot vacío
-  // Selector de región por slot: máscara = dot(mapaA, selectA) + mapaB.r · selectB.
+  // Selector de región por slot: máscara = dot(mapaA, selectA) + mapaB.r ·
+  // selectB + párpado inferior · selectLowerLid.
   float shadowSelectA[kMaxEyeShadows][4] = {};
   float shadowSelectB[kMaxEyeShadows] = {};
+  float shadowSelectLowerLid[kMaxEyeShadows] = {};
   float shadowShine[kMaxEyeShadows] = {};    // satinado
   float shadowSparkle[kMaxEyeShadows] = {};  // shimmer
   float linerLab[3] = {0.0f, 0.0f, 0.0f};

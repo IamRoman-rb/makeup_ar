@@ -56,6 +56,9 @@ class FaceLayers {
     GLint layerAmount = -1;
     GLint layerLumaFollow = -1;
     GLint highlightShine = -1;
+    GLint concealerLab = -1;
+    GLint concealerAmount = -1;
+    GLint concealerLift = -1;
     GLint effectAmount = -1;   // solo EFFECTS
     GLint effectOnSkin = -1;   // solo EFFECTS
     GLint effectDensity = -1;  // solo EFFECTS
@@ -66,6 +69,7 @@ class FaceLayers {
     GLint shadowAmount = -1;
     GLint shadowSelect = -1;
     GLint shadowBrowBone = -1;
+    GLint shadowLowerLid = -1;
     GLint shadowShine = -1;
     GLint linerLab = -1;
     GLint linerAmount = -1;
@@ -122,6 +126,8 @@ class FaceLayers {
   GlTexture eyeMapA_;
   GlTexture eyeMapB_;
   GlTexture eyeMapC_;
+  GlTexture faceConcealerMap_;  // R8: corrector de ojeras
+  GlTexture eyeLowerLidMap_;    // R8: párpado inferior
 };
 
 }  // namespace makeup

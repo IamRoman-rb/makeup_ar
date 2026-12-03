@@ -7,7 +7,11 @@
 //   a_i   = máscara_i · intensidad_i · orientación   (máscaras: mapa de cara;
 //           el rubor es piel · gaussiana analítica)
 //   s     = L_píxel / L_piel_medida                  (sombreado de la piel real)
-//   por capa, en orden (base, contorno, rubor, iluminador):
+//   corrector (después de la base, a_c = mapa del corrector · intensidad ·
+//           orientación): su color se sombrea con
+//           s_c = mix(s, max(s, 1), a_c · levante), así tapa la ojera (más
+//           oscura que la piel media) sin oscurecer la piel ya iluminada
+//   por capa, en orden (base, corrector, contorno, rubor, iluminador):
 //           L     = mix(L, (color_i · s).L, a_i · lumaFollow_i)
 //           ab    = mix(ab, (color_i · s).ab, a_i)
 //           brillo = mix(brillo, brillo_i, a_i)       (solo el iluminador tiene)
@@ -15,13 +19,21 @@
 //   + brillo · iluminado(s), aditivo en lineal
 //   salida: layerOver(color, cámara, 1 - Π(1 - a_i)) (blending premultiplicado)
 //
-// Lecturas de textura por fragmento: 2 (mapa de cara RGBA8 de ~115 KB y, solo
-// donde hay alguna capa, la cámara).
+// Lecturas de textura por fragmento: 3 (mapa de cara RGBA8 de ~115 KB; mapa
+// del corrector R8 de ~29 KB, solo si la receta tiene corrector: rama por
+// uniform; y, solo donde hay alguna capa, la cámara).
 // Uniforms:
 //   uCamera        samplerExternalOES  frame de cámara (sRGB), unidad 0.
 //   uFaceMap       sampler2D  mapa de cara RGBA8 (mesh/face_maps.h), unidad 2:
 //                             .r piel, .g contorno, .b iluminador, .a zona de
 //                             efectos mejillas + nariz, [0,1].
+//   uConcealerMap  sampler2D  mapa del corrector R8 (mesh/face_maps.h),
+//                             unidad 6: la ojera ya multiplicada por la piel, [0,1].
+//   uConcealerLab  vec3   OKLab del corrector.
+//   uConcealerAmount float opacidad del corrector × fundido, [0,1]; 0 = sin
+//                         corrector (no se lee su mapa).
+//   uConcealerLift float  cuánto levanta el sombreado de la ojera con
+//                         opacidad 1, [0,1] (engine_config.h).
 //   uSkinLightness float  L OKLab medida de la piel, [0,1] (o 0,55 si no hay);
 //                         Renderer la limita a >= 0,1.
 //   uLayerLab[4]   vec3   OKLab de cada capa (L en [0,1], a/b en ±0,4), en el
@@ -55,11 +67,15 @@ precision mediump float;
 uniform mediump samplerExternalOES uCamera;
 // mediump explícito: el default de sampler2D en ES 3.00 es lowp.
 uniform mediump sampler2D uFaceMap;
+uniform mediump sampler2D uConcealerMap;
 uniform highp float uSkinLightness;
 uniform highp vec3 uLayerLab[4];
 uniform vec4 uLayerAmount;
 uniform vec4 uLayerLumaFollow;
 uniform float uHighlightShine;
+uniform highp vec3 uConcealerLab;
+uniform float uConcealerAmount;
+uniform float uConcealerLift;
 #ifdef EFFECTS
 uniform vec3 uEffectAmount;
 uniform vec3 uEffectOnSkin;
@@ -97,6 +113,11 @@ void main() {
   // Rubor analítico: la coordenada ya viene escalada por los sigmas.
   float cheek = exp(-0.5 * dot(vCheek, vCheek));
   vec4 a = clamp(vec4(map.r, map.g, map.r * cheek, map.b) * uLayerAmount * vFacing, 0.0, 1.0);
+  // Rama por uniform: una receta sin corrector no lee su mapa.
+  float concealer = 0.0;
+  if (uConcealerAmount > 0.0) {
+    concealer = clamp(texture(uConcealerMap, vMapUv).r * uConcealerAmount * vFacing, 0.0, 1.0);
+  }
   vec3 effect = vec3(0.0);  // pecas, glitter, sheen ya por máscara
   float freckle = 0.0;
 #ifdef EFFECTS
@@ -118,7 +139,7 @@ void main() {
 #endif
   // Sin ninguna capa en el píxel (fuera de la piel o receta sin cara): no
   // cambia nada. Coherente por zonas grandes.
-  if (a.x + a.y + a.z + a.w + freckle + effect.y + effect.z <= 0.0) {
+  if (a.x + a.y + a.z + a.w + concealer + freckle + effect.y + effect.z <= 0.0) {
     fragColor = vec4(0.0);
     return;
   }
@@ -137,6 +158,8 @@ void main() {
   highp float keep = 1.0;
   float shine = 0.0;
   mixLayer(lab, keep, shine, uLayerLab[0] * shading, a.x, uLayerLumaFollow.x, 0.0);
+  highp float concealerShading = mix(shading, max(shading, 1.0), concealer * uConcealerLift);
+  mixLayer(lab, keep, shine, uConcealerLab * concealerShading, concealer, 1.0, 0.0);
 #ifdef EFFECTS
   // Color de las pecas: la piel (ya con la base) más oscura y más cálida.
   highp vec3 freckleLab = lab * FRECKLE_SCALE;

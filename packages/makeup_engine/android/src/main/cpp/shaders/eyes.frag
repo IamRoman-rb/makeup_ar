@@ -4,7 +4,8 @@
 // delineado y las pestañas encima, en una sola pasada. Especificación y tests:
 // tools/makeup/face_shading.py (compose); si cambia uno, cambia el otro.
 //
-//   sombra_i  a = (mapaA · selectA_i + mapaB.r · selectB_i) · opacidad · orientación
+//   sombra_i  a = (mapaA · selectA_i + mapaB.r · selectB_i + inferior · selectInf_i)
+//                 · opacidad · orientación
 //   pestañas  a = max(hebras, raíz) · opacidad + hebras inferiores · opacidad_inf
 //             (hebras procedurales en coordenadas de la línea, ver lashStrands)
 //   delineado a = max(línea, wing) · opacidad · orientación, con
@@ -21,8 +22,9 @@
 //   sin SHIMMER  sombras mate / satinadas.
 //   SHIMMER      además destellos por celdas del mapa (hash, sin texturas).
 //
-// Lecturas de textura por fragmento: 4 (mapas de ojos A, B y C, RGBA8 de
-// 120 KB cada uno, y, solo donde hay alguna capa, la cámara).
+// Lecturas de textura por fragmento: 5 (mapas de ojos A, B y C, RGBA8 de
+// 120 KB cada uno; mapa del párpado inferior R8 de 30 KB, solo si algún slot
+// lo usa: rama por uniform; y, solo donde hay alguna capa, la cámara).
 // Uniforms:
 //   uCamera         samplerExternalOES  frame de cámara (sRGB), unidad 0.
 //   uEyeMapA        sampler2D  RGBA8 (mesh/eye_maps.h), unidad 3: párpado,
@@ -36,6 +38,9 @@
 //   uShadowSelect[4] vec4  selector one-hot de la región de cada sombra sobre
 //                          el mapa A (0 si la región es el hueso de la ceja).
 //   uShadowBrowBone vec4   1 en los slots cuya región es el hueso de la ceja.
+//   uShadowLowerLid vec4   1 en los slots cuya región es el párpado inferior.
+//   uLowerLidMap    sampler2D  R8 (mesh/eye_maps.h), unidad 7: párpado
+//                              inferior, [0,1].
 //   uShadowShine    vec4   brillo aditivo (lineal) por slot, [0, ~0,2].
 //   uLinerLab       vec3   OKLab del delineado.
 //   uLinerAmount    float  opacidad del delineado × fundido, [0,1].
@@ -72,11 +77,13 @@ uniform mediump samplerExternalOES uCamera;
 uniform mediump sampler2D uEyeMapA;
 uniform mediump sampler2D uEyeMapB;
 uniform mediump sampler2D uEyeMapC;
+uniform mediump sampler2D uLowerLidMap;
 uniform highp float uSkinLightness;
 uniform highp vec3 uShadowLab[4];
 uniform vec4 uShadowAmount;
 uniform vec4 uShadowSelect[4];
 uniform vec4 uShadowBrowBone;
+uniform vec4 uShadowLowerLid;
 uniform vec4 uShadowShine;
 uniform highp vec3 uLinerLab;
 uniform float uLinerAmount;
@@ -202,6 +209,10 @@ void main() {
   vec4 regions = vec4(dot(mapA, uShadowSelect[0]), dot(mapA, uShadowSelect[1]),
                       dot(mapA, uShadowSelect[2]), dot(mapA, uShadowSelect[3])) +
                  mapB.r * uShadowBrowBone;
+  // Rama por uniform: sin sombra en el párpado inferior no se lee su mapa.
+  if (dot(uShadowLowerLid, vec4(1.0)) > 0.0) {
+    regions += texture(uLowerLidMap, vMapUv).r * uShadowLowerLid;
+  }
   vec4 a = clamp(regions * uShadowAmount * vFacing, 0.0, 1.0);
   // Borde del delineado de al menos ~1,5 px de pantalla: con thickness bajo el
   // borde de la receta mide menos de un píxel y titilaba con el tracker.

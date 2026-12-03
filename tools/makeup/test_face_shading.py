@@ -121,6 +121,29 @@ class ComposeTest(unittest.TestCase):
         self.assertTrue(np.all(coverage >= 0) and np.all(coverage <= 1))
 
 
+class ConcealerTest(unittest.TestCase):
+    """El corrector levanta el sombreado de la ojera (face.frag)."""
+
+    skin = np.array([0.72, 0.56, 0.46])
+    color = srgb_to_oklab(np.array([0.78, 0.62, 0.52]))
+
+    def _l(self, camera, lift, alpha=0.8):
+        out, _ = compose(camera, [Layer(self.color, alpha, shading_lift=lift)], float(srgb_to_oklab(self.skin)[0]))
+        return float(srgb_to_oklab(out)[0])
+
+    def test_tapa_la_ojera(self):
+        dark = self.skin * 0.8  # ojera: misma piel con menos luz
+        self.assertGreater(self._l(dark, 0.7), self._l(dark, 0.0) + 0.02)
+
+    def test_no_oscurece_la_piel_iluminada(self):
+        lit = np.minimum(self.skin * 1.15, 1.0)
+        self.assertAlmostEqual(self._l(lit, 0.7), self._l(lit, 0.0), places=6)
+
+    def test_sin_cobertura_no_levanta(self):
+        dark = self.skin * 0.8
+        self.assertAlmostEqual(self._l(dark, 0.7, alpha=0.0), self._l(dark, 0.0, alpha=0.0), places=6)
+
+
 class LashTest(unittest.TestCase):
     params = (30.0, 0.8, 0.25, 0.08)
 

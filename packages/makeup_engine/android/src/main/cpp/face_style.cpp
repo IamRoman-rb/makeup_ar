@@ -26,7 +26,8 @@ void toLab(const ColorLayer& layer, float out[3]) {
 }  // namespace
 
 bool FaceUniforms::any() const {
-  return effects() || std::any_of(std::begin(amount), std::end(amount), [](float a) { return a > 0.0f; });
+  return effects() || concealerAmount > 0.0f ||
+         std::any_of(std::begin(amount), std::end(amount), [](float a) { return a > 0.0f; });
 }
 
 void resolveColorLayer(const ColorLayer& layer, float lab[3], float* amount) {
@@ -85,6 +86,10 @@ FaceUniforms resolveFace(const ColorLayer skin[kSkinLayerCount], const CheekStyl
   }
   out.lumaFollow[kFaceHighlight] = EngineConfig::kHighlightLumaFollow;
   out.highlightShine = EngineConfig::kHighlightShine;
+  const ColorLayer& concealer = skin[static_cast<int>(SkinLayer::kConcealer)];
+  out.concealerAmount = amountOf(concealer);
+  toLab(concealer, out.concealerLab);
+  out.concealerLift = EngineConfig::kConcealerShadingLift;
 
   // Gaussiana elíptica del rubor (mesh/face_maps.h): g = S⁻¹·Rᵀ·(uv - centro),
   // con los sigmas escalados por spread.
@@ -118,11 +123,13 @@ EyeUniforms resolveEyes(const EyeShadowStyle shadows[kMaxEyeShadows], const Line
     out.shadowAmount[i] = amountOf(shadow.color);
     toLab(shadow.color, out.shadowLab[i]);
     int region = static_cast<int>(shadow.region);
-    if (region < 0 || region > static_cast<int>(EyeRegion::kBrowBone)) region = 0;
+    if (region < 0 || region > static_cast<int>(EyeRegion::kLowerLid)) region = 0;
     // Mapa A: párpado, pliegue, V externa, lagrimal; el hueso de la ceja está
-    // en el canal R del mapa B.
+    // en el canal R del mapa B y el párpado inferior en su propio mapa.
     if (region == static_cast<int>(EyeRegion::kBrowBone)) {
       out.shadowSelectB[i] = 1.0f;
+    } else if (region == static_cast<int>(EyeRegion::kLowerLid)) {
+      out.shadowSelectLowerLid[i] = 1.0f;
     } else {
       out.shadowSelectA[i][region] = 1.0f;
     }

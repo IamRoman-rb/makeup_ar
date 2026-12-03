@@ -800,6 +800,23 @@
  },
  {
   "recipe": "Gótico",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "shadow2",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.496772,
+   0.411846,
+   0.420889
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Gótico",
   "tone": 1,
   "light": "neutral",
   "layer": "lips",
@@ -880,6 +897,23 @@
    0.358513,
    0.279872,
    0.26576
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Gótico",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "shadow2",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.465794,
+   0.364153,
+   0.36471
   ],
   "maxShading": 1.6
  },
@@ -970,6 +1004,23 @@
  },
  {
   "recipe": "Gótico",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "shadow2",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.418939,
+   0.309419,
+   0.304884
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Gótico",
   "tone": 3,
   "light": "neutral",
   "layer": "lips",
@@ -1055,6 +1106,23 @@
  },
  {
   "recipe": "Gótico",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "shadow2",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.350651,
+   0.244608,
+   0.244114
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Gótico",
   "tone": 4,
   "light": "neutral",
   "layer": "lips",
@@ -1135,6 +1203,23 @@
    0.188987,
    0.126938,
    0.127696
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Gótico",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "shadow2",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.262587,
+   0.180214,
+   0.195657
   ],
   "maxShading": 1.6
  },
@@ -1226,6 +1311,23 @@
  {
   "recipe": "Gótico",
   "tone": 2,
+  "light": "warm",
+  "layer": "shadow2",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.440216,
+   0.307216,
+   0.27932
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Gótico",
+  "tone": 2,
   "light": "cool",
   "layer": "lips",
   "camera": [
@@ -1305,6 +1407,23 @@
    0.304425,
    0.235311,
    0.23077
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Gótico",
+  "tone": 2,
+  "light": "cool",
+  "layer": "shadow2",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.400238,
+   0.311169,
+   0.324027
   ],
   "maxShading": 1.6
  },
@@ -1429,6 +1548,23 @@
  },
  {
   "recipe": "Glam dorado",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "shadow3",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.724166,
+   0.594937,
+   0.48541
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Glam dorado",
   "tone": 1,
   "light": "neutral",
   "layer": "lips",
@@ -1545,6 +1681,23 @@
    0.615856
   ],
   "maxShading": 1.042188
+ },
+ {
+  "recipe": "Glam dorado",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "shadow3",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.679511,
+   0.525757,
+   0.405632
+  ],
+  "maxShading": 1.6
  },
  {
   "recipe": "Glam dorado",
@@ -1667,6 +1820,23 @@
  },
  {
   "recipe": "Glam dorado",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "shadow3",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.612027,
+   0.446509,
+   0.321215
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Glam dorado",
   "tone": 3,
   "light": "neutral",
   "layer": "lips",
@@ -1786,6 +1956,23 @@
  },
  {
   "recipe": "Glam dorado",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "shadow3",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.51357,
+   0.353126,
+   0.238096
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Glam dorado",
   "tone": 4,
   "light": "neutral",
   "layer": "lips",
@@ -1902,6 +2089,23 @@
    0.392852
   ],
   "maxShading": 1.042188
+ },
+ {
+  "recipe": "Glam dorado",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "shadow3",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.386415,
+   0.261397,
+   0.179408
+  ],
+  "maxShading": 1.6
  },
  {
   "recipe": "Glam dorado",
@@ -2025,6 +2229,23 @@
  {
   "recipe": "Glam dorado",
   "tone": 2,
+  "light": "warm",
+  "layer": "shadow3",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.642509,
+   0.443481,
+   0.287435
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Glam dorado",
+  "tone": 2,
   "light": "cool",
   "layer": "lips",
   "camera": [
@@ -2140,6 +2361,23 @@
    0.565348
   ],
   "maxShading": 1.062256
+ },
+ {
+  "recipe": "Glam dorado",
+  "tone": 2,
+  "light": "cool",
+  "layer": "shadow3",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.58522,
+   0.449044,
+   0.346224
+  ],
+  "maxShading": 1.6
  },
  {
   "recipe": "Rosado fresco",

@@ -211,7 +211,9 @@ abstract final class RecipeQa {
       final deep = sample(deepTone, QaLight.neutral);
       final lighten = _labOfSrgb(deep.out).l - _labOfSrgb(deep.camera).l;
       if (lighten > QaPolicy.lightenLimit) {
-        final chalky = layer.layer == RecipeLayer.foundation || layer.layer == RecipeLayer.highlight;
+        final chalky = layer.layer == RecipeLayer.foundation ||
+            layer.layer == RecipeLayer.concealer ||
+            layer.layer == RecipeLayer.highlight;
         issues.add(QaIssue(
           kind: QaCheckKind.consistency,
           level: chalky ? QaLevel.fail : QaLevel.warn,
@@ -317,6 +319,12 @@ abstract final class RecipeQa {
       if (foundation is Map) {
         out.add(_Layer(RecipeLayer.foundation, _Kind.face, foundation['color'] as String,
             num_(foundation['coverage'], 0), 1, 0));
+      }
+      final concealer = skin['concealer'];
+      if (concealer is Map) {
+        // En la región media (sombreado 1) el levante del corrector no cambia nada.
+        out.add(_Layer(RecipeLayer.concealer, _Kind.face, concealer['color'] as String,
+            num_(concealer['opacity'], 0), 1, 0));
       }
       final contour = skin['contour'];
       if (contour is Map) {
