@@ -206,6 +206,11 @@ struct EngineConfig {
   // la piel media con opacidad 1 (0 = copia la sombra, 1 = la tapa entera).
   // Calibrado con tools/makeup/calibration_grid.py; a confirmar en el E20.
   static constexpr float kConcealerShadingLift = 0.7f;
+  // Cejas: piso del sombreado con que baja el color del producto (la capa solo
+  // oscurece: L = min(L_producto · clamp(s, piso, 1), L_píxel)). Sobre el pelo
+  // s cae a ~0,4; sin piso el relleno se volvería casi negro. Calibrado con
+  // tools/makeup/calibration_grid.py; a confirmar en el E20.
+  static constexpr float kBrowShadingMin = 0.75f;
   // Brillo de las sombras satinadas y destellos de las shimmer (con opacidad 1).
   static constexpr float kShadowSatinShine = 0.08f;
   static constexpr float kShadowShimmerSparkle = 0.5f;

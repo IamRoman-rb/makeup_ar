@@ -145,7 +145,7 @@ class RecipeParamsTest {
     }
 
     @Test
-    fun `cejas de la receta no rompen el motor (todavía no se dibujan)`() {
+    fun `cejas con color y opacidad, junto al iris`() {
         val eyes = RecipeParams.fromMap(
             mapOf(
                 "eyes" to mapOf(
@@ -156,6 +156,10 @@ class RecipeParamsTest {
         ).eyes
         assertTrue(eyes.iris.enabled)
         assertNear(0.6f, eyes.iris.amount)
+        assertTrue(eyes.brows.enabled)
+        assertNear(0x4A / 255f, eyes.brows.r)
+        assertNear(0.45f, eyes.brows.amount)
+        assertFalse(RecipeParams.fromMap(mapOf("eyes" to emptyMap<String, Any>())).eyes.brows.enabled)
     }
 
     @Test

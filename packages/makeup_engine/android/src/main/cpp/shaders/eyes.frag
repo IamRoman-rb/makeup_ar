@@ -1,12 +1,15 @@
 #version 300 es
 #extension GL_OES_EGL_image_external_essl3 : require
-// Capa de ojos (P5-P6): hasta 4 sombras (en el orden de la receta), el
-// delineado y las pestañas encima, en una sola pasada. Especificación y tests:
+// Capa de ojos (P5-P6): hasta 4 sombras (en el orden de la receta), las
+// cejas, el delineado y las pestañas encima, en una sola pasada. Especificación y tests:
 // tools/makeup/face_shading.py (compose); si cambia uno, cambia el otro.
 //
 //   sombra_i  a = (mapaA · uShadowSelect[i] + mapaB.r · uShadowBrowBone_i +
-//                  párpado inferior · uShadowLowerLid_i)
+//                  mapaD.r · uShadowLowerLid_i)
 //                 · opacidad · orientación
+//   cejas     a = mapaD.g · opacidad · orientación; solo oscurecen:
+//             L = min(L_producto · clamp(s, uBrowShadingMin, 1), L_píxel), ab del
+//             producto (los pelos más oscuros conservan su textura)
 //   pestañas  a = max(hebras, raíz) · opacidad + hebras inferiores · opacidad_inf
 //             (hebras procedurales en coordenadas de la línea, ver lashStrands)
 //   delineado a = max(línea, wing) · opacidad · orientación, con
@@ -24,8 +27,9 @@
 //   SHIMMER      además destellos por celdas del mapa (hash, sin texturas).
 //
 // Lecturas de textura por fragmento: 5 (mapas de ojos A, B y C, RGBA8 de
-// 120 KB cada uno; mapa del párpado inferior R8 de 30 KB, solo si algún slot
-// lo usa: rama por uniform; y, solo donde hay alguna capa, la cámara).
+// 120 KB cada uno; mapa D RG8 de 60 KB, solo si algún slot usa el párpado
+// inferior o hay cejas: rama por uniform; y, solo donde hay alguna capa, la
+// cámara).
 // Uniforms:
 //   uCamera         samplerExternalOES  frame de cámara (sRGB), unidad 0.
 //   uEyeMapA        sampler2D  RGBA8 (mesh/eye_maps.h), unidad 3: párpado,
@@ -40,8 +44,11 @@
 //                          el mapa A (0 si la región es el hueso de la ceja).
 //   uShadowBrowBone vec4   1 en los slots cuya región es el hueso de la ceja.
 //   uShadowLowerLid vec4   1 en los slots cuya región es el párpado inferior.
-//   uLowerLidMap    sampler2D  R8 (mesh/eye_maps.h), unidad 7: párpado
-//                              inferior, [0,1].
+//   uEyeMapD        sampler2D  RG8 (mesh/eye_maps.h), unidad 7: párpado
+//                              inferior (R) y cejas (G), [0,1].
+//   uBrowLab        vec3   OKLab del relleno de las cejas.
+//   uBrowAmount     float  opacidad de las cejas × fundido, [0,1]; 0 = sin cejas.
+//   uBrowShadingMin float  piso del sombreado del color de las cejas, (0,1].
 //   uShadowShine    vec4   brillo aditivo (lineal) por slot, [0, ~0,2].
 //   uLinerLab       vec3   OKLab del delineado.
 //   uLinerAmount    float  opacidad del delineado × fundido, [0,1].
@@ -78,7 +85,7 @@ uniform mediump samplerExternalOES uCamera;
 uniform mediump sampler2D uEyeMapA;
 uniform mediump sampler2D uEyeMapB;
 uniform mediump sampler2D uEyeMapC;
-uniform mediump sampler2D uLowerLidMap;
+uniform mediump sampler2D uEyeMapD;
 uniform highp float uSkinLightness;
 uniform highp vec3 uShadowLab[4];
 uniform vec4 uShadowAmount;
@@ -96,6 +103,9 @@ uniform float uLowerLashAmount;
 uniform vec4 uLashParams;
 uniform float uLashRoot;
 uniform float uEyeSheen;
+uniform highp vec3 uBrowLab;
+uniform float uBrowAmount;
+uniform float uBrowShadingMin;
 #ifdef SHIMMER
 uniform highp float uTime;
 uniform vec4 uShadowSparkle;
@@ -210,9 +220,13 @@ void main() {
   vec4 regions = vec4(dot(mapA, uShadowSelect[0]), dot(mapA, uShadowSelect[1]),
                       dot(mapA, uShadowSelect[2]), dot(mapA, uShadowSelect[3])) +
                  mapB.r * uShadowBrowBone;
-  // Rama por uniform: sin sombra en el párpado inferior no se lee su mapa.
-  if (dot(uShadowLowerLid, vec4(1.0)) > 0.0) {
-    regions += texture(uLowerLidMap, vMapUv).r * uShadowLowerLid;
+  // Rama por uniform: sin sombra en el párpado inferior ni cejas no se lee
+  // el mapa D.
+  float brow = 0.0;
+  if (uBrowAmount > 0.0 || dot(uShadowLowerLid, vec4(1.0)) > 0.0) {
+    vec2 mapD = texture(uEyeMapD, vMapUv).rg;
+    regions += mapD.r * uShadowLowerLid;
+    brow = clamp(mapD.g * uBrowAmount * vFacing, 0.0, 1.0);
   }
   vec4 a = clamp(regions * uShadowAmount * vFacing, 0.0, 1.0);
   // Borde del delineado de al menos ~1,5 px de pantalla: con thickness bajo el
@@ -234,7 +248,7 @@ void main() {
 #ifdef SHIMMER
   effectShine += effectZone * uGlitter;  // se multiplica por el destello más abajo
 #endif
-  if (a.x + a.y + a.z + a.w + liner + lash + effectShine <= 0.0) {
+  if (a.x + a.y + a.z + a.w + brow + liner + lash + effectShine <= 0.0) {
     fragColor = vec4(0.0);
     return;
   }
@@ -265,6 +279,11 @@ void main() {
   mixLayer(lab, keep, shine, uShadowLab[1] * shading, a.y, layerShine.y);
   mixLayer(lab, keep, shine, uShadowLab[2] * shading, a.z, layerShine.z);
   mixLayer(lab, keep, shine, uShadowLab[3] * shading, a.w, layerShine.w);
+  // Cejas: solo oscurecen (rellenan la piel entre los pelos; los pelos más
+  // oscuros que el producto quedan como están y toman su tono). Tapan el
+  // brillo de las sombras de abajo.
+  highp float browL = min(uBrowLab.x * clamp(shading, uBrowShadingMin, 1.0), lab.x);
+  mixLayer(lab, keep, shine, vec3(browL, uBrowLab.yz), brow, 0.0);
   mixLayer(lab, keep, shine, uLinerLab * shading, liner, 0.0);
   mixLayer(lab, keep, shine, uLashLab * shading, lash, 0.0);
   vec3 outLinear = oklabToLinearInGamut(lab);

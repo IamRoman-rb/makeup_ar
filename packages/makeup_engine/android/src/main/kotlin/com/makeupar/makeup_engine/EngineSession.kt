@@ -377,6 +377,8 @@ internal class EngineSession(
         NativeBridge.nativeSetLashes(handle, lashes.enabled, lashes.opacity, lashes.length, lashes.volume)
         val iris = params.eyes.iris
         NativeBridge.nativeSetIris(handle, iris.enabled, iris.r, iris.g, iris.b, iris.amount)
+        val brows = params.eyes.brows
+        NativeBridge.nativeSetBrows(handle, brows.enabled, brows.r, brows.g, brows.b, brows.amount)
         params.effects.forEachIndexed { slot, effect ->
             NativeBridge.nativeSetEffect(handle, slot, effect.enabled, effect.type, effect.intensity, effect.region)
         }

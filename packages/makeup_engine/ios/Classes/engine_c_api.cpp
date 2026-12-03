@@ -214,6 +214,10 @@ void makeup_set_iris(MakeupEngine* engine, bool enabled, float r, float g, float
   engine->renderer.setIris(colorLayer(enabled, r, g, b, opacity));
 }
 
+void makeup_set_brows(MakeupEngine* engine, bool enabled, float r, float g, float b, float opacity) {
+  engine->renderer.setBrows(colorLayer(enabled, r, g, b, opacity));
+}
+
 void makeup_set_effect(MakeupEngine* engine, int32_t slot, bool enabled, int32_t type, float intensity,
                        int32_t region) {
   makeup::EffectStyle style;

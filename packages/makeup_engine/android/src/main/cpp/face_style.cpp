@@ -69,7 +69,7 @@ bool irisEllipses(const float* points, float centers[4], float inverse[8]) {
 }
 
 bool EyeUniforms::any() const {
-  return linerAmount > 0.0f || lashAmount > 0.0f || glitter > 0.0f || sheen > 0.0f ||
+  return linerAmount > 0.0f || lashAmount > 0.0f || browAmount > 0.0f || glitter > 0.0f || sheen > 0.0f ||
          std::any_of(std::begin(shadowAmount), std::end(shadowAmount), [](float a) { return a > 0.0f; });
 }
 
@@ -116,7 +116,7 @@ FaceUniforms resolveFace(const ColorLayer skin[kSkinLayerCount], const CheekStyl
 }
 
 EyeUniforms resolveEyes(const EyeShadowStyle shadows[kMaxEyeShadows], const LinerStyle& liner,
-                        const LashStyle& lashes) {
+                        const LashStyle& lashes, const ColorLayer& brows) {
   EyeUniforms out;
   for (int i = 0; i < kMaxEyeShadows; ++i) {
     const EyeShadowStyle& shadow = shadows[i];
@@ -172,6 +172,9 @@ EyeUniforms resolveEyes(const EyeShadowStyle shadows[kMaxEyeShadows], const Line
   out.lashParams[2] = lerp(EngineConfig::kLashWidthMin, EngineConfig::kLashWidthMax, volume);
   out.lashParams[3] = EngineConfig::kLashCurl;
   out.lashRoot = volume * EngineConfig::kLashRootMax;
+
+  resolveColorLayer(brows, out.browLab, &out.browAmount);
+  out.browShadingMin = EngineConfig::kBrowShadingMin;
   return out;
 }
 

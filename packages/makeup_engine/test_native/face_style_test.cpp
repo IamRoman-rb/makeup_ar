@@ -171,6 +171,29 @@ TEST(estiloOjos_delineado) {
   CHECK(a.linerLab[0] < 0.3f);
 }
 
+TEST(estiloOjos_cejas) {
+  EyeShadowStyle shadows[makeup::kMaxEyeShadows];
+  ColorLayer off;
+  off.r = 0.3f;
+  off.amount = 0.5f;  // apagadas aunque tengan opacidad
+  const makeup::EyeUniforms none = makeup::resolveEyes(shadows, LinerStyle{}, makeup::LashStyle{}, off);
+  CHECK(!none.any());
+  CHECK_NEAR(none.browAmount, 0.0, 0.0);
+
+  ColorLayer brows;
+  brows.enabled = true;
+  brows.r = 0.29f;  // #4A3428
+  brows.g = 0.20f;
+  brows.b = 0.16f;
+  brows.amount = 1.4f;  // se recorta
+  const makeup::EyeUniforms eyes = makeup::resolveEyes(shadows, LinerStyle{}, makeup::LashStyle{}, brows);
+  CHECK(eyes.any());
+  CHECK_NEAR(eyes.browAmount, 1.0, 1e-6);
+  CHECK(eyes.browLab[0] > 0.25f && eyes.browLab[0] < 0.45f);
+  CHECK(eyes.browLab[1] > 0.0f);  // marrón: a y b positivos
+  CHECK_NEAR(eyes.browShadingMin, makeup::EngineConfig::kBrowShadingMin, 1e-6);
+}
+
 TEST(estiloOjos_pestanas) {
   EyeShadowStyle shadows[makeup::kMaxEyeShadows];
   makeup::LashStyle off;

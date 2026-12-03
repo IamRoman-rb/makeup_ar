@@ -24,7 +24,7 @@ constexpr int kEyeMapAUnit = 3;
 constexpr int kEyeMapBUnit = 4;
 constexpr int kEyeMapCUnit = 5;
 constexpr int kConcealerMapUnit = 6;
-constexpr int kLowerLidMapUnit = 7;
+constexpr int kEyeMapDUnit = 7;
 constexpr GLuint kPointAttribute = 0;
 constexpr GLuint kUvAttribute = 1;
 constexpr GLuint kNormalAttribute = 2;
@@ -33,8 +33,8 @@ static_assert(sizeof(mesh::kFaceMapRgba) == static_cast<size_t>(mesh::kFaceMapWi
               "mapa de cara RGBA8 incompleto");
 static_assert(sizeof(mesh::kFaceMapConcealer) == static_cast<size_t>(mesh::kFaceMapWidth) * mesh::kFaceMapHeight,
               "mapa del corrector R8 incompleto");
-static_assert(sizeof(mesh::kEyeMapLowerLid) == static_cast<size_t>(mesh::kEyeMapWidth) * mesh::kEyeMapHeight,
-              "mapa del párpado inferior R8 incompleto");
+static_assert(sizeof(mesh::kEyeMapD) == static_cast<size_t>(mesh::kEyeMapWidth) * mesh::kEyeMapHeight * 2,
+              "mapa de ojos D (RG8) incompleto");
 static_assert(sizeof(mesh::kEyeMapA) == static_cast<size_t>(mesh::kEyeMapWidth) * mesh::kEyeMapHeight * 4,
               "mapa de ojos A incompleto");
 static_assert(sizeof(mesh::kEyeMapB) == sizeof(mesh::kEyeMapA), "mapa de ojos B incompleto");
@@ -86,7 +86,7 @@ void FaceLayers::release() {
   eyeMapB_.reset();
   eyeMapC_.reset();
   faceConcealerMap_.reset();
-  eyeLowerLidMap_.reset();
+  eyeMapD_.reset();
 }
 
 bool FaceLayers::buildCommon(Common& out, const char* fragmentSource, const char* defines, const float* mapRect,
@@ -157,6 +157,9 @@ bool FaceLayers::buildEyesProgram(EyesProgram& out, const char* defines, std::st
   out.lashParams = glGetUniformLocation(id, "uLashParams");
   out.lashRoot = glGetUniformLocation(id, "uLashRoot");
   out.eyeSheen = glGetUniformLocation(id, "uEyeSheen");
+  out.browLab = glGetUniformLocation(id, "uBrowLab");
+  out.browAmount = glGetUniformLocation(id, "uBrowAmount");
+  out.browShadingMin = glGetUniformLocation(id, "uBrowShadingMin");
   out.glitter = glGetUniformLocation(id, "uGlitter");
   out.time = glGetUniformLocation(id, "uTime");
   out.shadowSparkle = glGetUniformLocation(id, "uShadowSparkle");
@@ -164,7 +167,7 @@ bool FaceLayers::buildEyesProgram(EyesProgram& out, const char* defines, std::st
   glUniform1i(glGetUniformLocation(id, "uEyeMapA"), kEyeMapAUnit);
   glUniform1i(glGetUniformLocation(id, "uEyeMapB"), kEyeMapBUnit);
   glUniform1i(glGetUniformLocation(id, "uEyeMapC"), kEyeMapCUnit);
-  glUniform1i(glGetUniformLocation(id, "uLowerLidMap"), kLowerLidMapUnit);
+  glUniform1i(glGetUniformLocation(id, "uEyeMapD"), kEyeMapDUnit);
   // Los ojos no tienen rubor: la gaussiana queda en 0 (uniform sin usar en el
   // fragment, pero el vertex shader lo calcula igual).
   const float zero[4] = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -271,7 +274,7 @@ bool FaceLayers::buildTextures(std::string* error) {
   uploadTexture(eyeMapC_, GL_RGBA8, GL_RGBA, mesh::kEyeMapWidth, mesh::kEyeMapHeight, mesh::kEyeMapC);
   uploadTexture(faceConcealerMap_, GL_R8, GL_RED, mesh::kFaceMapWidth, mesh::kFaceMapHeight,
                 mesh::kFaceMapConcealer);
-  uploadTexture(eyeLowerLidMap_, GL_R8, GL_RED, mesh::kEyeMapWidth, mesh::kEyeMapHeight, mesh::kEyeMapLowerLid);
+  uploadTexture(eyeMapD_, GL_RG8, GL_RG, mesh::kEyeMapWidth, mesh::kEyeMapHeight, mesh::kEyeMapD);
   if (glGetError() != GL_NO_ERROR) {
     *error = "no se pudieron crear los mapas de cara y ojos";
     return false;
@@ -342,11 +345,12 @@ void FaceLayers::drawEyes(const EyeUniforms& eyes, const LayerFrame& frame) {
   glBindTexture(GL_TEXTURE_2D, eyeMapB_.get());
   glActiveTexture(GL_TEXTURE0 + kEyeMapCUnit);
   glBindTexture(GL_TEXTURE_2D, eyeMapC_.get());
-  // Ídem el del párpado inferior: solo si algún slot lo usa.
-  if (std::any_of(std::begin(eyes.shadowSelectLowerLid), std::end(eyes.shadowSelectLowerLid),
+  // Ídem el mapa D: solo si algún slot usa el párpado inferior o hay cejas.
+  if (eyes.browAmount > 0.0f ||
+      std::any_of(std::begin(eyes.shadowSelectLowerLid), std::end(eyes.shadowSelectLowerLid),
                   [](float s) { return s > 0.0f; })) {
-    glActiveTexture(GL_TEXTURE0 + kLowerLidMapUnit);
-    glBindTexture(GL_TEXTURE_2D, eyeLowerLidMap_.get());
+    glActiveTexture(GL_TEXTURE0 + kEyeMapDUnit);
+    glBindTexture(GL_TEXTURE_2D, eyeMapD_.get());
   }
   glActiveTexture(GL_TEXTURE0);
   const float a = frame.alpha;
@@ -367,6 +371,9 @@ void FaceLayers::drawEyes(const EyeUniforms& eyes, const LayerFrame& frame) {
   glUniform4fv(program.lashParams, 1, eyes.lashParams);
   glUniform1f(program.lashRoot, eyes.lashRoot);
   glUniform1f(program.eyeSheen, eyes.sheen * a);
+  glUniform3fv(program.browLab, 1, eyes.browLab);
+  glUniform1f(program.browAmount, eyes.browAmount * a);
+  glUniform1f(program.browShadingMin, eyes.browShadingMin);
   if (program.glitter >= 0) glUniform1f(program.glitter, eyes.glitter * a);
   if (program.time >= 0) glUniform1f(program.time, frame.timeSeconds);
   if (program.shadowSparkle >= 0) glUniform4fv(program.shadowSparkle, 1, eyes.shadowSparkle);

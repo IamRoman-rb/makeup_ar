@@ -82,6 +82,8 @@ void makeup_set_liner(MakeupEngine* engine, bool enabled, float r, float g, floa
                       float thickness, float wing);
 void makeup_set_lashes(MakeupEngine* engine, bool enabled, float opacity, float length, float volume);
 void makeup_set_iris(MakeupEngine* engine, bool enabled, float r, float g, float b, float opacity);
+// Relleno de las cejas: color sRGB [0,1] y opacidad.
+void makeup_set_brows(MakeupEngine* engine, bool enabled, float r, float g, float b, float opacity);
 void makeup_set_effect(MakeupEngine* engine, int32_t slot, bool enabled, int32_t type, float intensity,
                        int32_t region);
 void makeup_commit_recipe(MakeupEngine* engine);

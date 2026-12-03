@@ -99,6 +99,8 @@ class Renderer {
   void setLashes(const LashStyle& style);
   // Color de iris (lentes de contacto).
   void setIris(const ColorLayer& style);
+  // Relleno de las cejas.
+  void setBrows(const ColorLayer& style);
   // [slot] en [0, kMaxEffects).
   void setEffect(int slot, const EffectStyle& style);
   void commitRecipe();
@@ -259,6 +261,7 @@ class Renderer {
   LinerStyle pendingLiner_;
   LashStyle pendingLashes_;
   ColorLayer pendingIris_;
+  ColorLayer pendingBrows_;
   EffectStyle pendingEffects_[kMaxEffects];
   LipUniforms lipUniforms_;
   FaceUniforms faceUniforms_;

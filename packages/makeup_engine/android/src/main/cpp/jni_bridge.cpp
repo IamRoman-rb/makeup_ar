@@ -248,6 +248,11 @@ void nativeSetIris(JNIEnv*, jclass, jlong handle, jboolean enabled, jfloat r, jf
   fromHandle(handle)->renderer.setIris(colorLayer(enabled, r, g, b, opacity));
 }
 
+void nativeSetBrows(JNIEnv*, jclass, jlong handle, jboolean enabled, jfloat r, jfloat g, jfloat b,
+                    jfloat opacity) {
+  fromHandle(handle)->renderer.setBrows(colorLayer(enabled, r, g, b, opacity));
+}
+
 void nativeSetEffect(JNIEnv*, jclass, jlong handle, jint slot, jboolean enabled, jint type, jfloat intensity,
                      jint region) {
   makeup::EffectStyle style;
@@ -458,6 +463,7 @@ const JNINativeMethod kMethods[] = {
     {"nativeSetLiner", "(JZFFFFFF)V", reinterpret_cast<void*>(nativeSetLiner)},
     {"nativeSetLashes", "(JZFFF)V", reinterpret_cast<void*>(nativeSetLashes)},
     {"nativeSetIris", "(JZFFFF)V", reinterpret_cast<void*>(nativeSetIris)},
+    {"nativeSetBrows", "(JZFFFF)V", reinterpret_cast<void*>(nativeSetBrows)},
     {"nativeSetEffect", "(JIZIFI)V", reinterpret_cast<void*>(nativeSetEffect)},
     {"nativeCommitRecipe", "(J)V", reinterpret_cast<void*>(nativeCommitRecipe)},
     {"nativeDrawFrame", "(J[FIIJJ)I", reinterpret_cast<void*>(nativeDrawFrame)},

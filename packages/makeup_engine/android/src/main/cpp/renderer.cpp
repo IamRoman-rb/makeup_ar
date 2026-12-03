@@ -739,6 +739,11 @@ void Renderer::setIris(const ColorLayer& style) {
   pendingIris_ = style;
 }
 
+void Renderer::setBrows(const ColorLayer& style) {
+  std::lock_guard<std::mutex> lock(configMutex_);
+  pendingBrows_ = style;
+}
+
 void Renderer::setEffect(int slot, const EffectStyle& style) {
   if (slot < 0 || slot >= kMaxEffects) return;
   std::lock_guard<std::mutex> lock(configMutex_);
@@ -749,7 +754,7 @@ void Renderer::commitRecipe() {
   std::lock_guard<std::mutex> lock(configMutex_);
   lipUniforms_ = pendingLips_;
   faceUniforms_ = resolveFace(pendingSkin_, pendingCheek_);
-  eyeUniforms_ = resolveEyes(pendingShadows_, pendingLiner_, pendingLashes_);
+  eyeUniforms_ = resolveEyes(pendingShadows_, pendingLiner_, pendingLashes_, pendingBrows_);
   resolveColorLayer(pendingIris_, irisUniforms_.lab, &irisUniforms_.amount);
   LipEffects lipEffects;
   applyEffects(pendingEffects_, &faceUniforms_, &eyeUniforms_, &lipEffects);

@@ -129,6 +129,7 @@ struct EyesParams {
   var lashLength: Float = 0.5
   var lashVolume: Float = 0.5
   var iris = ColorParams.disabled
+  var brows = ColorParams.disabled
 
   static func from(_ eyes: [String: Any]?) -> EyesParams {
     guard let eyes = eyes else { return EyesParams() }
@@ -151,6 +152,7 @@ struct EyesParams {
       out.lashVolume = unit(lashes["volume"]) ?? 0.5
     }
     out.iris = ColorParams.from(eyes["iris"] as? [String: Any], amountKey: "opacity")
+    out.brows = ColorParams.from(eyes["brows"] as? [String: Any], amountKey: "opacity")
     return out
   }
 }
@@ -229,6 +231,8 @@ struct RecipeParams {
     makeup_set_lashes(engine, eyes.lashesEnabled, eyes.lashOpacity, eyes.lashLength, eyes.lashVolume)
     let iris = eyes.iris
     makeup_set_iris(engine, iris.enabled, iris.r, iris.g, iris.b, iris.amount)
+    let brows = eyes.brows
+    makeup_set_brows(engine, brows.enabled, brows.r, brows.g, brows.b, brows.amount)
     for (slot, effect) in effects.enumerated() {
       makeup_set_effect(engine, Int32(slot), effect.enabled, effect.type, effect.intensity, effect.region)
     }

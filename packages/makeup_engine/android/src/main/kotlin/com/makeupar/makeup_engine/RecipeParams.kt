@@ -268,6 +268,7 @@ internal data class EyesParams(
     val liner: LinerParams,
     val lashes: LashParams = LashParams.DISABLED,
     val iris: ColorParams = ColorParams.DISABLED,
+    val brows: ColorParams = ColorParams.DISABLED,
 ) {
     companion object {
         val DISABLED = EyesParams(List(NativeBridge.MAX_EYE_SHADOWS) { ShadowParams.DISABLED }, LinerParams.DISABLED)
@@ -281,6 +282,7 @@ internal data class EyesParams(
                 LinerParams.fromMap(eyes["liner"] as? Map<*, *>),
                 LashParams.fromMap(eyes["lashes"] as? Map<*, *>),
                 ColorParams.fromMap(eyes["iris"] as? Map<*, *>, "opacity"),
+                ColorParams.fromMap(eyes["brows"] as? Map<*, *>, "opacity"),
             )
         }
     }

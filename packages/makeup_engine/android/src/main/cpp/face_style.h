@@ -136,6 +136,10 @@ struct EyeUniforms {
   float lowerLashAmount = 0.0f;
   float lashParams[4] = {0.0f, 0.0f, 0.0f, 0.0f};  // hebras, largo, medio ancho, inclinación
   float lashRoot = 0.0f;
+  // Cejas (canal G del mapa D; 0 = sin cejas): solo oscurecen.
+  float browLab[3] = {0.0f, 0.0f, 0.0f};
+  float browAmount = 0.0f;
+  float browShadingMin = 0.0f;
   // Efectos en los párpados: glitter (destellos, variante SHIMMER) y sheen.
   float glitter = 0.0f;
   float sheen = 0.0f;
@@ -157,7 +161,7 @@ struct LipEffects {
 // caen al primero de su enum (Kotlin ya los valida: segunda línea de defensa).
 FaceUniforms resolveFace(const ColorLayer skin[kSkinLayerCount], const CheekStyle& cheek);
 EyeUniforms resolveEyes(const EyeShadowStyle shadows[kMaxEyeShadows], const LinerStyle& liner,
-                        const LashStyle& lashes);
+                        const LashStyle& lashes, const ColorLayer& brows = ColorLayer{});
 // Reparte los efectos entre las pasadas según la región. Con varios del mismo
 // tipo en la misma pasada gana la intensidad mayor; freckles en ojos o labios
 // no se dibujan.

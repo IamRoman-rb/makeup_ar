@@ -81,6 +81,9 @@ class FaceLayers {
     GLint lashParams = -1;
     GLint lashRoot = -1;
     GLint eyeSheen = -1;
+    GLint browLab = -1;
+    GLint browAmount = -1;
+    GLint browShadingMin = -1;
     GLint glitter = -1;  // solo SHIMMER
     GLint time = -1;           // solo SHIMMER
     GLint shadowSparkle = -1;  // solo SHIMMER
@@ -127,7 +130,7 @@ class FaceLayers {
   GlTexture eyeMapB_;
   GlTexture eyeMapC_;
   GlTexture faceConcealerMap_;  // R8: corrector de ojeras
-  GlTexture eyeLowerLidMap_;    // R8: párpado inferior
+  GlTexture eyeMapD_;           // RG8: párpado inferior, cejas
 };
 
 }  // namespace makeup
