@@ -15,6 +15,9 @@ Salidas (versionadas: el build de Android no necesita Python):
             frente).
         A = zona de efectos "cheeks_nose" (mejillas altas y puente de la nariz).
         G, B y A ya están multiplicados por R.
+      kFaceMapConcealer (R8, misma grilla): corrector de ojeras, la ojera entre
+        la línea de pestañas inferior y el borde de la mejilla (landmarks de
+        faceMap.concealer.lowerEdge), multiplicada por R.
       kCheekPlacements: rubor analítico (gaussiana elíptica en UV) por
         placement: apple, high, low -> (u, v, sigmaU, sigmaV, ángulo rad).
       kFaceRegionTriangles: toda la malla sin los triángulos que cruzan la boca
@@ -31,6 +34,8 @@ Salidas (versionadas: el build de Android no necesita Python):
         normalizada por kLashMaxLengthUv. Inferiores: lo mismo bajo la línea
         inferior con kLowerLashMaxLengthUv. Altura 1 = sin pestañas (dentro
         del ojo o lejos); el shader dibuja hebras procedurales con eso.
+      kEyeMapLowerLid (R8, misma grilla que A/B/C): párpado inferior, una banda
+        bajo la línea de pestañas inferior, más profunda hacia el ángulo externo.
       kEyeRegionTriangles: triángulos que tocan el rectángulo de cualquiera de
         los dos ojos, sin los que cruzan la abertura.
   docs/ar_engine/img/face_maps.png, docs/ar_engine/img/eye_maps.png: vistas previas.
@@ -223,11 +228,24 @@ def build_face(params: dict, geo: Geometry):
     cheeks_nose = np.clip(strokes(points, fm["cheeksNose"]), 0.0, 1.0) * skin
     rgb = quantize(np.stack([skin, contour, highlight, cheeks_nose], axis=1)).reshape(height, width, 4)
 
+    # Corrector: la ojera, entre la línea de pestañas inferior y el borde de la
+    # mejilla; borde suave hacia los dos lados y más suave hacia el ángulo
+    # externo (la ojera se marca hacia el lagrimal). La abertura del ojo ya la
+    # saca la piel.
+    p = fm["concealer"]
+    lower_edge = geo.uv[p["lowerEdge"]]
+    under_eye = catmull_rom_closed(np.vstack([geo.eye_lower, lower_edge]), steps)
+    concealer = smoothstep(-p["feather"], p["feather"], -signed_outside(points, under_eye))
+    outer, inner = geo.eye_upper[0], geo.eye_upper[-1]
+    s = np.clip((points[:, 0] - outer[0]) / (inner[0] - outer[0]), 0.0, 1.0)
+    concealer *= 1.0 - p["outerFade"] * (1.0 - s)
+    concealer8 = quantize(concealer * skin).reshape(height, width)
+
     cheeks = []
     for name in PLACEMENTS:
         c = params["cheeks"][name]
         cheeks.append((c["u"], c["v"], c["sigmaU"], c["sigmaV"], float(np.radians(c["angleDeg"]))))
-    return rgb, rect, cheeks
+    return rgb, rect, cheeks, concealer8
 
 
 def eye_coordinates(points: np.ndarray, geo: Geometry):
@@ -329,11 +347,20 @@ def build_eyes(params: dict, geo: Geometry):
     masks_c = np.stack([up_s, upper_height, lo_s, lower_height], axis=1)
     c8 = quantize(masks_c).reshape(height, width, 4)
 
+    # Párpado inferior: banda bajo la línea de pestañas inferior, más profunda
+    # hacia el ángulo externo (ahumado inferior), que se apaga antes del
+    # lagrimal.
+    p = em["lowerLid"]
+    depth = p["depthInner"] + (p["depthOuter"] - p["depthInner"]) * (1.0 - np.clip(s, 0.0, 1.0))
+    band = 1.0 - smoothstep(depth - 0.5 * p["feather"], depth + 0.5 * p["feather"], lo_d)
+    lower_lid = np.where(lo_side < 0.0, band, 0.0) * window(s, p["sStart"], p["sEnd"], p["sFeather"]) * outside
+    d8 = quantize(lower_lid).reshape(height, width)
+
     masks_a = np.stack([lid, crease, outer_v, inner_corner], axis=1) * outside[:, None]
     masks_b = np.stack([brow_bone * outside, liner, wing_distance, np.clip(along, 0.0, 1.0)], axis=1)
     a8 = quantize(masks_a).reshape(height, width, 4)
     b8 = quantize(masks_b).reshape(height, width, 4)
-    return a8, b8, rect, max_distance, em["wing"]["length"], direction, c8
+    return a8, b8, rect, max_distance, em["wing"]["length"], direction, c8, d8
 
 
 def region_triangles(geo: Geometry, crossing: set, eye_rect):
@@ -355,7 +382,7 @@ def fmt(value: float) -> str:
     return f"{value:.6f}f"
 
 
-def face_header(params, rgb, rect, cheeks, face, counts) -> str:
+def face_header(params, rgb, rect, cheeks, face, counts, concealer) -> str:
     height, width, _ = rgb.shape
     return "\n".join([
         "// Generado por tools/uv_masks/gen_face_maps.py desde tools/uv_masks/face.json.",
@@ -390,12 +417,14 @@ def face_header(params, rgb, rect, cheeks, face, counts) -> str:
         "",
         mesh.c_array("kFaceRegionTriangles", "uint16_t", [i for t in face for i in t], 15, str),
         mesh.c_array("kFaceMapRgba", "uint8_t", rgb.ravel().tolist(), 32, str),
+        "// Corrector de ojeras (R8, misma grilla y rect que kFaceMapRgba).",
+        mesh.c_array("kFaceMapConcealer", "uint8_t", concealer.ravel().tolist(), 32, str),
         "}  // namespace makeup::mesh",
         "",
     ])
 
 
-def eye_header(params, a8, b8, c8, rect, max_distance, wing_length, wing_direction, eyes, openings) -> str:
+def eye_header(params, a8, b8, c8, d8, rect, max_distance, wing_length, wing_direction, eyes, openings) -> str:
     height, width, _ = a8.shape
     return "\n".join([
         "// Generado por tools/uv_masks/gen_face_maps.py desde tools/uv_masks/face.json.",
@@ -410,6 +439,7 @@ def eye_header(params, a8, b8, c8, rect, max_distance, wing_length, wing_directi
         "//   kEyeMapC (RGBA8): pestañas superiores (posición a lo largo de la línea",
         "//     0 ángulo externo -> 1 lagrimal, altura / kLashMaxLengthUv) e",
         "//     inferiores (ídem con kLowerLashMaxLengthUv). Altura 1 = sin pestañas.",
+        "//   kEyeMapLowerLid (R8): párpado inferior (banda bajo las pestañas inferiores).",
         "#pragma once",
         "",
         "#include <cstdint>",
@@ -442,6 +472,7 @@ def eye_header(params, a8, b8, c8, rect, max_distance, wing_length, wing_directi
         mesh.c_array("kEyeMapA", "uint8_t", a8.ravel().tolist(), 32, str),
         mesh.c_array("kEyeMapB", "uint8_t", b8.ravel().tolist(), 32, str),
         mesh.c_array("kEyeMapC", "uint8_t", c8.ravel().tolist(), 32, str),
+        mesh.c_array("kEyeMapLowerLid", "uint8_t", d8.ravel().tolist(), 32, str),
         "}  // namespace makeup::mesh",
         "",
     ])
@@ -452,17 +483,21 @@ def upscale(rgb: np.ndarray) -> np.ndarray:
     return rgb[::-1].repeat(PREVIEW_SCALE, axis=0).repeat(PREVIEW_SCALE, axis=1)
 
 
-def face_preview(rgba: np.ndarray) -> bytes:
-    """Piel/contorno/iluminador en RGB y, al lado, la zona de efectos en gris."""
+def face_preview(rgba: np.ndarray, concealer: np.ndarray) -> bytes:
+    """Piel/contorno/iluminador en RGB; al lado, la zona de efectos en gris y
+    el corrector de ojeras en gris."""
     effects = rgba[..., 3:4].repeat(3, axis=-1)
+    under_eye = concealer[..., None].repeat(3, axis=-1)
     gap = np.full((rgba.shape[0], 2, 3), 255, dtype=np.uint8)
-    return png_bytes(np.ascontiguousarray(upscale(np.concatenate([rgba[..., :3], gap, effects], axis=1))))
+    panels = [rgba[..., :3], gap, effects, gap, under_eye]
+    return png_bytes(np.ascontiguousarray(upscale(np.concatenate(panels, axis=1))))
 
 
-def eye_preview(a8: np.ndarray, b8: np.ndarray, c8: np.ndarray) -> bytes:
-    """Cuatro paneles: párpado/pliegue/V externa en RGB; lagrimal (rojo) y
+def eye_preview(a8: np.ndarray, b8: np.ndarray, c8: np.ndarray, d8: np.ndarray) -> bytes:
+    """Cinco paneles: párpado/pliegue/V externa en RGB; lagrimal (rojo) y
     hueso de la ceja (verde); delineado simulado con grosor 0,5 y wing 0,6;
-    altura de las pestañas superiores (rojo) e inferiores (verde)."""
+    altura de las pestañas superiores (rojo) e inferiores (verde); párpado
+    inferior (azul)."""
     height, width, _ = a8.shape
     panel1 = a8[..., :3]
     panel2 = np.stack([a8[..., 3], b8[..., 0], np.zeros_like(a8[..., 0])], axis=-1)
@@ -474,8 +509,9 @@ def eye_preview(a8: np.ndarray, b8: np.ndarray, c8: np.ndarray) -> bytes:
     shade = (a8[..., 0].astype(float) / 255.0) * 60.0
     panel3 = np.clip(255.0 - shade[..., None] - ink[..., None] * 230.0, 0, 255).astype(np.uint8).repeat(3, axis=-1)
     panel4 = np.stack([255 - c8[..., 1], 255 - c8[..., 3], np.zeros_like(c8[..., 0])], axis=-1)
+    panel5 = np.stack([np.zeros_like(d8), np.zeros_like(d8), d8], axis=-1)
     gap = np.full((height, 2, 3), 255, dtype=np.uint8)
-    panels = [panel1, gap, panel2, gap, panel3, gap, panel4]
+    panels = [panel1, gap, panel2, gap, panel3, gap, panel4, gap, panel5]
     return png_bytes(np.ascontiguousarray(upscale(np.concatenate(panels, axis=1))))
 
 
@@ -487,16 +523,16 @@ def main() -> int:
 
     params = json.loads(PARAMS.read_text(encoding="utf-8"))
     geo = Geometry(params)
-    rgb, face_rect, cheeks = build_face(params, geo)
-    a8, b8, eye_rect, max_distance, wing_length, wing_direction, c8 = build_eyes(params, geo)
+    rgb, face_rect, cheeks, concealer = build_face(params, geo)
+    a8, b8, eye_rect, max_distance, wing_length, wing_direction, c8, d8 = build_eyes(params, geo)
     crossing, counts = geo.opening_crossers()
     face, eyes = region_triangles(geo, crossing, eye_rect)
     outputs = {
-        FACE_HEADER: face_header(params, rgb, face_rect, cheeks, face, counts).encode("utf-8"),
-        EYE_HEADER: eye_header(params, a8, b8, c8, eye_rect, max_distance, wing_length, wing_direction,
+        FACE_HEADER: face_header(params, rgb, face_rect, cheeks, face, counts, concealer).encode("utf-8"),
+        EYE_HEADER: eye_header(params, a8, b8, c8, d8, eye_rect, max_distance, wing_length, wing_direction,
                                eyes, geo.eye_openings()).encode("utf-8"),
-        FACE_PREVIEW: face_preview(rgb),
-        EYE_PREVIEW: eye_preview(a8, b8, c8),
+        FACE_PREVIEW: face_preview(rgb, concealer),
+        EYE_PREVIEW: eye_preview(a8, b8, c8, d8),
     }
     if args.check:
         # Los headers pueden tener CRLF según core.autocrlf del checkout.

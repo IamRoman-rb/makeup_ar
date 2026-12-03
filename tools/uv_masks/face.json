@@ -36,7 +36,8 @@
       {"points": [[0.478, 0.366], [0.5, 0.37]], "sigma": 0.009, "amount": 0.7},
       {"points": [[0.5, 0.105]], "sigma": 0.02, "amount": 0.5},
       {"points": [[0.5, 0.79]], "sigma": 0.03, "amount": 0.5}
-    ]
+    ],
+    "concealer": {"lowerEdge": [128, 121, 120, 119, 118, 117], "feather": 0.012, "outerFade": 0.35}
   },
   "cheeks": {
     "apple": {"u": 0.3, "v": 0.44, "sigmaU": 0.045, "sigmaV": 0.035, "angleDeg": 0.0},
@@ -56,6 +57,7 @@
     "crease": {"t": 0.5, "sigmaT": 0.11, "sStart": -0.08, "sEnd": 0.95, "sFeather": 0.2, "innerAmount": 0.5},
     "outerV": {"s": 0.02, "t": 0.22, "sigmaS": 0.17, "sigmaT": 0.32, "sMax": 0.5},
     "innerCorner": {"du": 0.006, "dv": 0.0, "sigma": 0.008},
+    "lowerLid": {"depthInner": 0.005, "depthOuter": 0.013, "feather": 0.008, "sStart": -0.08, "sEnd": 0.95, "sFeather": 0.3},
     "browBone": {"tStart": 0.62, "tEnd": 0.95, "tFeather": 0.1, "sStart": 0.05, "sEnd": 1.1, "sFeather": 0.2},
     "liner": {"maxDistance": 0.012, "innerTaper": 0.35, "taperStart": 0.3, "cornerFeather": 0.0015, "cornerClipRadius": 0.02, "outerBoost": 0.8, "outerBoostEnd": 0.35},
     "lashes": {"maxLength": 0.03, "lowerMaxLength": 0.012},

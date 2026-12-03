@@ -41,6 +41,16 @@ float eyeB(float u, float v, int channel) {
                         channel);
 }
 
+float eyeLowerLid(float u, float v) {
+  return sampleMirrored(mesh::kEyeMapLowerLid, mesh::kEyeMapWidth, mesh::kEyeMapHeight, 1, mesh::kEyeMapUvRect, u, v,
+                        0);
+}
+
+float concealer(float u, float v) {
+  return sampleMirrored(mesh::kFaceMapConcealer, mesh::kFaceMapWidth, mesh::kFaceMapHeight, 1,
+                        mesh::kFaceMapUvRect, u, v, 0);
+}
+
 float eyeC(float u, float v, int channel) {
   return sampleMirrored(mesh::kEyeMapC, mesh::kEyeMapWidth, mesh::kEyeMapHeight, 4, mesh::kEyeMapUvRect, u, v,
                         channel);
@@ -66,6 +76,8 @@ TEST(caraMapas_tamanos) {
   CHECK(sizeof(mesh::kEyeMapC) == sizeof(mesh::kEyeMapA));
   CHECK(sizeof(mesh::kEyeMapA) == static_cast<size_t>(mesh::kEyeMapWidth) * mesh::kEyeMapHeight * 4);
   CHECK(sizeof(mesh::kEyeMapB) == sizeof(mesh::kEyeMapA));
+  CHECK(sizeof(mesh::kEyeMapLowerLid) == static_cast<size_t>(mesh::kEyeMapWidth) * mesh::kEyeMapHeight);
+  CHECK(sizeof(mesh::kFaceMapConcealer) == static_cast<size_t>(mesh::kFaceMapWidth) * mesh::kFaceMapHeight);
   CHECK(sizeof(mesh::kFaceRegionTriangles) / sizeof(uint16_t) ==
         static_cast<size_t>(mesh::kFaceRegionTriangleCount) * 3);
   CHECK(sizeof(mesh::kEyeRegionTriangles) / sizeof(uint16_t) ==
@@ -234,4 +246,26 @@ TEST(ojosMapas_aberturasParaElIris) {
     for (int c : contour) found = found || mesh::kEyeOpeningTriangles[i] == c;
     CHECK(found);
   }
+}
+
+// Párpado inferior: banda justo bajo la línea de pestañas inferior (v menor),
+// más profunda hacia el ángulo externo; nada dentro del ojo ni lejos de la línea.
+TEST(ojosMapas_parpadoInferior) {
+  CHECK(eyeLowerLid(vertexU(145), vertexV(145) - 0.003f) > 0.6f);      // centro, pegado a la línea
+  CHECK(eyeLowerLid(vertexU(163), vertexV(163) - 0.009f) > 0.5f);      // hacia afuera, más hondo
+  CHECK(eyeLowerLid(vertexU(145), vertexV(145) - 0.03f) < 0.05f);      // ya en la ojera
+  CHECK(eyeLowerLid(midU(159, 145), midV(159, 145)) < 0.05f);          // dentro del ojo
+  CHECK(eyeLowerLid(vertexU(159), vertexV(159) + 0.01f) < 0.05f);      // párpado superior
+  CHECK(eyeLowerLid(vertexU(374), vertexV(374) - 0.003f) > 0.6f);      // ojo izquierdo por espejo
+}
+
+// Corrector: la ojera, debajo del párpado inferior; ni en el ojo ni en la mejilla.
+TEST(caraMapas_corrector) {
+  CHECK(concealer(vertexU(145), vertexV(145) - 0.02f) > 0.6f);
+  CHECK(concealer(vertexU(374), vertexV(374) - 0.02f) > 0.6f);  // espejo
+  CHECK(concealer(midU(159, 145), midV(159, 145)) < 0.05f);
+  CHECK(concealer(vertexU(50), vertexV(50)) < 0.05f);           // mejilla
+  CHECK(concealer(vertexU(159), vertexV(159) + 0.02f) < 0.05f); // párpado superior
+  // Más fuerte hacia el lagrimal que hacia el ángulo externo.
+  CHECK(concealer(vertexU(155), vertexV(155) - 0.012f) > concealer(vertexU(7), vertexV(7) - 0.012f));
 }
