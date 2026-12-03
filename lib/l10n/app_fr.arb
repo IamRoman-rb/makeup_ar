@@ -638,5 +638,15 @@
     "ageScanMinor": "Nous ne pouvons pas créer le compte : la vérification indique que vous pourriez avoir moins de 18 ans. L'estimation peut se tromper, mais pour l'instant il n'y a pas d'autre moyen de vérifier l'âge.",
     "ageBlockedLive": "La caméra a été fermée : la vérification indique que vous pourriez avoir moins de 18 ans. L'application est réservée aux adultes.",
     "ageBlockedBack": "Retour",
-    "privacyAgeCheck": "Vérification de l'âge : avec votre consentement, la caméra estime sur le téléphone si vous pourriez avoir moins de 18 ans. Ni l'image ni le résultat ne sont conservés : ils n'apparaissent donc pas parmi vos données."
+    "privacyAgeCheck": "Vérification de l'âge : avec votre consentement, la caméra estime sur le téléphone si vous pourriez avoir moins de 18 ans. Ni l'image ni le résultat ne sont conservés : ils n'apparaissent donc pas parmi vos données.",
+    "appLockTitle": "App verrouillée",
+    "appLockMessage": "Déverrouillez avec l'empreinte, le visage, le schéma ou le code du téléphone pour continuer.",
+    "appLockUnlock": "Déverrouiller",
+    "appLockReason": "Déverrouillez pour ouvrir l'app",
+    "appLockCameraReason": "Déverrouillez pour ouvrir la caméra",
+    "appLockCameraLocked": "La caméra est verrouillée. Déverrouillez avec le verrouillage du téléphone pour l'utiliser.",
+    "appLockNotConfigured": "Votre téléphone n'a pas de verrouillage d'écran : configurez-en un pour protéger l'app.",
+    "appLockSetting": "Verrouiller avec le verrouillage du téléphone",
+    "appLockSettingDesc": "Demande l'empreinte, le visage, le schéma ou le code à l'ouverture de l'app, au retour après 30 secondes et à l'ouverture de la caméra. L'app ne voit jamais ces données : le téléphone répond seulement oui ou non.",
+    "appLockDisableReason": "Déverrouillez pour désactiver le verrouillage"
 }

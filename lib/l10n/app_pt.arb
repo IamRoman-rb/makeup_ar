@@ -638,5 +638,15 @@
     "ageScanMinor": "Não podemos criar a conta: a verificação de idade indica que você pode ter menos de 18 anos. A estimativa pode errar, mas por enquanto não há outra forma de verificar a idade.",
     "ageBlockedLive": "A câmera foi fechada: a verificação de idade indica que você pode ter menos de 18 anos. O app é só para adultos.",
     "ageBlockedBack": "Voltar",
-    "privacyAgeCheck": "Verificação de idade: com seu consentimento, a câmera estima no celular se você pode ter menos de 18 anos. A imagem e o resultado não são guardados, por isso não aparecem entre seus dados."
+    "privacyAgeCheck": "Verificação de idade: com seu consentimento, a câmera estima no celular se você pode ter menos de 18 anos. A imagem e o resultado não são guardados, por isso não aparecem entre seus dados.",
+    "appLockTitle": "App bloqueado",
+    "appLockMessage": "Desbloqueie com a digital, o rosto, o padrão ou o PIN do celular para entrar.",
+    "appLockUnlock": "Desbloquear",
+    "appLockReason": "Desbloqueie para entrar no app",
+    "appLockCameraReason": "Desbloqueie para abrir a câmera",
+    "appLockCameraLocked": "A câmera está bloqueada. Desbloqueie com o bloqueio do celular para usá-la.",
+    "appLockNotConfigured": "Seu celular não tem bloqueio de tela: configure um para proteger o app.",
+    "appLockSetting": "Bloquear com o bloqueio do celular",
+    "appLockSettingDesc": "Pede a digital, o rosto, o padrão ou o PIN ao abrir o app, ao voltar depois de 30 segundos e ao abrir a câmera. O app não vê esses dados: o celular só responde sim ou não.",
+    "appLockDisableReason": "Desbloqueie para desligar o bloqueio"
 }

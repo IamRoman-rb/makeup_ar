@@ -1,0 +1,155 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../domain/app_lock.dart';
+
+/// Estado del bloqueo de la app. Hasta [load] está apagado y desbloqueado
+/// (los tests y los arneses no lo cargan: no bloquea nada).
+///
+/// Un solo pedido al sistema por vez: si la compuerta y la cámara piden a la
+/// vez, comparten el mismo diálogo.
+final class AppLockController extends ChangeNotifier {
+  AppLockController(
+    this._store,
+    this._authenticator, {
+    AppLockPolicy policy = const AppLockPolicy(),
+    DateTime Function()? clock,
+  })  : _policy = policy,
+        _session = AppLockSession(policy: policy),
+        _clock = clock ?? DateTime.now;
+
+  final IAppLockPreferenceStore _store;
+  final IDeviceAuthenticator _authenticator;
+  final AppLockPolicy _policy;
+  final AppLockSession _session;
+  final DateTime Function() _clock;
+
+  bool _enabled = false;
+  bool _locked = false;
+  bool _notConfiguredPending = false;
+  bool _notConfiguredShown = false;
+  int _lockCount = 0;
+  Future<DeviceAuthResult>? _inFlight;
+
+  bool get enabled => _enabled;
+
+  /// La app está tapada por la pantalla de bloqueo.
+  bool get locked => _locked;
+
+  /// Sube cada vez que la app se bloquea: la compuerta abre el diálogo una
+  /// sola vez por bloqueo (si la persona cancela, queda el botón).
+  int get lockCount => _lockCount;
+
+  bool get authenticating => _inFlight != null;
+
+  /// Lee la preferencia y, si está prendido, arranca bloqueada.
+  Future<void> load() async {
+    bool? saved;
+    try {
+      saved = await _store.read();
+    } on Object {
+      saved = null;
+    }
+    _enabled = saved ?? _policy.enabledByDefault;
+    if (_enabled) _lock();
+    notifyListeners();
+  }
+
+  void _lock() {
+    if (_locked) return;
+    _locked = true;
+    _lockCount++;
+  }
+
+  /// El teléfono no tiene bloqueo: el aviso se muestra una vez por arranque.
+  bool takeNotConfiguredNotice() {
+    final pending = _notConfiguredPending;
+    _notConfiguredPending = false;
+    return pending;
+  }
+
+  /// Pide el diálogo del sistema (o se suma al que está abierto). true si se
+  /// puede pasar: desbloqueó, o el teléfono no tiene bloqueo / no lo soporta.
+  Future<bool> _authenticate(String reason) async {
+    final DeviceAuthResult result;
+    final pending = _inFlight;
+    if (pending != null) {
+      result = await pending;
+    } else {
+      _session.beginAuthentication();
+      final request = _authenticator.authenticate(reason).catchError((Object _) => DeviceAuthResult.error);
+      _inFlight = request;
+      // En una microtarea: la cámara lo pide desde initState, en pleno build,
+      // y el scope no puede marcar dependientes en ese momento.
+      scheduleMicrotask(notifyListeners);
+      try {
+        result = await request;
+      } finally {
+        _inFlight = null;
+        _session.endAuthentication();
+      }
+    }
+    switch (result) {
+      case DeviceAuthResult.success:
+        return true;
+      case DeviceAuthResult.notConfigured:
+      case DeviceAuthResult.unavailable:
+        if (!_notConfiguredShown) {
+          _notConfiguredShown = true;
+          _notConfiguredPending = true;
+        }
+        return true;
+      case DeviceAuthResult.canceled:
+      case DeviceAuthResult.error:
+        return false;
+    }
+  }
+
+  /// Desbloquea la app (pantalla de bloqueo).
+  Future<bool> unlock(String reason) async {
+    if (!_locked) return true;
+    final ok = await _authenticate(reason);
+    if (ok) _locked = false;
+    notifyListeners();
+    return ok;
+  }
+
+  /// Antes de abrir la cámara: pide siempre, aunque la app esté desbloqueada.
+  Future<bool> unlockForCamera(String reason) async {
+    if (!_enabled) return true;
+    final ok = await _authenticate(reason);
+    notifyListeners();
+    return ok;
+  }
+
+  /// Prender no pide nada; apagar pide el desbloqueo. Devuelve si cambió.
+  Future<bool> setEnabled(bool value, {required String reason}) async {
+    if (value == _enabled) return true;
+    if (!value && !await _authenticate(reason)) {
+      notifyListeners();
+      return false;
+    }
+    _enabled = value;
+    if (!value) _locked = false;
+    notifyListeners();
+    try {
+      await _store.write(value);
+    } on Object catch (e) {
+      // Vale para esta sesión aunque no se guarde.
+      debugPrint('APP_LOCK no se pudo guardar: $e');
+    }
+    return true;
+  }
+
+  /// La app pasó a segundo plano (lo avisa la compuerta).
+  void didPause() => _session.onPaused(_clock());
+
+  /// La app volvió: si estuvo afuera el tiempo de gracia, se bloquea.
+  void didResume() {
+    if (_session.onResumed(_clock()) && _enabled && !_locked) {
+      _lock();
+      notifyListeners();
+    }
+  }
+}

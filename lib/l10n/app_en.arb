@@ -1037,5 +1037,15 @@
     "ageScanMinor": "We cannot create the account: the age check suggests you may be under 18. The estimate can be wrong, but for now there is no other way to verify age.",
     "ageBlockedLive": "The camera was closed: the age check suggests you may be under 18. This app is for adults only.",
     "ageBlockedBack": "Back",
-    "privacyAgeCheck": "Age check: with your consent, the camera estimates on the phone whether you may be under 18. Neither the image nor the result is stored, so it does not appear among your data."
+    "privacyAgeCheck": "Age check: with your consent, the camera estimates on the phone whether you may be under 18. Neither the image nor the result is stored, so it does not appear among your data.",
+    "appLockTitle": "App locked",
+    "appLockMessage": "Unlock with your phone's fingerprint, face, pattern or PIN to continue.",
+    "appLockUnlock": "Unlock",
+    "appLockReason": "Unlock to open the app",
+    "appLockCameraReason": "Unlock to open the camera",
+    "appLockCameraLocked": "The camera is locked. Unlock with your phone's screen lock to use it.",
+    "appLockNotConfigured": "Your phone has no screen lock: set one up to protect the app.",
+    "appLockSetting": "Lock with the phone's screen lock",
+    "appLockSettingDesc": "Asks for your fingerprint, face, pattern or PIN when you open the app, when you come back after 30 seconds and when you open the camera. The app never sees that data: the phone only answers yes or no.",
+    "appLockDisableReason": "Unlock to turn off the lock"
 }

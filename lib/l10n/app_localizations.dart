@@ -2795,6 +2795,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Age check: with your consent, the camera estimates on the phone whether you may be under 18. Neither the image nor the result is stored, so it does not appear among your data.'**
   String get privacyAgeCheck;
+
+  /// No description provided for @appLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App locked'**
+  String get appLockTitle;
+
+  /// No description provided for @appLockMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with your phone\'s fingerprint, face, pattern or PIN to continue.'**
+  String get appLockMessage;
+
+  /// No description provided for @appLockUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get appLockUnlock;
+
+  /// No description provided for @appLockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock to open the app'**
+  String get appLockReason;
+
+  /// No description provided for @appLockCameraReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock to open the camera'**
+  String get appLockCameraReason;
+
+  /// No description provided for @appLockCameraLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is locked. Unlock with your phone\'s screen lock to use it.'**
+  String get appLockCameraLocked;
+
+  /// No description provided for @appLockNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone has no screen lock: set one up to protect the app.'**
+  String get appLockNotConfigured;
+
+  /// No description provided for @appLockSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock with the phone\'s screen lock'**
+  String get appLockSetting;
+
+  /// No description provided for @appLockSettingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks for your fingerprint, face, pattern or PIN when you open the app, when you come back after 30 seconds and when you open the camera. The app never sees that data: the phone only answers yes or no.'**
+  String get appLockSettingDesc;
+
+  /// No description provided for @appLockDisableReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock to turn off the lock'**
+  String get appLockDisableReason;
 }
 
 class _AppLocalizationsDelegate

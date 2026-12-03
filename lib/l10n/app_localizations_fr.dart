@@ -1596,4 +1596,39 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get privacyAgeCheck =>
       'Vérification de l\'âge : avec votre consentement, la caméra estime sur le téléphone si vous pourriez avoir moins de 18 ans. Ni l\'image ni le résultat ne sont conservés : ils n\'apparaissent donc pas parmi vos données.';
+
+  @override
+  String get appLockTitle => 'App verrouillée';
+
+  @override
+  String get appLockMessage =>
+      'Déverrouillez avec l\'empreinte, le visage, le schéma ou le code du téléphone pour continuer.';
+
+  @override
+  String get appLockUnlock => 'Déverrouiller';
+
+  @override
+  String get appLockReason => 'Déverrouillez pour ouvrir l\'app';
+
+  @override
+  String get appLockCameraReason => 'Déverrouillez pour ouvrir la caméra';
+
+  @override
+  String get appLockCameraLocked =>
+      'La caméra est verrouillée. Déverrouillez avec le verrouillage du téléphone pour l\'utiliser.';
+
+  @override
+  String get appLockNotConfigured =>
+      'Votre téléphone n\'a pas de verrouillage d\'écran : configurez-en un pour protéger l\'app.';
+
+  @override
+  String get appLockSetting => 'Verrouiller avec le verrouillage du téléphone';
+
+  @override
+  String get appLockSettingDesc =>
+      'Demande l\'empreinte, le visage, le schéma ou le code à l\'ouverture de l\'app, au retour après 30 secondes et à l\'ouverture de la caméra. L\'app ne voit jamais ces données : le téléphone répond seulement oui ou non.';
+
+  @override
+  String get appLockDisableReason =>
+      'Déverrouillez pour désactiver le verrouillage';
 }

@@ -1585,4 +1585,38 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get privacyAgeCheck =>
       'Control de edad: con tu consentimiento, la cámara estima en el teléfono si podrías ser menor de 18 años. No se guardan la imagen ni el resultado, por eso no aparece entre tus datos.';
+
+  @override
+  String get appLockTitle => 'App bloqueada';
+
+  @override
+  String get appLockMessage =>
+      'Desbloqueá con la huella, la cara, el patrón o el PIN del teléfono para entrar.';
+
+  @override
+  String get appLockUnlock => 'Desbloquear';
+
+  @override
+  String get appLockReason => 'Desbloqueá para entrar a la app';
+
+  @override
+  String get appLockCameraReason => 'Desbloqueá para abrir la cámara';
+
+  @override
+  String get appLockCameraLocked =>
+      'La cámara está bloqueada. Desbloqueá con el bloqueo del teléfono para usarla.';
+
+  @override
+  String get appLockNotConfigured =>
+      'Tu teléfono no tiene bloqueo de pantalla: configurá uno para proteger la app.';
+
+  @override
+  String get appLockSetting => 'Bloquear con el bloqueo del teléfono';
+
+  @override
+  String get appLockSettingDesc =>
+      'Pide la huella, la cara, el patrón o el PIN al abrir la app, al volver después de 30 segundos y al abrir la cámara. La app no ve esos datos: el teléfono solo responde sí o no.';
+
+  @override
+  String get appLockDisableReason => 'Desbloqueá para apagar el bloqueo';
 }

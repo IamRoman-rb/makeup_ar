@@ -4,6 +4,7 @@
 import 'package:ar_makeup_app/app_services.dart';
 import 'package:ar_makeup_app/features/age_guard/domain/age_guard.dart';
 import 'package:ar_makeup_app/features/age_guard/presentation/age_scan_screen.dart';
+import 'package:ar_makeup_app/features/app_lock/presentation/app_lock_gate.dart';
 import 'package:ar_makeup_app/features/ar/domain/recipe_presets.dart';
 import 'package:ar_makeup_app/features/ar/presentation/camera_screen.dart';
 import 'package:ar_makeup_app/features/ar/presentation/test_filter_view.dart';
@@ -107,6 +108,11 @@ void main() {
     'login': () => const LoginScreen(),
     'registro': () => const SignUpScreen(),
     'verificación de edad': () => AgeScanScreen(estimator: _NoFaceAgeEstimator(), renderer: FakeRenderer()),
+    'bloqueo de la app': () => Builder(builder: (context) {
+          final l10n = AppLocalizations.of(context)!;
+          return AppLockScreen(
+              title: l10n.appLockTitle, message: l10n.appLockMessage, unlockLabel: l10n.appLockUnlock, onUnlock: () {});
+        }),
     'catálogo': () => const CatalogScreen(),
     'guardados': () => const SavedLooksScreen(),
     'pasos': () => StepByStepScreen(lookId: CatalogSeed.idFor(RecipePresets.all.first.id)),
