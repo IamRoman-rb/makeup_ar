@@ -127,6 +127,7 @@ bool FaceLayers::buildFaceProgram(FaceProgram& out, const char* defines, std::st
   out.effectAmount = glGetUniformLocation(id, "uEffectAmount");
   out.effectOnSkin = glGetUniformLocation(id, "uEffectOnSkin");
   out.effectDensity = glGetUniformLocation(id, "uEffectDensity");
+  out.glitterColor = glGetUniformLocation(id, "uGlitterColor");
   out.time = glGetUniformLocation(id, "uTime");
   glUseProgram(id);
   glUniform1i(glGetUniformLocation(id, "uFaceMap"), kFaceMapUnit);
@@ -161,6 +162,8 @@ bool FaceLayers::buildEyesProgram(EyesProgram& out, const char* defines, std::st
   out.glitter = glGetUniformLocation(id, "uGlitter");
   out.time = glGetUniformLocation(id, "uTime");
   out.shadowSparkle = glGetUniformLocation(id, "uShadowSparkle");
+  out.shadowSparkleColor = glGetUniformLocation(id, "uShadowSparkleColor[0]");
+  out.glitterColor = glGetUniformLocation(id, "uGlitterColor");
   glUseProgram(id);
   glUniform1i(glGetUniformLocation(id, "uEyeMapA"), kEyeMapAUnit);
   glUniform1i(glGetUniformLocation(id, "uEyeMapB"), kEyeMapBUnit);
@@ -321,6 +324,7 @@ void FaceLayers::drawFace(const FaceUniforms& face, const LayerFrame& frame) {
     glUniform3f(program.effectAmount, face.effectAmount[0] * a, face.effectAmount[1] * a, face.effectAmount[2] * a);
     glUniform3fv(program.effectOnSkin, 1, face.effectOnSkin);
     glUniform2f(program.effectDensity, face.glitterDensity, face.freckleDensity);
+    glUniform3fv(program.glitterColor, 1, face.glitterColor);
     glUniform1f(program.time, frame.timeSeconds);
   }
 
@@ -373,6 +377,10 @@ void FaceLayers::drawEyes(const EyeUniforms& eyes, const LayerFrame& frame) {
   if (program.glitter >= 0) glUniform1f(program.glitter, eyes.glitter * a);
   if (program.time >= 0) glUniform1f(program.time, frame.timeSeconds);
   if (program.shadowSparkle >= 0) glUniform4fv(program.shadowSparkle, 1, eyes.shadowSparkle);
+  if (program.shadowSparkleColor >= 0) {
+    glUniform3fv(program.shadowSparkleColor, kMaxEyeShadows, &eyes.shadowSparkleColor[0][0]);
+  }
+  if (program.glitterColor >= 0) glUniform3fv(program.glitterColor, 1, eyes.glitterColor);
 
   glEnable(GL_BLEND);
   glBlendFuncSeparate(GL_ONE, GL_ONE_MINUS_SRC_ALPHA, GL_ZERO, GL_ONE);

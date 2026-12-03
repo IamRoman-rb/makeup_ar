@@ -2723,6 +2723,257 @@
           }
         }
       }
+    },
+    {
+      "id": "destellos_labial_valido",
+      "group": "extra",
+      "valid": true,
+      "description": "lips.sparkleColor con acabado shimmer",
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Rojo clásico",
+        "lips": {
+          "color": "#B3122D",
+          "opacity": 0.85,
+          "finish": "shimmer",
+          "gloss": 0.6,
+          "lumaFollow": 0.35,
+          "sparkleColor": "#F2C760"
+        },
+        "cheeks": {
+          "color": "#E8837A",
+          "opacity": 0.28,
+          "spread": 0.7
+        },
+        "eyes": {
+          "shadow": [
+            {
+              "color": "#5B3A29",
+              "opacity": 0.4,
+              "region": "lid"
+            },
+            {
+              "color": "#2B1B17",
+              "opacity": 0.5,
+              "region": "outer_v"
+            }
+          ],
+          "liner": {
+            "color": "#111111",
+            "opacity": 0.9,
+            "thickness": 0.5,
+            "wing": 0.3
+          }
+        },
+        "skin": {
+          "foundation": {
+            "color": "#D9A98B",
+            "coverage": 0.35
+          }
+        }
+      }
+    },
+    {
+      "id": "destellos_sombra_valido",
+      "group": "extra",
+      "valid": true,
+      "description": "sparkleColor en una sombra shimmer",
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Rojo clásico",
+        "lips": {
+          "color": "#B3122D",
+          "opacity": 0.85,
+          "finish": "gloss",
+          "gloss": 0.6,
+          "lumaFollow": 0.35
+        },
+        "cheeks": {
+          "color": "#E8837A",
+          "opacity": 0.28,
+          "spread": 0.7
+        },
+        "eyes": {
+          "shadow": [
+            {
+              "color": "#5B3A29",
+              "opacity": 0.4,
+              "region": "lid",
+              "finish": "shimmer",
+              "sparkleColor": "#80C0FF"
+            },
+            {
+              "color": "#2B1B17",
+              "opacity": 0.5,
+              "region": "outer_v"
+            }
+          ],
+          "liner": {
+            "color": "#111111",
+            "opacity": 0.9,
+            "thickness": 0.5,
+            "wing": 0.3
+          }
+        },
+        "skin": {
+          "foundation": {
+            "color": "#D9A98B",
+            "coverage": 0.35
+          }
+        }
+      }
+    },
+    {
+      "id": "destellos_glitter_valido",
+      "group": "extra",
+      "valid": true,
+      "description": "sparkleColor en un efecto glitter",
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Rojo clásico",
+        "lips": {
+          "color": "#B3122D",
+          "opacity": 0.85,
+          "finish": "gloss",
+          "gloss": 0.6,
+          "lumaFollow": 0.35
+        },
+        "cheeks": {
+          "color": "#E8837A",
+          "opacity": 0.28,
+          "spread": 0.7
+        },
+        "eyes": {
+          "shadow": [
+            {
+              "color": "#5B3A29",
+              "opacity": 0.4,
+              "region": "lid"
+            },
+            {
+              "color": "#2B1B17",
+              "opacity": 0.5,
+              "region": "outer_v"
+            }
+          ],
+          "liner": {
+            "color": "#111111",
+            "opacity": 0.9,
+            "thickness": 0.5,
+            "wing": 0.3
+          }
+        },
+        "skin": {
+          "foundation": {
+            "color": "#D9A98B",
+            "coverage": 0.35
+          }
+        },
+        "effects": [
+          {
+            "type": "glitter",
+            "intensity": 0.3,
+            "region": "eyes",
+            "sparkleColor": "#FF66CC"
+          }
+        ]
+      }
+    },
+    {
+      "id": "destellos_color_invalido",
+      "group": "extra",
+      "valid": false,
+      "description": "lips.sparkleColor que no es #RRGGBB",
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Rojo clásico",
+        "lips": {
+          "color": "#B3122D",
+          "opacity": 0.85,
+          "finish": "gloss",
+          "gloss": 0.6,
+          "lumaFollow": 0.35,
+          "sparkleColor": "dorado"
+        },
+        "cheeks": {
+          "color": "#E8837A",
+          "opacity": 0.28,
+          "spread": 0.7
+        },
+        "eyes": {
+          "shadow": [
+            {
+              "color": "#5B3A29",
+              "opacity": 0.4,
+              "region": "lid"
+            },
+            {
+              "color": "#2B1B17",
+              "opacity": 0.5,
+              "region": "outer_v"
+            }
+          ],
+          "liner": {
+            "color": "#111111",
+            "opacity": 0.9,
+            "thickness": 0.5,
+            "wing": 0.3
+          }
+        },
+        "skin": {
+          "foundation": {
+            "color": "#D9A98B",
+            "coverage": 0.35
+          }
+        }
+      }
+    },
+    {
+      "id": "destellos_en_delineado",
+      "group": "extra",
+      "valid": false,
+      "description": "sparkleColor en el delineado (fuera del esquema)",
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Rojo clásico",
+        "lips": {
+          "color": "#B3122D",
+          "opacity": 0.85,
+          "finish": "gloss",
+          "gloss": 0.6,
+          "lumaFollow": 0.35
+        },
+        "cheeks": {
+          "color": "#E8837A",
+          "opacity": 0.28,
+          "spread": 0.7
+        },
+        "eyes": {
+          "shadow": [
+            {
+              "color": "#5B3A29",
+              "opacity": 0.4,
+              "region": "lid"
+            },
+            {
+              "color": "#2B1B17",
+              "opacity": 0.5,
+              "region": "outer_v"
+            }
+          ],
+          "liner": {
+            "color": "#000000",
+            "opacity": 1.0,
+            "sparkleColor": "#FFFFFF"
+          }
+        },
+        "skin": {
+          "foundation": {
+            "color": "#D9A98B",
+            "coverage": 0.35
+          }
+        }
+      }
     }
   ]
 }

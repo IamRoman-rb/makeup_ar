@@ -98,6 +98,11 @@ internal object NativeBridge {
     const val EFFECT_REGION_FULL_FACE = 3
     const val MAX_EFFECTS = 3
 
+    // [target] de nativeSetSparkleColor(); mismo orden que SparkleTarget en renderer.h.
+    const val SPARKLE_LIPS = 0
+    const val SPARKLE_SHADOW = 1
+    const val SPARKLE_EFFECT = 2
+
     // Valores de nativeTrackerReadyKind(); mismo valor que CropKind en tracking_state.h.
     const val CROP_NONE = 0
     const val CROP_DETECTOR = 1
@@ -242,6 +247,17 @@ internal object NativeBridge {
 
     /** Efecto [slot] (0..MAX_EFFECTS-1): tipo EFFECT_*, intensidad [0,1], región EFFECT_REGION_*. */
     @JvmStatic external fun nativeSetEffect(handle: Long, slot: Int, enabled: Boolean, type: Int, intensity: Float, region: Int)
+
+    /** Color de los destellos (sparkleColor): SPARKLE_* y [slot] de la sombra o el efecto; apagado = blanco. */
+    @JvmStatic external fun nativeSetSparkleColor(
+        handle: Long,
+        target: Int,
+        slot: Int,
+        enabled: Boolean,
+        r: Float,
+        g: Float,
+        b: Float,
+    )
 
     @JvmStatic external fun nativeCommitRecipe(handle: Long)
 

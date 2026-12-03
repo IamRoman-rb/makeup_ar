@@ -199,6 +199,7 @@ bool Renderer::buildLipsProgram(LipsProgram& out, const char* defines) {
   out.view = glGetUniformLocation(id, "uView");
   out.time = glGetUniformLocation(id, "uTime");
   out.sparkle = glGetUniformLocation(id, "uSparkle");
+  out.sparkleColor = glGetUniformLocation(id, "uSparkleColor");
   out.linerLab = glGetUniformLocation(id, "uLinerLab");
   out.linerAmount = glGetUniformLocation(id, "uLinerAmount");
   out.gradientLab = glGetUniformLocation(id, "uGradientLab");
@@ -580,6 +581,7 @@ void Renderer::drawLips(const RenderLandmarks& landmarks, const float* imageToCl
   glUniform1f(program.lipLightness, lipLightness);
   glUniform1f(program.gloss, drawLips_.gloss);
   if (program.sparkle >= 0) glUniform1f(program.sparkle, drawLips_.sparkle);
+  if (program.sparkleColor >= 0) glUniform3fv(program.sparkleColor, 1, drawLips_.sparkleColor);
   glUniform3fv(program.linerLab, 1, drawLips_.linerLab);
   glUniform1f(program.linerAmount, drawLips_.linerAmount * landmarks.alpha);
   glUniform3fv(program.gradientLab, 1, drawLips_.gradientLab);
@@ -716,6 +718,21 @@ void Renderer::setLipGradient(const ColorLayer& style) {
   pendingLipGradient_ = style;
 }
 
+void Renderer::setSparkleColor(SparkleTarget target, int slot, const ColorLayer& color) {
+  std::lock_guard<std::mutex> lock(configMutex_);
+  switch (target) {
+    case SparkleTarget::kLips:
+      pendingLipSparkle_ = color;
+      break;
+    case SparkleTarget::kShadow:
+      if (slot >= 0 && slot < kMaxEyeShadows) pendingShadowSparkle_[slot] = color;
+      break;
+    case SparkleTarget::kEffect:
+      if (slot >= 0 && slot < kMaxEffects) pendingEffectSparkle_[slot] = color;
+      break;
+  }
+}
+
 void Renderer::setCheeks(const CheekStyle& style) {
   std::lock_guard<std::mutex> lock(configMutex_);
   pendingCheek_ = style;
@@ -763,11 +780,23 @@ void Renderer::setEffect(int slot, const EffectStyle& style) {
 void Renderer::commitRecipe() {
   std::lock_guard<std::mutex> lock(configMutex_);
   lipUniforms_ = pendingLips_;
+  if (lipUniforms_.shimmer) sparkleRgb(pendingLipSparkle_, lipUniforms_.sparkleColor);
+  // Colores de los destellos sobre copias de los estilos (setSparkleColor).
+  EyeShadowStyle shadows[kMaxEyeShadows];
+  for (int i = 0; i < kMaxEyeShadows; ++i) {
+    shadows[i] = pendingShadows_[i];
+    shadows[i].sparkle = pendingShadowSparkle_[i];
+  }
+  EffectStyle effects[kMaxEffects];
+  for (int i = 0; i < kMaxEffects; ++i) {
+    effects[i] = pendingEffects_[i];
+    effects[i].sparkle = pendingEffectSparkle_[i];
+  }
   faceUniforms_ = resolveFace(pendingSkin_, pendingCheek_);
-  eyeUniforms_ = resolveEyes(pendingShadows_, pendingLiner_, pendingLashes_, pendingBrows_);
+  eyeUniforms_ = resolveEyes(shadows, pendingLiner_, pendingLashes_, pendingBrows_);
   resolveColorLayer(pendingIris_, irisUniforms_.lab, &irisUniforms_.amount);
   LipEffects lipEffects;
-  applyEffects(pendingEffects_, &faceUniforms_, &eyeUniforms_, &lipEffects);
+  applyEffects(effects, &faceUniforms_, &eyeUniforms_, &lipEffects);
   // Delineado de labios (face_style: mismo recorte que las otras capas).
   resolveColorLayer(pendingLipLiner_, lipUniforms_.linerLab, &lipUniforms_.linerAmount);
   // Degradé: el color del centro con el mismo recorte; spread con piso (con
@@ -780,6 +809,10 @@ void Renderer::commitRecipe() {
   if (lipUniforms_.enabled) {
     if (lipEffects.sparkle > 0.0f) {
       lipUniforms_.shimmer = true;
+      // Gana el destello más brillante (el del acabado o el del glitter), con su color.
+      if (lipEffects.sparkle > lipUniforms_.sparkle) {
+        for (int c = 0; c < 3; ++c) lipUniforms_.sparkleColor[c] = lipEffects.sparkleColor[c];
+      }
       lipUniforms_.sparkle = std::max(lipUniforms_.sparkle, lipEffects.sparkle);
     }
     lipUniforms_.gloss = std::min(1.0f, lipUniforms_.gloss + lipEffects.gloss);

@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lip_shading import LipEdge, LipGradient, LipLiner, gradient_spread, gradient_target, LipOcclusion, edge_strength, refined_mask, LipParams, from_ok, liner_alpha, hex_to_srgb, oklab_to_linear_in_gamut, occlusion_visibility, shade, srgb_to_oklab, to_ok  # noqa: E402
+from lip_shading import LipEdge, LipGradient, LipLiner, gradient_spread, gradient_target, sparkle_rgb, LipOcclusion, edge_strength, refined_mask, LipParams, from_ok, liner_alpha, hex_to_srgb, oklab_to_linear_in_gamut, occlusion_visibility, shade, srgb_to_oklab, to_ok  # noqa: E402
 from sample_region_reference import srgb_to_lin  # noqa: E402
 
 
@@ -288,6 +288,25 @@ class ShadeTest(unittest.TestCase):
         hand = np.array([[0.85, 0.66, 0.56]])
         self.assertAlmostEqual(float(occlusion_visibility(burned, on)[0]), 1.0)
         self.assertAlmostEqual(float(occlusion_visibility(hand, on)[0]), 0.0)
+
+    def test_destellos_de_color(self):
+        # Sin color o negro: blancos; con color, canal máximo 1 y el tono del color.
+        np.testing.assert_allclose(sparkle_rgb(None), np.ones(3))
+        np.testing.assert_allclose(sparkle_rgb("#000000"), np.ones(3))
+        gold = sparkle_rgb("#F2C760")
+        self.assertAlmostEqual(float(gold.max()), 1.0)
+        self.assertTrue(gold[0] > gold[1] > gold[2])
+        camera = np.array([[0.6, 0.4, 0.4], [0.6, 0.4, 0.4]])
+        p = self.params(gloss=0.0)
+        white = shade(camera, np.ones(2), np.zeros(2), p, sparkle=np.array([0.6, 0.0]))
+        same = shade(camera, np.ones(2), np.zeros(2), p, sparkle=np.array([0.6, 0.0]), sparkle_color=np.ones(3))
+        np.testing.assert_allclose(white, same)
+        golden = shade(camera, np.ones(2), np.zeros(2), p, sparkle=np.array([0.6, 0.0]), sparkle_color=gold)
+        # El destello dorado sube el rojo como el blanco y el azul mucho menos.
+        self.assertAlmostEqual(float(golden[0, 0]), float(white[0, 0]), places=6)
+        self.assertLess(golden[0, 2], white[0, 2] - 0.05)
+        # Sin destello (celda apagada), igual.
+        np.testing.assert_allclose(golden[1], white[1])
 
     def test_salida_siempre_en_rango(self):
         rng = np.random.default_rng(3)

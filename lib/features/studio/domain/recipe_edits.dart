@@ -42,6 +42,30 @@ enum RecipeLayer {
   final bool hasColor;
 }
 
+/// Dónde puede ir `sparkleColor` (destellos de color, duocromo): el labial
+/// shimmer, una sombra shimmer o un efecto glitter. [index] es el de la sombra
+/// o el efecto en la receta (0 en el labial).
+enum SparkleKind { lips, shadow, glitter }
+
+final class SparkleSlot {
+  const SparkleSlot(this.kind, [this.index = 0]);
+
+  final SparkleKind kind;
+  final int index;
+
+  List<Object> get path => switch (kind) {
+        SparkleKind.lips => const ['lips'],
+        SparkleKind.shadow => ['eyes', 'shadow', index],
+        SparkleKind.glitter => ['effects', index],
+      };
+
+  @override
+  bool operator ==(Object other) => other is SparkleSlot && other.kind == kind && other.index == index;
+
+  @override
+  int get hashCode => Object.hash(kind, index);
+}
+
 /// Lectura de una capa para el editor.
 final class LayerValue {
   const LayerValue({required this.color, required this.amount});
@@ -131,6 +155,43 @@ abstract final class RecipeEdits {
         region('eyes')['brows'] = {'color': hex, 'opacity': 0.4};
       case RecipeLayer.lashes:
         return recipe;
+    }
+    return _validator.validate(json).recipe ?? recipe;
+  }
+
+  /// Destellos sin sparkleColor: blancos (lo que dibuja el motor).
+  static const RecipeColor defaultSparkleColor = RecipeColor(0xFFFFFF);
+
+  /// Lugares de [recipe] con destellos, donde se puede elegir su color: el
+  /// labial y las sombras con acabado shimmer, y los efectos glitter.
+  static List<SparkleSlot> sparkleSlotsOf(MakeupRecipe recipe) {
+    final shadows = recipe.eyes?.shadow ?? const <EyeShadowLayer>[];
+    final effects = recipe.effects ?? const <MakeupEffect>[];
+    return [
+      if (recipe.lips?.finish == LipFinish.shimmer) const SparkleSlot(SparkleKind.lips),
+      for (var i = 0; i < shadows.length; i++)
+        if (shadows[i].finish == ShadowFinish.shimmer) SparkleSlot(SparkleKind.shadow, i),
+      for (var i = 0; i < effects.length; i++)
+        if (effects[i].type == EffectType.glitter) SparkleSlot(SparkleKind.glitter, i),
+    ];
+  }
+
+  /// Color de los destellos de [slot], o null si son blancos (sin sparkleColor).
+  static RecipeColor? sparkleColorOf(MakeupRecipe recipe, SparkleSlot slot) {
+    final node = _find(recipe.toJson(), slot.path);
+    final value = node is Map ? node['sparkleColor'] : null;
+    return value is String ? RecipeColor.tryParse(value) : null;
+  }
+
+  /// Pone el color de los destellos de [slot]; null lo saca (vuelven a blancos).
+  static MakeupRecipe withSparkleColor(MakeupRecipe recipe, SparkleSlot slot, RecipeColor? color) {
+    final json = _mutable(recipe.toJson()) as Map<String, Object?>;
+    final node = _find(json, slot.path);
+    if (node is! Map<String, Object?>) return recipe;
+    if (color == null) {
+      node.remove('sparkleColor');
+    } else {
+      node['sparkleColor'] = color.toHex();
     }
     return _validator.validate(json).recipe ?? recipe;
   }

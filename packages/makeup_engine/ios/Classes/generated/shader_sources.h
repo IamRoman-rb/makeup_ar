@@ -498,6 +498,9 @@ inline constexpr char k_lips_frag[] = R"GLSL(#version 300 es
 //   uSparkle       float  (SHIMMER) brillo de cada destello, [0,1] (acabado shimmer:
 //                         kLipsSparkle  gloss; efecto glitter en labios: su
 //                         intensidad). Ya no se multiplica por uGloss.
+//   uSparkleColor  vec3   (SHIMMER) color de los destellos, lineal con canal
+//                         mximo 1 (blanco sin sparkleColor; face_style.h:
+//                         sparkleRgb). El brillo del labial sigue blanco.
 
 precision mediump float;
 
@@ -524,6 +527,7 @@ uniform float uEdgeRefine;
 #ifdef SHIMMER
 uniform highp float uTime;
 uniform float uSparkle;
+uniform vec3 uSparkleColor;
 
 // Celdas por ancho del mapa, probabilidad de que una celda brille y
 // cambios por segundo (la intensidad es uSparkle, engine_config.h:
@@ -674,14 +678,13 @@ void main() {
   // Desplazamientos distintos en x e y: cada cambio es otro patrn, no el
   // mismo corrido en diagonal.
   float sparkle = step(1.0 - SPARKLE_DENSITY, hash12(cell + vec2(tick * 17.0, tick * 31.0)));
-  spec *= uGloss;
-  spec += sparkle * uSparkle;
+  vec3 specRgb = spec * uGloss + (sparkle * uSparkle) * uSparkleColor;
 #else
-  spec *= uGloss;
+  vec3 specRgb = vec3(spec * uGloss);
 #endif
   // El delineado (mate) tapa el brillo del labial que tiene debajo.
-  spec *= uLight * w * (1.0 - liner) * smoothstep(GLOSS_SHADING_LOW, GLOSS_SHADING_HIGH, shading);
-  outLinear = min(outLinear + vec3(spec), vec3(1.0));
+  specRgb *= uLight * w * (1.0 - liner) * smoothstep(GLOSS_SHADING_LOW, GLOSS_SHADING_HIGH, shading);
+  outLinear = min(outLinear + specRgb, vec3(1.0));
   fragColor = layerOver(linearToSrgb(outLinear), camera, 1.0 - (1.0 - w) * (1.0 - liner));
 }
 )GLSL";
@@ -809,6 +812,9 @@ inline constexpr char k_face_frag[] = R"GLSL(#version 300 es
 //   uEffectOnSkin  vec3   (EFFECTS) por efecto: 1 = regin full_face (canal de
 //                         piel), 0 = cheeks_nose (canal A).
 //   uEffectDensity vec2   (EFFECTS) probabilidad por celda de glitter y pecas, [0,1].
+//   uGlitterColor  vec3   (EFFECTS) color de los destellos del glitter, lineal con
+//                         canal mximo 1 (blanco sin sparkleColor; face_style.h:
+//                         sparkleRgb).
 //   uTime          float  (EFFECTS) segundos, mdulo 1000.
 //
 // Variante EFFECTS (Renderer la usa si la receta tiene efectos de cara):
@@ -838,6 +844,7 @@ uniform float uConcealerLift;
 uniform vec3 uEffectAmount;
 uniform vec3 uEffectOnSkin;
 uniform vec2 uEffectDensity;
+uniform vec3 uGlitterColor;
 uniform highp float uTime;
 
 // Celdas sobre el mapa de media cara (~1,5 mm las pecas, ~1 mm el glitter).
@@ -927,18 +934,20 @@ void main() {
   mixLayer(lab, keep, shine, uLayerLab[2] * shading, a.z, uLayerLumaFollow.z, 0.0);
   mixLayer(lab, keep, shine, uLayerLab[3] * shading, a.w, uLayerLumaFollow.w, uHighlightShine);
   vec3 outLinear = oklabToLinearInGamut(lab);
+  // Brillo del iluminador (blanco) y destellos del glitter con su color.
+  vec3 shineRgb = vec3(shine);
 
 #ifdef EFFECTS
   if (uEffectAmount.y > 0.0) {
     highp vec2 gcell = floor(vMapUv * GLITTER_CELLS) + vec2(vSide * 997.0, 0.0);
     highp float tick = mod(floor(uTime * GLITTER_RATE), TICK_PERIOD);
     float sparkle = step(1.0 - uEffectDensity.x, hash12(gcell + vec2(tick * 17.0, tick * 31.0)));
-    shine += sparkle * effect.y;
+    shineRgb += (sparkle * effect.y) * uGlitterColor;
   }
   outLinear *= 1.0 + effect.z * smoothstep(SHEEN_SHADING_LOW, SHEEN_SHADING_HIGH, shading);
 #endif
-  shine *= smoothstep(SHINE_SHADING_LOW, SHINE_SHADING_HIGH, shading);
-  outLinear = min(outLinear + vec3(shine), vec3(1.0));
+  shineRgb *= smoothstep(SHINE_SHADING_LOW, SHINE_SHADING_HIGH, shading);
+  outLinear = min(outLinear + shineRgb, vec3(1.0));
   fragColor = layerOver(linearToSrgb(outLinear), camera, 1.0 - keep);
 }
 )GLSL";
@@ -994,7 +1003,9 @@ inline constexpr char k_eyes_frag[] = R"GLSL(#version 300 es
 //   uBrowLab        vec3   OKLab del relleno de las cejas (L en [0,1], a/b en 0,4).
 //   uBrowAmount     float  opacidad de las cejas  fundido, [0,1]; 0 = sin cejas.
 //   uBrowShadingMin float  piso del sombreado del color de las cejas, (0,1].
-//   uShadowShine    vec4   brillo aditivo (lineal) por slot, [0, ~0,2].
+//   uShadowShine    vec4   brillo aditivo (lineal) por slot, [0, ~0,2]: el
+//                          trmino blanco; con destellos el brillo del slot
+//                          llega a ~1,2 antes del min(, 1) final.
 //   uLinerLab       vec3   OKLab del delineado.
 //   uLinerAmount    float  opacidad del delineado  fundido, [0,1].
 //   uLinerEdge      vec2   distancia normalizada en que el delineado deja de
@@ -1020,6 +1031,13 @@ inline constexpr char k_eyes_frag[] = R"GLSL(#version 300 es
 //                          sobre prpado y pliegue  fundido, [0,1].
 //   uTime           float  (SHIMMER) segundos, mdulo 1000.
 //   uShadowSparkle  vec4   (SHIMMER) intensidad de los destellos por slot, [0,1].
+//   uShadowSparkleColor[4] vec3 (SHIMMER) color de los destellos por slot,
+//                          lineal con canal mximo 1 (blanco sin sparkleColor;
+//                          face_style.h: sparkleRgb).
+//   uGlitterColor   vec3   (SHIMMER) color de los destellos del glitter, dem.
+//
+// El brillo (satinado y destellos) se acumula como color lineal (vec3): cada
+// capa tapa el brillo de las de abajo con su cobertura (mixLayer).
 
 precision mediump float;
 
@@ -1054,7 +1072,9 @@ uniform float uBrowShadingMin;
 #ifdef SHIMMER
 uniform highp float uTime;
 uniform vec4 uShadowSparkle;
+uniform vec3 uShadowSparkleColor[4];
 uniform float uGlitter;
+uniform vec3 uGlitterColor;
 
 // Mismo esquema que los destellos del labial (lips.frag).
 #define SPARKLE_CELLS vec2(160.0, 128.0)
@@ -1121,8 +1141,8 @@ in float vFacing;
 flat in float vSide;
 out vec4 fragColor;
 
-void mixLayer(inout highp vec3 lab, inout highp float keep, inout float shine, highp vec3 lit, float a,
-              float layerShine) {
+void mixLayer(inout highp vec3 lab, inout highp float keep, inout vec3 shine, highp vec3 lit, float a,
+              vec3 layerShine) {
   lab = vec3(clamp(mix(lab.x, lit.x, a), 0.0, 1.0), mix(lab.yz, lit.yz, a));
   shine = mix(shine, layerShine, a);  // una capa encima tapa el brillo de abajo
   keep *= 1.0 - a;
@@ -1206,31 +1226,39 @@ void main() {
   // highp: entrada de oklabToLinearInGamut (ver color.glsl).
   highp vec3 lab = linearToOklab(srgbToLinear(camera));
   highp float shading = clamp(lab.x / max(uSkinLightness, 0.1), 0.0, SHADING_MAX);
-  vec4 layerShine = uShadowShine;
+  // Brillo de cada slot: satinado (blanco) ms los destellos con su color.
 #ifdef SHIMMER
   highp vec2 cell = floor(vMapUv * SPARKLE_CELLS) + vec2(vSide * 997.0, 0.0);
   highp float tick = mod(floor(uTime * SPARKLE_RATE), TICK_PERIOD);
   float sparkle = step(1.0 - SPARKLE_DENSITY, hash12(cell + vec2(tick * 17.0, tick * 31.0)));
-  layerShine += sparkle * uShadowSparkle;
-  float glitter = sparkle * effectZone * uGlitter;
+  vec4 sparkles = sparkle * uShadowSparkle;
+  vec3 shine0 = uShadowShine.x + sparkles.x * uShadowSparkleColor[0];
+  vec3 shine1 = uShadowShine.y + sparkles.y * uShadowSparkleColor[1];
+  vec3 shine2 = uShadowShine.z + sparkles.z * uShadowSparkleColor[2];
+  vec3 shine3 = uShadowShine.w + sparkles.w * uShadowSparkleColor[3];
+  vec3 glitter = (sparkle * effectZone * uGlitter) * uGlitterColor;
 #else
-  float glitter = 0.0;
+  vec3 shine0 = vec3(uShadowShine.x);
+  vec3 shine1 = vec3(uShadowShine.y);
+  vec3 shine2 = vec3(uShadowShine.z);
+  vec3 shine3 = vec3(uShadowShine.w);
+  vec3 glitter = vec3(0.0);
 #endif
   // highp: con fp16, 1 - a para a < ~2e-4 da 1 y el borde de las mscaras
   // quedaba sin cobertura.
   highp float keep = 1.0;
-  float shine = 0.0;
-  mixLayer(lab, keep, shine, uShadowLab[0] * shading, a.x, layerShine.x);
-  mixLayer(lab, keep, shine, uShadowLab[1] * shading, a.y, layerShine.y);
-  mixLayer(lab, keep, shine, uShadowLab[2] * shading, a.z, layerShine.z);
-  mixLayer(lab, keep, shine, uShadowLab[3] * shading, a.w, layerShine.w);
+  vec3 shine = vec3(0.0);
+  mixLayer(lab, keep, shine, uShadowLab[0] * shading, a.x, shine0);
+  mixLayer(lab, keep, shine, uShadowLab[1] * shading, a.y, shine1);
+  mixLayer(lab, keep, shine, uShadowLab[2] * shading, a.z, shine2);
+  mixLayer(lab, keep, shine, uShadowLab[3] * shading, a.w, shine3);
   // Cejas: solo oscurecen (rellenan la piel entre los pelos; los pelos ms
   // oscuros que el producto quedan como estn y toman su tono). Tapan el
   // brillo de las sombras de abajo.
   highp float browL = min(uBrowLab.x * clamp(shading, uBrowShadingMin, 1.0), lab.x);
-  mixLayer(lab, keep, shine, vec3(browL, uBrowLab.yz), brow, 0.0);
-  mixLayer(lab, keep, shine, uLinerLab * shading, liner, 0.0);
-  mixLayer(lab, keep, shine, uLashLab * shading, lash, 0.0);
+  mixLayer(lab, keep, shine, vec3(browL, uBrowLab.yz), brow, vec3(0.0));
+  mixLayer(lab, keep, shine, uLinerLab * shading, liner, vec3(0.0));
+  mixLayer(lab, keep, shine, uLashLab * shading, lash, vec3(0.0));
   vec3 outLinear = oklabToLinearInGamut(lab);
 
   // Efectos encima de todo: el delineado y las pestaas los tapan.
@@ -1238,7 +1266,7 @@ void main() {
   shine += glitter * uncovered;
   outLinear *= 1.0 + effectZone * uEyeSheen * uncovered * smoothstep(SHEEN_SHADING_LOW, SHEEN_SHADING_HIGH, shading);
   shine *= smoothstep(SHINE_SHADING_LOW, SHINE_SHADING_HIGH, shading);
-  outLinear = min(outLinear + vec3(shine), vec3(1.0));
+  outLinear = min(outLinear + shine, vec3(1.0));
   fragColor = layerOver(linearToSrgb(outLinear), camera, 1.0 - keep);
 }
 )GLSL";

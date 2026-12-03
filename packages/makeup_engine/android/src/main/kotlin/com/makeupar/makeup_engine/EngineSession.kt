@@ -383,6 +383,20 @@ internal class EngineSession(
         NativeBridge.nativeSetBrows(handle, brows.enabled, brows.r, brows.g, brows.b, brows.amount)
         params.effects.forEachIndexed { slot, effect ->
             NativeBridge.nativeSetEffect(handle, slot, effect.enabled, effect.type, effect.intensity, effect.region)
+            val tint = effect.sparkleColor
+            NativeBridge.nativeSetSparkleColor(
+                handle, NativeBridge.SPARKLE_EFFECT, slot, tint.enabled, tint.r, tint.g, tint.b,
+            )
+        }
+        val lipSparkle = lips.sparkleColor
+        NativeBridge.nativeSetSparkleColor(
+            handle, NativeBridge.SPARKLE_LIPS, 0, lipSparkle.enabled, lipSparkle.r, lipSparkle.g, lipSparkle.b,
+        )
+        params.eyes.shadows.forEachIndexed { slot, shadow ->
+            val tint = shadow.sparkleColor
+            NativeBridge.nativeSetSparkleColor(
+                handle, NativeBridge.SPARKLE_SHADOW, slot, tint.enabled, tint.r, tint.g, tint.b,
+            )
         }
         NativeBridge.nativeCommitRecipe(handle)
     }

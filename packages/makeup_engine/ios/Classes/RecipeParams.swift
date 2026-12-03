@@ -18,6 +18,7 @@ enum EngineConst {
   static let effectFreckles: Int32 = 0, effectGlitter: Int32 = 1, effectSheen: Int32 = 2
   static let effectCheeksNose: Int32 = 0, effectEyes: Int32 = 1, effectLips: Int32 = 2, effectFullFace: Int32 = 3
   static let maxEffects = 3
+  static let sparkleLips: Int32 = 0, sparkleShadow: Int32 = 1, sparkleEffect: Int32 = 2
   static let cropNone: Int32 = 0, cropDetector: Int32 = 1, cropLandmarks: Int32 = 2
   static let stillDetector: Int32 = 0, stillLandmarks: Int32 = 1
   static let stillStatusBadImage: Int32 = 5
@@ -50,6 +51,12 @@ struct ColorParams {
     return ColorParams(enabled: true, r: Float((rgb >> 16) & 0xFF) / 255, g: Float((rgb >> 8) & 0xFF) / 255,
                        b: Float(rgb & 0xFF) / 255, amount: amount)
   }
+
+  /// Un color suelto (#RRGGBB) con amount 1, como sparkleColor; apagado si no es HEX.
+  static func hex(_ value: Any?) -> ColorParams {
+    guard let hex = value as? String else { return .disabled }
+    return from(["color": hex, "amount": 1.0], amountKey: "amount")
+  }
 }
 
 struct LipParams {
@@ -59,6 +66,7 @@ struct LipParams {
   var lumaFollow: Float = 0
   var liner = ColorParams.disabled
   var gradient = ColorParams.disabled
+  var sparkleColor = ColorParams.disabled
 
   private static let finishes: [String: Int32] = [
     "matte": EngineConst.lipMatte, "satin": EngineConst.lipSatin, "gloss": EngineConst.lipGloss,
@@ -77,7 +85,8 @@ struct LipParams {
       color: color, finish: finish, gloss: unit(lips["gloss"]) ?? defaultGloss[finish] ?? 0,
       lumaFollow: unit(lips["lumaFollow"]) ?? 0.8,
       liner: ColorParams.from(lips["liner"] as? [String: Any], amountKey: "opacity"),
-      gradient: ColorParams.from(lips["gradient"] as? [String: Any], amountKey: "spread"))
+      gradient: ColorParams.from(lips["gradient"] as? [String: Any], amountKey: "spread"),
+      sparkleColor: ColorParams.hex(lips["sparkleColor"]))
   }
 }
 
@@ -101,6 +110,7 @@ struct ShadowParams {
   var color = ColorParams.disabled
   var region = EngineConst.eyeLid
   var finish = EngineConst.shadowMatte
+  var sparkleColor = ColorParams.disabled
 
   static func from(_ shadow: [String: Any]?) -> ShadowParams {
     let regions: [String: Int32] = [
@@ -117,7 +127,8 @@ struct ShadowParams {
       return ShadowParams()
     }
     return ShadowParams(color: color, region: region,
-                        finish: finishes[shadow["finish"] as? String ?? ""] ?? EngineConst.shadowMatte)
+                        finish: finishes[shadow["finish"] as? String ?? ""] ?? EngineConst.shadowMatte,
+                        sparkleColor: ColorParams.hex(shadow["sparkleColor"]))
   }
 }
 
@@ -164,6 +175,7 @@ struct EffectParams {
   var type = EngineConst.effectGlitter
   var intensity: Float = 0
   var region = EngineConst.effectEyes
+  var sparkleColor = ColorParams.disabled
 
   static func list(_ effects: [Any]?) -> [EffectParams] {
     let types: [String: Int32] = [
@@ -183,7 +195,8 @@ struct EffectParams {
       // Sin región, la del tipo: glitter en los ojos, sheen y pecas en mejillas y nariz.
       let fallback = type == EngineConst.effectGlitter ? EngineConst.effectEyes : EngineConst.effectCheeksNose
       return EffectParams(enabled: true, type: type, intensity: intensity,
-                          region: regions[effect["region"] as? String ?? ""] ?? fallback)
+                          region: regions[effect["region"] as? String ?? ""] ?? fallback,
+                          sparkleColor: ColorParams.hex(effect["sparkleColor"]))
     }
   }
 }
@@ -239,6 +252,15 @@ struct RecipeParams {
     makeup_set_brows(engine, brows.enabled, brows.r, brows.g, brows.b, brows.amount)
     for (slot, effect) in effects.enumerated() {
       makeup_set_effect(engine, Int32(slot), effect.enabled, effect.type, effect.intensity, effect.region)
+      let tint = effect.sparkleColor
+      makeup_set_sparkle_color(engine, EngineConst.sparkleEffect, Int32(slot), tint.enabled, tint.r, tint.g, tint.b)
+    }
+    let lipSparkle = l.sparkleColor
+    makeup_set_sparkle_color(engine, EngineConst.sparkleLips, 0, lipSparkle.enabled, lipSparkle.r, lipSparkle.g,
+                             lipSparkle.b)
+    for (slot, shadow) in eyes.shadows.enumerated() {
+      let tint = shadow.sparkleColor
+      makeup_set_sparkle_color(engine, EngineConst.sparkleShadow, Int32(slot), tint.enabled, tint.r, tint.g, tint.b)
     }
     makeup_commit_recipe(engine)
   }

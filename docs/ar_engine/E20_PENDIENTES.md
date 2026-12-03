@@ -57,3 +57,8 @@ El Swift del ajuste y de la guía se escribió sin compilador: ver el checklist 
 - **fps:** protocolo de `motor_ar_propio.md` §11.5 con "Degradé coral" contra "Rosado fresco" (mismo acabado sin degradé). No suma lecturas de textura.
 - **Spread:** si el centro queda muy angosto o muy ancho, ajustar `GRADIENT_CORE` (`lips.frag`, hoy 0,35) o `gradient.sideFalloff` (`lips.json`, hoy 0,75).
 - **Desde foto:** una foto de un labial degradé: tiene que salir `gradient`.
+
+## Destellos de color (2026-12-03; FACE.md §15)
+
+- **Render:** Glam dorado de cerca, con luz de frente: los destellos del párpado y del glitter tienen que verse dorados, no blancos ni amarillo plano. Si se ven apagados, el color normalizado puede necesitar más intensidad (`kShadowShimmerSparkle`, `kGlitterSparkle`).
+- **fps:** protocolo de `motor_ar_propio.md` §11.5 con Glam dorado contra `main` antes de este cambio. No suma lecturas de textura; el brillo de ojos pasa de float a vec3.

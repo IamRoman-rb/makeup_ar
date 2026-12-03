@@ -18,6 +18,7 @@
         "finish": { "enum": ["matte", "satin", "gloss", "shimmer"] },
         "gloss": { "$ref": "#/$defs/unit" },
         "lumaFollow": { "$ref": "#/$defs/unit" },
+        "sparkleColor": { "$ref": "#/$defs/hex" },
         "liner": {
           "type": "object",
           "additionalProperties": false,
@@ -58,7 +59,8 @@
               "color": { "$ref": "#/$defs/hex" },
               "opacity": { "$ref": "#/$defs/unit" },
               "region": { "enum": ["lid", "crease", "outer_v", "inner_corner", "brow_bone", "lower_lid"] },
-              "finish": { "enum": ["matte", "satin", "shimmer"] }
+              "finish": { "enum": ["matte", "satin", "shimmer"] },
+              "sparkleColor": { "$ref": "#/$defs/hex" }
             }
           }
         },
@@ -143,7 +145,8 @@
         "properties": {
           "type": { "enum": ["freckles", "glitter", "sheen"] },
           "intensity": { "$ref": "#/$defs/unit" },
-          "region": { "enum": ["cheeks_nose", "eyes", "lips", "full_face"] }
+          "region": { "enum": ["cheeks_nose", "eyes", "lips", "full_face"] },
+          "sparkleColor": { "$ref": "#/$defs/hex" }
         }
       }
     }

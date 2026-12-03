@@ -32,7 +32,14 @@ internal data class RecipeParams(
  * NativeBridge.EFFECT_REGION_*. Sin región, la del tipo: glitter en los ojos,
  * sheen y pecas en mejillas y nariz.
  */
-internal data class EffectParams(val enabled: Boolean, val type: Int, val intensity: Float, val region: Int) {
+internal data class EffectParams(
+    val enabled: Boolean,
+    val type: Int,
+    val intensity: Float,
+    val region: Int,
+    /** Color de los destellos del glitter (`sparkleColor`); apagado = blanco. */
+    val sparkleColor: ColorParams = ColorParams.DISABLED,
+) {
     companion object {
         val DISABLED = EffectParams(false, NativeBridge.EFFECT_GLITTER, 0f, NativeBridge.EFFECT_REGION_EYES)
 
@@ -56,7 +63,7 @@ internal data class EffectParams(val enabled: Boolean, val type: Int, val intens
             val intensity = unit(effect?.get("intensity")) ?: return DISABLED
             if (intensity <= 0f) return DISABLED
             val region = REGIONS[effect?.get("region") as? String] ?: defaultRegion(type)
-            return EffectParams(true, type, intensity, region)
+            return EffectParams(true, type, intensity, region, ColorParams.fromHex(effect?.get("sparkleColor")))
         }
 
         fun listFromRecipe(effects: List<*>?): List<EffectParams> {
@@ -83,6 +90,8 @@ internal data class LipParams(
     val liner: ColorParams = ColorParams.DISABLED,
     /** Degradé hacia el centro (`lips.gradient`): amount = spread [0,1]. */
     val gradient: ColorParams = ColorParams.DISABLED,
+    /** Color de los destellos con acabado shimmer (`sparkleColor`); apagado = blanco. */
+    val sparkleColor: ColorParams = ColorParams.DISABLED,
 ) {
     companion object {
         val DISABLED = LipParams(false, 0f, 0f, 0f, 0f, NativeBridge.LIP_FINISH_SATIN, 0f, 0f)
@@ -118,6 +127,7 @@ internal data class LipParams(
                 lumaFollow = unit(lips["lumaFollow"]) ?: DEFAULT_LUMA_FOLLOW,
                 liner = ColorParams.fromMap(lips["liner"] as? Map<*, *>, "opacity"),
                 gradient = ColorParams.fromMap(lips["gradient"] as? Map<*, *>, "spread"),
+                sparkleColor = ColorParams.fromHex(lips["sparkleColor"]),
             )
         }
     }
@@ -134,6 +144,10 @@ internal data class ColorParams(
     companion object {
         val DISABLED = ColorParams(false, 0f, 0f, 0f, 0f)
         private val HEX = Regex("^#[0-9A-Fa-f]{6}$")
+
+        /** Un color suelto (#RRGGBB) con amount 1, como `sparkleColor`; apagado si no es HEX. */
+        fun fromHex(value: Any?): ColorParams =
+            (value as? String)?.let { fromMap(mapOf("color" to it, "amount" to 1.0), "amount") } ?: DISABLED
 
         /** Apagado si falta el mapa, el color no es HEX o [amountKey] no es un número > 0. */
         fun fromMap(map: Map<*, *>?, amountKey: String): ColorParams {
@@ -203,7 +217,13 @@ internal data class SkinParams(
 }
 
 /** Sombra: región NativeBridge.EYE_REGION_*, acabado NativeBridge.SHADOW_FINISH_*. */
-internal data class ShadowParams(val color: ColorParams, val region: Int, val finish: Int) {
+internal data class ShadowParams(
+    val color: ColorParams,
+    val region: Int,
+    val finish: Int,
+    /** Color de los destellos con acabado shimmer (`sparkleColor`); apagado = blanco. */
+    val sparkleColor: ColorParams = ColorParams.DISABLED,
+) {
     companion object {
         val DISABLED = ShadowParams(ColorParams.DISABLED, NativeBridge.EYE_REGION_LID, NativeBridge.SHADOW_FINISH_MATTE)
         private val REGIONS = mapOf(
@@ -226,7 +246,7 @@ internal data class ShadowParams(val color: ColorParams, val region: Int, val fi
             val region = REGIONS[shadow?.get("region") as? String]
             if (!color.enabled || region == null || shadow == null) return DISABLED
             val finish = FINISHES[shadow["finish"] as? String] ?: NativeBridge.SHADOW_FINISH_MATTE
-            return ShadowParams(color, region, finish)
+            return ShadowParams(color, region, finish, ColorParams.fromHex(shadow["sparkleColor"]))
         }
     }
 }

@@ -150,9 +150,9 @@ abstract final class RecipePresets {
         'cheeks': {'color': '#D9826B', 'opacity': 0.3, 'spread': 0.6, 'placement': 'high'},
         'eyes': {
           'shadow': [
-            {'color': '#C9A15A', 'opacity': 0.5, 'region': 'lid', 'finish': 'shimmer'},
+            {'color': '#C9A15A', 'opacity': 0.5, 'region': 'lid', 'finish': 'shimmer', 'sparkleColor': '#F2C760'},
             {'color': '#6B4423', 'opacity': 0.45, 'region': 'crease', 'finish': 'matte'},
-            {'color': '#F1D9A6', 'opacity': 0.4, 'region': 'inner_corner', 'finish': 'shimmer'},
+            {'color': '#F1D9A6', 'opacity': 0.4, 'region': 'inner_corner', 'finish': 'shimmer', 'sparkleColor': '#F7DC8C'},
             {'color': '#6B4423', 'opacity': 0.35, 'region': 'lower_lid', 'finish': 'matte'},
           ],
           'liner': {'color': '#2A1A12', 'opacity': 0.85, 'thickness': 0.4, 'wing': 0.3},
@@ -163,7 +163,7 @@ abstract final class RecipePresets {
           'highlight': {'color': '#F6E3C2', 'opacity': 0.35},
         },
         'effects': [
-          {'type': 'glitter', 'intensity': 0.3, 'region': 'eyes'},
+          {'type': 'glitter', 'intensity': 0.3, 'region': 'eyes', 'sparkleColor': '#F2C760'},
         ],
       },
     ),

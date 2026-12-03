@@ -1513,4 +1513,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studioLayerLipGradient => 'Lip gradient';
+
+  @override
+  String studioSparkleColor(String layer) {
+    return 'Sparkles: $layer';
+  }
+
+  @override
+  String get studioSparkleWhite => 'White sparkles';
+
+  @override
+  String get studioEffectGlitter => 'Glitter';
 }

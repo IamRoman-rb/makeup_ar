@@ -620,5 +620,9 @@
     "coachTipUneven": "Esfume esse lado ou aplique um pouco no outro até ficarem iguais.",
     "coachZoneShadowLowerLid": "Pálpebra inferior",
     "studioLayerConcealer": "Corretivo",
-    "studioLayerLipGradient": "Degradê dos lábios"
+    "studioLayerLipGradient": "Degradê dos lábios",
+    "studioSparkleColor": "Brilhos: {layer}",
+    "@studioSparkleColor": {"placeholders": {"layer": {"type": "String"}}},
+    "studioSparkleWhite": "Brilhos brancos",
+    "studioEffectGlitter": "Glitter"
 }

@@ -44,6 +44,9 @@ enum class TintRegion : int { kFull = 0, kMakeup = 1 };
 enum class LipFinish : int { kMatte = 0, kSatin = 1, kGloss = 2, kShimmer = 3 };
 
 // Labial de la receta, ya validado y con valores por defecto (RecipeParams.kt).
+// Destino de setSparkleColor (NativeBridge.SPARKLE_*).
+enum class SparkleTarget : int { kLips = 0, kShadow = 1, kEffect = 2 };
+
 struct LipStyle {
   bool enabled = false;
   float r = 0.0f;  // color sRGB [0,1]
@@ -94,6 +97,10 @@ class Renderer {
   // Degradé del labial (lips.gradient): color del centro de la boca; amount =
   // spread [0,1] (cuánto se abre hacia el borde; 0 = sin degradé).
   void setLipGradient(const ColorLayer& style);
+  // Color de los destellos (sparkleColor, duocromo) del labial shimmer, de la
+  // sombra [slot] o del efecto [slot]; apagado = blanco. Se combina con el
+  // estilo en commitRecipe (no depende del orden de los set*).
+  void setSparkleColor(SparkleTarget target, int slot, const ColorLayer& color);
   void setCheeks(const CheekStyle& style);
   void setSkinLayer(SkinLayer layer, const ColorLayer& style);
   // [slot] en [0, kMaxEyeShadows): en el orden de la receta (se pintan en ese orden).
@@ -174,6 +181,7 @@ class Renderer {
     GLint view = -1;
     GLint time = -1;     // solo SHIMMER
     GLint sparkle = -1;  // solo SHIMMER
+    GLint sparkleColor = -1;  // solo SHIMMER
     GLint linerLab = -1;
     GLint linerAmount = -1;
     GLint gradientLab = -1;
@@ -194,6 +202,7 @@ class Renderer {
     float gloss = 0.0f;
     float sharpness = 1.0f;
     float sparkle = 0.0f;  // destellos (SHIMMER): acabado shimmer o efecto glitter
+    float sparkleColor[3] = {1.0f, 1.0f, 1.0f};  // lineal, canal máximo 1
     float linerLab[3] = {0.0f, 0.0f, 0.0f};
     float linerAmount = 0.0f;  // delineado de labios; 0 = sin delineado
     float gradientLab[3] = {0.0f, 0.0f, 0.0f};
@@ -271,6 +280,9 @@ class Renderer {
   ColorLayer pendingIris_;
   ColorLayer pendingBrows_;
   EffectStyle pendingEffects_[kMaxEffects];
+  ColorLayer pendingLipSparkle_;
+  ColorLayer pendingShadowSparkle_[kMaxEyeShadows];
+  ColorLayer pendingEffectSparkle_[kMaxEffects];
   LipUniforms lipUniforms_;
   FaceUniforms faceUniforms_;
   EyeUniforms eyeUniforms_;

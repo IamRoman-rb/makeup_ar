@@ -39,6 +39,7 @@ MakeupRecipe adjustRecipe(
             liner: _scaleLayer(lips.liner, scale),
             // El degradé no tiene opacidad propia: escala con la del labial.
             gradient: lips.gradient,
+            sparkleColor: lips.sparkleColor,
           ),
     cheeks: cheeks == null || !shows(MakeupZone.cheeks)
         ? null
@@ -64,7 +65,12 @@ MakeupRecipe adjustRecipe(
         : [
             for (final effect in effects)
               if (shows(effectZone(effect)))
-                MakeupEffect(type: effect.type, intensity: scale(effect.intensity), region: effect.region),
+                MakeupEffect(
+                  type: effect.type,
+                  intensity: scale(effect.intensity),
+                  region: effect.region,
+                  sparkleColor: effect.sparkleColor,
+                ),
           ],
   );
 }
@@ -97,7 +103,13 @@ EyesSpec _scaleEyes(EyesSpec eyes, double Function(double) scale) {
         ? null
         : [
             for (final layer in shadow)
-              EyeShadowLayer(color: layer.color, opacity: scale(layer.opacity), region: layer.region, finish: layer.finish),
+              EyeShadowLayer(
+                color: layer.color,
+                opacity: scale(layer.opacity),
+                region: layer.region,
+                finish: layer.finish,
+                sparkleColor: layer.sparkleColor,
+              ),
           ],
     liner: liner == null
         ? null

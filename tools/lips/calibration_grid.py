@@ -26,7 +26,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "tools" / "uv_masks"))
-from lip_shading import LipGradient, LipParams, from_ok, lin_to_srgb, shade, srgb_to_oklab, hex_to_srgb, to_ok  # noqa: E402
+from lip_shading import LipGradient, LipParams, from_ok, sparkle_rgb, lin_to_srgb, shade, srgb_to_oklab, hex_to_srgb, to_ok  # noqa: E402
 from gen_lips_maps import png_bytes  # noqa: E402
 
 PRESETS_DART = ROOT / "lib" / "features" / "ar" / "domain" / "recipe_presets.dart"
@@ -177,7 +177,8 @@ def main() -> int:
             grad = lips.get("gradient")
             gradient = (LipGradient(srgb_to_oklab(hex_to_srgb(grad["color"])), float(grad["spread"]))
                         if grad else None)
-            out = shade(camera, mask, gloss_map, params, sparkle=sparkle * sparkle_k, gradient=gradient, depth=depth)
+            out = shade(camera, mask, gloss_map, params, sparkle=sparkle * sparkle_k, gradient=gradient, depth=depth,
+                        sparkle_color=sparkle_rgb(lips.get("sparkleColor")))
             x0 = GAP + col * (CELL_W + GAP)
             canvas[y0:y0 + CELL_H, x0:x0 + CELL_W] = out
             # Color medio fuera del reflejo (gloss_map bajo) vs. la receta.

@@ -88,6 +88,10 @@ void makeup_set_iris(MakeupEngine* engine, bool enabled, float r, float g, float
 void makeup_set_brows(MakeupEngine* engine, bool enabled, float r, float g, float b, float opacity);
 void makeup_set_effect(MakeupEngine* engine, int32_t slot, bool enabled, int32_t type, float intensity,
                        int32_t region);
+// Color de los destellos (sparkleColor): target 0 labial, 1 sombra [slot],
+// 2 efecto [slot]; apagado = blanco.
+void makeup_set_sparkle_color(MakeupEngine* engine, int32_t target, int32_t slot, bool enabled, float r, float g,
+                              float b);
 void makeup_commit_recipe(MakeupEngine* engine);
 
 // Hilo de render, por frame.

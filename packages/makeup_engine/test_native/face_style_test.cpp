@@ -361,3 +361,70 @@ TEST(iris_resolverColor) {
   CHECK_NEAR(amount, 0.7, 1e-6);
   CHECK(lab[2] < 0.0f);  // azul: b negativo
 }
+
+// Destellos de color (sparkleColor, duocromo): lineal con canal máximo 1;
+// apagado o negro, blanco.
+TEST(estiloDestellos_colorNormalizadoYBlancoPorDefecto) {
+  float rgb[3];
+  makeup::sparkleRgb(makeup::ColorLayer{}, rgb);
+  CHECK_NEAR(rgb[0], 1.0, 0.0);
+  CHECK_NEAR(rgb[1], 1.0, 0.0);
+  CHECK_NEAR(rgb[2], 1.0, 0.0);
+  makeup::ColorLayer gold;
+  gold.enabled = true;
+  gold.r = 0.95f;
+  gold.g = 0.78f;
+  gold.b = 0.38f;
+  makeup::sparkleRgb(gold, rgb);
+  CHECK_NEAR(rgb[0], 1.0, 1e-6);  // el canal más alto
+  CHECK(rgb[1] < 1.0f && rgb[1] > rgb[2] && rgb[2] > 0.0f);
+  makeup::ColorLayer black;
+  black.enabled = true;
+  makeup::sparkleRgb(black, rgb);
+  CHECK_NEAR(rgb[2], 1.0, 0.0);
+
+  // Sombra shimmer con color: el slot lo lleva; sin color, blanco.
+  makeup::EyeShadowStyle shadows[makeup::kMaxEyeShadows];
+  shadows[0].color.enabled = true;
+  shadows[0].color.amount = 0.5f;
+  shadows[0].finish = makeup::ShadowFinish::kShimmer;
+  shadows[0].sparkle = gold;
+  shadows[1] = shadows[0];
+  shadows[1].sparkle = makeup::ColorLayer{};
+  const makeup::EyeUniforms eyes = makeup::resolveEyes(shadows, makeup::LinerStyle{}, makeup::LashStyle{});
+  CHECK(eyes.shadowSparkleColor[0][2] < 0.5f);
+  CHECK_NEAR(eyes.shadowSparkleColor[1][2], 1.0, 0.0);
+}
+
+// Con dos glitter en la misma pasada gana el más brillante, con su color.
+TEST(estiloDestellos_glitterMasBrillanteDaElColor) {
+  makeup::ColorLayer blue;
+  blue.enabled = true;
+  blue.b = 1.0f;
+  makeup::ColorLayer pink;
+  pink.enabled = true;
+  pink.r = 1.0f;
+  pink.b = 0.6f;
+  makeup::EffectStyle effects[makeup::kMaxEffects];
+  for (int i = 0; i < 2; ++i) {
+    effects[i].enabled = true;
+    effects[i].type = makeup::EffectType::kGlitter;
+    effects[i].region = makeup::EffectRegion::kEyes;
+  }
+  effects[0].intensity = 0.3f;
+  effects[0].sparkle = blue;
+  effects[1].intensity = 0.8f;
+  effects[1].sparkle = pink;
+  effects[2] = effects[1];
+  effects[2].region = makeup::EffectRegion::kLips;
+  effects[2].sparkle = blue;
+  makeup::FaceUniforms face;
+  makeup::EyeUniforms eyes;
+  makeup::LipEffects lips;
+  makeup::applyEffects(effects, &face, &eyes, &lips);
+  CHECK_NEAR(eyes.glitter, 0.8 * makeup::EngineConfig::kGlitterSparkle, 1e-6);
+  CHECK_NEAR(eyes.glitterColor[0], 1.0, 1e-6);  // el rosa
+  CHECK(eyes.glitterColor[1] < 0.01f);
+  CHECK_NEAR(lips.sparkleColor[2], 1.0, 1e-6);  // el azul de los labios
+  CHECK(lips.sparkleColor[0] < 0.01f);
+}

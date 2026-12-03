@@ -2699,6 +2699,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lip gradient'**
   String get studioLayerLipGradient;
+
+  /// No description provided for @studioSparkleColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Sparkles: {layer}'**
+  String studioSparkleColor(String layer);
+
+  /// No description provided for @studioSparkleWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'White sparkles'**
+  String get studioSparkleWhite;
+
+  /// No description provided for @studioEffectGlitter.
+  ///
+  /// In en, this message translates to:
+  /// **'Glitter'**
+  String get studioEffectGlitter;
 }
 
 class _AppLocalizationsDelegate

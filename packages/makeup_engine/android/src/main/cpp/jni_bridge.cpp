@@ -268,6 +268,13 @@ void nativeSetEffect(JNIEnv*, jclass, jlong handle, jint slot, jboolean enabled,
   fromHandle(handle)->renderer.setEffect(slot, style);
 }
 
+// [target]: SparkleTarget (NativeBridge.SPARKLE_*); fuera de rango, el labial.
+void nativeSetSparkleColor(JNIEnv*, jclass, jlong handle, jint target, jint slot, jboolean enabled, jfloat r,
+                           jfloat g, jfloat b) {
+  fromHandle(handle)->renderer.setSparkleColor(enumOr(target, makeup::SparkleTarget::kEffect), slot,
+                                               colorLayer(enabled, r, g, b, 1.0f));
+}
+
 void nativeCommitRecipe(JNIEnv*, jclass, jlong handle) { fromHandle(handle)->renderer.commitRecipe(); }
 
 jint nativeDrawFrame(JNIEnv* env, jclass, jlong handle, jfloatArray texMatrix, jint width,
@@ -471,6 +478,7 @@ const JNINativeMethod kMethods[] = {
     {"nativeSetIris", "(JZFFFF)V", reinterpret_cast<void*>(nativeSetIris)},
     {"nativeSetBrows", "(JZFFFF)V", reinterpret_cast<void*>(nativeSetBrows)},
     {"nativeSetEffect", "(JIZIFI)V", reinterpret_cast<void*>(nativeSetEffect)},
+    {"nativeSetSparkleColor", "(JIIZFFF)V", reinterpret_cast<void*>(nativeSetSparkleColor)},
     {"nativeCommitRecipe", "(J)V", reinterpret_cast<void*>(nativeCommitRecipe)},
     {"nativeDrawFrame", "(J[FIIJJ)I", reinterpret_cast<void*>(nativeDrawFrame)},
     {"nativeGetStats", "(J[F)V", reinterpret_cast<void*>(nativeGetStats)},

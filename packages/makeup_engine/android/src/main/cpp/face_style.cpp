@@ -147,6 +147,7 @@ EyeUniforms resolveEyes(const EyeShadowStyle shadows[kMaxEyeShadows], const Line
       case ShadowFinish::kShimmer:
         out.shadowShine[i] = EngineConfig::kShadowSatinShine;
         out.shadowSparkle[i] = EngineConfig::kShadowShimmerSparkle;
+        sparkleRgb(shadow.sparkle, out.shadowSparkleColor[i]);
         out.shimmer = out.shimmer || out.shadowAmount[i] > 0.0f;
         break;
       case ShadowFinish::kMatte:
@@ -184,6 +185,15 @@ EyeUniforms resolveEyes(const EyeShadowStyle shadows[kMaxEyeShadows], const Line
   return out;
 }
 
+void sparkleRgb(const ColorLayer& tint, float out[3]) {
+  out[0] = out[1] = out[2] = 1.0f;
+  if (!tint.enabled) return;
+  const float linear[3] = {srgbToLinear(unit(tint.r)), srgbToLinear(unit(tint.g)), srgbToLinear(unit(tint.b))};
+  const float peak = std::max({linear[0], linear[1], linear[2]});
+  if (peak < EngineConfig::kSparkleColorMinPeak) return;
+  for (int c = 0; c < 3; ++c) out[c] = linear[c] / peak;
+}
+
 void applyEffects(const EffectStyle effects[kMaxEffects], FaceUniforms* face, EyeUniforms* eyes, LipEffects* lips) {
   const auto lerp = [](float a, float b, float t) { return a + (b - a) * t; };
   for (int i = 0; i < kMaxEffects; ++i) {
@@ -204,6 +214,8 @@ void applyEffects(const EffectStyle effects[kMaxEffects], FaceUniforms* face, Ey
             break;
           case EffectType::kGlitter:
             value = k * EngineConfig::kGlitterSparkle;
+            // Con varios glitter de cara gana el más brillante, y su color.
+            if (value > face->effectAmount[type]) sparkleRgb(effect.sparkle, face->glitterColor);
             face->glitterDensity = std::max(
                 face->glitterDensity, lerp(EngineConfig::kGlitterDensityMin, EngineConfig::kGlitterDensityMax, k));
             break;
@@ -217,7 +229,11 @@ void applyEffects(const EffectStyle effects[kMaxEffects], FaceUniforms* face, Ey
       }
       case EffectRegion::kEyes:
         if (effect.type == EffectType::kGlitter) {
-          eyes->glitter = std::max(eyes->glitter, k * EngineConfig::kGlitterSparkle);
+          const float sparkle = k * EngineConfig::kGlitterSparkle;
+          if (sparkle > eyes->glitter) {
+            eyes->glitter = sparkle;
+            sparkleRgb(effect.sparkle, eyes->glitterColor);
+          }
           eyes->shimmer = true;
         } else if (effect.type == EffectType::kSheen) {
           eyes->sheen = std::max(eyes->sheen, k * EngineConfig::kSheenGain);
@@ -225,7 +241,11 @@ void applyEffects(const EffectStyle effects[kMaxEffects], FaceUniforms* face, Ey
         break;
       case EffectRegion::kLips:
         if (effect.type == EffectType::kGlitter) {
-          lips->sparkle = std::max(lips->sparkle, k * EngineConfig::kGlitterSparkle);
+          const float sparkle = k * EngineConfig::kGlitterSparkle;
+          if (sparkle > lips->sparkle) {
+            lips->sparkle = sparkle;
+            sparkleRgb(effect.sparkle, lips->sparkleColor);
+          }
         } else if (effect.type == EffectType::kSheen) {
           lips->gloss = std::max(lips->gloss, k * EngineConfig::kLipSheenGloss);
         }

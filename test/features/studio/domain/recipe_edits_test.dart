@@ -2,6 +2,9 @@ import 'package:ar_makeup_app/features/ar/domain/makeup_recipe.dart';
 import 'package:ar_makeup_app/features/ar/domain/recipe_presets.dart';
 import 'package:ar_makeup_app/features/ar/domain/recipe_validator.dart';
 import 'package:ar_makeup_app/features/studio/domain/recipe_edits.dart';
+import 'package:ar_makeup_app/features/studio/presentation/recipe_editor_panel.dart';
+import 'package:ar_makeup_app/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -107,6 +110,70 @@ void main() {
     expect(without.lips, isNotNull);
     // Sin labial no hay degradé.
     expect(RecipeEdits.withColorOrAdd(MakeupRecipe(name: 'x'), RecipeLayer.lipGradient, berry).lips, isNull);
+  });
+
+  test('destellos de color: solo donde hay brillo; se ponen y vuelven a blancos', () {
+    const gold = RecipeColor(0xF2C760);
+    final recipe = const RecipeValidator().validate({
+      'schema': kMakeupRecipeSchemaV2,
+      'name': 'x',
+      'lips': {'color': '#A4544A', 'opacity': 0.7, 'finish': 'shimmer'},
+      'eyes': {
+        'shadow': [
+          {'color': '#6B4423', 'opacity': 0.4, 'region': 'crease', 'finish': 'matte'},
+          {'color': '#C9A15A', 'opacity': 0.5, 'region': 'lid', 'finish': 'shimmer'},
+        ],
+      },
+      'effects': [
+        {'type': 'sheen', 'intensity': 0.2},
+        {'type': 'glitter', 'intensity': 0.3},
+      ],
+    }).recipe;
+    expect(recipe, isNotNull);
+    if (recipe == null) return;
+    final slots = RecipeEdits.sparkleSlotsOf(recipe);
+    expect(slots, [
+      const SparkleSlot(SparkleKind.lips),
+      const SparkleSlot(SparkleKind.shadow, 1),
+      const SparkleSlot(SparkleKind.glitter, 1),
+    ]);
+    for (final slot in slots) {
+      expect(RecipeEdits.sparkleColorOf(recipe, slot), isNull);
+      final tinted = RecipeEdits.withSparkleColor(recipe, slot, gold);
+      expect(RecipeEdits.sparkleColorOf(tinted, slot), gold);
+      expect(RecipeEdits.sparkleColorOf(RecipeEdits.withSparkleColor(tinted, slot, null), slot), isNull);
+    }
+    expect(RecipeEdits.withSparkleColor(recipe, slots[1], gold).eyes?.shadow?[1].sparkleColor, gold);
+    // Labial mate: sin destellos que elegir.
+    final matte = RecipeEdits.withLipFinish(recipe, LipFinish.matte);
+    expect(RecipeEdits.sparkleSlotsOf(matte), isNot(contains(const SparkleSlot(SparkleKind.lips))));
+  });
+
+  testWidgets('el editor muestra el color de los destellos y lo vuelve a blanco', (tester) async {
+    var recipe = RecipeEdits.withSparkleColor(
+      RecipeEdits.withLipFinish(
+        RecipeEdits.withColorOrAdd(MakeupRecipe(name: 'x'), RecipeLayer.lips, const RecipeColor(0xA4544A)),
+        LipFinish.shimmer,
+      ),
+      const SparkleSlot(SparkleKind.lips),
+      const RecipeColor(0xF2C760),
+    );
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('es'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: StatefulBuilder(
+          builder: (context, setState) => SingleChildScrollView(
+            child: RecipeEditorPanel(recipe: recipe, onChanged: (r) => setState(() => recipe = r)),
+          ),
+        ),
+      ),
+    ));
+    expect(find.text('Destellos: Labial'), findsOneWidget);
+    await tester.tap(find.byTooltip('Destellos blancos'));
+    await tester.pump();
+    expect(recipe.lips?.sparkleColor, isNull);
   });
 
   test('iris: se agrega, se edita y se quita', () {

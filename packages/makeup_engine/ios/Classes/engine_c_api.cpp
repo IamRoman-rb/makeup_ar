@@ -232,6 +232,12 @@ void makeup_set_effect(MakeupEngine* engine, int32_t slot, bool enabled, int32_t
   engine->renderer.setEffect(slot, style);
 }
 
+void makeup_set_sparkle_color(MakeupEngine* engine, int32_t target, int32_t slot, bool enabled, float r, float g,
+                              float b) {
+  engine->renderer.setSparkleColor(enumOr(target, makeup::SparkleTarget::kEffect), slot,
+                                   colorLayer(enabled, r, g, b, 1.0f));
+}
+
 void makeup_commit_recipe(MakeupEngine* engine) { engine->renderer.commitRecipe(); }
 
 void makeup_set_camera_texture(MakeupEngine* engine, uint32_t texture) { engine->renderer.setCameraTexture(texture); }

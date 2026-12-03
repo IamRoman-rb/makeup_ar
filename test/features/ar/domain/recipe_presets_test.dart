@@ -9,6 +9,13 @@ void main() {
     expect(RecipePresets.all.map((p) => p.recipe.name).toSet(), hasLength(6));
   });
 
+  test('Glam dorado trae destellos dorados', () {
+    final glam = RecipePresets.byId('golden_glam').recipe;
+    final lid = glam.eyes?.shadow?.first;
+    expect(lid?.sparkleColor?.toHex(), '#F2C760');
+    expect(glam.effects?.single.sparkleColor?.toHex(), '#F2C760');
+  });
+
   test('Degradé coral trae el degradé hacia el centro', () {
     final lips = RecipePresets.byId('coral_gradient').recipe.lips;
     expect(lips?.gradient?.spread, 0.75);

@@ -1537,4 +1537,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get studioLayerLipGradient => 'Dégradé des lèvres';
+
+  @override
+  String studioSparkleColor(String layer) {
+    return 'Paillettes : $layer';
+  }
+
+  @override
+  String get studioSparkleWhite => 'Paillettes blanches';
+
+  @override
+  String get studioEffectGlitter => 'Paillettes';
 }

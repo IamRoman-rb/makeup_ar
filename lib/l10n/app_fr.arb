@@ -620,5 +620,9 @@
     "coachTipUneven": "Estompez ce côté ou ajoutez-en un peu de l’autre jusqu’à ce qu’ils soient égaux.",
     "coachZoneShadowLowerLid": "Paupière inférieure",
     "studioLayerConcealer": "Anticernes",
-    "studioLayerLipGradient": "Dégradé des lèvres"
+    "studioLayerLipGradient": "Dégradé des lèvres",
+    "studioSparkleColor": "Paillettes : {layer}",
+    "@studioSparkleColor": {"placeholders": {"layer": {"type": "String"}}},
+    "studioSparkleWhite": "Paillettes blanches",
+    "studioEffectGlitter": "Paillettes"
 }

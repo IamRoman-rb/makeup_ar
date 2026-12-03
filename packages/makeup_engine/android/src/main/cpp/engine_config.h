@@ -209,6 +209,9 @@ struct EngineConfig {
   // Degradé del labial (lips.gradient): spread mínimo con degradé (lips.frag
   // usa smoothstep(1 - spread, 1 - spread · GRADIENT_CORE, profundidad)).
   static constexpr float kLipGradientSpreadMin = 0.05f;
+  // Destellos de color (sparkleColor, duocromo): canal lineal máximo por
+  // debajo del cual el color se toma como negro y el destello queda blanco.
+  static constexpr float kSparkleColorMinPeak = 1.0e-3f;
   // "Desde foto": profundidad (canal A del mapa de labios) desde la que un
   // texel es centro de la boca, y hasta la que es borde externo.
   static constexpr float kLipGradientCenterDepth = 0.6f;

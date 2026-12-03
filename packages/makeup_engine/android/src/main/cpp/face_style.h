@@ -40,6 +40,7 @@ struct EyeShadowStyle {
   ColorLayer color;
   EyeRegion region = EyeRegion::kLid;
   ShadowFinish finish = ShadowFinish::kMatte;
+  ColorLayer sparkle;  // color de los destellos (shimmer); apagado = blanco
 };
 
 struct LashStyle {
@@ -56,6 +57,7 @@ struct EffectStyle {
   EffectType type = EffectType::kGlitter;
   float intensity = 0.0f;  // [0,1]
   EffectRegion region = EffectRegion::kEyes;
+  ColorLayer sparkle;  // color de los destellos (glitter); apagado = blanco
 };
 
 struct LinerStyle {
@@ -110,6 +112,7 @@ struct FaceUniforms {
   float effectOnSkin[kEffectTypeCount] = {};
   float glitterDensity = 0.0f;
   float freckleDensity = 0.0f;
+  float glitterColor[3] = {1.0f, 1.0f, 1.0f};  // lineal, canal máximo 1 (sparkleRgb)
 
   bool any() const;
   bool effects() const;
@@ -126,6 +129,9 @@ struct EyeUniforms {
   float shadowSelectLowerLid[kMaxEyeShadows] = {};
   float shadowShine[kMaxEyeShadows] = {};    // satinado
   float shadowSparkle[kMaxEyeShadows] = {};  // shimmer
+  // Color de los destellos por slot: lineal, canal máximo 1 (sparkleRgb).
+  float shadowSparkleColor[kMaxEyeShadows][3] = {
+      {1.0f, 1.0f, 1.0f}, {1.0f, 1.0f, 1.0f}, {1.0f, 1.0f, 1.0f}, {1.0f, 1.0f, 1.0f}};
   float linerLab[3] = {0.0f, 0.0f, 0.0f};
   float linerAmount = 0.0f;
   // Borde del delineado en distancia normalizada (mesh/eye_maps.h): opaco
@@ -144,6 +150,7 @@ struct EyeUniforms {
   float browShadingMin = EngineConfig::kBrowShadingMin;  // (0, 1]
   // Efectos en los párpados: glitter (destellos, variante SHIMMER) y sheen.
   float glitter = 0.0f;
+  float glitterColor[3] = {1.0f, 1.0f, 1.0f};
   float sheen = 0.0f;
   bool shimmer = false;  // algún slot con shimmer o glitter: variante SHIMMER
 
@@ -159,8 +166,15 @@ void resolveColorLayer(const ColorLayer& layer, float lab[3], float* amount);
 // Lo que los efectos le agregan al labial (Renderer::commitRecipe).
 struct LipEffects {
   float sparkle = 0.0f;  // destellos (variante SHIMMER de lips.frag)
+  float sparkleColor[3] = {1.0f, 1.0f, 1.0f};  // del glitter que da [sparkle]
   float gloss = 0.0f;    // brillo extra
 };
+
+// Color de los destellos (sparkleColor de la receta, duocromo): sRGB ->
+// lineal normalizado a canal máximo 1, así la intensidad sigue siendo la del
+// brillo de cada destello y el color solo le da el tono. Apagado o negro:
+// blanco (1, 1, 1).
+void sparkleRgb(const ColorLayer& tint, float out[3]);
 
 // Valores fuera de rango se recortan; región, placement o acabado inválidos
 // caen al primero de su enum (Kotlin ya los valida: segunda línea de defensa).
