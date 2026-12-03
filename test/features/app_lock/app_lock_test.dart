@@ -159,6 +159,7 @@ void main() {
       await lock.unlock('r');
       now = now.add(const Duration(minutes: 1));
       expect(await lock.unlockForCamera('cam'), isTrue);
+      lock.cameraClosed(appInForeground: true);
       now = now.add(const Duration(minutes: 1));
       expect(await lock.unlockForCamera('cam'), isFalse);
       expect(auth.calls, 3);
@@ -173,6 +174,7 @@ void main() {
       now = now.add(const Duration(seconds: 5));
       expect(await lock.unlockForCamera('cam'), isTrue);
       expect(auth.calls, 1, reason: 'recién desbloqueada');
+      lock.cameraClosed(appInForeground: true);
 
       now = now.add(const Duration(minutes: 1));
       expect(await lock.unlockForCamera('cam'), isFalse);
@@ -181,6 +183,45 @@ void main() {
       expect(auth.calls, 2, reason: 'no reabre el diálogo solo');
       expect(await lock.unlockForCamera('cam', userInitiated: true), isTrue);
       expect(auth.calls, 3);
+    });
+
+    test('la cámara no vuelve a pedir si se desmontó por el ciclo de vida; sí después de salir', () async {
+      final auth = FakeAuthenticator([DeviceAuthResult.success, DeviceAuthResult.success, DeviceAuthResult.success]);
+      final lock = controller(auth);
+      await lock.load();
+      await lock.unlock('r');
+      now = now.add(const Duration(minutes: 1));
+      expect(await lock.unlockForCamera('cam'), isTrue);
+      expect(auth.calls, 2);
+
+      // Barra de notificaciones: la pantalla desmonta la cámara y la remonta.
+      lock.cameraClosed(appInForeground: false);
+      now = now.add(const Duration(minutes: 1));
+      expect(await lock.unlockForCamera('cam'), isTrue);
+      expect(auth.calls, 2);
+
+      // La persona salió de la cámara y vuelve a entrar: pide.
+      lock.cameraClosed(appInForeground: true);
+      now = now.add(const Duration(minutes: 1));
+      expect(await lock.unlockForCamera('cam'), isTrue);
+      expect(auth.calls, 3);
+    });
+
+    test('si la app se bloquea, la cámara vuelve a pedir', () async {
+      final auth = FakeAuthenticator(List.filled(4, DeviceAuthResult.success, growable: true));
+      final lock = controller(auth);
+      await lock.load();
+      await lock.unlock('r');
+      now = now.add(const Duration(minutes: 1));
+      await lock.unlockForCamera('cam');
+      lock.cameraClosed(appInForeground: false);
+      lock.didPause();
+      now = now.add(const Duration(minutes: 2));
+      lock.didResume();
+      await lock.unlock('r');
+      now = now.add(const Duration(minutes: 1));
+      await lock.unlockForCamera('cam');
+      expect(auth.calls, 4);
     });
 
     test('dos pedidos a la vez comparten el mismo diálogo', () async {

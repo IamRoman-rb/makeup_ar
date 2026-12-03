@@ -59,6 +59,7 @@ final class AppLockController extends ChangeNotifier {
   void _lock() {
     if (_locked) return;
     _locked = true;
+    _cameraGranted = false;
     _lockCount++;
   }
 
@@ -120,6 +121,19 @@ final class AppLockController extends ChangeNotifier {
   DateTime? _lastSuccessAt;
   DateTime? _lastCameraCancelAt;
 
+  /// La cámara se desbloqueó y no se cerró por decisión de la persona. Si la
+  /// pantalla la desmonta por el ciclo de vida (barra de notificaciones,
+  /// diálogo del sistema) y la vuelve a montar, no se pide de nuevo. Se pierde
+  /// al cerrar la cámara con la app en primer plano (volver atrás) o cuando la
+  /// app se bloquea.
+  bool _cameraGranted = false;
+
+  /// La vista de cámara se desmontó. [appInForeground]: la app estaba en
+  /// primer plano (la persona salió de la cámara); si no, fue el ciclo de vida.
+  void cameraClosed({required bool appInForeground}) {
+    if (appInForeground) _cameraGranted = false;
+  }
+
   /// Antes de abrir la cámara: pide cada vez que se abre, aunque la app esté
   /// desbloqueada, salvo dentro de [AppLockPolicy.cameraReuse]:
   /// - un desbloqueo recién hecho vale (la cámara se vuelve a montar al
@@ -128,13 +142,21 @@ final class AppLockController extends ChangeNotifier {
   ///   atrás); [userInitiated] (el botón "Desbloquear") pide igual.
   Future<bool> unlockForCamera(String reason, {bool userInitiated = false}) async {
     if (!_enabled) return true;
+    if (_cameraGranted && !_locked) return true;
     if (_inFlight == null) {
       final now = _clock();
-      if (_within(_lastSuccessAt, now)) return true;
+      if (_within(_lastSuccessAt, now)) {
+        _cameraGranted = true;
+        return true;
+      }
       if (!userInitiated && _within(_lastCameraCancelAt, now)) return false;
     }
     final ok = await _authenticate(reason);
-    if (!ok) _lastCameraCancelAt = _clock();
+    if (ok) {
+      _cameraGranted = true;
+    } else {
+      _lastCameraCancelAt = _clock();
+    }
     notifyListeners();
     return ok;
   }

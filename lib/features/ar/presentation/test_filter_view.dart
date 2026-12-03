@@ -362,6 +362,7 @@ class _TestFilterViewState extends State<TestFilterView> {
   @override
   void dispose() {
     _appLock?.removeListener(_onAppLockChanged);
+    _appLock?.cameraClosed(appInForeground: WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed);
     _statsTimer?.cancel();
     _ageTimer?.cancel();
     _stats.dispose();
