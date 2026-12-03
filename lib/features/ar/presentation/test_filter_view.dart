@@ -361,6 +361,9 @@ class _TestFilterViewState extends State<TestFilterView> {
     await _applyLook();
     // Si se desmontó durante los awaits, dispose() ya pasó: no crear el timer.
     if (!mounted) return;
+    // En iOS la primera consulta va enseguida: si ya se estaba grabando la
+    // pantalla, la cámara no queda a la vista hasta el primer tick.
+    if (_watchScreenCapture) unawaited(_pollStats());
     _statsTimer = Timer.periodic(_statsPeriod, (_) => _pollStats());
   }
 
@@ -378,6 +381,8 @@ class _TestFilterViewState extends State<TestFilterView> {
     try {
       final stats = await _renderer.stats();
       if (mounted) _stats.value = stats;
+    } catch (e) {
+      debugPrint('TestFilterView: sin métricas ($e)');
     } finally {
       _statsInFlight = false;
     }
