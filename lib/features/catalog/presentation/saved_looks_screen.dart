@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ar_makeup_app/features/catalog/presentation/look_cover.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ar_makeup_app/app_services.dart';
 import 'package:ar_makeup_app/features/auth/domain/app_user.dart';
@@ -37,12 +38,15 @@ class _SavedLooksScreenState extends State<SavedLooksScreen> {
 
     // Si es una imagen de la web
     if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
-      return Image.network(
-        imageUrl,
-        height: 350,
-        width: double.infinity,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => _buildSafeImage(''), // Si falla, muestra el fondo
+      return LayoutBuilder(
+        builder: (context, constraints) => Image.network(
+          imageUrl,
+          height: 350,
+          width: double.infinity,
+          fit: BoxFit.cover,
+          cacheWidth: coverDecodeWidth(context, constraints),
+          errorBuilder: (context, error, stackTrace) => _buildSafeImage(''), // Si falla, muestra el fondo
+        ),
       );
     }
 

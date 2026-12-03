@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:ar_makeup_app/features/catalog/presentation/look_cover.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:video_player/video_player.dart';
 
@@ -196,16 +197,19 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
                           ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(20),
-                            child: Image.network(
+                            child: LayoutBuilder(
+                              builder: (context, constraints) => Image.network(
                               image,
                               height: 300,
                               width: double.infinity,
                               fit: BoxFit.cover,
+                              cacheWidth: coverDecodeWidth(context, constraints),
                               errorBuilder: (context, error, stackTrace) => Container(
                                 height: 300,
                                 color: context.colors.divider,
                                 child: Icon(Icons.image_not_supported_outlined, color: context.colors.muted),
                               ),
+                            ),
                             ),
                           ),
                         ),
