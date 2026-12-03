@@ -56,7 +56,7 @@ Los genera `tools/uv_masks/gen_face_maps.py` con los parámetros de `tools/uv_ma
 | `kFaceMapRgb` | RGB8 128×224, media cara | piel (base; 0 en ojos, cejas y labios, difuminado hacia el borde de la cara), contorno, iluminador (ya × piel) |
 | `kEyeMapA` | RGBA8 192×160, ojo derecho | párpado, pliegue, V externa, lagrimal |
 | `kEyeMapB` | RGBA8 192×160 | hueso de la ceja, distancia a la línea de pestañas, distancia al wing, avance del wing |
-| `kEyeMapLowerLid` | R8 192×160 | párpado inferior (§13) |
+| `kEyeMapD` | RG8 192×160 | párpado inferior (§13), cejas (§14) |
 | `kFaceMapConcealer` | R8 128×224, media cara | corrector de ojeras, ya × piel (§13) |
 
 **Coordenadas del ojo:** `s` va de 0 en el ángulo externo a 1 en el lagrimal. `t` va de 0 en la línea de pestañas a 1 en el borde inferior de la ceja, y es negativo debajo del párpado inferior. Párpado, pliegue, V externa y hueso de la ceja son ventanas o gaussianas en (s, t).
@@ -115,7 +115,7 @@ salida: layerOver(color, cámara, 1 − Π(1 − a_i))
 | Pasada | Lecturas | Cubre |
 |---|---|---|
 | Cara | 3 (mapa de cara; mapa del corrector solo si la receta lo trae; cámara solo donde hay alguna capa) | toda la cara, ~25–35 % de la pantalla |
-| Ojos | 5 (mapas A, B y C; mapa del párpado inferior solo si algún slot lo usa; cámara solo donde hay alguna capa) | zona de ojos |
+| Ojos | 5 (mapas A, B y C; mapa D solo si algún slot usa el párpado inferior o hay cejas; cámara solo donde hay alguna capa) | zona de ojos |
 | Labios | 3 (P4) | ~2 % |
 
 ## 5. Calibración
@@ -379,7 +379,7 @@ Receta: `eyes.iris: {color, opacity}`, opcional (cambio aditivo al esquema; las 
 Receta (cambio aditivo a `makeup-recipe/2`; las recetas viejas siguen valiendo): región de sombra `lower_lid` y `skin.concealer: {color, opacity}`.
 
 **Mapas** (`gen_face_maps.py`, parámetros `eyeMap.lowerLid` y `faceMap.concealer` de `face.json`; vistas previas en `img/eye_maps.png`, último panel, y `img/face_maps.png`, último panel):
-- **Párpado inferior** (`kEyeMapLowerLid`, R8 en la grilla de los ojos): banda bajo la línea de pestañas inferior, de `depthInner` (0,005 UV) en el lagrimal a `depthOuter` (0,013) en el ángulo externo, como un ahumado inferior. Se apaga antes del lagrimal y no entra en la abertura.
+- **Párpado inferior** (canal R de `kEyeMapD`, en la grilla de los ojos; hasta §14 era un R8 propio): banda bajo la línea de pestañas inferior, de `depthInner` (0,005 UV) en el lagrimal a `depthOuter` (0,013) en el ángulo externo, como un ahumado inferior. Se apaga antes del lagrimal y no entra en la abertura.
 - **Corrector** (`kFaceMapConcealer`, R8 en la grilla de la cara): la ojera, entre la línea inferior del ojo y el borde de la mejilla (landmarks 117–121 y 128). Más fuerte hacia el lagrimal (`outerFade`) y recortado por la piel. Baja hasta v ≈ 0,52, fuera del rectángulo de los ojos: por eso va en la pasada de cara.
 - No había canales libres: los dos son texturas nuevas (unidades 6 y 7), cada una leída solo si la receta la usa (rama por uniform).
 
@@ -397,3 +397,23 @@ Receta (cambio aditivo a `makeup-recipe/2`; las recetas viejas siguen valiendo):
 - fps con el protocolo de §7 (las dos lecturas nuevas son solo con la receta que las usa);
 - la forma de las dos máscaras en una cara real, en especial el borde de la ojera hacia la mejilla;
 - `kConcealerShadingLift`.
+
+## 14. Cejas (2026-12-03)
+
+`eyes.brows: {color, opacity}` ya estaba en el esquema, los presets, el editor, la guía y el análisis de foto; ahora el motor lo dibuja. Sin cambios de esquema.
+
+**Mapa:** las cejas caen dentro del rectángulo del mapa de ojos (u 0,23–0,45, v 0,69–0,74), así que van en la pasada de ojos. El mapa del párpado inferior pasó de R8 a RG8 (`kEyeMapD`): G = cejas. No hay textura nueva: con párpado inferior y cejas es la misma lectura. Forma (`eyeMap.brows` de `face.json`; vista previa en `img/eye_maps.png`, último panel, en verde):
+- polígono `browUpper` + `browLower` suavizado, borde de ±`feather` (0,004 UV);
+- cabeza (lado del lagrimal) más suave: baja a `headAmount` (0,5) en el último `headRamp` (35 %), como un "ombré";
+- cola afinada en el primer `tailFeather` (12 %).
+
+**Sombreado: solo oscurece.** `L = min(L_producto · clamp(s, kBrowShadingMin, 1), L_actual)`, ab del producto, mezclado con la opacidad. La piel entre los pelos se rellena con el color; los pelos, más oscuros que el producto, conservan su luz (la textura) y solo toman el tono. Nunca aclara: en piel profunda con cejas oscuras casi no cambia nada, sin el gris de un producto claro. El sombreado de las sombras (`color · s`) no sirve acá: sobre el pelo s ≈ 0,4 y la ceja saldría casi negra. `kBrowShadingMin` (0,75, `engine_config.h`) deja que el relleno baje en el lado en sombra. Va después de las sombras (el hueso de la ceja queda debajo) y antes del delineado. Referencia en `face_shading.py` (`Layer.darken_floor`, tests `BrowTest`).
+
+**Calibración** (`img/face_calibration.png`): la ceja sintética ahora es rala (pelo en ~60 % de los píxeles). Con los presets (opacidad 0,3–0,6) el relleno se ve en piel clara y media; Gótico, la más densa.
+
+**"Desde foto" no copia las cejas:** la medida (`kLookBrows`) es la ceja natural de la foto, no producto; copiarla impondría el color de pelo de otra persona (mismo criterio que la base y el corrector).
+
+**Pendiente en el E20:**
+- forma y ombré sobre cejas reales, de frente y de perfil (los landmarks de la ceja del tracker);
+- fps con el protocolo de §7: los looks sin párpado inferior suman la lectura del mapa D (todos los presets traen cejas);
+- `kBrowShadingMin` y, si quedan fuertes, las opacidades de los presets.

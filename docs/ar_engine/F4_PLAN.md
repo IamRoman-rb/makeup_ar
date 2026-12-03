@@ -230,7 +230,7 @@ Con los colores de esa foto (y pieles locales estimadas), el párpado pasa de `#
 
 El límite de P8 (el verde agua debajo del ojo se perdía porque la receta no tenía dónde ponerlo) quedó resuelto con la región `lower_lid` (FACE.md §13).
 
-- **Medida:** `analyzeLook` mide el párpado inferior con su mapa (`kEyeMapLowerLid`), del lado con más maquillaje, y también el otro lado (asimetría en la guía). Va al final del layout (`kLookLowerLid`, `kLookLowerLidOther`; bit 5 de `kLookBestSides`): no se mueve ningún índice. La ojera de referencia (`kLookEyeSkin`) ya no incluye esa banda.
+- **Medida:** `analyzeLook` mide el párpado inferior con su mapa (canal R de `kEyeMapD`), del lado con más maquillaje, y también el otro lado (asimetría en la guía). Va al final del layout (`kLookLowerLid`, `kLookLowerLidOther`; bit 5 de `kLookBestSides`): no se mueve ningún índice. La ojera de referencia (`kLookEyeSkin`) ya no incluye esa banda.
 - **Receta:** `lower_lid` entra entre las sombras candidatas con el mismo umbral, pero **no se une con las de arriba**: el mismo verde arriba y abajo del ojo son dos capas, no una.
 - **Lo que no se copia:** el corrector, por la misma razón que la base (copiaría el tono de piel de otra persona).
 - **Tests:**

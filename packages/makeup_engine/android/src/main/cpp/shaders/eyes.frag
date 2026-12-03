@@ -16,7 +16,7 @@
 //             línea = 1 - smoothstep(borde, distancia a las pestañas) y
 //             wing  = 1 - smoothstep(borde, distancia al wing), solo hasta su largo
 //   s         = L_píxel / L_piel_medida
-//   por capa:  lab    = mix(lab, color_i · s, a_i)
+//   por capa:  lab    = mix(lab, color_i · s, a_i) (las cejas, con su L de arriba)
 //              brillo = mix(brillo, brillo_i [+ destellos_i], a_i)
 //   + brillo · iluminado(s), aditivo en lineal (el delineado no tiene brillo
 //     y tapa el de las sombras que tiene debajo)
@@ -27,8 +27,9 @@
 //   SHIMMER      además destellos por celdas del mapa (hash, sin texturas).
 //
 // Lecturas de textura por fragmento: 5 (mapas de ojos A, B y C, RGBA8 de
-// 120 KB cada uno; mapa D RG8 de 60 KB, solo si algún slot usa el párpado
-// inferior o hay cejas: rama por uniform; y, solo donde hay alguna capa, la
+// 120 KB cada uno; mapa D RG8 de 60 KB, compartido por el párpado inferior
+// y las cejas, solo si algún slot usa el párpado inferior o hay cejas: rama
+// por uniform, con la misma condición que EyeUniforms::usesMapD; y, solo donde hay alguna capa, la
 // cámara).
 // Uniforms:
 //   uCamera         samplerExternalOES  frame de cámara (sRGB), unidad 0.
@@ -46,7 +47,7 @@
 //   uShadowLowerLid vec4   1 en los slots cuya región es el párpado inferior.
 //   uEyeMapD        sampler2D  RG8 (mesh/eye_maps.h), unidad 7: párpado
 //                              inferior (R) y cejas (G), [0,1].
-//   uBrowLab        vec3   OKLab del relleno de las cejas.
+//   uBrowLab        vec3   OKLab del relleno de las cejas (L en [0,1], a/b en ±0,4).
 //   uBrowAmount     float  opacidad de las cejas × fundido, [0,1]; 0 = sin cejas.
 //   uBrowShadingMin float  piso del sombreado del color de las cejas, (0,1].
 //   uShadowShine    vec4   brillo aditivo (lineal) por slot, [0, ~0,2].

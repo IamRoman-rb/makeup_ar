@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 
 #include "color_math.h"
 #include "engine_config.h"
@@ -71,6 +72,11 @@ bool irisEllipses(const float* points, float centers[4], float inverse[8]) {
 bool EyeUniforms::any() const {
   return linerAmount > 0.0f || lashAmount > 0.0f || browAmount > 0.0f || glitter > 0.0f || sheen > 0.0f ||
          std::any_of(std::begin(shadowAmount), std::end(shadowAmount), [](float a) { return a > 0.0f; });
+}
+
+bool EyeUniforms::usesMapD() const {
+  return browAmount > 0.0f || std::any_of(std::begin(shadowSelectLowerLid), std::end(shadowSelectLowerLid),
+                                          [](float s) { return s > 0.0f; });
 }
 
 FaceUniforms resolveFace(const ColorLayer skin[kSkinLayerCount], const CheekStyle& cheek) {

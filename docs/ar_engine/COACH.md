@@ -58,7 +58,7 @@ Pedido de la clienta: mientras la usuaria se maquilla de verdad, la app compara 
 - **Bases:**
   - contorno e iluminador, sobre la piel actual junto al rubor (ya con la base);
   - base y cejas, sobre la referencia.
-- **Render de cejas: pendiente.** El motor todavía no dibuja `eyes.brows` (Kotlin lo ignora sin romper), así que "Mantené para ver el look" no muestra las cejas. Va en otra rama, con su mapa UV.
+- **Render de cejas:** el motor dibuja `eyes.brows` desde 2026-12-03 (FACE.md §14), así que "Mantené para ver el look" ya muestra las cejas. La medida sigue usando el polígono de los landmarks (`kLookBrows`), no el mapa del render.
 
 ## Cómo mide
 

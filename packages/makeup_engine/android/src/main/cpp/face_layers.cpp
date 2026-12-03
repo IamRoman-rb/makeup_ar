@@ -1,7 +1,5 @@
 #include "face_layers.h"
 
-#include <algorithm>
-#include <iterator>
 #include <vector>
 
 #include "engine_config.h"
@@ -346,9 +344,7 @@ void FaceLayers::drawEyes(const EyeUniforms& eyes, const LayerFrame& frame) {
   glActiveTexture(GL_TEXTURE0 + kEyeMapCUnit);
   glBindTexture(GL_TEXTURE_2D, eyeMapC_.get());
   // Ídem el mapa D: solo si algún slot usa el párpado inferior o hay cejas.
-  if (eyes.browAmount > 0.0f ||
-      std::any_of(std::begin(eyes.shadowSelectLowerLid), std::end(eyes.shadowSelectLowerLid),
-                  [](float s) { return s > 0.0f; })) {
+  if (eyes.usesMapD()) {
     glActiveTexture(GL_TEXTURE0 + kEyeMapDUnit);
     glBindTexture(GL_TEXTURE_2D, eyeMapD_.get());
   }

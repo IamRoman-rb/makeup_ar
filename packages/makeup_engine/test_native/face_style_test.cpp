@@ -192,6 +192,12 @@ TEST(estiloOjos_cejas) {
   CHECK(eyes.browLab[0] > 0.25f && eyes.browLab[0] < 0.45f);
   CHECK(eyes.browLab[1] > 0.0f);  // marrón: a y b positivos
   CHECK_NEAR(eyes.browShadingMin, makeup::EngineConfig::kBrowShadingMin, 1e-6);
+  // Cejas solas ya piden el mapa D; sin cejas ni párpado inferior, no.
+  CHECK(eyes.usesMapD());
+  CHECK(!none.usesMapD());
+  shadows[2].color = brows;
+  shadows[2].region = EyeRegion::kLowerLid;
+  CHECK(makeup::resolveEyes(shadows, LinerStyle{}, makeup::LashStyle{}).usesMapD());
 }
 
 TEST(estiloOjos_pestanas) {

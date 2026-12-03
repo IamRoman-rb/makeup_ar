@@ -44,3 +44,9 @@ El Swift del ajuste y de la guía se escribió sin compilador: ver el checklist 
 - **Corrector:** si tapa poco o deja la ojera gris, ajustar `kConcealerShadingLift` (`engine_config.h`, hoy 0,7).
 - **Desde foto:** repetir la foto de P8 (verde agua debajo del ojo): tiene que salir `lower_lid`.
 - **Guía:** con un look con párpado inferior, que la zona "Párpado inferior" pase a bien al aplicarlo.
+
+## Cejas (2026-12-03; FACE.md §14)
+
+- **Render:** todos los presets traen cejas. Mirar la forma sobre tus cejas, de frente y de perfil: que no se salga del pelo, que la cabeza quede más suave que el arco y la cola afinada.
+- **fps:** protocolo de `motor_ar_propio.md` §11.5 con un preset sin párpado inferior (Natural o Rojo clásico) contra `main` antes de este cambio: suma una lectura de textura en la pasada de ojos.
+- **Intensidad:** si el relleno queda fuerte o con aspecto de "pintado", bajar las opacidades de los presets. Si en el lado en sombra la ceja queda demasiado oscura, subir `kBrowShadingMin` (`engine_config.h`, hoy 0,75).

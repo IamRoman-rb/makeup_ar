@@ -3,6 +3,8 @@
 // shaders face.frag / eyes.frag. Sin GL: se prueba en el host.
 #pragma once
 
+#include "engine_config.h"
+
 namespace makeup {
 
 // Mismo orden que las constantes de NativeBridge.kt.
@@ -139,13 +141,16 @@ struct EyeUniforms {
   // Cejas (canal G del mapa D; 0 = sin cejas): solo oscurecen.
   float browLab[3] = {0.0f, 0.0f, 0.0f};
   float browAmount = 0.0f;
-  float browShadingMin = 0.0f;
+  float browShadingMin = EngineConfig::kBrowShadingMin;  // (0, 1]
   // Efectos en los párpados: glitter (destellos, variante SHIMMER) y sheen.
   float glitter = 0.0f;
   float sheen = 0.0f;
   bool shimmer = false;  // algún slot con shimmer o glitter: variante SHIMMER
 
   bool any() const;
+  // El shader lee el mapa D (párpado inferior y cejas): algún slot del
+  // párpado inferior o cejas. Misma condición que eyes.frag.
+  bool usesMapD() const;
 };
 
 // Color OKLab e intensidad recortada de una capa (0 si está apagada).
