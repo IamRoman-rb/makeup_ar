@@ -15,6 +15,8 @@ import '../../ar/domain/recipe_validator.dart';
 enum RecipeLayer {
   lips(['lips']),
   lipLiner(['lips', 'liner']),
+  // Degradé hacia el centro de la boca: la cantidad es cuánto se abre.
+  lipGradient(['lips', 'gradient'], amountKey: 'spread'),
   cheeks(['cheeks']),
   foundation(['skin', 'foundation'], amountKey: 'coverage'),
   concealer(['skin', 'concealer']),
@@ -29,7 +31,7 @@ enum RecipeLayer {
   shadow3(['eyes', 'shadow', 3]),
   // Lentes de contacto de color (fase 4).
   iris(['eyes', 'iris']),
-  // Relleno de cejas: lo usa la guía; el motor todavía no lo dibuja.
+  // Relleno de cejas (FACE.md §14).
   brows(['eyes', 'brows']);
 
   const RecipeLayer(this.path, {this.amountKey = 'opacity', this.hasColor = true});
@@ -97,6 +99,10 @@ abstract final class RecipeEdits {
         final lips = json['lips'];
         if (lips is! Map<String, Object?>) return recipe;
         lips['liner'] = {'color': hex, 'opacity': 0.9};
+      case RecipeLayer.lipGradient:
+        final lips = json['lips'];
+        if (lips is! Map<String, Object?>) return recipe;
+        lips['gradient'] = {'color': hex, 'spread': 0.5};
       case RecipeLayer.cheeks:
         json['cheeks'] = {'color': hex, 'opacity': 0.35, 'spread': 0.5, 'placement': CheekPlacement.apple.wireName};
       case RecipeLayer.foundation:

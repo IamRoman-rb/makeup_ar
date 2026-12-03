@@ -69,7 +69,11 @@ inline constexpr int kLookBestSides = kLookBrowsOther + kRegionFloats;
 // para no mover los índices de arriba.
 inline constexpr int kLookLowerLid = kLookBestSides + 1;
 inline constexpr int kLookLowerLidOther = kLookLowerLid + kRegionFloats;
-inline constexpr int kLookValueCount = kLookLowerLidOther + kRegionFloats;
+// Degradé de labios (canal A del mapa, profundidad hacia la boca): el centro
+// y el borde externo, para "Desde foto" (lips.gradient). Al final.
+inline constexpr int kLookLipCenter = kLookLowerLidOther + kRegionFloats;
+inline constexpr int kLookLipEdge = kLookLipCenter + kRegionFloats;
+inline constexpr int kLookValueCount = kLookLipEdge + kRegionFloats;
 
 // Llena [out] (kLookValueCount floats) con las medidas de [image] y sus
 // [landmarks] (px de la foto). No toca status, distancia entre ojos ni yaw

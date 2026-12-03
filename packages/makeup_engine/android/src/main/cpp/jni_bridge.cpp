@@ -199,6 +199,11 @@ void nativeSetLipLiner(JNIEnv*, jclass, jlong handle, jboolean enabled, jfloat r
   fromHandle(handle)->renderer.setLipLiner(colorLayer(enabled, r, g, b, opacity));
 }
 
+void nativeSetLipGradient(JNIEnv*, jclass, jlong handle, jboolean enabled, jfloat r, jfloat g, jfloat b,
+                          jfloat spread) {
+  fromHandle(handle)->renderer.setLipGradient(colorLayer(enabled, r, g, b, spread));
+}
+
 void nativeSetCheeks(JNIEnv*, jclass, jlong handle, jboolean enabled, jfloat r, jfloat g, jfloat b,
                      jfloat opacity, jfloat spread, jint placement) {
   makeup::CheekStyle style;
@@ -457,6 +462,7 @@ const JNINativeMethod kMethods[] = {
     {"nativeSetTint", "(JFFFF)V", reinterpret_cast<void*>(nativeSetTint)},
     {"nativeSetLips", "(JZFFFFIFF)V", reinterpret_cast<void*>(nativeSetLips)},
     {"nativeSetLipLiner", "(JZFFFF)V", reinterpret_cast<void*>(nativeSetLipLiner)},
+    {"nativeSetLipGradient", "(JZFFFF)V", reinterpret_cast<void*>(nativeSetLipGradient)},
     {"nativeSetCheeks", "(JZFFFFFI)V", reinterpret_cast<void*>(nativeSetCheeks)},
     {"nativeSetSkinLayer", "(JIZFFFF)V", reinterpret_cast<void*>(nativeSetSkinLayer)},
     {"nativeSetEyeShadow", "(JIZFFFFII)V", reinterpret_cast<void*>(nativeSetEyeShadow)},

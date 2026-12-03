@@ -1523,4 +1523,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get studioLayerConcealer => 'Corrector';
+
+  @override
+  String get studioLayerLipGradient => 'Degradé de labios';
 }

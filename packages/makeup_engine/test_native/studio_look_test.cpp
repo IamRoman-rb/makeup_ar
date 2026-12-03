@@ -247,6 +247,22 @@ TEST(look_labioBicolorEligeUnColor) {
   CHECK(analyze(plain)[makeup::kLookLipsSplit] == 0.0f);
 }
 
+// Labio degradé (lips.gradient): el centro da el color del centro y el
+// borde el del labial; sin degradé, los dos dan el mismo color.
+TEST(look_labioDegradeCentroYBorde) {
+  synthetic::Look look;
+  look.gradient = true;
+  const std::vector<float> values = analyze(look);
+  CHECK(values[makeup::kLookLipCenter + makeup::kRegionValid] == 1.0f);
+  CHECK(values[makeup::kLookLipEdge + makeup::kRegionValid] == 1.0f);
+  CHECK(makeup::deltaE(regionLab(values, makeup::kLookLipCenter), labOf(look.lipCenter)) < 0.03f);
+  CHECK(makeup::deltaE(regionLab(values, makeup::kLookLipEdge), labOf(look.lip)) < 0.03f);
+
+  synthetic::Look plain;
+  const std::vector<float> flat = analyze(plain);
+  CHECK(makeup::deltaE(regionLab(flat, makeup::kLookLipCenter), regionLab(flat, makeup::kLookLipEdge)) < 0.01f);
+}
+
 // Ahumado sin delineado (P9): el degradé oscuro pegado a las pestañas no se
 // lee como un delineado grueso, y la V externa ahumada no da wing. Con un
 // delineado negro real encima, sí.

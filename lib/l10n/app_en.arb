@@ -1018,5 +1018,6 @@
     "@coachHeavierRight": {"placeholders": {"zone": {"type": "String"}}},
     "coachTipUneven": "Blend that side or add a little to the other until they match.",
     "coachZoneShadowLowerLid": "Lower lid",
-    "studioLayerConcealer": "Concealer"
+    "studioLayerConcealer": "Concealer",
+    "studioLayerLipGradient": "Lip gradient"
 }

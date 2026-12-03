@@ -206,6 +206,13 @@ struct EngineConfig {
   // la piel media con opacidad 1 (0 = copia la sombra, 1 = la tapa entera).
   // Calibrado con tools/makeup/calibration_grid.py; a confirmar en el E20.
   static constexpr float kConcealerShadingLift = 0.7f;
+  // Degradé del labial (lips.gradient): spread mínimo con degradé (lips.frag
+  // usa smoothstep(1 - spread, 1 - spread · GRADIENT_CORE, profundidad)).
+  static constexpr float kLipGradientSpreadMin = 0.05f;
+  // "Desde foto": profundidad (canal A del mapa de labios) desde la que un
+  // texel es centro de la boca, y hasta la que es borde externo.
+  static constexpr float kLipGradientCenterDepth = 0.6f;
+  static constexpr float kLipGradientEdgeDepth = 0.25f;
   // Cejas: piso del sombreado con que baja el color del producto (la capa solo
   // oscurece: L = min(L_producto · clamp(s, piso, 1), L_píxel)). Sobre el pelo
   // s cae a ~0,4; sin piso el relleno se volvería casi negro. Calibrado con

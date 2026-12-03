@@ -41,6 +41,11 @@ abstract final class ImageRecipePolicy {
   static const double cheeksMinChroma = 0.02;
   static const double lipLinerMinDelta = 0.05;
 
+  /// Labio degradé: diferencia mínima (ΔE OKLab) entre el centro y el borde,
+  /// y el spread con que sale la receta (la medida no lo estima).
+  static const double lipGradientMinDelta = 0.06;
+  static const double lipGradientSpread = 0.7;
+
   /// Dos sombras con colores más parecidos que esto se dejan en una.
   static const double shadowMergeDelta = 0.03;
 
@@ -189,9 +194,16 @@ abstract final class ImageRecipeBuilder {
 
     // Labios: siempre (el color del labio de la foto es parte del look).
     if (usable(m.lips)) {
+      // Degradé: el centro de la boca y el borde se apartan. El labial es el
+      // color del borde y el del centro va en gradient.
+      final center = m.lipCenter;
+      final edge = m.lipEdge;
+      final gradient = usable(center) &&
+          usable(edge) &&
+          center.color.distanceTo(edge.color) > ImageRecipePolicy.lipGradientMinDelta;
       final solved = solve(
         base,
-        m.lips.color,
+        gradient ? edge.color : m.lips.color,
         ImageRecipePolicy.lipsOpacity,
         lumaFollow: ImageRecipePolicy.lipsLumaFollow,
       );
@@ -200,13 +212,26 @@ abstract final class ImageRecipeBuilder {
         'opacity': _round(solved.opacity),
         ..._lipFinish(m.lips.gloss),
       };
+      if (gradient) {
+        final inner = solve(
+          base,
+          center.color,
+          ImageRecipePolicy.lipsOpacity,
+          lumaFollow: ImageRecipePolicy.lipsLumaFollow,
+        );
+        lips['gradient'] = {
+          'color': inner.color.toRecipeColor().toHex(),
+          'spread': ImageRecipePolicy.lipGradientSpread,
+        };
+      }
       reports.add(
         ImageRegionReport(layer: RecipeLayer.lips, confidence: confidence(m.lips), fitError: solved.fitError),
       );
       // Delineado de labios: el anillo más oscuro y distinto que el centro.
       final ring = m.lipLiner;
       final interior = m.lipInterior;
-      if (usable(ring) &&
+      if (!gradient &&
+          usable(ring) &&
           interior.valid &&
           ring.color.distanceTo(interior.color) > ImageRecipePolicy.lipLinerMinDelta &&
           ring.color.l < interior.color.l) {

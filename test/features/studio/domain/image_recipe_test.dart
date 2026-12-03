@@ -283,6 +283,46 @@ void main() {
     expect(recipe?.lips?.liner?.opacity, greaterThanOrEqualTo(0.9));
   });
 
+  test('labio degradé: el borde es el labial y el centro va en gradient', () {
+    final coral = Oklab.fromSrgb(0.90, 0.45, 0.38);
+    final berry = Oklab.fromSrgb(0.60, 0.10, 0.22);
+    final measurements = LookMeasurements(
+      status: PhotoLookStatus.ok,
+      skin: region(skin),
+      lips: region(coral),
+      lipInterior: region(berry),
+      lipLiner: region(coral),
+      lipCenter: region(berry),
+      lipEdge: region(coral),
+    );
+    final lips = ImageRecipeBuilder.build(measurements, name: 'Degradé').recipe?.lips;
+    final gradient = lips?.gradient;
+    expect(gradient, isNotNull);
+    expect(gradient?.spread, ImageRecipePolicy.lipGradientSpread);
+    final edgeColor = lips?.color;
+    final centerColor = gradient?.color;
+    expect(edgeColor, isNotNull);
+    expect(centerColor, isNotNull);
+    if (edgeColor == null || centerColor == null) return;
+    // El labial sigue al borde y el centro al color del centro (con la piel).
+    expect(Oklab.fromColor(edgeColor).distanceTo(coral),
+        lessThan(Oklab.fromColor(edgeColor).distanceTo(berry)));
+    expect(Oklab.fromColor(centerColor).distanceTo(berry),
+        lessThan(Oklab.fromColor(centerColor).distanceTo(coral)));
+    // El centro más oscuro no se confunde con un delineado.
+    expect(lips?.liner, isNull);
+
+    // Centro y borde iguales: sin degradé.
+    final flat = LookMeasurements(
+      status: PhotoLookStatus.ok,
+      skin: region(skin),
+      lips: region(coral),
+      lipCenter: region(coral),
+      lipEdge: region(coral),
+    );
+    expect(ImageRecipeBuilder.build(flat, name: 'Liso').recipe?.lips?.gradient, isNull);
+  });
+
   test('cejas en el hueso de la ceja no son sombra; baja cobertura se descarta', () {
     final measurements = LookMeasurements(
       status: PhotoLookStatus.ok,

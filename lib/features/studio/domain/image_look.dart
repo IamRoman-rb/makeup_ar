@@ -53,6 +53,8 @@ final class LookMeasurements {
     this.highlightOther = LookRegion.missing,
     this.browsOther = LookRegion.missing,
     this.lowerLidOther = LookRegion.missing,
+    this.lipCenter = LookRegion.missing,
+    this.lipEdge = LookRegion.missing,
     this.bestSides = 0,
   });
 
@@ -106,6 +108,10 @@ final class LookMeasurements {
   final LookRegion highlightOther;
   final LookRegion browsOther;
   final LookRegion lowerLidOther;
+
+  /// Labio degradé: centro de la boca y borde externo.
+  final LookRegion lipCenter;
+  final LookRegion lipEdge;
 
   /// Lado de la región principal (0 = mitad u < 0,5 de la malla; la del
   /// "otro" es la contraria): bit 0 rubor, 1 párpado, 2 contorno,

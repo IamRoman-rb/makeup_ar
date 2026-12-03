@@ -236,7 +236,18 @@ Después de P8, en el E20 seguía media boca sin labial con la ventana de costad
 - **Stat:** `occl=` vale 0 sin cara. Antes mostraba el último valor.
 - **Tests:** `oclusion_mediaBocaConOtraLuzNoEsMano` y `oclusion_invalidasNoVotan`.
 
-## 10. Limitaciones conocidas
+## 10. Labial degradé (`lips.gradient`, 2026-12-03)
+
+Receta (cambio aditivo a `makeup-recipe/2`): `lips.gradient: {color, spread}`, el color del centro de la boca y cuánto se abre hacia el borde (0..1), como el labial degradé coreano. Las recetas viejas siguen valiendo.
+
+- **Mapa:** el canal A de `kLipsMapRgba`, que no se usaba, es la profundidad hacia la boca: la fracción del espesor del labio recorrida desde el borde externo (0) hasta el contorno interno (1), multiplicada por `1 − sideFalloff · x²` (0,75 en `lips.json`) para que baje hacia las comisuras. Vista previa: canal azul de `img/lips_maps.png`.
+- **Shader:** `target = mix(color, color_centro, smoothstep(1 − spread, 1 − spread · 0,35, A))` y después el mismo sombreado, brillo y delineado de siempre. Rama por uniform (`uGradientSpread` = 0 sin degradé) y la misma lectura de textura que la máscara: no suma lecturas. La CPU le pone piso 0,05 al spread (`kLipGradientSpreadMin`) y adapta el color del centro a la luz como el del labial.
+- **Opacidad:** el degradé no tiene opacidad propia: usa la del labial (y la intensidad del filtro la escala igual).
+- **Referencia:** `lip_shading.py` (`gradient_target`, `LipGradient`; tests `test_degrade_*`). En las grillas de calibración, columna "Degradé coral" (preset nuevo, spread 0,75).
+- **Desde foto:** `look_analysis` mide el centro (A ≥ 0,6) y el borde (A ≤ 0,25, fuera del anillo del delineado) al final del layout (`kLookLipCenter`, `kLookLipEdge`). Si se apartan más de ΔE 0,06, el labial es el color del borde y el del centro va en `gradient` con spread 0,7. En ese caso no se busca delineado (el centro oscuro no es un anillo).
+- **Guía:** compara el color principal (el del borde); el centro no se mide aparte (COACH.md).
+
+## 11. Limitaciones conocidas
 
 - **Mano quemada:** una mano muy iluminada, con un canal saturado, ya no tapa el labial en sus partes quemadas (§9, P8). Es el precio de no borrar el labio quemado, que es mucho más común.
 

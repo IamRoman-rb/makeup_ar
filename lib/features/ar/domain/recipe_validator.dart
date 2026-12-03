@@ -58,7 +58,8 @@ final class RecipeValidator {
   static const int maxJsonLength = 16 * 1024;
 
   static const _rootKeys = {'schema', 'name', 'lips', 'cheeks', 'eyes', 'skin', 'effects'};
-  static const _lipsKeys = {'color', 'opacity', 'finish', 'gloss', 'lumaFollow', 'liner'};
+  static const _lipsKeys = {'color', 'opacity', 'finish', 'gloss', 'lumaFollow', 'liner', 'gradient'};
+  static const _lipGradientKeys = {'color', 'spread'};
   static const _colorLayerKeys = {'color', 'opacity'};
   static const _cheeksKeys = {'color', 'opacity', 'spread', 'placement'};
   static const _eyesKeys = {'shadow', 'liner', 'lashes', 'iris', 'brows'};
@@ -123,8 +124,25 @@ final class RecipeValidator {
     final gloss = ctx.unit(map, 'gloss', path);
     final lumaFollow = ctx.unit(map, 'lumaFollow', path);
     final liner = map.containsKey('liner') ? _parseColorLayer(ctx, map['liner'], '$path.liner') : null;
+    final gradient = map.containsKey('gradient') ? _parseLipGradient(ctx, map['gradient'], '$path.gradient') : null;
     if (color == null || opacity == null) return null;
-    return LipsSpec(color: color, opacity: opacity, finish: finish, gloss: gloss, lumaFollow: lumaFollow, liner: liner);
+    return LipsSpec(
+        color: color,
+        opacity: opacity,
+        finish: finish,
+        gloss: gloss,
+        lumaFollow: lumaFollow,
+        liner: liner,
+        gradient: gradient);
+  }
+
+  LipGradient? _parseLipGradient(_Context ctx, Object? json, String path) {
+    final map = ctx.object(json, path, _lipGradientKeys, _lipGradientKeys);
+    if (map == null) return null;
+    final color = ctx.color(map, 'color', path);
+    final spread = ctx.unit(map, 'spread', path);
+    if (color == null || spread == null) return null;
+    return LipGradient(color: color, spread: spread);
   }
 
   ColorLayer? _parseColorLayer(_Context ctx, Object? json, String path) {

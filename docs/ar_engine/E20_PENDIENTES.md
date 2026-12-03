@@ -50,3 +50,10 @@ El Swift del ajuste y de la guía se escribió sin compilador: ver el checklist 
 - **Render:** todos los presets traen cejas. Mirar la forma sobre tus cejas, de frente y de perfil: que no se salga del pelo, que la cabeza quede más suave que el arco y la cola afinada.
 - **fps:** protocolo de `motor_ar_propio.md` §11.5 con un preset sin párpado inferior (Natural o Rojo clásico) contra `main` antes de este cambio: suma una lectura de textura en la pasada de ojos.
 - **Intensidad:** si el relleno queda fuerte o con aspecto de "pintado", bajar las opacidades de los presets. Si en el lado en sombra la ceja queda demasiado oscura, subir `kBrowShadingMin` (`engine_config.h`, hoy 0,75).
+
+## Labial degradé (2026-12-03; LIPS.md §10)
+
+- **Render:** preset "Degradé coral". El centro rojo tiene que quedar sobre la línea de la boca y abrirse hacia el borde sin escalón; con la boca abierta, que el borde interno no se vea manchado.
+- **fps:** protocolo de `motor_ar_propio.md` §11.5 con "Degradé coral" contra "Rosado fresco" (mismo acabado sin degradé). No suma lecturas de textura.
+- **Spread:** si el centro queda muy angosto o muy ancho, ajustar `GRADIENT_CORE` (`lips.frag`, hoy 0,35) o `gradient.sideFalloff` (`lips.json`, hoy 0,75).
+- **Desde foto:** una foto de un labial degradé: tiene que salir `gradient`.

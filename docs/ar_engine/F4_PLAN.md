@@ -239,3 +239,12 @@ El límite de P8 (el verde agua debajo del ojo se perdía porque la receta no te
   - la guía da "bien" al párpado inferior de esa receta;
   - test de host con la foto sintética: se recupera el color del lado pintado y una cara sin él da la piel.
 - **En el E20:** repetir la foto de referencia de P8.
+
+## P13: labial degradé desde la foto (2026-12-03)
+
+El 2-means de P8 ya veía el labio de dos colores, pero se quedaba con uno. Ahora la receta lo reproduce con `lips.gradient` (LIPS.md §10).
+
+- **Medida:** centro y borde del labio con el canal A del mapa (profundidad), al final del layout (`kLookLipCenter`, `kLookLipEdge`). No se mueve ningún índice.
+- **Receta:** con ΔE > 0,06 entre centro y borde, el labial es el borde y el centro va en `gradient` (spread 0,7, fijo: la medida no lo estima). Sin delineado en ese caso.
+- **Tests:** host (`look_labioDegradeCentroYBorde`) y Dart (`labio degradé: el borde es el labial…`).
+- **En el E20:** una foto de un labial degradé real; ver si 0,7 se parece o hace falta estimar el spread.

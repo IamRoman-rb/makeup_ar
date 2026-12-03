@@ -168,6 +168,30 @@ abstract final class RecipePresets {
       },
     ),
     _PresetDefinition(
+      id: 'coral_gradient',
+      keywords: ['degrade', 'degradado', 'gradient', 'ombre', 'coreano', 'korean', 'coreen', 'k-beauty', 'coral', 'corail', 'dos tonos', 'two tone', 'blur'],
+      json: {
+        'schema': kMakeupRecipeSchemaV2,
+        'name': 'Degradé coral',
+        'lips': {
+          'color': '#E07A62',
+          'opacity': 0.7,
+          'finish': 'satin',
+          'gloss': 0.35,
+          'lumaFollow': 0.7,
+          'gradient': {'color': '#C2263F', 'spread': 0.75},
+        },
+        'cheeks': {'color': '#F29A85', 'opacity': 0.3, 'spread': 0.7, 'placement': 'apple'},
+        'eyes': {
+          'shadow': [
+            {'color': '#E3A58F', 'opacity': 0.3, 'region': 'lid', 'finish': 'satin'},
+          ],
+          'lashes': {'opacity': 0.6, 'length': 0.5, 'volume': 0.4},
+          'brows': {'color': '#5E4637', 'opacity': 0.3},
+        },
+      },
+    ),
+    _PresetDefinition(
       id: 'fresh_pink',
       keywords: ['rosa', 'pink', 'rose', 'fresco', 'fresh', 'frais', 'romantico', 'romantic', 'romantique', 'primavera', 'spring', 'printemps', 'chicle', 'gloss', 'brillante', 'glossy'],
       json: {

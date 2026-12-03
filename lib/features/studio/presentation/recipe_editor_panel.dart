@@ -18,6 +18,7 @@ class RecipeEditorPanel extends StatelessWidget {
   static String layerLabel(AppLocalizations l10n, RecipeLayer layer) => switch (layer) {
         RecipeLayer.lips => l10n.studioLayerLips,
         RecipeLayer.lipLiner => l10n.studioLayerLipLiner,
+        RecipeLayer.lipGradient => l10n.studioLayerLipGradient,
         RecipeLayer.cheeks => l10n.studioLayerCheeks,
         RecipeLayer.foundation => l10n.studioLayerFoundation,
         RecipeLayer.concealer => l10n.studioLayerConcealer,

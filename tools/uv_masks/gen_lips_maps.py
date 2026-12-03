@@ -8,12 +8,14 @@ Salidas (versionadas: el build de Android no necesita Python):
         B = distancia al borde del labial (el contorno externo corrido
             outerExpand), a ambos lados, normalizada por liner.maxDistance:
             el delineado de labios es 1 - smoothstep sobre este canal.
-        A = sin uso (RGBA8: Mali maneja mal los texels de 3 bytes).
+        A = profundidad hacia el centro de la boca, para el degradé
+            (lips.gradient): 0 en el borde externo, 1 sobre la línea de la boca
+            en el centro; baja hacia las comisuras con gradient.sideFalloff.
       kLipsMapUvRect: rectángulo UV canónico que cubre el mapa.
       kLipsRegionTriangles: triángulos de la malla a dibujar para la capa de
         labios (tocan el rectángulo; sin los que cruzan la boca).
   docs/ar_engine/img/lips_maps.png: vista previa (R en rojo, G en verde,
-      contornos en blanco), ampliada ×3.
+      profundidad del degradé en azul, contornos en blanco), ampliada ×3.
 
 Parámetros en tools/uv_masks/lips.json (todas las distancias en unidades UV
 canónicas; el labio mide ~0,236 de ancho):
@@ -27,6 +29,8 @@ canónicas; el labio mide ~0,236 de ancho):
                      (Catmull-Rom por los landmarks); 1 = polígono crudo.
   gloss[]            gaussianas: centro (u, v), sigmaU/sigmaV y amount [0, 1].
   liner.maxDistance  distancia UV que corresponde a 1,0 en el canal B.
+  gradient.sideFalloff  cuánto baja la profundidad del canal A en las comisuras
+                     (0 = igual en todo el ancho; 1 = 0 en las comisuras).
 
 Fuente de la geometría: third_party/mediapipe_face_geometry (Apache 2.0), vía
 las funciones de tools/mesh/gen_canonical_mesh.py.
@@ -144,7 +148,18 @@ def build(params: dict):
         dv = (points[:, 1] - g["v"]) / g["sigmaV"]
         gloss = np.maximum(gloss, g["amount"] * np.exp(-0.5 * (du * du + dv * dv)))
     liner = np.clip(np.abs(signed_outer - edge) / params["liner"]["maxDistance"], 0.0, 1.0)
-    rg = np.stack([mask, gloss, liner, np.zeros_like(mask)], axis=1).reshape(height, width, 4)
+    # Profundidad para el degradé: fracción del espesor del labio recorrida
+    # desde el borde externo hacia la boca, y menos hacia las comisuras (el
+    # degradé coreano se concentra en el centro).
+    to_outer = np.maximum(signed_outer, 0.0)
+    to_inner = np.maximum(outside_inner, 0.0)
+    depth = to_outer / np.maximum(to_outer + to_inner, 1e-6)
+    center_u = 0.5 * (outer[:, 0].min() + outer[:, 0].max())
+    half_width = 0.5 * (outer[:, 0].max() - outer[:, 0].min())
+    side = np.clip((points[:, 0] - center_u) / half_width, -1.0, 1.0)
+    depth *= 1.0 - params["gradient"]["sideFalloff"] * side * side
+    depth = np.where(mask > 0.0, np.clip(depth, 0.0, 1.0), 0.0)
+    rg = np.stack([mask, gloss, liner, depth], axis=1).reshape(height, width, 4)
     rg8 = np.clip(np.rint(rg * 255.0), 0, 255).astype(np.uint8)
     # El brillo solo existe donde hay labio (el shader igual multiplica por la
     # máscara); se compara ya cuantizado para que no quede brillo con máscara 0.
@@ -215,6 +230,7 @@ def preview(rg8: np.ndarray, rect, outer: np.ndarray, inner: np.ndarray) -> byte
     rgb = np.zeros((height, width, 3), dtype=np.uint8)
     rgb[..., 0] = rg8[..., 0]
     rgb[..., 1] = rg8[..., 1]
+    rgb[..., 2] = rg8[..., 3]  # profundidad del degradé en azul
     rgb = rgb.repeat(PREVIEW_SCALE, axis=0).repeat(PREVIEW_SCALE, axis=1)
     for polygon in (outer, inner):
         for a, b in zip(polygon, np.roll(polygon, -1, axis=0)):

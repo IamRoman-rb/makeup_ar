@@ -72,6 +72,8 @@ bool makeup_look_sample_take(MakeupEngine* engine, float* out, int32_t count);
 void makeup_set_lips(MakeupEngine* engine, bool enabled, float r, float g, float b, float opacity, int32_t finish,
                      float gloss, float luma_follow);
 void makeup_set_lip_liner(MakeupEngine* engine, bool enabled, float r, float g, float b, float opacity);
+// Degradé del labial (lips.gradient): color del centro y spread [0,1].
+void makeup_set_lip_gradient(MakeupEngine* engine, bool enabled, float r, float g, float b, float spread);
 void makeup_set_cheeks(MakeupEngine* engine, bool enabled, float r, float g, float b, float opacity, float spread,
                        int32_t placement);
 void makeup_set_skin_layer(MakeupEngine* engine, int32_t layer, bool enabled, float r, float g, float b,
