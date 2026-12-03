@@ -123,6 +123,15 @@ Todos los umbrales están en `CoachPolicy` (`coach_policy.dart`): son **valores 
 
 Con `lips.gradient`, la zona de labios sigue comparando el color de la receta, que es el del borde. El centro no se evalúa aparte: con la boca en movimiento la medida del centro es inestable y, si el centro está bien, el borde también suele estarlo. Queda para cuando se calibre la guía en el E20.
 
+## Preguntarle a la IA (2026-12-03)
+
+Con servidor de IA (`AI_SERVER.md`), la barra de la guía suma "Preguntarle a la IA" (VIP). Abre un panel (`coach_ask_sheet.dart`) para escribir o hablar (micrófono en Android, `CoachListener.kt`).
+
+- **Qué recibe Claude** (`_stateForAi`): el look (nombre y pasos) y lo medido en ese momento: instrucción y consejo actuales, veredicto por zona, zonas confirmadas y si hay cámara. Nunca imágenes.
+- **La respuesta** se muestra y se dice con la misma voz. Mientras el panel está abierto, la guía no dice sus indicaciones solas, y la voz se calla antes de escuchar.
+- **Cuándo no responde:** sin VIP, se ofrece el paywall; con el tope diario (20) o sin red, se avisa y la guía sigue con sus reglas.
+- **Rendimiento:** no cambia el loop de muestras: el estado se arma solo al mandar una pregunta.
+
 ## Límite conocido: resolución del delineado
 
 - En la cámara frontal a 720p, con la cara a ~30 cm, un delineado fino mide 1–2 px.

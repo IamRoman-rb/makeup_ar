@@ -156,7 +156,7 @@ class _StudioScreenState extends State<StudioScreen> {
 
   String _failureText(AppLocalizations l10n, GenerationFailure failure) => switch (failure) {
         GenerationFailure.unauthenticated => l10n.studioErrorAuth,
-        GenerationFailure.notAdmin => l10n.studioErrorAdmin,
+        GenerationFailure.notAdmin || GenerationFailure.notVip => l10n.studioErrorAdmin,
         GenerationFailure.invalidInput => l10n.studioErrorInput,
         GenerationFailure.quotaExhausted => l10n.studioErrorQuota,
         GenerationFailure.unavailable => l10n.studioErrorUnavailable,

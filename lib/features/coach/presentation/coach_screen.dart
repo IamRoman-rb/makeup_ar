@@ -8,12 +8,17 @@ import 'package:ar_makeup_app/features/ar/data/makeup_renderer_factory.dart';
 import 'package:ar_makeup_app/features/ar/domain/i_makeup_renderer.dart';
 import 'package:ar_makeup_app/features/ar/domain/makeup_recipe.dart';
 import 'package:ar_makeup_app/features/ar/presentation/test_filter_view.dart';
+import 'package:ar_makeup_app/app_services.dart';
+import 'package:ar_makeup_app/features/vip/presentation/vip_paywall_screen.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart';
 
 import '../../studio/domain/image_look.dart';
 import '../data/engine_coach.dart';
+import '../data/system_mic_permission.dart';
 import '../domain/coach.dart';
+import '../domain/coach_assistant.dart';
 import '../domain/coach_policy.dart';
+import 'coach_ask_sheet.dart';
 import 'coach_texts.dart';
 import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
@@ -28,8 +33,22 @@ import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 ///
 /// Las medidas salen de la cámara antes de componer el maquillaje virtual y
 /// se hacen en el teléfono: no se guarda ni se sube ninguna imagen.
+///
+/// Con servidor de IA aparece "Preguntarle a la IA" (VIP): la pregunta, por
+/// texto o voz, va a Claude con el look y lo medido (nunca la imagen) y la
+/// respuesta se muestra y se dice (docs/ar_engine/AI_SERVER.md).
 class CoachScreen extends StatefulWidget {
-  const CoachScreen({super.key, required this.look, this.renderer, this.sampler, this.voice});
+  const CoachScreen({
+    super.key,
+    required this.look,
+    this.renderer,
+    this.sampler,
+    this.voice,
+    this.assistant,
+    this.listener,
+    this.micPermission,
+    this.onOpenPaywall,
+  });
 
   /// El look a seguir (con receta).
   final TestFilterOption look;
@@ -38,6 +57,15 @@ class CoachScreen extends StatefulWidget {
   final IMakeupRenderer? renderer;
   final ICoachSampler? sampler;
   final ICoachVoice? voice;
+
+  /// Guía con IA; por defecto la de [AppServices] (null sin servidor: sin
+  /// botón de preguntar).
+  final ICoachAssistant? assistant;
+  final ICoachListener? listener;
+  final ICoachMicPermission? micPermission;
+
+  /// Abre el paywall; por defecto, la pantalla del VIP.
+  final Future<void> Function()? onOpenPaywall;
 
   @override
   State<CoachScreen> createState() => _CoachScreenState();
@@ -49,6 +77,17 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
   late final IMakeupRenderer _renderer = widget.renderer ?? createMakeupRenderer();
   late final ICoachSampler _sampler = widget.sampler ?? EngineCoachSampler();
   late final ICoachVoice _voice = widget.voice ?? EngineCoachVoice();
+  late final ICoachAssistant? _assistant = widget.assistant ?? AppServices.coachAssistant;
+  // Voz a texto: solo Android por ahora (iOS: se escribe).
+  late final ICoachListener? _listener = widget.listener ??
+      (defaultTargetPlatform == TargetPlatform.android ? EngineCoachListener() : null);
+
+  /// La conversación con la IA (sobrevive a cerrar y abrir el panel).
+  final List<CoachChatMessage> _conversation = [];
+
+  /// El panel de preguntas está abierto: la guía no dice sus indicaciones
+  /// solas (pisarían la respuesta de la IA).
+  bool _askOpen = false;
   /// null si el look no tiene zonas que la guía pueda revisar.
   late final CoachSession? _session = _sessionFor(widget.look.recipe);
 
@@ -106,6 +145,7 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
     _timer?.cancel();
     unawaited(_voice.stop());
     unawaited(_voice.release());
+    unawaited(_listener?.cancel());
     super.dispose();
   }
 
@@ -117,6 +157,8 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
       _timer?.cancel();
       _timer = null;
       unawaited(_voice.stop());
+      // El micrófono no sigue abierto con la app en segundo plano.
+      unawaited(_listener?.cancel());
       setState(() => _inForeground = false);
     } else if (state == AppLifecycleState.resumed && !_inForeground) {
       setState(() => _inForeground = true);
@@ -192,7 +234,9 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
   /// Una muestra a la vez: si la anterior no terminó, esta se descarta.
   Future<void> _tick() async {
     final session = _session;
-    if (_inFlight || session == null || !_active) return;
+    // Con el panel de preguntas abierto la medición no se ve: no compite por
+    // CPU con el tracker ni con la respuesta de la IA (perf-auditor).
+    if (_inFlight || session == null || !_active || _askOpen) return;
     _inFlight = true;
     final epoch = _epoch;
     try {
@@ -234,7 +278,7 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
   /// app; corta lo que se estaba diciendo.
   Future<void> _say(CoachPrompt prompt) async {
     final session = _session;
-    if (!_active || session == null) return;
+    if (!_active || session == null || _askOpen) return;
     await _speak(coachSpokenText(AppLocalizations.of(context)!, prompt, session.target));
   }
 
@@ -249,7 +293,7 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
   bool get _screenReader => MediaQuery.accessibleNavigationOf(context);
 
   Future<void> _speak(String text) async {
-    if (!_canSpeak) return;
+    if (!mounted || !_canSpeak) return;
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     final spoken = await _voice.speak(text, locale: _locale(context));
@@ -329,6 +373,62 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
     unawaited(_voice.stop());
   }
 
+  /// El look para la IA: nombre y pasos en el idioma de la app.
+  Map<String, Object?> _lookForAi(AppLocalizations l10n) => {
+        'name': widget.look.label,
+        'steps': [for (final step in _steps) coachStepText(l10n, step)],
+      };
+
+  /// Lo que la guía midió ahora, en números y palabras (nunca la imagen).
+  Map<String, Object?> _stateForAi(AppLocalizations l10n) {
+    final session = _session;
+    final prompt = _prompt;
+    return {
+      'cameraAvailable': !_unavailable,
+      'phase': _phase.name,
+      if (_unavailable && _steps.isNotEmpty)
+        'currentStep': _step < _steps.length ? coachStepText(l10n, _steps[_step]) : 'finished',
+      if (session != null && !_unavailable) ...{
+        if (prompt != null) 'currentInstruction': coachPromptText(l10n, prompt, session.target),
+        if (prompt != null && coachTipText(l10n, prompt) != null) 'tip': coachTipText(l10n, prompt),
+        'zones': {for (final e in session.verdicts.entries) e.key.name: e.value.name},
+        'confirmedZones': [for (final zone in session.confirmed) zone.name],
+        'finished': session.done,
+      },
+    };
+  }
+
+  Future<void> _openAsk() async {
+    final assistant = _assistant;
+    if (assistant == null || _askOpen) return;
+    final l10n = AppLocalizations.of(context)!;
+    final locale = _locale(context);
+    final look = _lookForAi(l10n);
+    setState(() => _askOpen = true);
+    unawaited(_voice.stop());
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => CoachAskSheet(
+        assistant: assistant,
+        conversation: _conversation,
+        locale: locale,
+        look: look,
+        state: () => _stateForAi(l10n),
+        listener: _listener,
+        micPermission: widget.micPermission ?? (_listener == null ? null : const SystemMicPermission()),
+        onReply: (reply) => unawaited(_speak(reply)),
+        onStopSpeaking: () => unawaited(_voice.stop()),
+        onOpenPaywall: widget.onOpenPaywall ?? _openPaywall,
+      ),
+    );
+    if (mounted) setState(() => _askOpen = false);
+  }
+
+  Future<void> _openPaywall() =>
+      Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const VipPaywallScreen()));
+
   void _setShowTarget(bool value) {
     if (_showTarget != value) setState(() => _showTarget = value);
   }
@@ -367,6 +467,13 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
           backgroundColor: context.colors.surface,
           title: Text(l10n.coachTitle),
           actions: [
+            if (_assistant != null)
+              IconButton(
+                key: const ValueKey('coach-ask'),
+                tooltip: l10n.coachAskTooltip,
+                icon: const Icon(Icons.forum_outlined),
+                onPressed: _openAsk,
+              ),
             // Con lector de pantalla la voz propia no se usa: no hay qué silenciar.
             if (!_screenReader)
               IconButton(

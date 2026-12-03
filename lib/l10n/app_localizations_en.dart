@@ -571,8 +571,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Describe the look (e.g. red lips and graphic liner)';
 
   @override
-  String myAiLooksDailyLimit(int count) {
-    return 'Up to $count per day';
+  String myAiLooksWeeklyLimit(int count) {
+    return 'Up to $count per week with VIP';
   }
 
   @override
@@ -609,7 +609,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String myAiLooksErrorQuota(int count) {
-    return 'You\'ve reached today\'s limit of $count looks. Try again tomorrow.';
+    return 'You\'ve already created this week\'s $count AI looks. They renew on Monday.';
   }
 
   @override
@@ -832,7 +832,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vipHeadline =>
-      'Unlock the videos of the tutorials that include one';
+      'Unlock AI (create looks and ask the guide) and the tutorial videos';
 
   @override
   String get signupPhotoFailed =>
@@ -1606,4 +1606,99 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appLockDisableReason => 'Unlock to turn off the lock';
+
+  @override
+  String myAiLooksWeeklyLeft(int left, int total) {
+    return '$left of $total left this week';
+  }
+
+  @override
+  String get myAiLooksUnlimited => 'No limit (admin)';
+
+  @override
+  String get myAiLooksNeedVip => 'Creating looks with AI is part of VIP.';
+
+  @override
+  String get aiBecomeVip => 'Become VIP';
+
+  @override
+  String get aiContinue => 'Continue';
+
+  @override
+  String get coachAskTooltip => 'Ask the AI';
+
+  @override
+  String get coachAskTitle => 'Ask the guide';
+
+  @override
+  String get coachAskIntro =>
+      'Ask anything about this look. The AI (Claude) gets your question and what the guide measured, never the camera image.';
+
+  @override
+  String get coachAskHint => 'Type your question';
+
+  @override
+  String get coachAskSend => 'Send';
+
+  @override
+  String get coachAskListen => 'Ask by voice';
+
+  @override
+  String get coachAskStopListening => 'Stop listening';
+
+  @override
+  String get coachAskListening => 'I\'m listening…';
+
+  @override
+  String get coachAskThinking => 'Thinking…';
+
+  @override
+  String get coachAskYou => 'You';
+
+  @override
+  String get coachAskAi => 'AI guide';
+
+  @override
+  String coachAskLeft(int count) {
+    return '$count questions left today';
+  }
+
+  @override
+  String get coachAskQuota =>
+      'You\'ve used today\'s questions. The guide keeps giving its tips.';
+
+  @override
+  String get coachAskNeedVip => 'Asking the AI is part of VIP.';
+
+  @override
+  String get coachAskOffline =>
+      'No connection to the AI. The guide keeps giving its tips.';
+
+  @override
+  String get coachAskUnavailable =>
+      'The AI isn\'t available right now. Try again in a while.';
+
+  @override
+  String get coachAskRefused =>
+      'The AI couldn\'t answer that. Try asking another way.';
+
+  @override
+  String get coachAskError => 'The question couldn\'t be sent.';
+
+  @override
+  String get coachMicPermission =>
+      'Asking by voice needs the microphone permission. What you say is turned into text by the phone\'s speech recognition and only the text is sent; the app doesn\'t record audio.';
+
+  @override
+  String get coachMicDenied => 'No microphone permission: type your question.';
+
+  @override
+  String get coachMicNoMatch => 'I didn\'t catch that. Try again.';
+
+  @override
+  String get coachMicUnavailable =>
+      'Speech recognition isn\'t available on this phone: type your question.';
+
+  @override
+  String get coachMicNetwork => 'Speech recognition needs a connection.';
 }

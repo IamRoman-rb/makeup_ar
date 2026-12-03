@@ -17,7 +17,8 @@ import java.util.concurrent.Executors
 
 /**
  * Canal `makeup_engine`. Métodos: start, stop, setTint, setRecipe, setRenderOptions, setTrackerTuning,
- * sampleLiveLook, coachSpeak, coachStop, coachRelease (guía de maquillaje), estimateAge, hasAgeEstimator
+ * sampleLiveLook, coachSpeak, coachStop, coachRelease, coachListen, coachListenCancel (guía de maquillaje),
+ * estimateAge, hasAgeEstimator
  * (control de edad, AGE_GUARD.md), getStats,
  * resetStats, runBenchmark, analyzeFaceImage y extractPalette (Studio, F4: una foto, sin sesión).
  * Una sola sesión a la vez. Ver lib/makeup_engine.dart para el contrato.
@@ -33,6 +34,8 @@ class MakeupEnginePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Activ
     private var stillExecutor: ExecutorService? = null
     // Voz de la guía de maquillaje (se crea al primer pedido).
     private var coachVoice: CoachVoice? = null
+    // Preguntas por voz a la guía con IA (se crea al primer pedido).
+    private var coachListener: CoachListener? = null
     // Muestras de la guía: su propio hilo (sin cara, cada una espera hasta
     // 1,5 s y no tiene que frenar los análisis del Studio).
     private var coachExecutor: ExecutorService? = null
@@ -62,6 +65,8 @@ class MakeupEnginePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Activ
         stillExecutor = null
         coachVoice?.shutdown()
         coachVoice = null
+        coachListener?.shutdown()
+        coachListener = null
         releaseAgeEstimator()
         coachExecutor?.shutdown()
         coachExecutor = null
@@ -163,6 +168,22 @@ class MakeupEnginePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Activ
             "coachRelease" -> {
                 coachVoice?.shutdown()
                 coachVoice = null
+                coachListener?.shutdown()
+                coachListener = null
+                result.success(null)
+            }
+            "coachListen" -> {
+                val locale = call.argument<String>("locale") ?: "es"
+                val currentContext = context
+                if (currentContext == null) {
+                    result.success(CoachListener.result(CoachListener.STATUS_UNAVAILABLE))
+                } else {
+                    val listener = coachListener ?: CoachListener(currentContext).also { coachListener = it }
+                    listener.listen(locale) { value -> result.success(value) }
+                }
+            }
+            "coachListenCancel" -> {
+                coachListener?.cancel()
                 result.success(null)
             }
             "extractPalette" -> analyzeStill(call, result) { analyzer, bytes -> analyzer.palette(bytes) }

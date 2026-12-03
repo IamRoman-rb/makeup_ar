@@ -92,6 +92,10 @@ Aplicado:
 
 Pendiente de medir (las reglas piden números antes de optimizar): dibujar directo en el `CVPixelBuffer` con el giro vertical en las matrices, sin el blit. Si la GPU del iPhone sobra, no hace falta.
 
+## Guía con IA (2026-12-03)
+
+En iOS la guía con IA es solo por texto: no hay `ICoachListener` (`coachListen` devuelve `unavailable` y el botón del micrófono no aparece). Para sumar voz: `SFSpeechRecognizer` con `requiresOnDeviceRecognition`, `NSMicrophoneUsageDescription` y `NSSpeechRecognitionUsageDescription` en `Info.plist` y la declaración en `PrivacyInfo.xcprivacy`.
+
 ## Riesgos conocidos
 
 - **Capturas de pantalla:** iOS no deja bloquearlas (Android sí, con `FLAG_SECURE` mientras la cámara está activa). Lo que se hace: `stats()` informa `UIScreen.main.isCaptured` y `TestFilterView` tapa la cámara mientras la pantalla se graba o se duplica. Una captura suelta solo se puede detectar después de sacada (`userDidTakeScreenshotNotification`); no se usa.

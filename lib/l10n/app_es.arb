@@ -498,9 +498,9 @@
     "@myAiLooksPromptHint": {
         "description": "Ayuda del campo del pedido."
     },
-    "myAiLooksDailyLimit": "Hasta {count} por día",
-    "@myAiLooksDailyLimit": {
-        "description": "Cuota diaria de generaciones.",
+    "myAiLooksWeeklyLimit": "Hasta {count} por semana con el VIP",
+    "@myAiLooksWeeklyLimit": {
+        "description": "Cuota semanal de filtros con IA.",
         "placeholders": {
             "count": {
                 "type": "int"
@@ -552,9 +552,9 @@
             }
         }
     },
-    "myAiLooksErrorQuota": "Llegaste al límite de {count} looks por hoy. Probá mañana.",
+    "myAiLooksErrorQuota": "Ya creaste tus {count} looks con IA de esta semana. Se renuevan el lunes.",
     "@myAiLooksErrorQuota": {
-        "description": "Cuota diaria agotada.",
+        "description": "Cuota semanal agotada.",
         "placeholders": {
             "count": {
                 "type": "int"
@@ -650,7 +650,7 @@
     "vipNothingToRestore": "No encontramos ninguna compra para restaurar.",
     "vipRestore": "Restaurar compras",
     "vipNoPlans": "Todavía no hay ningún plan VIP configurado.",
-    "vipHeadline": "Desbloqueá los videos de los tutoriales que los incluyen",
+    "vipHeadline": "Desbloqueá la IA (crear looks y preguntarle a la guía) y los videos de los tutoriales",
     "signupPhotoFailed": "Tu cuenta se creó, pero no pudimos guardar la foto. Puedes agregarla después desde tu perfil.",
     "startupError": "No se pudo iniciar la app. Revisa tu conexión.",
     "commonRetry": "Reintentar",
@@ -954,5 +954,51 @@
     "appLockNotConfigured": "Tu teléfono no tiene bloqueo de pantalla: configurá uno para proteger la app.",
     "appLockSetting": "Bloquear con el bloqueo del teléfono",
     "appLockSettingDesc": "Pide la huella, la cara, el patrón o el PIN al abrir la app, al volver después de 30 segundos y al abrir la cámara. La app no ve esos datos: el teléfono solo responde sí o no.",
-    "appLockDisableReason": "Desbloqueá para apagar el bloqueo"
+    "appLockDisableReason": "Desbloqueá para apagar el bloqueo",
+    "myAiLooksWeeklyLeft": "Te quedan {left} de {total} esta semana",
+    "@myAiLooksWeeklyLeft": {
+        "description": "Filtros con IA restantes esta semana.",
+        "placeholders": {
+            "left": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "myAiLooksUnlimited": "Sin límite (admin)",
+    "myAiLooksNeedVip": "Crear looks con IA es parte del VIP.",
+    "aiContinue": "Continuar",
+    "coachAskTooltip": "Preguntarle a la IA",
+    "coachAskTitle": "Preguntale a la guía",
+    "coachAskIntro": "Preguntá lo que necesites sobre este look. La IA (Claude) recibe tu pregunta y lo que midió la guía, nunca la imagen de la cámara.",
+    "coachAskHint": "Escribí tu pregunta",
+    "coachAskSend": "Enviar",
+    "coachAskListen": "Preguntar por voz",
+    "coachAskStopListening": "Dejar de escuchar",
+    "coachAskListening": "Te escucho…",
+    "coachAskThinking": "Pensando…",
+    "coachAskYou": "Vos",
+    "coachAskAi": "Guía con IA",
+    "coachAskLeft": "Te quedan {count} preguntas hoy",
+    "@coachAskLeft": {
+        "description": "Preguntas a la guía con IA que quedan hoy.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "coachAskQuota": "Ya usaste las preguntas de hoy. La guía sigue con sus indicaciones.",
+    "coachAskNeedVip": "Preguntarle a la IA es parte del VIP.",
+    "coachAskOffline": "Sin conexión con la IA. La guía sigue con sus indicaciones.",
+    "coachAskUnavailable": "La IA no está disponible ahora. Probá en un rato.",
+    "coachAskRefused": "La IA no pudo responder eso. Probá preguntarlo de otra forma.",
+    "coachAskError": "No se pudo enviar la pregunta.",
+    "coachMicPermission": "Para preguntar por voz hace falta el permiso del micrófono. Lo que digas se pasa a texto con el reconocimiento de voz del teléfono y solo se envía el texto; la app no graba audio.",
+    "coachMicDenied": "Sin permiso del micrófono: escribí la pregunta.",
+    "coachMicNoMatch": "No te escuché bien. Probá de nuevo.",
+    "coachMicUnavailable": "El reconocimiento de voz no está disponible en este teléfono: escribí la pregunta.",
+    "coachMicNetwork": "El reconocimiento de voz necesita conexión."
 }

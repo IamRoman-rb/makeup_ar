@@ -1146,11 +1146,11 @@ abstract class AppLocalizations {
   /// **'Describe the look (e.g. red lips and graphic liner)'**
   String get myAiLooksPromptHint;
 
-  /// No description provided for @myAiLooksDailyLimit.
+  /// No description provided for @myAiLooksWeeklyLimit.
   ///
   /// In en, this message translates to:
-  /// **'Up to {count} per day'**
-  String myAiLooksDailyLimit(int count);
+  /// **'Up to {count} per week with VIP'**
+  String myAiLooksWeeklyLimit(int count);
 
   /// No description provided for @myAiLooksGenerate.
   ///
@@ -1215,7 +1215,7 @@ abstract class AppLocalizations {
   /// No description provided for @myAiLooksErrorQuota.
   ///
   /// In en, this message translates to:
-  /// **'You\'ve reached today\'s limit of {count} looks. Try again tomorrow.'**
+  /// **'You\'ve already created this week\'s {count} AI looks. They renew on Monday.'**
   String myAiLooksErrorQuota(int count);
 
   /// No description provided for @myAiLooksErrorFull.
@@ -1605,7 +1605,7 @@ abstract class AppLocalizations {
   /// No description provided for @vipHeadline.
   ///
   /// In en, this message translates to:
-  /// **'Unlock the videos of the tutorials that include one'**
+  /// **'Unlock AI (create looks and ask the guide) and the tutorial videos'**
   String get vipHeadline;
 
   /// No description provided for @signupPhotoFailed.
@@ -2855,6 +2855,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlock to turn off the lock'**
   String get appLockDisableReason;
+
+  /// No description provided for @myAiLooksWeeklyLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} of {total} left this week'**
+  String myAiLooksWeeklyLeft(int left, int total);
+
+  /// No description provided for @myAiLooksUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit (admin)'**
+  String get myAiLooksUnlimited;
+
+  /// No description provided for @myAiLooksNeedVip.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating looks with AI is part of VIP.'**
+  String get myAiLooksNeedVip;
+
+  /// No description provided for @aiBecomeVip.
+  ///
+  /// In en, this message translates to:
+  /// **'Become VIP'**
+  String get aiBecomeVip;
+
+  /// No description provided for @aiContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get aiContinue;
+
+  /// No description provided for @coachAskTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the AI'**
+  String get coachAskTooltip;
+
+  /// No description provided for @coachAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the guide'**
+  String get coachAskTitle;
+
+  /// No description provided for @coachAskIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask anything about this look. The AI (Claude) gets your question and what the guide measured, never the camera image.'**
+  String get coachAskIntro;
+
+  /// No description provided for @coachAskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your question'**
+  String get coachAskHint;
+
+  /// No description provided for @coachAskSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get coachAskSend;
+
+  /// No description provided for @coachAskListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask by voice'**
+  String get coachAskListen;
+
+  /// No description provided for @coachAskStopListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get coachAskStopListening;
+
+  /// No description provided for @coachAskListening.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m listening…'**
+  String get coachAskListening;
+
+  /// No description provided for @coachAskThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking…'**
+  String get coachAskThinking;
+
+  /// No description provided for @coachAskYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get coachAskYou;
+
+  /// No description provided for @coachAskAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI guide'**
+  String get coachAskAi;
+
+  /// No description provided for @coachAskLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} questions left today'**
+  String coachAskLeft(int count);
+
+  /// No description provided for @coachAskQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve used today\'s questions. The guide keeps giving its tips.'**
+  String get coachAskQuota;
+
+  /// No description provided for @coachAskNeedVip.
+  ///
+  /// In en, this message translates to:
+  /// **'Asking the AI is part of VIP.'**
+  String get coachAskNeedVip;
+
+  /// No description provided for @coachAskOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection to the AI. The guide keeps giving its tips.'**
+  String get coachAskOffline;
+
+  /// No description provided for @coachAskUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI isn\'t available right now. Try again in a while.'**
+  String get coachAskUnavailable;
+
+  /// No description provided for @coachAskRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI couldn\'t answer that. Try asking another way.'**
+  String get coachAskRefused;
+
+  /// No description provided for @coachAskError.
+  ///
+  /// In en, this message translates to:
+  /// **'The question couldn\'t be sent.'**
+  String get coachAskError;
+
+  /// No description provided for @coachMicPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Asking by voice needs the microphone permission. What you say is turned into text by the phone\'s speech recognition and only the text is sent; the app doesn\'t record audio.'**
+  String get coachMicPermission;
+
+  /// No description provided for @coachMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'No microphone permission: type your question.'**
+  String get coachMicDenied;
+
+  /// No description provided for @coachMicNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'I didn\'t catch that. Try again.'**
+  String get coachMicNoMatch;
+
+  /// No description provided for @coachMicUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech recognition isn\'t available on this phone: type your question.'**
+  String get coachMicUnavailable;
+
+  /// No description provided for @coachMicNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech recognition needs a connection.'**
+  String get coachMicNetwork;
 }
 
 class _AppLocalizationsDelegate

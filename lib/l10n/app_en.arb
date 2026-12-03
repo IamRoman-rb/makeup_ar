@@ -359,8 +359,8 @@
     "studioLayerBrows": "Brows",
     "myAiLooksTitle": "My AI looks",
     "myAiLooksPromptHint": "Describe the look (e.g. red lips and graphic liner)",
-    "myAiLooksDailyLimit": "Up to {count} per day",
-    "@myAiLooksDailyLimit": {
+    "myAiLooksWeeklyLimit": "Up to {count} per week with VIP",
+    "@myAiLooksWeeklyLimit": {
         "placeholders": {
             "count": {
                 "type": "int"
@@ -384,7 +384,7 @@
             }
         }
     },
-    "myAiLooksErrorQuota": "You've reached today's limit of {count} looks. Try again tomorrow.",
+    "myAiLooksErrorQuota": "You've already created this week's {count} AI looks. They renew on Monday.",
     "@myAiLooksErrorQuota": {
         "placeholders": {
             "count": {
@@ -533,7 +533,7 @@
     "vipNothingToRestore": "No purchases to restore.",
     "vipRestore": "Restore purchases",
     "vipNoPlans": "No VIP plan is set up yet.",
-    "vipHeadline": "Unlock the videos of the tutorials that include one",
+    "vipHeadline": "Unlock AI (create looks and ask the guide) and the tutorial videos",
     "signupPhotoFailed": "Your account was created, but we couldn't save the photo. You can add it later from your profile.",
     "startupError": "Couldn't start the app. Check your connection.",
     "commonRetry": "Retry",
@@ -1047,5 +1047,49 @@
     "appLockNotConfigured": "Your phone has no screen lock: set one up to protect the app.",
     "appLockSetting": "Lock with the phone's screen lock",
     "appLockSettingDesc": "Asks for your fingerprint, face, pattern or PIN when you open the app, when you come back after 30 seconds and when you open the camera. The app never sees that data: the phone only answers yes or no.",
-    "appLockDisableReason": "Unlock to turn off the lock"
+    "appLockDisableReason": "Unlock to turn off the lock",
+    "myAiLooksWeeklyLeft": "{left} of {total} left this week",
+    "@myAiLooksWeeklyLeft": {
+        "placeholders": {
+            "left": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "myAiLooksUnlimited": "No limit (admin)",
+    "myAiLooksNeedVip": "Creating looks with AI is part of VIP.",
+    "aiContinue": "Continue",
+    "coachAskTooltip": "Ask the AI",
+    "coachAskTitle": "Ask the guide",
+    "coachAskIntro": "Ask anything about this look. The AI (Claude) gets your question and what the guide measured, never the camera image.",
+    "coachAskHint": "Type your question",
+    "coachAskSend": "Send",
+    "coachAskListen": "Ask by voice",
+    "coachAskStopListening": "Stop listening",
+    "coachAskListening": "I'm listening…",
+    "coachAskThinking": "Thinking…",
+    "coachAskYou": "You",
+    "coachAskAi": "AI guide",
+    "coachAskLeft": "{count} questions left today",
+    "@coachAskLeft": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "coachAskQuota": "You've used today's questions. The guide keeps giving its tips.",
+    "coachAskNeedVip": "Asking the AI is part of VIP.",
+    "coachAskOffline": "No connection to the AI. The guide keeps giving its tips.",
+    "coachAskUnavailable": "The AI isn't available right now. Try again in a while.",
+    "coachAskRefused": "The AI couldn't answer that. Try asking another way.",
+    "coachAskError": "The question couldn't be sent.",
+    "coachMicPermission": "Asking by voice needs the microphone permission. What you say is turned into text by the phone's speech recognition and only the text is sent; the app doesn't record audio.",
+    "coachMicDenied": "No microphone permission: type your question.",
+    "coachMicNoMatch": "I didn't catch that. Try again.",
+    "coachMicUnavailable": "Speech recognition isn't available on this phone: type your question.",
+    "coachMicNetwork": "Speech recognition needs a connection."
 }

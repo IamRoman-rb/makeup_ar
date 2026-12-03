@@ -8,7 +8,7 @@ Date d'entrée en vigueur : {{effectiveDate}}. Ce texte est un brouillon techniq
 
 ## Où sont conservées vos données
 
-L'application n'a pas de serveur propre. Votre compte, votre profil, vos looks enregistrés et votre photo de profil sont conservés uniquement sur ce téléphone, dans le stockage privé de l'application. Nous ne les envoyons à aucun serveur.
+Votre compte, votre profil, vos looks enregistrés et votre photo de profil sont conservés uniquement sur ce téléphone, dans le stockage privé de l'application. Nous ne les envoyons à aucun de nos serveurs. Seules les fonctions IA du VIP passent par notre serveur (voir ci-dessous).
 
 ## Quelles données nous utilisons et pourquoi
 
@@ -20,10 +20,13 @@ L'application n'a pas de serveur propre. Votre compte, votre profil, vos looks e
 - Photos de référence et de produit (Studio) : analysées sur le téléphone ; seuls des nombres (couleurs et intensités) sont conservés. La photo n'est ni conservée ni envoyée. Utilisez vos propres photos ou celles de personnes qui vous ont donné leur accord.
 - Looks enregistrés et « Mes looks » : les recettes de maquillage que vous enregistrez.
 - Vérification de l'âge (donnée biométrique, avec votre consentement explicite) : à l'inscription et pendant l'utilisation de la caméra, un modèle estime sur le téléphone si vous pourriez avoir moins de 18 ans. Seul le résultat oui/non est utilisé à ce moment-là : ni l'image, ni le score, ni aucun modèle de votre visage ne sont conservés, et rien ne quitte le téléphone. Si la vérification indique que vous pourriez être mineur, le compte n'est pas créé ou la caméra est fermée. [REVISAR: donnée biométrique (loi 25.326, art. 2 et 7 ; RGPD art. 9 le cas échéant), base légale et absence de recours avec une pièce d'identité.]
+- Fonctions IA (VIP) : quand vous créez un look avec l'IA ou posez une question au guide, nous envoyons à notre serveur le texte de votre demande ou de votre question, l'identifiant aléatoire de votre compte (pour vérifier le VIP et compter votre quota) et, dans le guide, le nom et les étapes du look et ce que le guide a mesuré à ce moment (par exemple, « il manque de la couleur sur les lèvres »). Nous n'envoyons jamais d'images de la caméra ni de votre visage. Notre serveur ne conserve ni vos textes ni les réponses : seulement le nombre d'utilisations de l'IA dans la semaine et dans la journée, pour les limites. N'écrivez pas de données personnelles dans vos demandes.
+- Questions à voix haute (optionnel, Android) : si vous touchez le micro dans le guide, l'app vous demande l'autorisation de l'utiliser. Ce que vous dites est converti en texte par la reconnaissance vocale du téléphone (selon le téléphone, par le téléphone lui-même ou par les serveurs de Google). L'app n'enregistre ni ne conserve d'audio : elle utilise seulement le texte, comme si vous l'aviez écrit.
 
 ## Tiers qui reçoivent des données
 
 - Achats VIP : les paiements sont traités par Google Play ou l'App Store ; l'application ne voit pas votre carte. Pour savoir si vous êtes VIP, nous utilisons RevenueCat, Inc., qui reçoit un identifiant aléatoire de votre compte (ni votre e-mail ni votre nom), les données d'achat et des données techniques de l'appareil. [REVISAR: transfert international de données (art. 12 loi 25.326) et contrat avec le fournisseur.]
+- IA : les demandes et questions à l'IA sont traitées par Anthropic, PBC (Claude), via notre serveur. Anthropic reçoit le texte et le contexte décrits ci-dessus, jamais d'images ni votre email ou votre nom. [À REVOIR : Anthropic comme sous-traitant, transfert international (art. 12 Loi 25.326), durées de conservation d'Anthropic et contrat.] Notre serveur se trouve chez [À COMPLÉTER : hébergeur et pays du serveur].
 - Polices : l'application télécharge ses polices depuis les serveurs de Google Fonts la première fois qu'elle les utilise. Google reçoit votre adresse IP et des données techniques de la requête.
 - Images et vidéos du catalogue : si un look a une image ou une vidéo hébergée en ligne, le serveur qui l'héberge reçoit votre adresse IP lors de l'affichage.
 - Sauvegarde du système : si la sauvegarde Android ou iCloud est activée, le système peut inclure les données de l'application dans votre sauvegarde, sous votre compte Google ou Apple.
@@ -38,6 +41,7 @@ En créant un compte, vous acceptez cette politique. Vous pouvez retirer votre c
 
 - Sur le téléphone : tant que votre compte existe. La suppression du compte efface votre profil, votre photo, vos looks enregistrés et « Mes looks ». Si vous désinstallez l'application, le système efface ses données.
 - RevenueCat et les boutiques conservent les historiques d'achat selon leurs propres politiques. Pour en demander la suppression, écrivez à {{privacyEmail}}. [COMPLETAR: délai et procédure convenus avec RevenueCat.]
+- Notre serveur IA conserve seulement l'identifiant de votre compte et le nombre d'utilisations de l'IA par semaine et par jour, pour appliquer les limites. [À COMPLÉTER : délai de suppression de ces compteurs.]
 
 ## Vos droits
 

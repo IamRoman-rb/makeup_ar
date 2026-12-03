@@ -4,6 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- Emulador local de Functions (res/xml/network_security_config.xml). -->
+    <!-- Servidor de IA local por HTTP (res/xml/network_security_config.xml). -->
     <application android:networkSecurityConfig="@xml/network_security_config"/>
 </manifest>

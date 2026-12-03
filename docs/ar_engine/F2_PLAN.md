@@ -1,5 +1,7 @@
 # F2: Cloud Function `generateRecipe`
 
+> **Reemplazado (2026-12-03):** la IA ahora pasa por `server/` con Claude, sin Firebase (`AI_SERVER.md`). Este plan queda como referencia.
+
 ## Estado (2026-10-13): implementada, falta desplegar
 
 **Decisiones tomadas:**

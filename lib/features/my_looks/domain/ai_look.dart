@@ -10,11 +10,12 @@ library;
 import '../../ar/domain/makeup_recipe.dart';
 import '../../ar/domain/recipe_validator.dart';
 
-/// Límites que impone el servidor (functions/src/generateRecipe.ts y
-/// aiLooks.ts); acá solo se muestran.
+/// Límites de "Mis looks". La cuota de generación la impone el servidor de IA
+/// (server/, RECIPE_WEEKLY_QUOTA; los admins no tienen): acá solo se muestra
+/// cuando el servidor no dice el número.
 abstract final class AiLookLimits {
-  /// Generaciones por día de un usuario final (USER_DAILY_QUOTA).
-  static const int dailyGenerations = 5;
+  /// Filtros con IA por semana (lunes a domingo, hora de Argentina) con el VIP.
+  static const int weeklyGenerations = 2;
 
   /// Looks guardados por usuario (MAX_AI_LOOKS).
   static const int maxSaved = 30;

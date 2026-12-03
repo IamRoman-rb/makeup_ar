@@ -358,4 +358,27 @@ void main() {
     expect(swatches.first.fraction, closeTo(0.6, 1e-9));
     expect(swatches.last.b, closeTo(0.2, 1e-9));
   });
+
+  test('coachListen manda el idioma y parsea el texto', () async {
+    handler = (_) => {'status': 'ok', 'text': '  ¿cuánto rubor?  '};
+    final result = await MakeupEngine().coachListen(locale: 'es');
+    expect(calls.single.method, 'coachListen');
+    expect(calls.single.arguments, {'locale': 'es'});
+    expect(result.status, SpeechStatus.ok);
+    expect(result.text, '¿cuánto rubor?');
+  });
+
+  test('SpeechResult: estados y ok sin texto = noMatch', () {
+    expect(SpeechResult.fromMap({'status': 'no_permission'}).status, SpeechStatus.noPermission);
+    expect(SpeechResult.fromMap({'status': 'network'}).status, SpeechStatus.network);
+    expect(SpeechResult.fromMap({'status': 'canceled'}).status, SpeechStatus.canceled);
+    expect(SpeechResult.fromMap({'status': 'raro'}).status, SpeechStatus.error);
+    expect(SpeechResult.fromMap({'status': 'ok', 'text': '  '}).status, SpeechStatus.noMatch);
+    expect(SpeechResult.fromMap(null).status, SpeechStatus.unavailable);
+  });
+
+  test('coachListen: error de plataforma vuelve como estado', () async {
+    handler = (_) => throw PlatformException(code: 'x');
+    expect((await MakeupEngine().coachListen(locale: 'en')).status, SpeechStatus.error);
+  });
 }

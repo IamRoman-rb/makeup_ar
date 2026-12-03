@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../ar/domain/makeup_recipe.dart';
 import '../../studio/domain/recipe_generator.dart';
+import '../../vip/domain/ai_access.dart';
 import '../domain/ai_look.dart';
 import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
@@ -14,18 +15,26 @@ import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 ///
 /// [onTryOn] abre la prueba en AR con la receta (la pantalla de cámara vive
 /// fuera de la feature; se inyecta para los tests).
+///
+/// Crear con IA es parte del VIP: con servidor de IA, [account] dice si la
+/// persona puede y cuántos le quedan esta semana; sin VIP el botón abre el
+/// paywall ([onOpenPaywall]). Sin servidor ([account] null) todo es local.
 class MyLooksScreen extends StatefulWidget {
   const MyLooksScreen({
     super.key,
     required this.repository,
     required this.generator,
     required this.onTryOn,
+    this.account,
+    this.onOpenPaywall,
     this.locale,
   });
 
   final IAiLookRepository repository;
   final IRecipeGenerator generator;
   final void Function(MakeupRecipe recipe) onTryOn;
+  final IAiAccountService? account;
+  final Future<void> Function()? onOpenPaywall;
 
   /// es, en, pt o fr; por defecto, el idioma de la app.
   final String? locale;
@@ -50,9 +59,16 @@ class _MyLooksScreenState extends State<MyLooksScreen> {
   String? _message;
   final Set<MakeupRecipe> _savedNow = {};
 
+  /// Lo que dice el servidor de la persona (null: sin servidor o sin datos).
+  AiAccount? _account;
+
+  /// El servidor respondió que no tiene VIP: se ofrece el paywall.
+  bool _needsVip = false;
+
   @override
   void initState() {
     super.initState();
+    unawaited(_refreshAccount());
     _subscription = widget.repository.watch().listen(
       (looks) => setState(() => _saved = looks),
       onError: (Object e) {
@@ -67,6 +83,24 @@ class _MyLooksScreenState extends State<MyLooksScreen> {
     unawaited(_subscription?.cancel());
     _prompt.dispose();
     super.dispose();
+  }
+
+  Future<void> _refreshAccount() async {
+    final service = widget.account;
+    if (service == null) return;
+    final account = await service.fetch();
+    if (!mounted || account == null) return;
+    setState(() {
+      _account = account;
+      _needsVip = !account.allowed;
+    });
+  }
+
+  Future<void> _openPaywall() async {
+    final open = widget.onOpenPaywall;
+    if (open == null) return;
+    await open();
+    if (mounted) await _refreshAccount();
   }
 
   String _locale(BuildContext context) {
@@ -115,11 +149,16 @@ class _MyLooksScreenState extends State<MyLooksScreen> {
         _isFallback = fallback != null;
         _message = _generationMessage(l10n, result.failure);
       }
+      if (result.failure == GenerationFailure.notVip) _needsVip = true;
     });
+    // El cupo cambió (o el servidor sabe algo nuevo del VIP).
+    unawaited(_refreshAccount());
   }
 
   String _generationMessage(AppLocalizations l10n, GenerationFailure? failure) => switch (failure) {
-        GenerationFailure.quotaExhausted => l10n.myAiLooksErrorQuota(AiLookLimits.dailyGenerations),
+        GenerationFailure.quotaExhausted =>
+          l10n.myAiLooksErrorQuota(_account?.recipeWeeklyQuota ?? AiLookLimits.weeklyGenerations),
+        GenerationFailure.notVip => l10n.myAiLooksNeedVip,
         GenerationFailure.unauthenticated => l10n.myAiLooksErrorLogin,
         GenerationFailure.invalidInput => l10n.myAiLooksInvalidPrompt(AiLookLimits.maxPromptLength),
         GenerationFailure.noValidVariants || GenerationFailure.unavailable => l10n.myAiLooksFallback,
@@ -163,10 +202,21 @@ class _MyLooksScreenState extends State<MyLooksScreen> {
     }
   }
 
+  /// Debajo del pedido: cuántos quedan, sin límite o que hace falta el VIP.
+  String _quotaText(AppLocalizations l10n) {
+    final account = _account;
+    if (account == null) return l10n.myAiLooksWeeklyLimit(AiLookLimits.weeklyGenerations);
+    if (!account.allowed) return l10n.myAiLooksNeedVip;
+    final left = account.recipesLeftThisWeek;
+    if (left == null) return l10n.myAiLooksUnlimited;
+    return l10n.myAiLooksWeeklyLeft(left, account.recipeWeeklyQuota);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final message = _message;
+    final offerVip = _needsVip && widget.onOpenPaywall != null;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.myAiLooksTitle)),
       body: ListView(
@@ -179,22 +229,31 @@ class _MyLooksScreenState extends State<MyLooksScreen> {
             minLines: 1,
             maxLines: 3,
             textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _generating ? null : unawaited(_generate()),
+            onSubmitted: (_) => _generating || offerVip ? null : unawaited(_generate()),
             decoration: InputDecoration(
               hintText: l10n.myAiLooksPromptHint,
-              helperText: l10n.myAiLooksDailyLimit(AiLookLimits.dailyGenerations),
+              helperText: _quotaText(l10n),
+              helperMaxLines: 2,
               border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 8),
-          FilledButton.icon(
-            key: const ValueKey('ai-generate'),
-            onPressed: _generating ? null : _generate,
-            icon: _generating
-                ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.auto_awesome),
-            label: Text(l10n.myAiLooksGenerate),
-          ),
+          if (offerVip)
+            FilledButton.icon(
+              key: const ValueKey('ai-become-vip'),
+              onPressed: _openPaywall,
+              icon: const Icon(Icons.workspace_premium),
+              label: Text(l10n.becomeVip),
+            )
+          else
+            FilledButton.icon(
+              key: const ValueKey('ai-generate'),
+              onPressed: _generating ? null : _generate,
+              icon: _generating
+                  ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.auto_awesome),
+              label: Text(l10n.myAiLooksGenerate),
+            ),
           if (message != null)
             Padding(
               padding: const EdgeInsets.only(top: 12),
