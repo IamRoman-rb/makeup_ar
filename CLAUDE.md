@@ -63,7 +63,7 @@ Son los estándar de Flutter; si algo cambia en el repo, corregilo acá.
 - Cancelá en `dispose()` todo `StreamSubscription`, `Timer`, controller e `Isolate`.
 - Los frames se descartan con una bandera tipo `_frameInFlight`; nunca se encolan.
 - Arquitectura limpia, feature-first: `lib/features/<feature>/{domain,data,presentation}`. El dominio no depende de Flutter ni de la base; las pantallas usan los repositorios del dominio (nunca la base directo), que entrega `lib/app_services.dart`.
-  Features: `ar` (motor y espejo), `studio`, `my_looks`, `coach` (guía de maquillaje en vivo), `auth` (cuentas locales), `catalog` (catálogo, tutoriales, editor admin), `profile`, `vip`. Compartido en `lib/shared/` (`widgets/` y `data/local_db/`). En `lib/` solo quedan los `main*.dart`, `app_services.dart` y `startup_trace.dart`.
+  Features: `ar` (motor y espejo), `studio`, `my_looks`, `coach` (guía de maquillaje en vivo), `auth` (cuentas locales), `catalog` (catálogo, tutoriales, editor admin), `profile`, `vip`, `age_guard` (control de edad), `app_lock` (bloqueo con el bloqueo del teléfono: al abrir, al volver después de 30 s y al abrir la cámara; compuerta en el `builder` del MaterialApp, la cámara lo pide en `TestFilterView`). Compartido en `lib/shared/` (`widgets/` y `data/local_db/`). En `lib/` solo quedan los `main*.dart`, `app_services.dart` y `startup_trace.dart`.
 - Código nuevo con tests. `flutter analyze` sin warnings antes de dar algo por terminado.
 
 ## Reglas del motor nativo y shaders

@@ -1572,4 +1572,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyAgeCheck =>
       'Age check: with your consent, the camera estimates on the phone whether you may be under 18. Neither the image nor the result is stored, so it does not appear among your data.';
+
+  @override
+  String get appLockTitle => 'App locked';
+
+  @override
+  String get appLockMessage =>
+      'Unlock with your phone\'s fingerprint, face, pattern or PIN to continue.';
+
+  @override
+  String get appLockUnlock => 'Unlock';
+
+  @override
+  String get appLockReason => 'Unlock to open the app';
+
+  @override
+  String get appLockCameraReason => 'Unlock to open the camera';
+
+  @override
+  String get appLockCameraLocked =>
+      'The camera is locked. Unlock with your phone\'s screen lock to use it.';
+
+  @override
+  String get appLockNotConfigured =>
+      'Your phone has no screen lock: set one up to protect the app.';
+
+  @override
+  String get appLockSetting => 'Lock with the phone\'s screen lock';
+
+  @override
+  String get appLockSettingDesc =>
+      'Asks for your fingerprint, face, pattern or PIN when you open the app, when you come back after 30 seconds and when you open the camera. The app never sees that data: the phone only answers yes or no.';
+
+  @override
+  String get appLockDisableReason => 'Unlock to turn off the lock';
 }

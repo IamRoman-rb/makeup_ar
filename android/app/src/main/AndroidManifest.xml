@@ -4,6 +4,9 @@
          Sin RECORD_AUDIO: la app no graba audio (CameraController usa
          enableAudio: false y el motor nativo no abre el micrófono). -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Bloqueo de la app con el bloqueo del teléfono (huella, patrón, PIN):
+         el sistema muestra su diálogo y solo devuelve sí o no. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- Se usa la cámara frontal; la trasera no es requisito para instalar. -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application

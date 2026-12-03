@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'app_services.dart';
 import 'l10n/app_localizations.dart';
 import 'package:ar_makeup_app/features/age_guard/data/engine_age_estimator.dart';
+import 'package:ar_makeup_app/features/app_lock/presentation/app_lock_gate.dart';
 import 'package:ar_makeup_app/features/auth/presentation/splash_screen.dart';
 import 'shared/theme/app_theme.dart';
 import 'startup_trace.dart';
@@ -86,9 +87,10 @@ class _ARMakeupAppState extends State<ARMakeupApp> {
         themeMode: AppServices.theme.mode,
         // Pantallas sin AppBar (catálogo, perfil): la barra de estado sigue
         // al modo; las que tienen AppBar la fijan desde appBarTheme.
+        // El bloqueo con el bloqueo del teléfono tapa toda la navegación.
         builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
           value: AppTheme.overlayFor(Theme.of(context).brightness),
-          child: child ?? const SizedBox.shrink(),
+          child: AppLockGate(controller: AppServices.appLock, child: child ?? const SizedBox.shrink()),
         ),
         home: home,
       ),

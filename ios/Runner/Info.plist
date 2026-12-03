@@ -66,6 +66,8 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Face ID desbloquea la app y la cámara. La app no ve tu cara: el sistema solo responde sí o no.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>La cámara muestra el maquillaje virtual en vivo y la guía de maquillaje. Las imágenes se procesan en el teléfono: no se guardan ni se envían.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

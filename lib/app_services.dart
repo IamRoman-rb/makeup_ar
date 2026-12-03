@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:ar_makeup_app/features/app_lock/data/file_app_lock_store.dart';
+import 'package:ar_makeup_app/features/app_lock/data/local_auth_authenticator.dart';
+import 'package:ar_makeup_app/features/app_lock/presentation/app_lock_controller.dart';
 import 'package:ar_makeup_app/features/auth/data/account_deletion.dart';
 import 'package:ar_makeup_app/features/auth/data/drift_auth_repository.dart';
 import 'package:ar_makeup_app/features/auth/data/profile_photo_store.dart';
@@ -38,6 +41,10 @@ abstract final class AppServices {
   /// [ready] carga el elegido, así el splash no parpadea al cambiar.
   static ThemeController theme = ThemeController(FileThemePreferenceStore());
 
+  /// Bloqueo con el bloqueo del teléfono (feature app_lock). Inerte hasta que
+  /// [ready] lo carga: los tests que no pasan por [ready] no bloquean nada.
+  static AppLockController appLock = AppLockController(FileAppLockStore(), LocalAuthAuthenticator());
+
   /// Completa cuando todo está listo; si falla, el splash ofrece [retry].
   static Future<void> get ready => _ready ??= _init();
 
@@ -52,6 +59,7 @@ abstract final class AppServices {
     // El modo guardado se lee en paralelo con la base; si falla, queda el del
     // sistema (no frena el arranque).
     final themeLoaded = theme.load().catchError((Object _) {});
+    final lockLoaded = appLock.load();
     final database = _database ??= AppDatabase.open(seed: CatalogSeed.insertPresets);
     final auth = _auth ??= DriftAuthRepository(database);
     final AppUser? user;
@@ -68,6 +76,7 @@ abstract final class AppServices {
     }
     StartupTrace.mark('db');
     await themeLoaded;
+    await lockLoaded;
     await VipService.configure();
     StartupTrace.mark('revenuecat');
     if (user != null) unawaited(refreshVip(user.id));
