@@ -91,6 +91,9 @@ class Renderer {
   void setLips(const LipStyle& style);
   // Delineado de labios (lips.liner): solo se dibuja con labial.
   void setLipLiner(const ColorLayer& style);
+  // Degradé del labial (lips.gradient): color del centro de la boca; amount =
+  // spread [0,1] (cuánto se abre hacia el borde; 0 = sin degradé).
+  void setLipGradient(const ColorLayer& style);
   void setCheeks(const CheekStyle& style);
   void setSkinLayer(SkinLayer layer, const ColorLayer& style);
   // [slot] en [0, kMaxEyeShadows): en el orden de la receta (se pintan en ese orden).
@@ -173,6 +176,8 @@ class Renderer {
     GLint sparkle = -1;  // solo SHIMMER
     GLint linerLab = -1;
     GLint linerAmount = -1;
+    GLint gradientLab = -1;
+    GLint gradientSpread = -1;
     GLint occlusionGate = -1;
     GLint edgeRefine = -1;
     GLint occlusion = -1;
@@ -191,6 +196,8 @@ class Renderer {
     float sparkle = 0.0f;  // destellos (SHIMMER): acabado shimmer o efecto glitter
     float linerLab[3] = {0.0f, 0.0f, 0.0f};
     float linerAmount = 0.0f;  // delineado de labios; 0 = sin delineado
+    float gradientLab[3] = {0.0f, 0.0f, 0.0f};
+    float gradientSpread = 0.0f;  // degradé hacia el centro; 0 = sin degradé
   };
 
   bool buildProgram(Program& out, const char* fragmentSource, const char* defines);
@@ -255,6 +262,7 @@ class Renderer {
   // Receta pendiente (set*) y publicada (commitRecipe).
   LipUniforms pendingLips_;
   ColorLayer pendingLipLiner_;
+  ColorLayer pendingLipGradient_;
   ColorLayer pendingSkin_[kSkinLayerCount];
   CheekStyle pendingCheek_;
   EyeShadowStyle pendingShadows_[kMaxEyeShadows];

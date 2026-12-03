@@ -201,6 +201,8 @@ bool Renderer::buildLipsProgram(LipsProgram& out, const char* defines) {
   out.sparkle = glGetUniformLocation(id, "uSparkle");
   out.linerLab = glGetUniformLocation(id, "uLinerLab");
   out.linerAmount = glGetUniformLocation(id, "uLinerAmount");
+  out.gradientLab = glGetUniformLocation(id, "uGradientLab");
+  out.gradientSpread = glGetUniformLocation(id, "uGradientSpread");
   out.occlusionGate = glGetUniformLocation(id, "uOcclusionGate");
   out.edgeRefine = glGetUniformLocation(id, "uEdgeRefine");
   out.occlusion = glGetUniformLocation(id, "uOcclusion");
@@ -462,6 +464,7 @@ void Renderer::adaptRecipeColors(bool enabled) {
   const Vec3& gain = sceneLight_.gain();
   adaptOklab(drawLips_.targetLab, gain);
   adaptOklab(drawLips_.linerLab, gain);
+  adaptOklab(drawLips_.gradientLab, gain);
   for (auto& lab : drawFace_.lab) adaptOklab(lab, gain);
   for (auto& lab : drawEyes_.shadowLab) adaptOklab(lab, gain);
   adaptOklab(drawEyes_.linerLab, gain);
@@ -579,6 +582,8 @@ void Renderer::drawLips(const RenderLandmarks& landmarks, const float* imageToCl
   if (program.sparkle >= 0) glUniform1f(program.sparkle, drawLips_.sparkle);
   glUniform3fv(program.linerLab, 1, drawLips_.linerLab);
   glUniform1f(program.linerAmount, drawLips_.linerAmount * landmarks.alpha);
+  glUniform3fv(program.gradientLab, 1, drawLips_.gradientLab);
+  glUniform1f(program.gradientSpread, drawLips_.gradientSpread);
   glUniform1f(program.occlusionGate, look.occlusionGate);
   // Borde real (tools/lips/lip_shading.py: edge_strength): hace falta el eje
   // piel->labio que aprendió la oclusión; sin él la croma no distingue el labio
@@ -706,6 +711,11 @@ void Renderer::setLipLiner(const ColorLayer& style) {
   pendingLipLiner_ = style;
 }
 
+void Renderer::setLipGradient(const ColorLayer& style) {
+  std::lock_guard<std::mutex> lock(configMutex_);
+  pendingLipGradient_ = style;
+}
+
 void Renderer::setCheeks(const CheekStyle& style) {
   std::lock_guard<std::mutex> lock(configMutex_);
   pendingCheek_ = style;
@@ -760,6 +770,12 @@ void Renderer::commitRecipe() {
   applyEffects(pendingEffects_, &faceUniforms_, &eyeUniforms_, &lipEffects);
   // Delineado de labios (face_style: mismo recorte que las otras capas).
   resolveColorLayer(pendingLipLiner_, lipUniforms_.linerLab, &lipUniforms_.linerAmount);
+  // Degradé: el color del centro con el mismo recorte; spread con piso (con
+  // spread ~0 el smoothstep del shader tendría bordes iguales).
+  resolveColorLayer(pendingLipGradient_, lipUniforms_.gradientLab, &lipUniforms_.gradientSpread);
+  if (lipUniforms_.gradientSpread > 0.0f) {
+    lipUniforms_.gradientSpread = std::max(lipUniforms_.gradientSpread, EngineConfig::kLipGradientSpreadMin);
+  }
   // Glitter y sheen en los labios: solo si hay labial (si no, no hay capa).
   if (lipUniforms_.enabled) {
     if (lipEffects.sparkle > 0.0f) {

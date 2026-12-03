@@ -24,6 +24,9 @@ GAMUT_EPSILON = 1e-5  # color.glsl: GAMUT_EPSILON
 # lips.frag: SHADING_MAX, LIP_LIGHTNESS_MIN, GLOSS_SHADING_LOW/HIGH.
 SHADING_MAX = 1.6
 LIP_LIGHTNESS_MIN = 0.1
+# Degradé (lips.frag: GRADIENT_CORE; engine_config.h: kLipGradientSpreadMin).
+GRADIENT_CORE = 0.35
+GRADIENT_SPREAD_MIN = 0.05
 GLOSS_SHADING_LOW = 0.75
 GLOSS_SHADING_HIGH = 1.05
 # Oclusión (lips.frag: OCCLUSION_*).
@@ -82,6 +85,36 @@ class LipParams:
     gloss: float  # intensidad del brillo [0, 1]; 0 en mate
     sharpness: float  # exponente sobre el mapa de brillo, [1, 8]
     light: float  # atenuación por luz de la escena, [0, 1]
+
+
+@dataclass(frozen=True)
+class LipGradient:
+    """Degradé hacia el centro de la boca (uGradientLab, uGradientSpread)."""
+
+    target_lab: np.ndarray  # OKLab del color del centro
+    spread: float  # [0, 1]; 0 = sin degradé
+
+
+def gradient_spread(spread: float) -> float:
+    """uGradientSpread que manda la CPU (renderer.cpp, commitRecipe): con piso
+    si hay degradé, 0 si no."""
+    spread = float(np.clip(spread, 0.0, 1.0))
+    return max(spread, GRADIENT_SPREAD_MIN) if spread > 0.0 else 0.0
+
+
+def gradient_target(base_lab: np.ndarray, depth: np.ndarray, gradient: LipGradient | None) -> np.ndarray:
+    """Color OKLab del labial por píxel con degradé (lips.frag): canal A del
+    mapa (profundidad, 0 borde, 1 centro). La transición va de 1 - spread a
+    1 - spread · GRADIENT_CORE; sin degradé, el color de la receta."""
+    depth = np.asarray(depth, dtype=float)
+    base = np.broadcast_to(base_lab, depth.shape + (3,))
+    if gradient is None:
+        return base
+    spread = gradient_spread(gradient.spread)
+    if spread <= 0.0:
+        return base
+    g = _smoothstep(1.0 - spread, 1.0 - spread * GRADIENT_CORE, depth)
+    return base + (gradient.target_lab - base) * g[..., None]
 
 
 @dataclass(frozen=True)
@@ -174,7 +207,8 @@ def liner_alpha(distance: np.ndarray, liner: LipLiner, aa: np.ndarray | float) -
 def shade(camera_srgb: np.ndarray, mask: np.ndarray, gloss_map: np.ndarray, p: LipParams,
           sparkle: np.ndarray | float = 0.0, liner: np.ndarray | float = 0.0,
           liner_lab: np.ndarray | None = None, occlusion: LipOcclusion | None = None,
-          edge: LipEdge | None = None, distance: np.ndarray | float = 1.0) -> np.ndarray:
+          edge: LipEdge | None = None, distance: np.ndarray | float = 1.0,
+          gradient: LipGradient | None = None, depth: np.ndarray | float = 0.0) -> np.ndarray:
     """Color sRGB de salida por píxel (lips.frag).
 
     camera_srgb (..., 3) en [0,1]; mask y gloss_map (...) en [0,1] (canales R
@@ -186,6 +220,8 @@ def shade(camera_srgb: np.ndarray, mask: np.ndarray, gloss_map: np.ndarray, p: L
     occlusion: la mano delante de la boca (occlusion_visibility).
     edge, distance: borde que sigue al labio real (refined_mask) con el canal B
     del mapa (distancia al contorno externo).
+    gradient, depth: degradé hacia el centro (gradient_target) con el canal A
+    del mapa (profundidad).
     """
     visible = occlusion_visibility(camera_srgb, occlusion)
     mask = refined_mask(camera_srgb, mask, np.broadcast_to(np.asarray(distance, dtype=float), np.shape(mask)), edge,
@@ -197,7 +233,8 @@ def shade(camera_srgb: np.ndarray, mask: np.ndarray, gloss_map: np.ndarray, p: L
     # la misma luz es target · shading (sombras menos saturadas, como en un
     # labio real; el color plano parece una calcomanía).
     shading = np.clip(lab[..., 0] / max(p.lip_lightness, LIP_LIGHTNESS_MIN), 0.0, SHADING_MAX)
-    lit = p.target_lab * shading[..., None]
+    target = gradient_target(p.target_lab, np.broadcast_to(np.asarray(depth, dtype=float), shading.shape), gradient)
+    lit = target * shading[..., None]
     lightness = np.clip(lab[..., 0] + (lit[..., 0] - lab[..., 0]) * w * p.luma_follow, 0.0, 1.0)
     ab = lab[..., 1:] + (lit[..., 1:] - lab[..., 1:]) * w[..., None]
     liner = np.broadcast_to(np.asarray(liner, dtype=float), w.shape) * visible

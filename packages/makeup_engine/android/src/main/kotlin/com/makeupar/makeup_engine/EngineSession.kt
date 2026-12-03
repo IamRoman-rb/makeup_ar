@@ -356,6 +356,8 @@ internal class EngineSession(
         )
         val lipLiner = lips.liner
         NativeBridge.nativeSetLipLiner(handle, lipLiner.enabled, lipLiner.r, lipLiner.g, lipLiner.b, lipLiner.amount)
+        val gradient = lips.gradient
+        NativeBridge.nativeSetLipGradient(handle, gradient.enabled, gradient.r, gradient.g, gradient.b, gradient.amount)
         val cheeks = params.cheeks
         val blush = cheeks.color
         NativeBridge.nativeSetCheeks(

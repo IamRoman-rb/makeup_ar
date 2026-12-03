@@ -81,6 +81,8 @@ internal data class LipParams(
     val lumaFollow: Float,
     /** Delineado de labios (`lips.liner`); apagado si falta o es inválido. */
     val liner: ColorParams = ColorParams.DISABLED,
+    /** Degradé hacia el centro (`lips.gradient`): amount = spread [0,1]. */
+    val gradient: ColorParams = ColorParams.DISABLED,
 ) {
     companion object {
         val DISABLED = LipParams(false, 0f, 0f, 0f, 0f, NativeBridge.LIP_FINISH_SATIN, 0f, 0f)
@@ -115,6 +117,7 @@ internal data class LipParams(
                 gloss = unit(lips["gloss"]) ?: DEFAULT_GLOSS.getValue(finish),
                 lumaFollow = unit(lips["lumaFollow"]) ?: DEFAULT_LUMA_FOLLOW,
                 liner = ColorParams.fromMap(lips["liner"] as? Map<*, *>, "opacity"),
+                gradient = ColorParams.fromMap(lips["gradient"] as? Map<*, *>, "spread"),
             )
         }
     }

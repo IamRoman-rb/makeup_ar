@@ -168,6 +168,10 @@ void makeup_set_lip_liner(MakeupEngine* engine, bool enabled, float r, float g, 
   engine->renderer.setLipLiner(colorLayer(enabled, r, g, b, opacity));
 }
 
+void makeup_set_lip_gradient(MakeupEngine* engine, bool enabled, float r, float g, float b, float spread) {
+  engine->renderer.setLipGradient(colorLayer(enabled, r, g, b, spread));
+}
+
 void makeup_set_cheeks(MakeupEngine* engine, bool enabled, float r, float g, float b, float opacity, float spread,
                        int32_t placement) {
   makeup::CheekStyle style;

@@ -58,6 +58,7 @@ struct LipParams {
   var gloss: Float = 0
   var lumaFollow: Float = 0
   var liner = ColorParams.disabled
+  var gradient = ColorParams.disabled
 
   private static let finishes: [String: Int32] = [
     "matte": EngineConst.lipMatte, "satin": EngineConst.lipSatin, "gloss": EngineConst.lipGloss,
@@ -75,7 +76,8 @@ struct LipParams {
     return LipParams(
       color: color, finish: finish, gloss: unit(lips["gloss"]) ?? defaultGloss[finish] ?? 0,
       lumaFollow: unit(lips["lumaFollow"]) ?? 0.8,
-      liner: ColorParams.from(lips["liner"] as? [String: Any], amountKey: "opacity"))
+      liner: ColorParams.from(lips["liner"] as? [String: Any], amountKey: "opacity"),
+      gradient: ColorParams.from(lips["gradient"] as? [String: Any], amountKey: "spread"))
   }
 }
 
@@ -217,6 +219,8 @@ struct RecipeParams {
     makeup_set_lips(engine, l.color.enabled, l.color.r, l.color.g, l.color.b, l.color.amount, l.finish, l.gloss,
                     l.lumaFollow)
     makeup_set_lip_liner(engine, l.liner.enabled, l.liner.r, l.liner.g, l.liner.b, l.liner.amount)
+    makeup_set_lip_gradient(engine, l.gradient.enabled, l.gradient.r, l.gradient.g, l.gradient.b,
+                            l.gradient.amount)
     let c = cheeks.color
     makeup_set_cheeks(engine, c.enabled, c.r, c.g, c.b, c.amount, cheeks.spread, cheeks.placement)
     for (layer, s) in skin.enumerated() {

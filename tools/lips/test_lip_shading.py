@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lip_shading import LipEdge, LipLiner, LipOcclusion, edge_strength, refined_mask, LipParams, from_ok, liner_alpha, hex_to_srgb, oklab_to_linear_in_gamut, occlusion_visibility, shade, srgb_to_oklab, to_ok  # noqa: E402
+from lip_shading import LipEdge, LipGradient, LipLiner, gradient_spread, gradient_target, LipOcclusion, edge_strength, refined_mask, LipParams, from_ok, liner_alpha, hex_to_srgb, oklab_to_linear_in_gamut, occlusion_visibility, shade, srgb_to_oklab, to_ok  # noqa: E402
 from sample_region_reference import srgb_to_lin  # noqa: E402
 
 
@@ -88,6 +88,47 @@ class ShadeTest(unittest.TestCase):
         out = shade(camera, np.ones(1), np.zeros(1), self.params(target_lab=dark, luma_follow=1.0,
                                                                 lip_lightness=lip_l))
         self.assertAlmostEqual(float(to_ok(np.power(out[0], 2.2))[0]), dark[0], delta=0.03)
+
+    def test_degrade_centro_con_el_color_del_centro_y_borde_con_el_labial(self):
+        base = srgb_to_oklab(hex_to_srgb("#E8705A"))
+        center = srgb_to_oklab(hex_to_srgb("#C0203A"))
+        g = LipGradient(target_lab=center, spread=0.6)
+        depth = np.array([0.0, 0.3, 0.8, 1.0])
+        target = gradient_target(base, depth, g)
+        np.testing.assert_allclose(target[0], base)
+        np.testing.assert_allclose(target[1], base)  # 0,3 < 1 - spread
+        np.testing.assert_allclose(target[3], center)  # pasado 1 - spread · CORE
+        self.assertTrue(0.0 < np.linalg.norm(target[2] - base) <= np.linalg.norm(center - base))
+        # Sin degradé o spread 0: el color de la receta en todo el labio.
+        np.testing.assert_allclose(gradient_target(base, depth, None), np.broadcast_to(base, (4, 3)))
+        np.testing.assert_allclose(gradient_target(base, depth, LipGradient(center, 0.0)), np.broadcast_to(base, (4, 3)))
+        # Más spread, el centro se abre: el mismo punto queda más cerca del centro.
+        wide = gradient_target(base, np.array([0.5]), LipGradient(center, 1.0))
+        narrow = gradient_target(base, np.array([0.5]), LipGradient(center, 0.4))
+        self.assertLess(np.linalg.norm(wide[0] - center), np.linalg.norm(narrow[0] - center))
+        self.assertEqual(gradient_spread(0.01), 0.05)
+        self.assertEqual(gradient_spread(0.0), 0.0)
+
+    def test_degrade_fuera_de_rango_se_acota(self):
+        base = srgb_to_oklab(hex_to_srgb("#E8705A"))
+        center = srgb_to_oklab(hex_to_srgb("#C0203A"))
+        # Profundidad fuera de [0, 1]: smoothstep la acota (como en GLSL).
+        target = gradient_target(base, np.array([-0.5, 1.5]), LipGradient(center, 0.6))
+        np.testing.assert_allclose(target[0], base)
+        np.testing.assert_allclose(target[1], center)
+        # spread > 1 se recorta a 1 (la receta lo valida en [0, 1]).
+        self.assertEqual(gradient_spread(1.4), 1.0)
+
+    def test_degrade_en_shade_sigue_el_sombreado(self):
+        camera = np.array([[0.70, 0.45, 0.43], [0.70, 0.45, 0.43]])
+        p = self.params(target_lab=srgb_to_oklab(hex_to_srgb("#E8705A")))
+        center = srgb_to_oklab(hex_to_srgb("#C0203A"))
+        out = shade(camera, np.ones(2), np.zeros(2), p, gradient=LipGradient(center, 0.6), depth=np.array([0.0, 1.0]))
+        lab = to_ok(np.power(out, 2.2))
+        self.assertLess(abs(hue(lab[1]) - hue(center)), 0.15)
+        self.assertLess(abs(hue(lab[0]) - hue(p.target_lab)), 0.15)
+        plain = shade(camera, np.ones(2), np.zeros(2), p)
+        np.testing.assert_allclose(out[0], plain[0])
 
     def test_brillo_solo_donde_hay_mapa_y_mascara(self):
         camera = np.array([[0.6, 0.4, 0.4], [0.6, 0.4, 0.4]])

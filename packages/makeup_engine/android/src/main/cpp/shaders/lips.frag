@@ -5,6 +5,9 @@
 //
 //   w     = máscara · opacidad · orientación  (cobertura del labial en el píxel)
 //   s     = L_píxel / L_labio_medio            (sombreado del labio real)
+//   color = mix(color, color_centro, g) con degradé (lips.gradient), donde
+//           g = smoothstep(1 - spread, 1 - spread · GRADIENT_CORE, profundidad)
+//           y la profundidad es el canal .a del mapa (0 borde, 1 centro)
 //   L     = mix(L_píxel, L_color · s, w · lumaFollow)
 //   (a,b) = mix((a,b)_píxel, (a,b)_color · s, w)
 //           OKLab es homogéneo: escalar la luz lineal por k escala (L, a, b)
@@ -41,7 +44,9 @@
 //   uCamera        samplerExternalOES  frame de cámara (sRGB), unidad 0.
 //   uLipsMap       sampler2D  mapa de labios RGBA8, unidad 1: .r máscara [0,1],
 //                             .g brillo [0,1], .b distancia al borde del
-//                             labial (delineado; 1 = lejos) (mesh/lips_maps.h).
+//                             labial (delineado; 1 = lejos), .a profundidad
+//                             hacia el centro de la boca [0,1] (degradé)
+//                             (mesh/lips_maps.h).
 //   uTargetLab     vec3   OKLab del color del labial (L en [0,1], a/b en ±0,4);
 //                         se calcula una vez en CPU.
 //   uOpacity       float  opacidad de la receta × fundido del tracker, [0,1].
@@ -55,6 +60,13 @@
 //   uLight         float  atenuación del brillo por luz de la escena, [0,1].
 //   uLinerLab      vec3   OKLab del delineado de labios.
 //   uLinerAmount   float  opacidad del delineado × fundido, [0,1]; 0 = sin delineado.
+//   uGradientLab   vec3   OKLab del color del centro de la boca (L en [0,1], a/b
+//                         en ±0,4).
+//   uGradientSpread float cuánto se abre el degradé hacia el borde, [0,05; 1];
+//                         0 = sin degradé (no se calcula). La CPU sube los
+//                         valores en (0; 0,05) a 0,05 y el shader repite el piso.
+//                         El degradé mezcla L y croma: con uLumaFollow bajo el
+//                         centro cambia casi solo de croma (como el labial).
 //   uLinerEdge     float  distancia normalizada en que el delineado empieza a
 //                         desvanecerse, (0, 1) (engine_config.h: kLipLinerEdge).
 //   uOcclusionGate float  compuerta de oclusión [0,1]; 0 = sin oclusión (no se calcula).
@@ -84,6 +96,8 @@ uniform float uLight;
 uniform highp vec3 uLinerLab;
 uniform float uLinerAmount;
 uniform float uLinerEdge;
+uniform highp vec3 uGradientLab;
+uniform float uGradientSpread;
 uniform float uOcclusionGate;
 uniform highp vec4 uOcclusion;
 uniform float uEdgeRefine;
@@ -124,6 +138,12 @@ uniform float uSparkle;
 #define EDGE_HIGH 0.65
 #define EDGE_MIN_SHADING 0.55
 #define EDGE_SHADING_FEATHER 0.1
+// Degradé: la transición termina en 1 - spread · GRADIENT_CORE (el centro
+// queda con el color del centro pleno). Si cambia, revisar los umbrales de
+// "Desde foto" (engine_config.h: kLipGradientCenterDepth/EdgeDepth), que
+// miden el centro y el borde con el mismo canal.
+#define GRADIENT_CORE 0.35
+#define GRADIENT_SPREAD_MIN 0.05
 // Piso de la L del labio por la que se divide (la CPU ya lo aplica: cubre un
 // uniform sin cargar).
 #define LIP_LIGHTNESS_MIN 0.1
@@ -208,7 +228,15 @@ void main() {
       return;
     }
   }
-  highp vec3 lit = uTargetLab * shading;
+  // Degradé hacia el centro de la boca: misma lectura del mapa (canal .a).
+  // Rama por uniform: sin degradé, el color de siempre.
+  highp vec3 target = uTargetLab;
+  if (uGradientSpread > 0.0) {
+    float spread = max(uGradientSpread, GRADIENT_SPREAD_MIN);
+    float g = smoothstep(1.0 - spread, 1.0 - spread * GRADIENT_CORE, lipsTexel.a);
+    target = mix(uTargetLab, uGradientLab, g);
+  }
+  highp vec3 lit = target * shading;
   highp float lightness = clamp(mix(lab.x, lit.x, w * uLumaFollow), 0.0, 1.0);
   highp vec2 ab = mix(lab.yz, lit.yz, w);
   // El delineado encima del labial. Sombreado con tope 1: la mitad exterior
