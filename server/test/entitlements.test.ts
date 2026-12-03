@@ -66,3 +66,17 @@ test('admin sin consultar; sin key (modo prueba) nadie más es VIP', async () =>
   assert.deepEqual(await r.resolve('otro'), { vip: false, admin: false });
   assert.equal(calls.length, 0);
 });
+
+test('un "no es VIP" se vuelve a consultar a los 20 segundos (recién pagó)', async () => {
+  const { r, calls, advance } = resolver([
+    { status: 200, body: body('2026-12-01T00:00:00Z') },
+    { status: 200, body: body('2026-12-10T00:00:00Z') },
+  ]);
+  assert.equal((await r.resolve('u-1')).vip, false);
+  advance(10_000);
+  assert.equal((await r.resolve('u-1')).vip, false);
+  assert.equal(calls.length, 1);
+  advance(15_000);
+  assert.equal((await r.resolve('u-1')).vip, true);
+  assert.equal(calls.length, 2);
+});

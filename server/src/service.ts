@@ -17,6 +17,8 @@ export const MAX_VARIANTS = 3;
 export const MAX_RECIPE_JSON = 16 * 1024;
 export const MAX_COACH_MESSAGES = 12;
 export const MAX_COACH_MESSAGE_LENGTH = 500;
+// Las respuestas de la IA vuelven como historial: pueden ser más largas.
+export const MAX_COACH_REPLY_LENGTH = 2000;
 export const MAX_COACH_CONTEXT_JSON = 8 * 1024;
 export const LOCALES: readonly string[] = ['es', 'en', 'pt', 'fr'];
 const USER_ID = /^[A-Za-z0-9_-]{8,128}$/;
@@ -274,7 +276,8 @@ function parseCoachInput(data: unknown): CoachInput {
     // Alternados, empezando y terminando con la persona.
     const expected = index % 2 === 0 ? 'user' : 'assistant';
     if (role !== expected) throw invalid('Los mensajes tienen que alternar, empezando por el usuario.');
-    if (content.length === 0 || content.length > MAX_COACH_MESSAGE_LENGTH) throw invalid('Mensaje vacío o largo.');
+    const max = expected === 'user' ? MAX_COACH_MESSAGE_LENGTH : MAX_COACH_REPLY_LENGTH;
+    if (content.length === 0 || content.length > max) throw invalid('Mensaje vacío o largo.');
     messages.push({ role: expected, content });
   });
   if (messages[messages.length - 1].role !== 'user') throw invalid('El último mensaje tiene que ser del usuario.');

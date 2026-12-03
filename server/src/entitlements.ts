@@ -33,6 +33,8 @@ export interface RevenueCatOptions {
   fetch?: FetchLike;
   now?: () => number;
   cacheMs?: number;
+  /** Un "no es VIP" se guarda menos: quien acaba de pagar no espera 5 minutos. */
+  negativeCacheMs?: number;
 }
 
 /** true si el entitlement está activo en la respuesta de /v1/subscribers. */
@@ -51,11 +53,13 @@ export class RevenueCatAccessResolver implements AccessResolver {
   private readonly fetchFn: FetchLike;
   private readonly now: () => number;
   private readonly cacheMs: number;
+  private readonly negativeCacheMs: number;
 
   constructor(private readonly options: RevenueCatOptions) {
     this.fetchFn = options.fetch ?? (globalThis.fetch as unknown as FetchLike);
     this.now = options.now ?? Date.now;
     this.cacheMs = options.cacheMs ?? 5 * 60 * 1000;
+    this.negativeCacheMs = options.negativeCacheMs ?? 20 * 1000;
   }
 
   async resolve(userId: string): Promise<Access> {
@@ -70,7 +74,7 @@ export class RevenueCatAccessResolver implements AccessResolver {
     if (!key) return false;
     const now = this.now();
     const cached = this.cache.get(userId);
-    if (cached && now - cached.at < this.cacheMs) return cached.vip;
+    if (cached && now - cached.at < (cached.vip ? this.cacheMs : this.negativeCacheMs)) return cached.vip;
 
     let response;
     try {
