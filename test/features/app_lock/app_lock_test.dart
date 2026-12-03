@@ -157,10 +157,30 @@ void main() {
       final lock = controller(auth);
       await lock.load();
       await lock.unlock('r');
+      now = now.add(const Duration(minutes: 1));
       expect(await lock.unlockForCamera('cam'), isTrue);
+      now = now.add(const Duration(minutes: 1));
       expect(await lock.unlockForCamera('cam'), isFalse);
       expect(auth.calls, 3);
       expect(auth.reasons.last, 'cam');
+    });
+
+    test('ventana corta: un desbloqueo recién hecho vale y una cancelación no reabre sola', () async {
+      final auth = FakeAuthenticator([DeviceAuthResult.success, DeviceAuthResult.canceled, DeviceAuthResult.success]);
+      final lock = controller(auth);
+      await lock.load();
+      await lock.unlock('r');
+      now = now.add(const Duration(seconds: 5));
+      expect(await lock.unlockForCamera('cam'), isTrue);
+      expect(auth.calls, 1, reason: 'recién desbloqueada');
+
+      now = now.add(const Duration(minutes: 1));
+      expect(await lock.unlockForCamera('cam'), isFalse);
+      now = now.add(const Duration(seconds: 2));
+      expect(await lock.unlockForCamera('cam'), isFalse);
+      expect(auth.calls, 2, reason: 'no reabre el diálogo solo');
+      expect(await lock.unlockForCamera('cam', userInitiated: true), isTrue);
+      expect(auth.calls, 3);
     });
 
     test('dos pedidos a la vez comparten el mismo diálogo', () async {

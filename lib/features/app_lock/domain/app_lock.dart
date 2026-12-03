@@ -35,10 +35,21 @@ abstract interface class IAppLockPreferenceStore {
 }
 
 final class AppLockPolicy {
-  const AppLockPolicy({this.backgroundGrace = const Duration(seconds: 30), this.enabledByDefault = true});
+  const AppLockPolicy({
+    this.backgroundGrace = const Duration(seconds: 30),
+    this.cameraReuse = const Duration(seconds: 10),
+    this.enabledByDefault = true,
+  });
 
   /// Tiempo en segundo plano a partir del cual, al volver, se pide de nuevo.
   final Duration backgroundGrace;
+
+  /// Ventana corta en la que la cámara no vuelve a pedir: un desbloqueo
+  /// recién hecho vale, y una cancelación recién hecha no reabre el diálogo
+  /// sola. El diálogo del sistema pasa la app a inactiva y las pantallas de
+  /// cámara se desmontan y se vuelven a montar al volver; sin esta ventana
+  /// cada montaje pedía de nuevo y el diálogo no terminaba nunca.
+  final Duration cameraReuse;
   final bool enabledByDefault;
 }
 

@@ -92,6 +92,8 @@ final class AppLockController extends ChangeNotifier {
     }
     switch (result) {
       case DeviceAuthResult.success:
+        _lastSuccessAt = _clock();
+        _lastCameraCancelAt = null;
         return true;
       case DeviceAuthResult.notConfigured:
       case DeviceAuthResult.unavailable:
@@ -115,13 +117,29 @@ final class AppLockController extends ChangeNotifier {
     return ok;
   }
 
-  /// Antes de abrir la cámara: pide siempre, aunque la app esté desbloqueada.
-  Future<bool> unlockForCamera(String reason) async {
+  DateTime? _lastSuccessAt;
+  DateTime? _lastCameraCancelAt;
+
+  /// Antes de abrir la cámara: pide cada vez que se abre, aunque la app esté
+  /// desbloqueada, salvo dentro de [AppLockPolicy.cameraReuse]:
+  /// - un desbloqueo recién hecho vale (la cámara se vuelve a montar al
+  ///   cerrarse el diálogo del sistema);
+  /// - después de cancelar no se reabre solo (si no, no se puede volver
+  ///   atrás); [userInitiated] (el botón "Desbloquear") pide igual.
+  Future<bool> unlockForCamera(String reason, {bool userInitiated = false}) async {
     if (!_enabled) return true;
+    if (_inFlight == null) {
+      final now = _clock();
+      if (_within(_lastSuccessAt, now)) return true;
+      if (!userInitiated && _within(_lastCameraCancelAt, now)) return false;
+    }
     final ok = await _authenticate(reason);
+    if (!ok) _lastCameraCancelAt = _clock();
     notifyListeners();
     return ok;
   }
+
+  bool _within(DateTime? at, DateTime now) => at != null && now.difference(at) < _policy.cameraReuse;
 
   /// Prender no pide nada; apagar pide el desbloqueo. Devuelve si cambió.
   Future<bool> setEnabled(bool value, {required String reason}) async {

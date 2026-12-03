@@ -402,7 +402,7 @@ class _TestFilterViewState extends State<TestFilterView> {
       // scope (tests, arneses) no hay compuerta.
       final lock = AppLockScope.maybeOf(context);
       if (lock != null && lock.controller.enabled) {
-        final ok = await lock.controller.unlockForCamera(lock.texts.cameraReason);
+        final ok = await lock.controller.unlockForCamera(lock.texts.cameraReason, userInitiated: userInitiated);
         if (!mounted) return;
         if (!ok) {
           setState(() => _cameraLocked = true);
