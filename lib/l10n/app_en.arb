@@ -1019,5 +1019,9 @@
     "coachTipUneven": "Blend that side or add a little to the other until they match.",
     "coachZoneShadowLowerLid": "Lower lid",
     "studioLayerConcealer": "Concealer",
-    "studioLayerLipGradient": "Lip gradient"
+    "studioLayerLipGradient": "Lip gradient",
+    "studioSparkleColor": "Sparkles: {layer}",
+    "@studioSparkleColor": {"placeholders": {"layer": {"type": "String"}}},
+    "studioSparkleWhite": "White sparkles",
+    "studioEffectGlitter": "Glitter"
 }

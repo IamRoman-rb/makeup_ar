@@ -188,6 +188,7 @@ final class LipsSpec {
     this.lumaFollow,
     this.liner,
     this.gradient,
+    this.sparkleColor,
   });
 
   final RecipeColor color;
@@ -202,6 +203,9 @@ final class LipsSpec {
   final ColorLayer? liner;
   final LipGradient? gradient;
 
+  /// Color de los destellos con acabado shimmer (duocromo); sin él, blancos.
+  final RecipeColor? sparkleColor;
+
   Map<String, Object?> toJson() => {
         'color': color.toHex(),
         'opacity': opacity,
@@ -210,6 +214,7 @@ final class LipsSpec {
         if (lumaFollow != null) 'lumaFollow': lumaFollow,
         if (liner != null) 'liner': liner?.toJson(),
         if (gradient != null) 'gradient': gradient?.toJson(),
+        if (sparkleColor != null) 'sparkleColor': sparkleColor?.toHex(),
       };
 }
 
@@ -230,18 +235,28 @@ final class CheeksSpec {
 }
 
 final class EyeShadowLayer {
-  const EyeShadowLayer({required this.color, required this.opacity, required this.region, this.finish});
+  const EyeShadowLayer({
+    required this.color,
+    required this.opacity,
+    required this.region,
+    this.finish,
+    this.sparkleColor,
+  });
 
   final RecipeColor color;
   final double opacity;
   final ShadowRegion region;
   final ShadowFinish? finish;
 
+  /// Color de los destellos con acabado shimmer (duocromo); sin él, blancos.
+  final RecipeColor? sparkleColor;
+
   Map<String, Object?> toJson() => {
         'color': color.toHex(),
         'opacity': opacity,
         'region': region.wireName,
         if (finish != null) 'finish': finish?.wireName,
+        if (sparkleColor != null) 'sparkleColor': sparkleColor?.toHex(),
       };
 }
 
@@ -332,16 +347,20 @@ final class SkinSpec {
 }
 
 final class MakeupEffect {
-  const MakeupEffect({required this.type, required this.intensity, this.region});
+  const MakeupEffect({required this.type, required this.intensity, this.region, this.sparkleColor});
 
   final EffectType type;
   final double intensity;
   final EffectRegion? region;
 
+  /// Color de los destellos del glitter (duocromo); sin él, blancos.
+  final RecipeColor? sparkleColor;
+
   Map<String, Object?> toJson() => {
         'type': type.wireName,
         'intensity': intensity,
         if (region != null) 'region': region?.wireName,
+        if (sparkleColor != null) 'sparkleColor': sparkleColor?.toHex(),
       };
 }
 

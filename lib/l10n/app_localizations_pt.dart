@@ -1522,4 +1522,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get studioLayerLipGradient => 'Degradê dos lábios';
+
+  @override
+  String studioSparkleColor(String layer) {
+    return 'Brilhos: $layer';
+  }
+
+  @override
+  String get studioSparkleWhite => 'Brilhos brancos';
+
+  @override
+  String get studioEffectGlitter => 'Glitter';
 }

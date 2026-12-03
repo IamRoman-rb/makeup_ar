@@ -417,3 +417,15 @@ Receta (cambio aditivo a `makeup-recipe/2`; las recetas viejas siguen valiendo):
 - forma y ombré sobre cejas reales, de frente y de perfil (los landmarks de la ceja del tracker);
 - fps con el protocolo de §7: los looks sin párpado inferior suman la lectura del mapa D (todos los presets traen cejas);
 - `kBrowShadingMin` y, si quedan fuertes, las opacidades de los presets.
+
+## 15. Destellos de color, duocromo (2026-12-03)
+
+Receta (cambio aditivo a `makeup-recipe/2`): `sparkleColor` (#RRGGBB, opcional) en las sombras, en `lips` y en los efectos. Solo se ve donde hay destellos: sombras y labial con acabado `shimmer`, y el efecto `glitter`. En el resto se ignora. Sin el campo, los destellos siguen blancos.
+
+- **Color:** `sparkleRgb` (face_style.cpp) pasa el sRGB a lineal y lo normaliza a canal máximo 1. La intensidad sigue siendo la del destello (`kShadowShimmerSparkle`, `kGlitterSparkle`, `kLipsSparkle`) y el color solo da el tono. Un color negro (canal < `kSparkleColorMinPeak`) cuenta como blanco.
+- **Shaders:** el brillo de `eyes.frag` pasa a ser `vec3`. Cada slot suma el satinado (blanco) más `destello · intensidad · color`, y `mixLayer` tapa el brillo de abajo con la cobertura de cada capa, igual que antes. El glitter de ojos usa `uGlitterColor`. En `face.frag` el glitter de cara suma `uGlitterColor`, mientras el iluminador sigue blanco. En `lips.frag` los destellos usan `uSparkleColor` y el brillo del labial sigue blanco. Son uniforms nuevos, sin lecturas de textura.
+- **Varios glitter en la misma pasada:** gana el más brillante, con su color. En los labios, igual entre el acabado shimmer y el glitter.
+- **Plataformas:** un setter aparte, `setSparkleColor(target, slot, color)` (JNI `nativeSetSparkleColor`, C `makeup_set_sparkle_color`). Se combina con los estilos en `commitRecipe`, así no hubo que tocar las firmas de labial, sombra y efecto, y no depende del orden de las llamadas.
+- **Editor:** una fila "Destellos: …" por cada capa con destellos, con su color y un botón que los vuelve a blancos.
+- **Preset:** Glam dorado lleva destellos dorados en el párpado, el lagrimal y el glitter.
+- **Referencia:** `lip_shading.py` (`sparkle_rgb`, `shade(sparkle_color=…)`, test `test_destellos_de_color`). Las grillas no simulan los destellos de ojos (son por celda y en movimiento).

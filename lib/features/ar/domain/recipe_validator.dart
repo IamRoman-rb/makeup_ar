@@ -58,17 +58,17 @@ final class RecipeValidator {
   static const int maxJsonLength = 16 * 1024;
 
   static const _rootKeys = {'schema', 'name', 'lips', 'cheeks', 'eyes', 'skin', 'effects'};
-  static const _lipsKeys = {'color', 'opacity', 'finish', 'gloss', 'lumaFollow', 'liner', 'gradient'};
+  static const _lipsKeys = {'color', 'opacity', 'finish', 'gloss', 'lumaFollow', 'liner', 'gradient', 'sparkleColor'};
   static const _lipGradientKeys = {'color', 'spread'};
   static const _colorLayerKeys = {'color', 'opacity'};
   static const _cheeksKeys = {'color', 'opacity', 'spread', 'placement'};
   static const _eyesKeys = {'shadow', 'liner', 'lashes', 'iris', 'brows'};
-  static const _shadowKeys = {'color', 'opacity', 'region', 'finish'};
+  static const _shadowKeys = {'color', 'opacity', 'region', 'finish', 'sparkleColor'};
   static const _eyeLinerKeys = {'color', 'opacity', 'thickness', 'wing'};
   static const _lashesKeys = {'opacity', 'length', 'volume'};
   static const _skinKeys = {'foundation', 'concealer', 'contour', 'highlight'};
   static const _foundationKeys = {'color', 'coverage'};
-  static const _effectKeys = {'type', 'intensity', 'region'};
+  static const _effectKeys = {'type', 'intensity', 'region', 'sparkleColor'};
 
   /// Valida un JSON en texto (por ejemplo, la respuesta cruda de un LLM).
   RecipeValidationResult validateJsonString(String source) {
@@ -125,6 +125,7 @@ final class RecipeValidator {
     final lumaFollow = ctx.unit(map, 'lumaFollow', path);
     final liner = map.containsKey('liner') ? _parseColorLayer(ctx, map['liner'], '$path.liner') : null;
     final gradient = map.containsKey('gradient') ? _parseLipGradient(ctx, map['gradient'], '$path.gradient') : null;
+    final sparkleColor = ctx.color(map, 'sparkleColor', path);
     if (color == null || opacity == null) return null;
     return LipsSpec(
         color: color,
@@ -133,7 +134,8 @@ final class RecipeValidator {
         gloss: gloss,
         lumaFollow: lumaFollow,
         liner: liner,
-        gradient: gradient);
+        gradient: gradient,
+        sparkleColor: sparkleColor);
   }
 
   LipGradient? _parseLipGradient(_Context ctx, Object? json, String path) {
@@ -185,8 +187,9 @@ final class RecipeValidator {
     final opacity = ctx.unit(map, 'opacity', path);
     final region = ctx.enumValue(map, 'region', path, ShadowRegion.values, ShadowRegion.fromWire);
     final finish = ctx.enumValue(map, 'finish', path, ShadowFinish.values, ShadowFinish.fromWire);
+    final sparkleColor = ctx.color(map, 'sparkleColor', path);
     if (color == null || opacity == null || region == null) return null;
-    return EyeShadowLayer(color: color, opacity: opacity, region: region, finish: finish);
+    return EyeShadowLayer(color: color, opacity: opacity, region: region, finish: finish, sparkleColor: sparkleColor);
   }
 
   EyeLinerSpec? _parseEyeLiner(_Context ctx, Object? json, String path) {
@@ -236,8 +239,9 @@ final class RecipeValidator {
     final type = ctx.enumValue(map, 'type', path, EffectType.values, EffectType.fromWire);
     final intensity = ctx.unit(map, 'intensity', path);
     final region = ctx.enumValue(map, 'region', path, EffectRegion.values, EffectRegion.fromWire);
+    final sparkleColor = ctx.color(map, 'sparkleColor', path);
     if (type == null || intensity == null) return null;
-    return MakeupEffect(type: type, intensity: intensity, region: region);
+    return MakeupEffect(type: type, intensity: intensity, region: region, sparkleColor: sparkleColor);
   }
 }
 

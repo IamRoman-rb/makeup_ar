@@ -926,5 +926,9 @@
     "coachTipUneven": "Difuminá ese lado o sumá un poco del otro hasta que se vean iguales.",
     "coachZoneShadowLowerLid": "Párpado inferior",
     "studioLayerConcealer": "Corrector",
-    "studioLayerLipGradient": "Degradé de labios"
+    "studioLayerLipGradient": "Degradé de labios",
+    "studioSparkleColor": "Destellos: {layer}",
+    "@studioSparkleColor": {"placeholders": {"layer": {"type": "String"}}},
+    "studioSparkleWhite": "Destellos blancos",
+    "studioEffectGlitter": "Glitter"
 }

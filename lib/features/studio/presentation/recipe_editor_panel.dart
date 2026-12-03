@@ -42,6 +42,7 @@ class RecipeEditorPanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final layer in RecipeEdits.layersOf(recipe)) _LayerRow(recipe: recipe, layer: layer, onChanged: onChanged),
+        for (final slot in RecipeEdits.sparkleSlotsOf(recipe)) _SparkleRow(recipe: recipe, slot: slot, onChanged: onChanged),
         if (lips != null)
           Padding(
             padding: const EdgeInsets.only(top: 4),
@@ -122,6 +123,69 @@ class _LayerRow extends StatelessWidget {
 
   Future<RecipeColor?> _pickColor(BuildContext context, RecipeColor current) =>
       showDialog<RecipeColor>(context: context, builder: (_) => _HexDialog(initial: current));
+}
+
+/// Color de los destellos (duocromo) de una capa con brillo: muestra (blanca
+/// si no tiene) y volver a blanco.
+class _SparkleRow extends StatelessWidget {
+  const _SparkleRow({required this.recipe, required this.slot, required this.onChanged});
+
+  final MakeupRecipe recipe;
+  final SparkleSlot slot;
+  final ValueChanged<MakeupRecipe> onChanged;
+
+  String _owner(AppLocalizations l10n) => switch (slot.kind) {
+        SparkleKind.lips => l10n.studioLayerLips,
+        SparkleKind.shadow => l10n.studioLayerShadow(slot.index + 1),
+        SparkleKind.glitter => l10n.studioEffectGlitter,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final color = RecipeEdits.sparkleColorOf(recipe, slot);
+    final swatch = color ?? RecipeEdits.defaultSparkleColor;
+    final label = l10n.studioSparkleColor(_owner(l10n));
+    return Row(
+      children: [
+        Expanded(child: Text(label, overflow: TextOverflow.ellipsis)),
+        Semantics(
+          button: true,
+          label: label,
+          child: InkWell(
+            key: ValueKey('sparkle-${slot.kind.name}-${slot.index}'),
+            onTap: () async {
+              final picked = await showDialog<RecipeColor>(
+                context: context,
+                builder: (_) => _HexDialog(initial: swatch),
+              );
+              if (picked != null) onChanged(RecipeEdits.withSparkleColor(recipe, slot, picked));
+            },
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: Center(
+                child: Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: Color(0xFF000000 | swatch.rgb),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: context.colors.divider),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        IconButton(
+          tooltip: l10n.studioSparkleWhite,
+          icon: const Icon(Icons.restart_alt, size: 18),
+          onPressed: color == null ? null : () => onChanged(RecipeEdits.withSparkleColor(recipe, slot, null)),
+        ),
+      ],
+    );
+  }
 }
 
 /// Diálogo de color HEX. Dueño de su controller: se libera cuando el diálogo
