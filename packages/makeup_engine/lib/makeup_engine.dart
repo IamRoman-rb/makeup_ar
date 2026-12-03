@@ -327,6 +327,65 @@ final class MakeupEngineException implements Exception {
   String toString() => 'MakeupEngineException($code): $message';
 }
 
+/// Estado de una lectura del estimador de edad ([MakeupEngine.estimateAge]).
+enum AgeEstimateStatus {
+  /// Hay [AgeEstimate.minorProbability] y [AgeEstimate.threshold].
+  ok,
+
+  /// La app no trae el modelo (todavía no se entrenó): rige solo la fecha de nacimiento.
+  noModel,
+
+  /// No hubo una cara útil en la muestra.
+  noFace,
+
+  /// Lectura demasiado seguida (el plugin espera kAgeMinIntervalMs entre lecturas).
+  throttled,
+
+  /// Sin sesión de cámara, o plataforma sin estimador (iOS).
+  unavailable,
+
+  /// Falló el modelo.
+  failed,
+}
+
+/// Una lectura del control de edad (docs/ar_engine/AGE_GUARD.md): solo
+/// números, la imagen no sale del motor.
+final class AgeEstimate {
+  const AgeEstimate(this.status, {this.minorProbability, this.threshold});
+
+  const AgeEstimate.unavailable() : this(AgeEstimateStatus.unavailable);
+
+  final AgeEstimateStatus status;
+
+  /// P(menor de 20) en [0, 1], con [status] ok.
+  final double? minorProbability;
+
+  /// Umbral elegido al evaluar el modelo (age_estimator.json).
+  final double? threshold;
+
+  static AgeEstimate fromMap(Map<Object?, Object?>? map) {
+    if (map == null) return const AgeEstimate.unavailable();
+    final status = switch (map['status']) {
+      'ok' => AgeEstimateStatus.ok,
+      'no_model' => AgeEstimateStatus.noModel,
+      'no_face' => AgeEstimateStatus.noFace,
+      'throttled' => AgeEstimateStatus.throttled,
+      'failed' => AgeEstimateStatus.failed,
+      _ => AgeEstimateStatus.unavailable,
+    };
+    if (status != AgeEstimateStatus.ok) return AgeEstimate(status);
+    final probability = map['minorProbability'];
+    final threshold = map['threshold'];
+    if (probability is! num || threshold is! num) return const AgeEstimate(AgeEstimateStatus.failed);
+    final p = probability.toDouble();
+    final t = threshold.toDouble();
+    if (!p.isFinite || p < 0 || p > 1 || !t.isFinite || t < 0 || t > 1) {
+      return const AgeEstimate(AgeEstimateStatus.failed);
+    }
+    return AgeEstimate(status, minorProbability: p, threshold: t);
+  }
+}
+
 /// Fachada del canal `makeup_engine`. Una sola sesión a la vez.
 final class MakeupEngine {
   MakeupEngine({MethodChannel? channel}) : _channel = channel ?? const MethodChannel('makeup_engine');
@@ -442,6 +501,20 @@ final class MakeupEngine {
       throw MakeupEngineException(e.code, e.message);
     } on MissingPluginException {
       return null;  // plataforma sin la guía todavía (iOS: IOS.md)
+    }
+  }
+
+  /// Control de edad (docs/ar_engine/AGE_GUARD.md): una lectura del
+  /// estimador sobre la cara de la sesión en vivo (la misma muestra que la
+  /// guía, recortada a 112 px en el motor). Nunca falla: los errores vuelven
+  /// como estado. El recorte no se guarda ni sale del teléfono.
+  Future<AgeEstimate> estimateAge() async {
+    try {
+      return AgeEstimate.fromMap(await _channel.invokeMapMethod<Object?, Object?>('estimateAge'));
+    } on PlatformException {
+      return const AgeEstimate(AgeEstimateStatus.failed);
+    } on MissingPluginException {
+      return const AgeEstimate.unavailable(); // iOS: sin estimador todavía
     }
   }
 

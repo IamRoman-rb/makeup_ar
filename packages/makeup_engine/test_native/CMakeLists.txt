@@ -46,7 +46,9 @@ add_executable(makeup_engine_host_tests
     ${ENGINE_CPP}/studio/look_analysis.cpp
     ${ENGINE_CPP}/studio/palette.cpp
     ${ENGINE_CPP}/mesh/subdivision.cpp
-    ${ENGINE_CPP}/studio/live_look_sample.cpp)
+    ${ENGINE_CPP}/studio/live_look_sample.cpp
+    ${ENGINE_CPP}/studio/age_crop.cpp
+    age_crop_test.cpp)
 
 target_include_directories(makeup_engine_host_tests PRIVATE ${ENGINE_CPP} ${CMAKE_CURRENT_SOURCE_DIR})
 

@@ -60,6 +60,7 @@ add_library(makeup_engine SHARED
     studio/look_analysis.cpp
     studio/palette.cpp
     studio/live_look_sample.cpp
+    studio/age_crop.cpp
     tracking/blazeface_decoder.cpp
     tracking/roi.cpp
     tracking/tracking_state.cpp

@@ -17,7 +17,8 @@ import java.util.concurrent.Executors
 
 /**
  * Canal `makeup_engine`. Métodos: start, stop, setTint, setRecipe, setRenderOptions, setTrackerTuning,
- * sampleLiveLook, coachSpeak, coachStop, coachRelease (guía de maquillaje), getStats,
+ * sampleLiveLook, coachSpeak, coachStop, coachRelease (guía de maquillaje), estimateAge
+ * (control de edad, AGE_GUARD.md), getStats,
  * resetStats, runBenchmark, analyzeFaceImage y extractPalette (Studio, F4: una foto, sin sesión).
  * Una sola sesión a la vez. Ver lib/makeup_engine.dart para el contrato.
  * Con la cámara activa la pantalla queda protegida (FLAG_SECURE: sin capturas
@@ -35,6 +36,8 @@ class MakeupEnginePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Activ
     // Muestras de la guía: su propio hilo (sin cara, cada una espera hasta
     // 1,5 s y no tiene que frenar los análisis del Studio).
     private var coachExecutor: ExecutorService? = null
+    // Control de edad: se crea y se usa solo en coachExecutor.
+    private var ageEstimator: LiteRtAgeEstimator? = null
     private val secureScreen = SecureScreen<Activity> { activity, secure ->
         if (secure) {
             activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -58,7 +61,12 @@ class MakeupEnginePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Activ
         stillExecutor = null
         coachVoice?.shutdown()
         coachVoice = null
-        coachExecutor?.shutdown()
+        val estimator = ageEstimator
+        ageEstimator = null
+        coachExecutor?.let { executor ->
+            estimator?.let { executor.execute { it.release() } }
+            executor.shutdown()
+        }
         coachExecutor = null
         context = null
         textures = null
@@ -129,6 +137,7 @@ class MakeupEnginePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Activ
             "runBenchmark" -> runBenchmark(result)
             "analyzeFaceImage" -> analyzeStill(call, result) { analyzer, bytes -> analyzer.analyzeFace(bytes) }
             "sampleLiveLook" -> sampleLiveLook(result)
+            "estimateAge" -> estimateAge(result)
             "coachSpeak" -> {
                 val text = call.argument<String>("text")
                 val locale = call.argument<String>("locale") ?: "es"
@@ -286,6 +295,32 @@ class MakeupEnginePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Activ
                     onSuccess = { values -> result.success(values?.map { it.toDouble() }) },
                     onFailure = { result.error("analysis_failed", it.message, null) },
                 )
+            }
+        }
+    }
+
+    /**
+     * Control de edad (docs/ar_engine/AGE_GUARD.md): una lectura de la cara de
+     * la sesión en vivo en el executor de la guía. Responde un mapa con status
+     * (ok, no_model, no_face, throttled, failed, no_session) y, con ok,
+     * minorProbability y threshold.
+     */
+    private fun estimateAge(result: MethodChannel.Result) {
+        val current = session
+        val currentContext = context
+        if (current == null || currentContext == null) {
+            result.success(mapOf("status" to "no_session"))
+            return
+        }
+        val mainHandler = Handler(Looper.getMainLooper())
+        val executor = coachExecutor ?: newBackgroundExecutor("makeup-coach").also { coachExecutor = it }
+        executor.execute {
+            val outcome = runCatching {
+                val estimator = ageEstimator ?: LiteRtAgeEstimator(currentContext).also { ageEstimator = it }
+                estimator.estimate(current).toMap()
+            }
+            mainHandler.post {
+                result.success(outcome.getOrElse { mapOf("status" to LiteRtAgeEstimator.AgeEstimate.FAILED) })
             }
         }
     }
