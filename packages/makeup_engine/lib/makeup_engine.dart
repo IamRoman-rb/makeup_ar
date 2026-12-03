@@ -353,6 +353,62 @@ enum AgeEstimateStatus {
 
 /// Una lectura del control de edad (docs/ar_engine/AGE_GUARD.md): solo
 /// números, la imagen no sale del motor.
+/// Resultado de [MakeupEngine.coachListen].
+enum SpeechStatus {
+  /// Se entendió algo: [SpeechResult.text].
+  ok,
+
+  /// No se escuchó nada claro (silencio o ruido).
+  noMatch,
+
+  /// Falta el permiso del micrófono.
+  noPermission,
+
+  /// No hay reconocedor de voz o no tiene el idioma (o no es Android).
+  unavailable,
+
+  /// El reconocedor necesita red y no hay.
+  network,
+
+  /// El reconocedor está ocupado con otra app.
+  busy,
+
+  /// Se cortó la escucha (botón, otra escucha o salida de la guía).
+  canceled,
+
+  /// Cualquier otro error.
+  error,
+}
+
+/// Lo que dijo la persona, pasado a texto en el teléfono. El audio no vuelve.
+final class SpeechResult {
+  const SpeechResult(this.status, {this.text});
+
+  final SpeechStatus status;
+  final String? text;
+
+  static SpeechResult fromMap(Map<Object?, Object?>? map) {
+    if (map == null) return const SpeechResult(SpeechStatus.unavailable);
+    final status = switch (map['status']) {
+      'ok' => SpeechStatus.ok,
+      'no_match' => SpeechStatus.noMatch,
+      'no_permission' => SpeechStatus.noPermission,
+      'unavailable' => SpeechStatus.unavailable,
+      'network' => SpeechStatus.network,
+      'busy' => SpeechStatus.busy,
+      'canceled' => SpeechStatus.canceled,
+      _ => SpeechStatus.error,
+    };
+    final text = map['text'];
+    if (status == SpeechStatus.ok) {
+      return text is String && text.trim().isNotEmpty
+          ? SpeechResult(status, text: text.trim())
+          : const SpeechResult(SpeechStatus.noMatch);
+    }
+    return SpeechResult(status);
+  }
+}
+
 final class AgeEstimate {
   const AgeEstimate(this.status, {this.minorProbability, this.threshold});
 
@@ -550,6 +606,23 @@ final class MakeupEngine {
 
   /// Libera el motor de voz (al salir de la guía).
   Future<void> coachRelease() => _optional('coachRelease');
+
+  /// Guía con IA: escucha una pregunta con el reconocedor de voz de Android
+  /// (en [locale]: es, en, pt o fr) y devuelve el texto. Necesita el permiso
+  /// del micrófono (lo pide la app antes). Nunca falla: los errores vuelven
+  /// como estado. La app no graba ni guarda el audio.
+  Future<SpeechResult> coachListen({required String locale}) async {
+    try {
+      return SpeechResult.fromMap(await _channel.invokeMapMethod<Object?, Object?>('coachListen', {'locale': locale}));
+    } on PlatformException {
+      return const SpeechResult(SpeechStatus.error);
+    } on MissingPluginException {
+      return const SpeechResult(SpeechStatus.unavailable); // iOS: solo texto por ahora
+    }
+  }
+
+  /// Corta la escucha en curso ([coachListen] responde canceled).
+  Future<void> coachListenCancel() => _optional('coachListenCancel');
 
   Future<void> _optional(String method) async {
     try {
