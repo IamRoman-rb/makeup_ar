@@ -499,6 +499,9 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
       "cameraIntervalP50Ms": s[5], "cameraIntervalP95Ms": s[6],
       "previewWidth": startInfo?.previewWidth, "previewHeight": startInfo?.previewHeight,
       "error": lastError, "tracker": trackerMap,
+      // iOS no deja bloquear capturas: con la pantalla grabándose o duplicada
+      // la vista de Dart tapa la cámara (handle corre en el hilo principal).
+      "screenCaptured": UIScreen.main.isCaptured,
     ]
   }
 

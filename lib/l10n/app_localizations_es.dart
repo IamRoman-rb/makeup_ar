@@ -236,6 +236,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El maquillaje en vivo no está disponible en este equipo. Se muestra el espejo normal.';
 
   @override
+  String get testFilterScreenCaptured =>
+      'Por privacidad, la cámara se oculta mientras la pantalla se graba o se duplica.';
+
+  @override
   String get testFilterCompare => 'Mantené para comparar';
 
   @override

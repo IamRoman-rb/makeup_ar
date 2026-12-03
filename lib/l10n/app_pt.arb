@@ -71,6 +71,7 @@
     "testFilterZoneCheeks": "Bochechas",
     "testFilterZoneSkin": "Pele",
     "testFilterUnavailable": "A maquiagem ao vivo não está disponível neste aparelho. Mostrando o espelho normal.",
+    "testFilterScreenCaptured": "Por privacidade, a câmera fica oculta enquanto a tela é gravada ou espelhada.",
     "testFilterCompare": "Segure para comparar",
     "testFilterFinishMatte": "Matte",
     "testFilterFinishSatin": "Acetinado",

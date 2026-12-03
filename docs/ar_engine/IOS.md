@@ -94,6 +94,8 @@ Pendiente de medir (las reglas piden números antes de optimizar): dibujar direc
 
 ## Riesgos conocidos
 
+- **Capturas de pantalla:** iOS no deja bloquearlas (Android sí, con `FLAG_SECURE` mientras la cámara está activa). Lo que se hace: `stats()` informa `UIScreen.main.isCaptured` y `TestFilterView` tapa la cámara mientras la pantalla se graba o se duplica. Una captura suelta solo se puede detectar después de sacada (`userDidTakeScreenshotNotification`); no se usa.
+
 - **Pausa en segundo plano:** si hay una inferencia del tracker en curso en Metal al pasar a inactiva, termina igual; el tracker se apaga después.
 
 - **OpenGL ES deprecado:** cada versión de iOS lo mantiene, pero sin mejoras. Vigilar avisos en las notas de Xcode.

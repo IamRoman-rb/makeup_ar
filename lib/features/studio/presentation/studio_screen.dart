@@ -455,6 +455,7 @@ class _StudioScreenState extends State<StudioScreen> {
         zoneCheeks: l10n.testFilterZoneCheeks,
         zoneSkin: l10n.testFilterZoneSkin,
         unavailable: l10n.testFilterUnavailable,
+        screenCaptured: l10n.testFilterScreenCaptured,
       );
 
   /// Pedidos de ejemplo: un toque llena el prompt y genera.

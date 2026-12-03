@@ -61,6 +61,7 @@ final class TestFilterLabels {
     required this.zoneSkin,
     required this.unavailable,
     this.lightAdaptation,
+    this.screenCaptured,
   });
 
   final String noFilter;
@@ -86,6 +87,9 @@ final class TestFilterLabels {
   /// Chip para prender y apagar la adaptación a la luz (comparación A/B en
   /// el arnés); null = sin chip.
   final String? lightAdaptation;
+
+  /// Aviso sobre la cámara tapada mientras se graba la pantalla (iOS).
+  final String? screenCaptured;
 
   String finish(LipFinish finish) => switch (finish) {
         LipFinish.matte => matte,
@@ -360,10 +364,16 @@ class _TestFilterViewState extends State<TestFilterView> {
     _statsTimer = Timer.periodic(_statsPeriod, (_) => _pollStats());
   }
 
+  /// iOS no deja bloquear las grabaciones de pantalla: la vista consulta si
+  /// se está grabando y tapa la cámara. En Android la sesión ya tiene
+  /// FLAG_SECURE (MakeupEnginePlugin.kt).
+  bool get _watchScreenCapture => defaultTargetPlatform == TargetPlatform.iOS;
+
   /// Nunca hay más de un pedido de métricas en vuelo: los demás se descartan.
   Future<void> _pollStats() async {
-    // Sin indicador a la vista no hay nada que actualizar.
-    if (_statsInFlight || widget.mirrorOnly || !widget.showHud || !widget.showStats) return;
+    // Sin indicador a la vista ni grabación que vigilar, no hay nada que pedir.
+    final hud = !widget.mirrorOnly && widget.showHud && widget.showStats;
+    if (_statsInFlight || !(hud || _watchScreenCapture)) return;
     _statsInFlight = true;
     try {
       final stats = await _renderer.stats();
@@ -465,6 +475,25 @@ class _TestFilterViewState extends State<TestFilterView> {
                 child: Texture(textureId: surface.textureId),
               ),
             ),
+          ),
+        if (surface != null && _watchScreenCapture)
+          ValueListenableBuilder<MakeupRendererStats>(
+            valueListenable: _stats,
+            builder: (context, stats, _) => stats.screenCaptured
+                ? ColoredBox(
+                    color: context.colors.cameraBackdrop,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          widget.labels.screenCaptured ?? '',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: context.colors.onCamera),
+                        ),
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ),
         if (!widget.mirrorOnly) ...[
           if (widget.showHud && widget.showStats) Positioned(top: 8, left: 8, child: _FpsBadge(stats: _stats)),

@@ -42,10 +42,18 @@ final class FakeRenderer implements IMakeupRenderer {
 
   int statsCalls = 0;
 
+  /// La pantalla se está grabando (iOS).
+  bool screenCaptured = false;
+
   @override
   Future<MakeupRendererStats> stats() async {
     statsCalls++;
-    return const MakeupRendererStats(renderFps: 28, tracking: FaceTrackingState.tracking, trackerHz: 14, landmarkMs: 21);
+    return MakeupRendererStats(
+        renderFps: 28,
+        tracking: FaceTrackingState.tracking,
+        trackerHz: 14,
+        landmarkMs: 21,
+        screenCaptured: screenCaptured);
   }
 
   @override
@@ -69,7 +77,45 @@ void main() {
     zoneCheeks: 'Mejillas',
     zoneSkin: 'Piel',
     unavailable: 'No disponible',
+    screenCaptured: 'Cámara oculta',
   );
+
+  testWidgets('iOS: con la pantalla grabándose tapa la cámara, también en el Espejo', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    try {
+      final renderer = FakeRenderer();
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(body: TestFilterView(labels: labels, renderer: renderer, mirrorOnly: true)),
+      ));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Cámara oculta'), findsNothing);
+
+      renderer.screenCaptured = true;
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(find.text('Cámara oculta'), findsOneWidget);
+
+      renderer.screenCaptured = false;
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(find.text('Cámara oculta'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
+  testWidgets('Android: el Espejo no pide métricas (la sesión ya tiene FLAG_SECURE)', (tester) async {
+    final renderer = FakeRenderer()..screenCaptured = true;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: TestFilterView(labels: labels, renderer: renderer, mirrorOnly: true)),
+    ));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 3));
+    expect(renderer.statsCalls, 0);
+    expect(find.text('Cámara oculta'), findsNothing);
+  });
 
   Widget app(IMakeupRenderer renderer, {VoidCallback? onUnavailable}) => MaterialApp(
         home: Scaffold(body: TestFilterView(labels: labels, renderer: renderer, onUnavailable: onUnavailable)),

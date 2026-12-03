@@ -119,5 +119,6 @@ MakeupRendererStats toRendererStats(EngineStats stats) {
     trackerHz: tracker.hz,
     landmarkMs: tracker.landmarkP50Ms,
     error: stats.error ?? tracker.error,
+    screenCaptured: stats.screenCaptured,
   );
 }

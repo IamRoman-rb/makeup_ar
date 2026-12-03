@@ -1,10 +1,14 @@
 package com.makeupar.makeup_engine
 
+import android.app.Activity
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
+import android.view.WindowManager
 import io.flutter.embedding.engine.plugins.FlutterPlugin
+import io.flutter.embedding.engine.plugins.activity.ActivityAware
+import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.view.TextureRegistry
@@ -16,8 +20,10 @@ import java.util.concurrent.Executors
  * sampleLiveLook, coachSpeak, coachStop, coachRelease (guía de maquillaje), getStats,
  * resetStats, runBenchmark, analyzeFaceImage y extractPalette (Studio, F4: una foto, sin sesión).
  * Una sola sesión a la vez. Ver lib/makeup_engine.dart para el contrato.
+ * Con la cámara activa la pantalla queda protegida (FLAG_SECURE: sin capturas
+ * ni grabación), ver SecureScreen.
  */
-class MakeupEnginePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
+class MakeupEnginePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware {
     private var channel: MethodChannel? = null
     private var context: Context? = null
     private var textures: TextureRegistry? = null
@@ -29,6 +35,13 @@ class MakeupEnginePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     // Muestras de la guía: su propio hilo (sin cara, cada una espera hasta
     // 1,5 s y no tiene que frenar los análisis del Studio).
     private var coachExecutor: ExecutorService? = null
+    private val secureScreen = SecureScreen<Activity> { activity, secure ->
+        if (secure) {
+            activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+    }
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
@@ -49,14 +62,35 @@ class MakeupEnginePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         coachExecutor = null
         context = null
         textures = null
+        secureScreen.set(false)
+    }
+
+    override fun onAttachedToActivity(binding: ActivityPluginBinding) = secureScreen.attach(binding.activity)
+
+    override fun onDetachedFromActivityForConfigChanges() = secureScreen.detach()
+
+    override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) =
+        secureScreen.attach(binding.activity)
+
+    override fun onDetachedFromActivity() = secureScreen.detach()
+
+    /** Suelta la sesión de cámara y saca la protección de pantalla. */
+    private fun releaseSession() {
+        session?.release()
+        clearSession()
+    }
+
+    /** Olvida la sesión (ya liberada) y saca la protección de pantalla. */
+    private fun clearSession() {
+        session = null
+        secureScreen.set(false)
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "start" -> start(call, result)
             "stop" -> {
-                session?.release()
-                session = null
+                releaseSession()
                 result.success(null)
             }
             "setTint" -> {
@@ -133,13 +167,15 @@ class MakeupEnginePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         }
         val newSession = EngineSession(currentContext, currentTextures)
         session = newSession
+        // Antes de abrir la cámara: el primer frame ya sale protegido.
+        secureScreen.set(true)
         try {
             startSession(newSession, call.argument<Int>("rotationDegrees"), result)
         } catch (e: Exception) {
             // CameraAccessException y similares salen de start() de forma síncrona:
             // sin esto la sesión quedaría huérfana y todo start() siguiente fallaría.
             newSession.release()
-            if (session === newSession) session = null
+            if (session === newSession) clearSession()
             result.error("start_failed", e.message, null)
         }
     }
@@ -165,7 +201,7 @@ class MakeupEnginePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 },
                 onFailure = { error ->
                     newSession.release()
-                    if (session === newSession) session = null
+                    if (session === newSession) clearSession()
                     val code = (error as? EngineException)?.code ?: "start_failed"
                     result.error(code, error.message, null)
                 },

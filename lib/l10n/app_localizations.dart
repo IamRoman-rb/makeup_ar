@@ -534,6 +534,12 @@ abstract class AppLocalizations {
   /// **'Live makeup isn\'t available on this device. Showing the regular mirror.'**
   String get testFilterUnavailable;
 
+  /// No description provided for @testFilterScreenCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'For privacy, the camera is hidden while the screen is being recorded or mirrored.'**
+  String get testFilterScreenCaptured;
+
   /// No description provided for @testFilterCompare.
   ///
   /// In en, this message translates to:

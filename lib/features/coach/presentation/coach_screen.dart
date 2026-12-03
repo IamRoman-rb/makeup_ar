@@ -349,6 +349,7 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
         zoneCheeks: l10n.testFilterZoneCheeks,
         zoneSkin: l10n.testFilterZoneSkin,
         unavailable: l10n.testFilterUnavailable,
+        screenCaptured: l10n.testFilterScreenCaptured,
       );
 
   @override

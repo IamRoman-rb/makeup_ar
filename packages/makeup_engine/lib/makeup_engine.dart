@@ -76,6 +76,7 @@ final class EngineStats {
     this.cameraIntervalP95Ms,
     this.error,
     this.tracker = TrackerStats.empty,
+    this.screenCaptured = false,
   });
 
   factory EngineStats.fromMap(Map<Object?, Object?> map) {
@@ -90,6 +91,7 @@ final class EngineStats {
       cameraIntervalP95Ms: _double(map['cameraIntervalP95Ms']),
       error: map['error'] as String?,
       tracker: tracker is Map<Object?, Object?> ? TrackerStats.fromMap(tracker) : TrackerStats.empty,
+      screenCaptured: map['screenCaptured'] == true,
     );
   }
 
@@ -115,6 +117,11 @@ final class EngineStats {
 
   /// Métricas del tracker facial.
   final TrackerStats tracker;
+
+  /// iOS: la pantalla se está grabando o duplicando (el sistema no deja
+  /// bloquearlo; quien muestra la cámara la tapa). En Android siempre false:
+  /// con la cámara activa la pantalla tiene FLAG_SECURE.
+  final bool screenCaptured;
 
   double? get renderFps => _fps(intervalP50Ms);
   double? get cameraFps => _fps(cameraIntervalP50Ms);

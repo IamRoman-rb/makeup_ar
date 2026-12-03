@@ -86,6 +86,7 @@
         "description": "Chip del filtro de prueba: muestra solo la piel (base, contorno, iluminador)."
     },
     "testFilterUnavailable": "El maquillaje en vivo no está disponible en este equipo. Se muestra el espejo normal.",
+    "testFilterScreenCaptured": "Por privacidad, la cámara se oculta mientras la pantalla se graba o se duplica.",
     "@testFilterUnavailable": {
         "description": "Aviso cuando el motor de maquillaje en vivo no puede iniciar en el equipo."
     },

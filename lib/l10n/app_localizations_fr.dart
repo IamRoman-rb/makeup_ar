@@ -237,6 +237,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le maquillage en direct n\'est pas disponible sur cet appareil. Affichage du miroir normal.';
 
   @override
+  String get testFilterScreenCaptured =>
+      'Par confidentialité, la caméra est masquée pendant l\'enregistrement ou la recopie de l\'écran.';
+
+  @override
   String get testFilterCompare => 'Maintenir pour comparer';
 
   @override

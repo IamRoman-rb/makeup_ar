@@ -71,6 +71,7 @@
     "testFilterZoneCheeks": "Joues",
     "testFilterZoneSkin": "Peau",
     "testFilterUnavailable": "Le maquillage en direct n'est pas disponible sur cet appareil. Affichage du miroir normal.",
+    "testFilterScreenCaptured": "Par confidentialité, la caméra est masquée pendant l'enregistrement ou la recopie de l'écran.",
     "testFilterCompare": "Maintenir pour comparer",
     "testFilterFinishMatte": "Mat",
     "testFilterFinishSatin": "Satiné",

@@ -29,6 +29,7 @@ final class MakeupRendererStats {
     this.trackerHz,
     this.landmarkMs,
     this.error,
+    this.screenCaptured = false,
   });
 
   static const MakeupRendererStats empty = MakeupRendererStats();
@@ -40,6 +41,9 @@ final class MakeupRendererStats {
 
   /// Error asíncrono del motor o del tracker.
   final String? error;
+
+  /// La pantalla se está grabando o duplicando (iOS): la vista tapa la cámara.
+  final bool screenCaptured;
 }
 
 /// Contrato del motor de maquillaje en vivo (informe §4): la vista no sabe si

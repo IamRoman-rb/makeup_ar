@@ -235,6 +235,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Live makeup isn\'t available on this device. Showing the regular mirror.';
 
   @override
+  String get testFilterScreenCaptured =>
+      'For privacy, the camera is hidden while the screen is being recorded or mirrored.';
+
+  @override
   String get testFilterCompare => 'Hold to compare';
 
   @override
