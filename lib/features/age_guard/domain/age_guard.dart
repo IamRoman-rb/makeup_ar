@@ -48,6 +48,9 @@ final class AgeReading {
 
 /// Fuente de lecturas (el motor nativo en la app; uno falso en los tests).
 abstract interface class IAgeEstimator {
+  /// La app trae el modelo y la plataforma tiene estimador (no abre la cámara).
+  Future<bool> isAvailable();
+
   /// Una lectura de la cara de la sesión de cámara abierta. No lanza.
   Future<AgeReading> estimate();
 }
@@ -56,7 +59,8 @@ abstract interface class IAgeEstimator {
 final class AgeGuardPolicy {
   const AgeGuardPolicy({
     this.verificationReadings = 5,
-    this.verificationTimeout = const Duration(seconds: 20),
+    this.verificationTimeout = const Duration(seconds: 25),
+    this.verificationInterval = const Duration(seconds: 3),
     this.liveInterval = const Duration(seconds: 4),
     this.liveWindow = 5,
     this.liveBlockCount = 3,
@@ -68,6 +72,10 @@ final class AgeGuardPolicy {
 
   /// Registro: tiempo máximo para juntarlas.
   final Duration verificationTimeout;
+
+  /// Registro: cada cuánto se pide una lectura (el motor no lee más seguido
+  /// que kAgeMinIntervalMs = 3 s).
+  final Duration verificationInterval;
 
   /// En vivo: cada cuánto se pide una lectura.
   final Duration liveInterval;

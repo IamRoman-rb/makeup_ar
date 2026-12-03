@@ -624,5 +624,18 @@
     "studioSparkleColor": "Paillettes : {layer}",
     "@studioSparkleColor": {"placeholders": {"layer": {"type": "String"}}},
     "studioSparkleWhite": "Paillettes blanches",
-    "studioEffectGlitter": "Paillettes"
+    "studioEffectGlitter": "Paillettes",
+    "ageScanTitle": "Vérification de l'âge",
+    "ageScanConsentBody": "L'application est réservée aux plus de 18 ans. Pour le vérifier, la caméra estime votre âge pendant quelques secondes. C'est une donnée biométrique : elle est traitée uniquement sur ce téléphone, ni l'image ni le résultat ne sont conservés et rien ne quitte le téléphone. Seul le oui ou non sert à créer votre compte. Pendant l'utilisation de la caméra, la même vérification se répète toutes les quelques secondes.",
+    "ageScanAccept": "J'accepte, commencer",
+    "ageScanCancel": "Annuler",
+    "ageScanLook": "Regardez la caméra avec une bonne lumière, le visage découvert.",
+    "ageScanProgress": "Lecture… {done} sur {total}",
+    "@ageScanProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+    "ageScanTimedOut": "Nous n'avons pas bien vu votre visage. Essayez avec plus de lumière, face à la caméra.",
+    "ageScanRetry": "Réessayer",
+    "ageScanDeclined": "Sans la vérification de l'âge, le compte ne peut pas être créé.",
+    "ageScanMinor": "Nous ne pouvons pas créer le compte : la vérification indique que vous pourriez avoir moins de 18 ans. L'estimation peut se tromper, mais pour l'instant il n'y a pas d'autre moyen de vérifier l'âge.",
+    "ageBlockedLive": "La caméra a été fermée : la vérification indique que vous pourriez avoir moins de 18 ans. L'application est réservée aux adultes.",
+    "ageBlockedBack": "Retour"
 }

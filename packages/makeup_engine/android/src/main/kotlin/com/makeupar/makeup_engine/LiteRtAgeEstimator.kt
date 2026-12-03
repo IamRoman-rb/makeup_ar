@@ -92,8 +92,7 @@ internal class LiteRtAgeEstimator(private val context: Context) {
         if (model != null) return true
         if (loadTried) return false
         loadTried = true
-        val assets = context.assets.list(ModelAssets.ASSET_DIR).orEmpty()
-        if (ModelAssets.AGE_ESTIMATOR !in assets || ModelAssets.AGE_THRESHOLD !in assets) {
+        if (!hasModel(context)) {
             Log.i(TAG, "sin estimador de edad en los assets: rige solo la fecha de nacimiento")
             return false
         }
@@ -120,8 +119,14 @@ internal class LiteRtAgeEstimator(private val context: Context) {
         }
     }
 
-    private companion object {
-        const val TAG = "makeup_age"
-        const val CPU_THREADS = 1
+    companion object {
+        /** El modelo y su umbral están en los assets (sin cargarlos). */
+        fun hasModel(context: Context): Boolean {
+            val assets = context.assets.list(ModelAssets.ASSET_DIR).orEmpty()
+            return ModelAssets.AGE_ESTIMATOR in assets && ModelAssets.AGE_THRESHOLD in assets
+        }
+
+        private const val TAG = "makeup_age"
+        private const val CPU_THREADS = 1
     }
 }

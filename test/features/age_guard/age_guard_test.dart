@@ -35,7 +35,7 @@ void main() {
           AgeVerificationOutcome.unavailable);
       final scan = AgeVerification();
       expect(scan.add(_noFace, const Duration(seconds: 5)), AgeVerificationOutcome.pending);
-      expect(scan.add(_p(0.9), const Duration(seconds: 20)), AgeVerificationOutcome.timedOut);
+      expect(scan.add(_p(0.9), const Duration(seconds: 25)), AgeVerificationOutcome.timedOut);
     });
 
     test('mediana par e impar', () {
@@ -69,6 +69,7 @@ void main() {
     expect(ok.aboveThreshold, isTrue);
     expect(EngineAgeEstimator.toReading(const AgeEstimate(AgeEstimateStatus.noModel)).status, AgeReadingStatus.noModel);
     expect(EngineAgeEstimator.toReading(const AgeEstimate(AgeEstimateStatus.throttled)).status, AgeReadingStatus.skipped);
+    expect(EngineAgeEstimator.toReading(const AgeEstimate(AgeEstimateStatus.noSession)).status, AgeReadingStatus.skipped);
     expect(EngineAgeEstimator.toReading(const AgeEstimate(AgeEstimateStatus.ok)).status, AgeReadingStatus.skipped);
     expect(EngineAgeEstimator.toReading(const AgeEstimate.unavailable()).status, AgeReadingStatus.unavailable);
   });

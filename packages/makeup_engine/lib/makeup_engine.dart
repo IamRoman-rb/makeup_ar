@@ -341,7 +341,10 @@ enum AgeEstimateStatus {
   /// Lectura demasiado seguida (el plugin espera kAgeMinIntervalMs entre lecturas).
   throttled,
 
-  /// Sin sesión de cámara, o plataforma sin estimador (iOS).
+  /// La sesión de cámara todavía no arrancó o ya se cerró (pasajero).
+  noSession,
+
+  /// Plataforma sin estimador (iOS).
   unavailable,
 
   /// Falló el modelo.
@@ -371,6 +374,7 @@ final class AgeEstimate {
       'no_face' => AgeEstimateStatus.noFace,
       'throttled' => AgeEstimateStatus.throttled,
       'failed' => AgeEstimateStatus.failed,
+      'no_session' => AgeEstimateStatus.noSession,
       _ => AgeEstimateStatus.unavailable,
     };
     if (status != AgeEstimateStatus.ok) return AgeEstimate(status);
@@ -501,6 +505,18 @@ final class MakeupEngine {
       throw MakeupEngineException(e.code, e.message);
     } on MissingPluginException {
       return null;  // plataforma sin la guía todavía (iOS: IOS.md)
+    }
+  }
+
+  /// Control de edad: true si la app trae el estimador (modelo y umbral en
+  /// los assets del plugin). No abre la cámara ni carga el modelo.
+  Future<bool> hasAgeEstimator() async {
+    try {
+      return await _channel.invokeMethod<bool>('hasAgeEstimator') ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false; // iOS: sin estimador todavía
     }
   }
 

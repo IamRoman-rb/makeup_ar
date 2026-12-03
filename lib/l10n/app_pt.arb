@@ -624,5 +624,18 @@
     "studioSparkleColor": "Brilhos: {layer}",
     "@studioSparkleColor": {"placeholders": {"layer": {"type": "String"}}},
     "studioSparkleWhite": "Brilhos brancos",
-    "studioEffectGlitter": "Glitter"
+    "studioEffectGlitter": "Glitter",
+    "ageScanTitle": "Verificação de idade",
+    "ageScanConsentBody": "O app é só para maiores de 18 anos. Para conferir, a câmera estima sua idade por alguns segundos. É um dado biométrico: é processado só neste celular, a imagem e o resultado não são guardados e nada sai do celular. Só o sim ou não é usado para criar sua conta. Enquanto você usa a câmera, a mesma verificação se repete a cada poucos segundos.",
+    "ageScanAccept": "Aceito, começar",
+    "ageScanCancel": "Cancelar",
+    "ageScanLook": "Olhe para a câmera com boa luz e o rosto descoberto.",
+    "ageScanProgress": "Lendo… {done} de {total}",
+    "@ageScanProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+    "ageScanTimedOut": "Não conseguimos ver bem seu rosto. Tente com mais luz e de frente para a câmera.",
+    "ageScanRetry": "Tentar de novo",
+    "ageScanDeclined": "Sem a verificação de idade não é possível criar a conta.",
+    "ageScanMinor": "Não podemos criar a conta: a verificação de idade indica que você pode ter menos de 18 anos. A estimativa pode errar, mas por enquanto não há outra forma de verificar a idade.",
+    "ageBlockedLive": "A câmera foi fechada: a verificação de idade indica que você pode ter menos de 18 anos. O app é só para adultos.",
+    "ageBlockedBack": "Voltar"
 }

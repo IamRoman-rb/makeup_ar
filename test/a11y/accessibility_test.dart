@@ -2,6 +2,8 @@
 // área táctil de 48 dp, etiqueta en todo lo tocable, contraste WCAG del texto
 // y nada que desborde. Se corre en español e inglés a 360 dp de ancho (E20).
 import 'package:ar_makeup_app/app_services.dart';
+import 'package:ar_makeup_app/features/age_guard/domain/age_guard.dart';
+import 'package:ar_makeup_app/features/age_guard/presentation/age_scan_screen.dart';
 import 'package:ar_makeup_app/features/ar/domain/recipe_presets.dart';
 import 'package:ar_makeup_app/features/ar/presentation/camera_screen.dart';
 import 'package:ar_makeup_app/features/ar/presentation/test_filter_view.dart';
@@ -40,6 +42,14 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../features/ar/presentation/test_filter_view_test.dart' show FakeRenderer;
 import '../helpers/memory_database.dart';
+
+final class _NoFaceAgeEstimator implements IAgeEstimator {
+  @override
+  Future<bool> isAvailable() async => true;
+
+  @override
+  Future<AgeReading> estimate() async => const AgeReading(AgeReadingStatus.noFace);
+}
 
 final class _NoFaceSampler implements ICoachSampler {
   @override
@@ -96,6 +106,7 @@ void main() {
   final screens = <String, Widget Function()>{
     'login': () => const LoginScreen(),
     'registro': () => const SignUpScreen(),
+    'verificación de edad': () => AgeScanScreen(estimator: _NoFaceAgeEstimator(), renderer: FakeRenderer()),
     'catálogo': () => const CatalogScreen(),
     'guardados': () => const SavedLooksScreen(),
     'pasos': () => StepByStepScreen(lookId: CatalogSeed.idFor(RecipePresets.all.first.id)),

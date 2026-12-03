@@ -1548,4 +1548,48 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get studioEffectGlitter => 'Paillettes';
+
+  @override
+  String get ageScanTitle => 'Vérification de l\'âge';
+
+  @override
+  String get ageScanConsentBody =>
+      'L\'application est réservée aux plus de 18 ans. Pour le vérifier, la caméra estime votre âge pendant quelques secondes. C\'est une donnée biométrique : elle est traitée uniquement sur ce téléphone, ni l\'image ni le résultat ne sont conservés et rien ne quitte le téléphone. Seul le oui ou non sert à créer votre compte. Pendant l\'utilisation de la caméra, la même vérification se répète toutes les quelques secondes.';
+
+  @override
+  String get ageScanAccept => 'J\'accepte, commencer';
+
+  @override
+  String get ageScanCancel => 'Annuler';
+
+  @override
+  String get ageScanLook =>
+      'Regardez la caméra avec une bonne lumière, le visage découvert.';
+
+  @override
+  String ageScanProgress(int done, int total) {
+    return 'Lecture… $done sur $total';
+  }
+
+  @override
+  String get ageScanTimedOut =>
+      'Nous n\'avons pas bien vu votre visage. Essayez avec plus de lumière, face à la caméra.';
+
+  @override
+  String get ageScanRetry => 'Réessayer';
+
+  @override
+  String get ageScanDeclined =>
+      'Sans la vérification de l\'âge, le compte ne peut pas être créé.';
+
+  @override
+  String get ageScanMinor =>
+      'Nous ne pouvons pas créer le compte : la vérification indique que vous pourriez avoir moins de 18 ans. L\'estimation peut se tromper, mais pour l\'instant il n\'y a pas d\'autre moyen de vérifier l\'âge.';
+
+  @override
+  String get ageBlockedLive =>
+      'La caméra a été fermée : la vérification indique que vous pourriez avoir moins de 18 ans. L\'application est réservée aux adultes.';
+
+  @override
+  String get ageBlockedBack => 'Retour';
 }

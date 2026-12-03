@@ -5,6 +5,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:ar_makeup_app/app_services.dart';
+import 'package:ar_makeup_app/features/age_guard/domain/age_guard.dart';
+import 'package:ar_makeup_app/features/age_guard/presentation/age_scan_screen.dart';
 import 'package:ar_makeup_app/features/auth/domain/app_user.dart';
 import 'package:ar_makeup_app/features/auth/presentation/auth_messages.dart';
 import 'package:ar_makeup_app/features/catalog/presentation/catalog_screen.dart';
@@ -17,11 +19,20 @@ import 'package:ar_makeup_app/features/profile/presentation/profile_labels.dart'
 import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 class SignUpScreen extends StatefulWidget {
-  const SignUpScreen({super.key, this.legalInfo = const LegalInfo.fromEnvironment(), this.clock = DateTime.now});
+  const SignUpScreen({
+    super.key,
+    this.legalInfo = const LegalInfo.fromEnvironment(),
+    this.clock = DateTime.now,
+    this.ageScan = AgeScanScreen.run,
+  });
 
   /// Edad mínima y datos de los textos legales (por `--dart-define`).
   final LegalInfo legalInfo;
   final DateTime Function() clock;
+
+  /// Control de edad por cámara (docs/ar_engine/AGE_GUARD.md §4), después de
+  /// la fecha y los términos. null = la persona canceló. Inyectable para tests.
+  final Future<AgeVerificationOutcome?> Function(BuildContext context) ageScan;
 
   @override
   State<SignUpScreen> createState() => _SignUpScreenState();
@@ -111,6 +122,31 @@ class _SignUpScreenState extends State<SignUpScreen> {
       return;
     }
     final birthDate = _selectedDate;
+
+    // Escaneo de edad: sin el modelo devuelve unavailable sin mostrar nada y
+    // rige la fecha. No se guarda la imagen ni el resultado.
+    final ageOutcome = await widget.ageScan(context);
+    if (!mounted) return;
+    switch (ageOutcome) {
+      case AgeVerificationOutcome.adult:
+      case AgeVerificationOutcome.unavailable:
+        break;
+      case AgeVerificationOutcome.possibleMinor:
+        await showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(l10n.ageScanTitle),
+            content: Text(l10n.ageScanMinor, key: const ValueKey('age-scan-minor')),
+            actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.ageBlockedBack))],
+          ),
+        );
+        return;
+      case null:
+      case AgeVerificationOutcome.pending:
+      case AgeVerificationOutcome.timedOut:
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.ageScanDeclined)));
+        return;
+    }
 
     setState(() => _isLoading = true);
     try {

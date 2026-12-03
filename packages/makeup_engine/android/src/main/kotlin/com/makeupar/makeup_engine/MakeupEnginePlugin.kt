@@ -17,7 +17,7 @@ import java.util.concurrent.Executors
 
 /**
  * Canal `makeup_engine`. Métodos: start, stop, setTint, setRecipe, setRenderOptions, setTrackerTuning,
- * sampleLiveLook, coachSpeak, coachStop, coachRelease (guía de maquillaje), estimateAge
+ * sampleLiveLook, coachSpeak, coachStop, coachRelease (guía de maquillaje), estimateAge, hasAgeEstimator
  * (control de edad, AGE_GUARD.md), getStats,
  * resetStats, runBenchmark, analyzeFaceImage y extractPalette (Studio, F4: una foto, sin sesión).
  * Una sola sesión a la vez. Ver lib/makeup_engine.dart para el contrato.
@@ -138,6 +138,7 @@ class MakeupEnginePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Activ
             "analyzeFaceImage" -> analyzeStill(call, result) { analyzer, bytes -> analyzer.analyzeFace(bytes) }
             "sampleLiveLook" -> sampleLiveLook(result)
             "estimateAge" -> estimateAge(result)
+            "hasAgeEstimator" -> result.success(context?.let { LiteRtAgeEstimator.hasModel(it) } ?: false)
             "coachSpeak" -> {
                 val text = call.argument<String>("text")
                 val locale = call.argument<String>("locale") ?: "es"
