@@ -78,6 +78,9 @@
 //   uSparkle       float  (SHIMMER) brillo de cada destello, [0,1] (acabado shimmer:
 //                         kLipsSparkle · gloss; efecto glitter en labios: su
 //                         intensidad). Ya no se multiplica por uGloss.
+//   uSparkleColor  vec3   (SHIMMER) color de los destellos, lineal con canal
+//                         máximo 1 (blanco sin sparkleColor; face_style.h:
+//                         sparkleRgb). El brillo del labial sigue blanco.
 
 precision mediump float;
 
@@ -104,6 +107,7 @@ uniform float uEdgeRefine;
 #ifdef SHIMMER
 uniform highp float uTime;
 uniform float uSparkle;
+uniform vec3 uSparkleColor;
 
 // Celdas por ancho del mapa, probabilidad de que una celda brille y
 // cambios por segundo (la intensidad es uSparkle, engine_config.h:
@@ -254,13 +258,12 @@ void main() {
   // Desplazamientos distintos en x e y: cada cambio es otro patrón, no el
   // mismo corrido en diagonal.
   float sparkle = step(1.0 - SPARKLE_DENSITY, hash12(cell + vec2(tick * 17.0, tick * 31.0)));
-  spec *= uGloss;
-  spec += sparkle * uSparkle;
+  vec3 specRgb = spec * uGloss + (sparkle * uSparkle) * uSparkleColor;
 #else
-  spec *= uGloss;
+  vec3 specRgb = vec3(spec * uGloss);
 #endif
   // El delineado (mate) tapa el brillo del labial que tiene debajo.
-  spec *= uLight * w * (1.0 - liner) * smoothstep(GLOSS_SHADING_LOW, GLOSS_SHADING_HIGH, shading);
-  outLinear = min(outLinear + vec3(spec), vec3(1.0));
+  specRgb *= uLight * w * (1.0 - liner) * smoothstep(GLOSS_SHADING_LOW, GLOSS_SHADING_HIGH, shading);
+  outLinear = min(outLinear + specRgb, vec3(1.0));
   fragColor = layerOver(linearToSrgb(outLinear), camera, 1.0 - (1.0 - w) * (1.0 - liner));
 }

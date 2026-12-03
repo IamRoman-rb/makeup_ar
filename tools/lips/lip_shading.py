@@ -95,6 +95,19 @@ class LipGradient:
     spread: float  # [0, 1]; 0 = sin degradé
 
 
+SPARKLE_COLOR_MIN_PEAK = 1.0e-3  # engine_config.h: kSparkleColorMinPeak
+
+
+def sparkle_rgb(hex_color: str | None) -> np.ndarray:
+    """Color de los destellos (face_style.cpp: sparkleRgb): sRGB -> lineal con
+    canal máximo 1; sin color o negro, blanco."""
+    if not hex_color:
+        return np.ones(3)
+    linear = np.power(hex_to_srgb(hex_color), 2.2)
+    peak = float(linear.max())
+    return np.ones(3) if peak < SPARKLE_COLOR_MIN_PEAK else linear / peak
+
+
 def gradient_spread(spread: float) -> float:
     """uGradientSpread que manda la CPU (renderer.cpp, commitRecipe): con piso
     si hay degradé, 0 si no."""
@@ -208,7 +221,8 @@ def shade(camera_srgb: np.ndarray, mask: np.ndarray, gloss_map: np.ndarray, p: L
           sparkle: np.ndarray | float = 0.0, liner: np.ndarray | float = 0.0,
           liner_lab: np.ndarray | None = None, occlusion: LipOcclusion | None = None,
           edge: LipEdge | None = None, distance: np.ndarray | float = 1.0,
-          gradient: LipGradient | None = None, depth: np.ndarray | float = 0.0) -> np.ndarray:
+          gradient: LipGradient | None = None, depth: np.ndarray | float = 0.0,
+          sparkle_color: np.ndarray | None = None) -> np.ndarray:
     """Color sRGB de salida por píxel (lips.frag).
 
     camera_srgb (..., 3) en [0,1]; mask y gloss_map (...) en [0,1] (canales R
@@ -222,6 +236,8 @@ def shade(camera_srgb: np.ndarray, mask: np.ndarray, gloss_map: np.ndarray, p: L
     del mapa (distancia al contorno externo).
     gradient, depth: degradé hacia el centro (gradient_target) con el canal A
     del mapa (profundidad).
+    sparkle_color: color lineal de los destellos (sparkle_rgb); None = blanco.
+    El brillo del labial (gloss) sigue blanco.
     """
     visible = occlusion_visibility(camera_srgb, occlusion)
     mask = refined_mask(camera_srgb, mask, np.broadcast_to(np.asarray(distance, dtype=float), np.shape(mask)), edge,
@@ -247,8 +263,11 @@ def shade(camera_srgb: np.ndarray, mask: np.ndarray, gloss_map: np.ndarray, p: L
     # El brillo necesita luz: no aparece en las sombras y pliegues del labio.
     lit_gate = _smoothstep(GLOSS_SHADING_LOW, GLOSS_SHADING_HIGH, shading)
     # Los destellos ya vienen con su brillo (uSparkle): no se multiplican por gloss.
-    spec = (np.power(gloss_map, p.sharpness) * p.gloss + sparkle) * p.light * w * (1.0 - liner) * lit_gate
-    out = np.minimum(out + spec[..., None], 1.0)
+    gate = p.light * w * (1.0 - liner) * lit_gate
+    tint = np.ones(3) if sparkle_color is None else np.asarray(sparkle_color, dtype=float)
+    sparkle = np.broadcast_to(np.asarray(sparkle, dtype=float), gate.shape)
+    spec = (np.power(gloss_map, p.sharpness) * p.gloss)[..., None] + sparkle[..., None] * tint
+    out = np.minimum(out + spec * gate[..., None], 1.0)
     # Fuera de la máscara y del delineado el shader no toca el píxel.
     return np.where(((w > 0.0) | (liner > 0.0))[..., None], lin_to_srgb(out), camera_srgb)
 

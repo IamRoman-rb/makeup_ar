@@ -52,6 +52,9 @@
 //   uEffectOnSkin  vec3   (EFFECTS) por efecto: 1 = región full_face (canal de
 //                         piel), 0 = cheeks_nose (canal A).
 //   uEffectDensity vec2   (EFFECTS) probabilidad por celda de glitter y pecas, [0,1].
+//   uGlitterColor  vec3   (EFFECTS) color de los destellos del glitter, lineal con
+//                         canal máximo 1 (blanco sin sparkleColor; face_style.h:
+//                         sparkleRgb).
 //   uTime          float  (EFFECTS) segundos, módulo 1000.
 //
 // Variante EFFECTS (Renderer la usa si la receta tiene efectos de cara):
@@ -81,6 +84,7 @@ uniform float uConcealerLift;
 uniform vec3 uEffectAmount;
 uniform vec3 uEffectOnSkin;
 uniform vec2 uEffectDensity;
+uniform vec3 uGlitterColor;
 uniform highp float uTime;
 
 // Celdas sobre el mapa de media cara (~1,5 mm las pecas, ~1 mm el glitter).
@@ -170,17 +174,19 @@ void main() {
   mixLayer(lab, keep, shine, uLayerLab[2] * shading, a.z, uLayerLumaFollow.z, 0.0);
   mixLayer(lab, keep, shine, uLayerLab[3] * shading, a.w, uLayerLumaFollow.w, uHighlightShine);
   vec3 outLinear = oklabToLinearInGamut(lab);
+  // Brillo del iluminador (blanco) y destellos del glitter con su color.
+  vec3 shineRgb = vec3(shine);
 
 #ifdef EFFECTS
   if (uEffectAmount.y > 0.0) {
     highp vec2 gcell = floor(vMapUv * GLITTER_CELLS) + vec2(vSide * 997.0, 0.0);
     highp float tick = mod(floor(uTime * GLITTER_RATE), TICK_PERIOD);
     float sparkle = step(1.0 - uEffectDensity.x, hash12(gcell + vec2(tick * 17.0, tick * 31.0)));
-    shine += sparkle * effect.y;
+    shineRgb += (sparkle * effect.y) * uGlitterColor;
   }
   outLinear *= 1.0 + effect.z * smoothstep(SHEEN_SHADING_LOW, SHEEN_SHADING_HIGH, shading);
 #endif
-  shine *= smoothstep(SHINE_SHADING_LOW, SHINE_SHADING_HIGH, shading);
-  outLinear = min(outLinear + vec3(shine), vec3(1.0));
+  shineRgb *= smoothstep(SHINE_SHADING_LOW, SHINE_SHADING_HIGH, shading);
+  outLinear = min(outLinear + shineRgb, vec3(1.0));
   fragColor = layerOver(linearToSrgb(outLinear), camera, 1.0 - keep);
 }

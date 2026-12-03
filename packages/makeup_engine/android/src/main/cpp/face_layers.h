@@ -62,6 +62,7 @@ class FaceLayers {
     GLint effectAmount = -1;   // solo EFFECTS
     GLint effectOnSkin = -1;   // solo EFFECTS
     GLint effectDensity = -1;  // solo EFFECTS
+    GLint glitterColor = -1;   // solo EFFECTS
     GLint time = -1;           // solo EFFECTS
   };
   struct EyesProgram : Common {
@@ -87,6 +88,8 @@ class FaceLayers {
     GLint glitter = -1;  // solo SHIMMER
     GLint time = -1;           // solo SHIMMER
     GLint shadowSparkle = -1;  // solo SHIMMER
+    GLint shadowSparkleColor = -1;  // solo SHIMMER
+    GLint glitterColor = -1;        // solo SHIMMER
   };
 
   struct IrisProgram {

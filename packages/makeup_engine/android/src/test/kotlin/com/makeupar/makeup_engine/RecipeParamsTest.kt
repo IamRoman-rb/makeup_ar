@@ -190,6 +190,30 @@ class RecipeParamsTest {
     }
 
     @Test
+    fun `color de los destellos en labial, sombra y glitter`() {
+        val params = RecipeParams.fromMap(
+            mapOf(
+                "lips" to mapOf("color" to "#A4544A", "opacity" to 0.7, "finish" to "shimmer", "sparkleColor" to "#F2C760"),
+                "eyes" to mapOf(
+                    "shadow" to listOf(
+                        mapOf("color" to "#C9A15A", "opacity" to 0.5, "region" to "lid", "finish" to "shimmer", "sparkleColor" to "#80C0FF"),
+                        mapOf("color" to "#6B4423", "opacity" to 0.4, "region" to "crease", "sparkleColor" to "rojo"),
+                    ),
+                ),
+                "effects" to listOf(mapOf("type" to "glitter", "intensity" to 0.3, "sparkleColor" to "#FF66CC")),
+            ),
+        )
+        assertTrue(params.lips.sparkleColor.enabled)
+        assertNear(0xF2 / 255f, params.lips.sparkleColor.r)
+        assertNear(1f, params.lips.sparkleColor.amount)
+        assertNear(0xFF / 255f, params.eyes.shadows[0].sparkleColor.b)
+        assertFalse(params.eyes.shadows[1].sparkleColor.enabled)  // no es HEX: blanco
+        assertNear(0xCC / 255f, params.effects[0].sparkleColor.b)
+        assertFalse(params.effects[1].sparkleColor.enabled)
+        assertFalse(RecipeParams.fromMap(null).lips.sparkleColor.enabled)
+    }
+
+    @Test
     fun `regiones inválidas se apagan sin romper el resto`() {
         val params = RecipeParams.fromMap(
             mapOf(
