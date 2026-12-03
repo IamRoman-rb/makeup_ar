@@ -144,6 +144,35 @@ class ConcealerTest(unittest.TestCase):
         self.assertAlmostEqual(self._l(dark, 0.7, alpha=0.0), self._l(dark, 0.0, alpha=0.0), places=6)
 
 
+class BrowTest(unittest.TestCase):
+    """Las cejas solo oscurecen (eyes.frag): rellenan la piel entre los pelos
+    y dejan los pelos más oscuros como están."""
+
+    skin = np.array([0.72, 0.56, 0.46])
+    color = srgb_to_oklab(np.array([0.29, 0.20, 0.16]))  # #4A3428
+    floor = 0.75  # engine_config.h: kBrowShadingMin
+
+    def _lab(self, camera, alpha=1.0):
+        out, _ = compose(camera, [Layer(self.color, alpha, darken_floor=self.floor)],
+                         float(srgb_to_oklab(self.skin)[0]))
+        return srgb_to_oklab(out)
+
+    def test_rellena_la_piel(self):
+        self.assertAlmostEqual(float(self._lab(self.skin)[0]), float(self.color[0]), places=2)
+
+    def test_el_pelo_oscuro_no_cambia_de_luz(self):
+        hair = np.array([0.10, 0.07, 0.06])
+        self.assertAlmostEqual(float(self._lab(hair)[0]), float(srgb_to_oklab(hair)[0]), places=3)
+
+    def test_nunca_aclara(self):
+        rng = np.random.default_rng(1)
+        camera = rng.uniform(0.0, 1.0, size=(500, 3))
+        before = srgb_to_oklab(camera)[..., 0]
+        for alpha in (0.3, 0.6, 1.0):
+            after = self._lab(camera, alpha)[..., 0]
+            self.assertTrue(np.all(after <= before + 1e-3))
+
+
 class LashTest(unittest.TestCase):
     params = (30.0, 0.8, 0.25, 0.08)
 

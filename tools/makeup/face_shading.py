@@ -56,6 +56,9 @@ class Layer:
     # Corrector (face.frag): su color se sombrea con mix(s, max(s, 1), a ·
     # shading_lift), así tapa la ojera sin oscurecer la piel iluminada.
     shading_lift: float = 0.0
+    # Cejas (eyes.frag): solo oscurecen. Con un piso, L = min(L_color ·
+    # clamp(s, piso, 1), L_actual) y ab del color; None = capa normal.
+    darken_floor: float | None = None
 
 
 # face.frag: SHINE_SHADING_LOW / SHINE_SHADING_HIGH (mismo criterio que el
@@ -74,6 +77,10 @@ def compose(camera_srgb: np.ndarray, layers: list[Layer], reference_lightness: f
         a = np.clip(np.broadcast_to(layer.alpha, keep.shape), 0.0, 1.0)
         layer_shading = shading + (np.maximum(shading, 1.0) - shading) * a * layer.shading_lift
         lit = layer.target_lab * layer_shading[..., None]
+        if layer.darken_floor is not None:
+            brow_l = np.minimum(layer.target_lab[0] * np.clip(shading, layer.darken_floor, 1.0), lab[..., 0])
+            lit = np.concatenate([brow_l[..., None], np.broadcast_to(layer.target_lab[1:], lab[..., 1:].shape)],
+                                 axis=-1)
         lightness = lab[..., 0] + (lit[..., 0] - lab[..., 0]) * a * layer.luma_follow
         ab = lab[..., 1:] + (lit[..., 1:] - lab[..., 1:]) * a[..., None]
         lab = np.concatenate([np.clip(lightness, 0.0, 1.0)[..., None], ab], axis=-1)

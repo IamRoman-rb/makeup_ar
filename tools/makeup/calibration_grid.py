@@ -128,7 +128,7 @@ class Maps:
         self.eye_a = sample(a8, eye_rect, self.mirrored, self.v)
         self.eye_b = sample(b8, eye_rect, self.mirrored, self.v)
         self.eye_c = sample(c8, eye_rect, self.mirrored, self.v)
-        self.eye_d = sample(d8[..., None], eye_rect, self.mirrored, self.v)
+        self.eye_d = sample(d8, eye_rect, self.mirrored, self.v)
         self.side = (self.u > 0.5).astype(float)
         lips = sample(lips_rg8, lips_rect, self.u, self.v)
         self.lips_mask, self.lips_gloss, self.lips_liner = lips[..., 0], lips[..., 1], lips[..., 2]
@@ -163,7 +163,10 @@ def bare_face(maps: Maps, skin_lch) -> np.ndarray:
     rng = np.random.default_rng(3)
     light += rng.normal(0, 0.006, size=u.shape)
     lab = np.broadcast_to(lch(skin_l, skin_c, skin_h), u.shape + (3,)).copy()
-    lab[maps.brow] = lch(min(0.32, skin_l - 0.25), 0.03, 60)
+    # Cejas ralas: pelo en ~60 % de los píxeles y piel entre los pelos (lo
+    # que rellena la capa de cejas).
+    hair = maps.brow & (np.random.default_rng(5).uniform(size=u.shape) < 0.6)
+    lab[hair] = lch(min(0.32, skin_l - 0.25), 0.03, 60)
     lab[maps.lips] = lch(skin_l - 0.07, 0.075, 22)
     lab[maps.eye] = lch(0.88, 0.01, 90)
     lab[maps.eye & maps.iris] = lch(0.3, 0.04, 60)
@@ -251,6 +254,10 @@ def apply_recipe(camera: np.ndarray, maps: Maps, recipe: dict, k: dict[str, floa
         finish = shadow.get("finish", "matte")
         shine = k["kShadowSatinShine"] if finish in ("satin", "shimmer") else 0.0
         layers.append(Layer(color(shadow["color"]), mask * shadow["opacity"], shine=shine))
+    brows = eyes.get("brows")
+    if brows:
+        layers.append(Layer(color(brows["color"]), maps.eye_d[..., 1] * brows["opacity"],
+                            darken_floor=k["kBrowShadingMin"]))
     liner = eyes.get("liner")
     if liner:
         edge0 = k["kLinerThicknessMin"] + (k["kLinerThicknessMax"] - k["kLinerThicknessMin"]) * liner.get("thickness", 0.5)
