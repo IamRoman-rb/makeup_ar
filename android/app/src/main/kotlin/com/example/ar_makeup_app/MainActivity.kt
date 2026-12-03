@@ -1,5 +1,7 @@
 package com.example.ar_makeup_app
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// FragmentActivity: local_auth muestra el BiometricPrompt del sistema (bloqueo
+// de la app con huella, patrón o PIN; feature app_lock).
+class MainActivity : FlutterFragmentActivity()
