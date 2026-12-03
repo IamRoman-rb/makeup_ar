@@ -63,13 +63,14 @@ final class FakeRenderer implements IMakeupRenderer {
 
 /// Estimador de edad de prueba: devuelve las lecturas en orden (la última se repite).
 final class FakeAgeEstimator implements IAgeEstimator {
-  FakeAgeEstimator(this.readings);
+  FakeAgeEstimator(this.readings, {this.available = true});
 
   final List<AgeReading> readings;
+  final bool available;
   int calls = 0;
 
   @override
-  Future<bool> isAvailable() async => true;
+  Future<bool> isAvailable() async => available;
 
   @override
   Future<AgeReading> estimate() async => readings[(calls++).clamp(0, readings.length - 1)];
@@ -169,19 +170,29 @@ void main() {
 
     testWidgets('sin modelo deja de preguntar y el Espejo sigue sin tracker', (tester) async {
       final renderer = FakeRenderer();
-      final estimator = FakeAgeEstimator([const AgeReading(AgeReadingStatus.noModel)]);
+      final estimator = FakeAgeEstimator(const [], available: false);
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
             body: TestFilterView(labels: blockedLabels, renderer: renderer, ageEstimator: estimator, mirrorOnly: true)),
       ));
       await tester.pumpAndSettle();
       await tester.pump(const Duration(seconds: 20));
-      expect(estimator.calls, 1);
+      expect(estimator.calls, 0);
       expect(renderer.tracking, isNot(contains(true)));
       expect(find.text('Podrías ser menor'), findsNothing);
     });
 
-    testWidgets('con modelo, el Espejo prende el tracker para leer la cara', (tester) async {
+    testWidgets('lectura no_model en vivo también apaga el control', (tester) async {
+      final estimator = FakeAgeEstimator([const AgeReading(AgeReadingStatus.noModel)]);
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(body: TestFilterView(labels: blockedLabels, renderer: FakeRenderer(), ageEstimator: estimator)),
+      ));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 20));
+      expect(estimator.calls, 1);
+    });
+
+    testWidgets('con modelo, el Espejo presta el tracker solo durante la lectura', (tester) async {
       final renderer = FakeRenderer();
       final estimator = FakeAgeEstimator([adult]);
       await tester.pumpWidget(MaterialApp(
@@ -190,7 +201,10 @@ void main() {
       ));
       await tester.pumpAndSettle();
       await tester.pump(const Duration(seconds: 4));
-      expect(renderer.tracking.last, isTrue);
+      await tester.pump();
+      expect(estimator.calls, 1);
+      expect(renderer.tracking, containsAllInOrder([true, false]));
+      expect(renderer.tracking.last, isFalse);
     });
 
     testWidgets('ageGuard: false no lee', (tester) async {

@@ -66,4 +66,4 @@ El Swift del ajuste y de la guía se escribió sin compilador: ver el checklist 
 ## Control de edad (2026-12-03; AGE_GUARD.md §7)
 
 - **Sin modelo (hoy):** registrarse y abrir el Espejo: no aparece el consentimiento y el Espejo sigue sin tracker (sin costo nuevo).
-- **Con modelo** (después de entrenar): ms por lectura (`makeup_age`), fps del Espejo con el tracker prendido y de un filtro, escaneo con luz buena y baja, falsos bloqueos de adultas de 20 a 25.
+- **Con modelo** (después de entrenar): ms por lectura (`makeup_age`), fps del Espejo (tracker prestado ~1,5 s cada 4 s) y de un filtro, escaneo con luz buena y baja, falsos bloqueos de adultas de 20 a 25.

@@ -285,10 +285,8 @@ class _TestFilterViewState extends State<TestFilterView> {
   bool _ageInFlight = false;
   bool _ageBlocked = false;
 
-  /// El Espejo apaga el tracker, pero el control de edad necesita la cara:
-  /// con el modelo presente queda prendido (AGE_GUARD.md §5, costo a medir).
-  bool get _trackingWanted => !widget.mirrorOnly || (_ageGuard.state == LiveAgeState.watching && _ageReadingsStarted);
-  bool _ageReadingsStarted = false;
+  /// Se pregunta una vez si la app trae el modelo, antes de prender nada.
+  bool? _ageAvailable;
 
   @override
   void initState() {
@@ -341,7 +339,7 @@ class _TestFilterViewState extends State<TestFilterView> {
   /// Prende o apaga el tracker según [TestFilterView.mirrorOnly] y manda el
   /// look (null en el Espejo). Antes de start solo queda guardado.
   Future<void> _syncMirror() async {
-    await _renderer.setTrackingEnabled(_trackingWanted);
+    await _renderer.setTrackingEnabled(!widget.mirrorOnly);
     if (mounted) await _applyLook();
   }
 
@@ -384,7 +382,7 @@ class _TestFilterViewState extends State<TestFilterView> {
 
   Future<void> _startRenderer() async {
     // Antes de abrir la cámara: un Espejo no llega a cargar los modelos.
-    if (!_trackingWanted) await _renderer.setTrackingEnabled(false);
+    if (widget.mirrorOnly) await _renderer.setTrackingEnabled(false);
     final surface = await _renderer.start();
     if (!mounted) {
       await _renderer.stop();
@@ -415,20 +413,34 @@ class _TestFilterViewState extends State<TestFilterView> {
     if (estimator == null || _ageInFlight || _ageBlocked) return;
     _ageInFlight = true;
     try {
-      final reading = await estimator.estimate();
+      // Sin modelo no se prende el tracker del Espejo ni se vuelve a preguntar.
+      final available = _ageAvailable ??= await estimator.isAvailable();
       if (!mounted || _ageBlocked) return;
-      final state = _ageGuard.add(reading);
-      switch (state) {
+      if (!available) {
+        _ageGuard.add(const AgeReading(AgeReadingStatus.noModel));
+        _ageTimer?.cancel();
+        return;
+      }
+      // El Espejo no tiene tracker: se prende solo durante la lectura (el
+      // motor recorta la cara en el primer frame con cara, AGE_GUARD.md §5).
+      final borrowTracker = widget.mirrorOnly;
+      if (borrowTracker) await _renderer.setTrackingEnabled(true);
+      final AgeReading reading;
+      try {
+        reading = await estimator.estimate();
+      } finally {
+        if (borrowTracker && mounted && widget.mirrorOnly && !_ageBlocked) {
+          await _renderer.setTrackingEnabled(false);
+        }
+      }
+      if (!mounted || _ageBlocked) return;
+      switch (_ageGuard.add(reading)) {
         case LiveAgeState.inactive:
           _ageTimer?.cancel();
         case LiveAgeState.blocked:
           await _blockForAge();
         case LiveAgeState.watching:
-          // Primera lectura con modelo: en el Espejo hace falta el tracker.
-          if (!_ageReadingsStarted) {
-            _ageReadingsStarted = true;
-            if (widget.mirrorOnly) await _renderer.setTrackingEnabled(true);
-          }
+          break;
       }
     } finally {
       _ageInFlight = false;

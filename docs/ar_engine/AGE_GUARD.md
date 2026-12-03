@@ -46,13 +46,14 @@ Los tests con datos sintéticos se corren con `python -m unittest discover -s to
 - **Recorte:** `studio/age_crop.cpp` toma el cuadrado de la caja de landmarks, con 25 % de margen por lado (como el `padding=0.25` de FairFace), y lo lleva bilineal a 112² RGB [0,1].
   - Rechaza caras de menos de 96 px y puntos no finitos.
   - Tests de host en `age_crop_test.cpp`.
-- **Constantes** (en `engine_config.h`): `kAgeInputSize`, `kAgeCropMargin`, `kAgeMinFacePx` y `kAgeMinIntervalMs` (3 s).
+- **Constantes** (en `engine_config.h`): `kAgeInputSize`, `kAgeCropMargin`, `kAgeMinFacePx` y `kAgeMinIntervalMs` (2,5 s: menos que los 3 s del registro, para que el jitter del timer no rechace lecturas).
 - **Estimador:** `LiteRtAgeEstimator.kt`.
   - Corre en CPU con 1 hilo: la GPU es del tracker.
   - Usa el ejecutor de la guía, un hilo de fondo.
   - Carga perezosa: el modelo se carga la primera vez que se usa.
   - Los buffers se reservan una vez y el recorte se borra después de cada lectura.
-  - Rechaza las lecturas que llegan antes de 3 s (`throttled`).
+  - Rechaza las lecturas que llegan antes de 2,5 s de la última con cara (`throttled`). Un `no_face` no cuenta.
+  - Se libera al cerrar la sesión de cámara: el modelo no queda residente en 2 GB.
 - **Canal:**
   - `hasAgeEstimator` revisa solo los assets.
   - `estimateAge` responde con `status`, que puede ser ok, no_model, no_face, throttled, failed o no_session. Con ok trae también `minorProbability` y `threshold`.
@@ -79,7 +80,7 @@ Va después de la fecha y de aceptar los términos (`signup_screen.dart`):
 - `LiveAgeGuard` mira las últimas **5 lecturas válidas** y bloquea con **3** por encima del umbral. Las caras ausentes no cuentan.
 - Al bloquear, la vista cierra la cámara y muestra el aviso con "Volver". El bloqueo vale para esa sesión de cámara.
 - La primera lectura `no_model` apaga el control para toda la sesión.
-- **Espejo:** normalmente apaga el tracker. Con el modelo presente, el tracker queda prendido desde la primera lectura, porque sin landmarks no hay cara. Es un costo nuevo que hay que medir (§7).
+- **Espejo:** no tiene tracker. Con el modelo presente se prende solo durante cada lectura (hasta ~1,5 s cada 4 s) y se vuelve a apagar. Sin el modelo no se prende nunca: antes de la primera lectura se pregunta `isAvailable`. El costo hay que medirlo (§7).
 - El espejo de respaldo con `camera` (si falla el motor) **no tiene control**: no hay tracker.
 
 ## 6. Límites conocidos
@@ -92,6 +93,6 @@ Va después de la fecha y de aceptar los términos (`signup_screen.dart`):
 ## 7. Protocolo en el E20 (con el modelo)
 
 - **Costo:** líneas `makeup_age` en logcat. Medir los ms de una lectura en CPU: muestra, recorte e inferencia.
-- **Render:** protocolo de `motor_ar_propio.md` §11.5 en el Espejo con y sin el modelo en los assets, porque con el modelo el tracker queda prendido. Revisar también un filtro, por la lectura de 512² cada 4 s.
+- **Render:** protocolo de `motor_ar_propio.md` §11.5 en el Espejo con y sin el modelo en los assets, porque con el modelo el tracker se prende durante cada lectura. Mirar si el fps tiembla cada 4 s y la temperatura después de 10 min. Revisar también un filtro, por la lectura de 512² cada 4 s.
 - **Registro:** completar el escaneo con buena luz y con luz baja. Contar cuántas veces vence el tiempo.
 - **Falsos bloqueos:** varias personas adultas, en especial de 20 a 25, con y sin maquillaje.

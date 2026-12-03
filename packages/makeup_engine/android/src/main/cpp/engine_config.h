@@ -325,12 +325,13 @@ struct EngineConfig {
   // --- Control de edad (docs/ar_engine/AGE_GUARD.md) ---
   // Entrada del estimador (tools/model/age: INPUT_SIZE), margen del recorte
   // por lado sobre la caja de los landmarks (FairFace "padding=0.25") y cara
-  // mínima en px de la muestra. Una lectura cada >= kAgeMinIntervalMs (lo
-  // pide la app cada ~4 s; el plugin rechaza las más seguidas).
+  // mínima en px de la muestra. Una lectura con cara cada >= kAgeMinIntervalMs
+  // (la app pide cada 3 s en el registro y 4 s en vivo; menos que eso para
+  // que el jitter del timer no las rechace).
   static constexpr int kAgeInputSize = 112;
   static constexpr float kAgeCropMargin = 0.25f;
   static constexpr float kAgeMinFacePx = 96.0f;
-  static constexpr int kAgeMinIntervalMs = 3000;
+  static constexpr int kAgeMinIntervalMs = 2500;
 
   // --- Imagen -> receta (F4; docs/ar_engine/F4_PLAN.md, cpp/studio/) ---
   // No es camino caliente: una foto por análisis, en el hilo del analizador.

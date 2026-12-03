@@ -55,8 +55,9 @@ internal class LiteRtAgeEstimator(private val context: Context) {
         if (!ensureLoaded()) return AgeEstimate(AgeEstimate.NO_MODEL)
         val now = SystemClock.uptimeMillis()
         if (now - lastRunMs < minIntervalMs) return AgeEstimate(AgeEstimate.THROTTLED)
-        lastRunMs = now
         if (!session.sampleAgeInput(input)) return AgeEstimate(AgeEstimate.NO_FACE)
+        // Solo las lecturas con cara cuentan para el intervalo mínimo.
+        lastRunMs = now
         val loaded = model ?: return AgeEstimate(AgeEstimate.NO_MODEL)
         return try {
             inputs[0].writeFloat(input)
@@ -76,7 +77,7 @@ internal class LiteRtAgeEstimator(private val context: Context) {
         }
     }
 
-    /** Hilo del ejecutor. */
+    /** Hilo del ejecutor (o el de plataforma si el ejecutor ya no existe). */
     fun release() {
         inputs.forEach { it.close() }
         outputs.forEach { it.close() }

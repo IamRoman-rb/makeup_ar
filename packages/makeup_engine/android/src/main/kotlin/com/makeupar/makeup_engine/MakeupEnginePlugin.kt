@@ -36,7 +36,8 @@ class MakeupEnginePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Activ
     // Muestras de la guía: su propio hilo (sin cara, cada una espera hasta
     // 1,5 s y no tiene que frenar los análisis del Studio).
     private var coachExecutor: ExecutorService? = null
-    // Control de edad: se crea y se usa solo en coachExecutor.
+    // Control de edad: se crea y se suelta en el hilo de plataforma; se usa y
+    // se libera solo en coachExecutor (un hilo: las tareas quedan en orden).
     private var ageEstimator: LiteRtAgeEstimator? = null
     private val secureScreen = SecureScreen<Activity> { activity, secure ->
         if (secure) {
@@ -61,12 +62,8 @@ class MakeupEnginePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Activ
         stillExecutor = null
         coachVoice?.shutdown()
         coachVoice = null
-        val estimator = ageEstimator
-        ageEstimator = null
-        coachExecutor?.let { executor ->
-            estimator?.let { executor.execute { it.release() } }
-            executor.shutdown()
-        }
+        releaseAgeEstimator()
+        coachExecutor?.shutdown()
         coachExecutor = null
         context = null
         textures = null
@@ -92,6 +89,15 @@ class MakeupEnginePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Activ
     private fun clearSession() {
         session = null
         secureScreen.set(false)
+        // Sin cámara no hay lecturas: el modelo no queda en memoria (2 GB).
+        releaseAgeEstimator()
+    }
+
+    /** Hilo de plataforma. Libera el estimador de edad en su ejecutor. */
+    private fun releaseAgeEstimator() {
+        val estimator = ageEstimator ?: return
+        ageEstimator = null
+        coachExecutor?.execute { estimator.release() } ?: estimator.release()
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -315,11 +321,9 @@ class MakeupEnginePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Activ
         }
         val mainHandler = Handler(Looper.getMainLooper())
         val executor = coachExecutor ?: newBackgroundExecutor("makeup-coach").also { coachExecutor = it }
+        val estimator = ageEstimator ?: LiteRtAgeEstimator(currentContext).also { ageEstimator = it }
         executor.execute {
-            val outcome = runCatching {
-                val estimator = ageEstimator ?: LiteRtAgeEstimator(currentContext).also { ageEstimator = it }
-                estimator.estimate(current).toMap()
-            }
+            val outcome = runCatching { estimator.estimate(current).toMap() }
             mainHandler.post {
                 result.success(outcome.getOrElse { mapOf("status" to LiteRtAgeEstimator.AgeEstimate.FAILED) })
             }
