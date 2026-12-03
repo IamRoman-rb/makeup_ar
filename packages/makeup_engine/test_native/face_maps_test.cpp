@@ -42,8 +42,11 @@ float eyeB(float u, float v, int channel) {
 }
 
 float eyeLowerLid(float u, float v) {
-  return sampleMirrored(mesh::kEyeMapLowerLid, mesh::kEyeMapWidth, mesh::kEyeMapHeight, 1, mesh::kEyeMapUvRect, u, v,
-                        0);
+  return sampleMirrored(mesh::kEyeMapD, mesh::kEyeMapWidth, mesh::kEyeMapHeight, 2, mesh::kEyeMapUvRect, u, v, 0);
+}
+
+float eyeBrows(float u, float v) {
+  return sampleMirrored(mesh::kEyeMapD, mesh::kEyeMapWidth, mesh::kEyeMapHeight, 2, mesh::kEyeMapUvRect, u, v, 1);
 }
 
 float concealer(float u, float v) {
@@ -76,7 +79,7 @@ TEST(caraMapas_tamanos) {
   CHECK(sizeof(mesh::kEyeMapC) == sizeof(mesh::kEyeMapA));
   CHECK(sizeof(mesh::kEyeMapA) == static_cast<size_t>(mesh::kEyeMapWidth) * mesh::kEyeMapHeight * 4);
   CHECK(sizeof(mesh::kEyeMapB) == sizeof(mesh::kEyeMapA));
-  CHECK(sizeof(mesh::kEyeMapLowerLid) == static_cast<size_t>(mesh::kEyeMapWidth) * mesh::kEyeMapHeight);
+  CHECK(sizeof(mesh::kEyeMapD) == static_cast<size_t>(mesh::kEyeMapWidth) * mesh::kEyeMapHeight * 2);
   CHECK(sizeof(mesh::kFaceMapConcealer) == static_cast<size_t>(mesh::kFaceMapWidth) * mesh::kFaceMapHeight);
   CHECK(sizeof(mesh::kFaceRegionTriangles) / sizeof(uint16_t) ==
         static_cast<size_t>(mesh::kFaceRegionTriangleCount) * 3);
@@ -257,6 +260,26 @@ TEST(ojosMapas_parpadoInferior) {
   CHECK(eyeLowerLid(midU(159, 145), midV(159, 145)) < 0.05f);          // dentro del ojo
   CHECK(eyeLowerLid(vertexU(159), vertexV(159) + 0.01f) < 0.05f);      // párpado superior
   CHECK(eyeLowerLid(vertexU(374), vertexV(374) - 0.003f) > 0.6f);      // ojo izquierdo por espejo
+}
+
+// Cejas: el polígono de la ceja; la cabeza (lagrimal) más suave que el arco
+// (ombré); nada en el hueso de la ceja, el párpado ni el ojo.
+TEST(ojosMapas_cejas) {
+  const float bodyU = midU(105, 52);
+  const float bodyV = midV(105, 52);
+  CHECK(eyeBrows(bodyU, bodyV) > 0.9f);                              // cuerpo
+  CHECK(eyeBrows(1.0f - bodyU, bodyV) > 0.9f);                       // lado izquierdo por espejo
+  const float arch = eyeBrows(midU(66, 65), midV(66, 65));
+  const float head = eyeBrows(0.43f, 0.72f);
+  CHECK(arch > 0.9f);
+  CHECK(head > 0.3f && head < arch - 0.2f);                          // cabeza más suave
+  CHECK(eyeBrows(bodyU, vertexV(52) - 0.03f) < 0.05f);               // hueso de la ceja
+  CHECK(eyeBrows(vertexU(159), vertexV(159) + 0.01f) < 0.05f);       // párpado
+  CHECK(eyeBrows(midU(159, 145), midV(159, 145)) < 0.05f);           // dentro del ojo
+  CHECK(eyeBrows(bodyU, vertexV(105) + 0.02f) < 0.05f);              // frente
+  // Los dos canales no se pisan.
+  CHECK(eyeLowerLid(bodyU, bodyV) < 0.05f);
+  CHECK(eyeBrows(vertexU(145), vertexV(145) - 0.003f) < 0.05f);
 }
 
 // Corrector: la ojera, debajo del párpado inferior; ni en el ojo ni en la mejilla.

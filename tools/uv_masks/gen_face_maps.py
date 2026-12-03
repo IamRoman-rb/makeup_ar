@@ -34,8 +34,11 @@ Salidas (versionadas: el build de Android no necesita Python):
         normalizada por kLashMaxLengthUv. Inferiores: lo mismo bajo la línea
         inferior con kLowerLashMaxLengthUv. Altura 1 = sin pestañas (dentro
         del ojo o lejos); el shader dibuja hebras procedurales con eso.
-      kEyeMapLowerLid (R8, misma grilla que A/B/C): párpado inferior, una banda
-        bajo la línea de pestañas inferior, más profunda hacia el ángulo externo.
+      kEyeMapD (RG8, misma grilla que A/B/C):
+        R = párpado inferior, una banda bajo la línea de pestañas inferior, más
+            profunda hacia el ángulo externo.
+        G = cejas, el polígono de la ceja con borde suave, más suave en la cabeza
+            (degradé "ombré") y con la cola afinada.
       kEyeRegionTriangles: triángulos que tocan el rectángulo de cualquiera de
         los dos ojos, sin los que cruzan la abertura.
   docs/ar_engine/img/face_maps.png, docs/ar_engine/img/eye_maps.png: vistas previas.
@@ -354,7 +357,18 @@ def build_eyes(params: dict, geo: Geometry):
     depth = p["depthInner"] + (p["depthOuter"] - p["depthInner"]) * (1.0 - np.clip(s, 0.0, 1.0))
     band = 1.0 - smoothstep(depth - 0.5 * p["feather"], depth + 0.5 * p["feather"], lo_d)
     lower_lid = np.where(lo_side < 0.0, band, 0.0) * window(s, p["sStart"], p["sEnd"], p["sFeather"]) * outside
-    d8 = quantize(lower_lid).reshape(height, width)
+
+    # Cejas: el polígono de la ceja con borde suave. b va de la cola (0, ángulo
+    # externo) a la cabeza (1, lagrimal): la cabeza arranca más suave y llega a
+    # 1 hacia el arco (ombré); la cola se afina.
+    p = em["brows"]
+    brow_polygon = catmull_rom_closed(geo.brow, steps)
+    brows = smoothstep(-p["feather"], p["feather"], p["expand"] - signed_outside(points, brow_polygon))
+    tail, head = geo.brow_lower[0, 0], geo.brow_lower[-1, 0]
+    b = np.clip((points[:, 0] - tail) / (head - tail), 0.0, 1.0)
+    brows *= 1.0 - (1.0 - p["headAmount"]) * smoothstep(1.0 - p["headRamp"], 1.0, b)
+    brows *= smoothstep(0.0, p["tailFeather"], b)
+    d8 = quantize(np.stack([lower_lid, brows * outside], axis=1)).reshape(height, width, 2)
 
     masks_a = np.stack([lid, crease, outer_v, inner_corner], axis=1) * outside[:, None]
     masks_b = np.stack([brow_bone * outside, liner, wing_distance, np.clip(along, 0.0, 1.0)], axis=1)
@@ -439,7 +453,8 @@ def eye_header(params, a8, b8, c8, d8, rect, max_distance, wing_length, wing_dir
         "//   kEyeMapC (RGBA8): pestañas superiores (posición a lo largo de la línea",
         "//     0 ángulo externo -> 1 lagrimal, altura / kLashMaxLengthUv) e",
         "//     inferiores (ídem con kLowerLashMaxLengthUv). Altura 1 = sin pestañas.",
-        "//   kEyeMapLowerLid (R8): párpado inferior (banda bajo las pestañas inferiores).",
+        "//   kEyeMapD (RG8): párpado inferior (banda bajo las pestañas inferiores) y",
+        "//     cejas (polígono de la ceja, cabeza más suave y cola afinada).",
         "#pragma once",
         "",
         "#include <cstdint>",
@@ -472,7 +487,7 @@ def eye_header(params, a8, b8, c8, d8, rect, max_distance, wing_length, wing_dir
         mesh.c_array("kEyeMapA", "uint8_t", a8.ravel().tolist(), 32, str),
         mesh.c_array("kEyeMapB", "uint8_t", b8.ravel().tolist(), 32, str),
         mesh.c_array("kEyeMapC", "uint8_t", c8.ravel().tolist(), 32, str),
-        mesh.c_array("kEyeMapLowerLid", "uint8_t", d8.ravel().tolist(), 32, str),
+        mesh.c_array("kEyeMapD", "uint8_t", d8.ravel().tolist(), 32, str),
         "}  // namespace makeup::mesh",
         "",
     ])
@@ -497,7 +512,7 @@ def eye_preview(a8: np.ndarray, b8: np.ndarray, c8: np.ndarray, d8: np.ndarray) 
     """Cinco paneles: párpado/pliegue/V externa en RGB; lagrimal (rojo) y
     hueso de la ceja (verde); delineado simulado con grosor 0,5 y wing 0,6;
     altura de las pestañas superiores (rojo) e inferiores (verde); párpado
-    inferior (azul)."""
+    inferior (azul) y cejas (verde)."""
     height, width, _ = a8.shape
     panel1 = a8[..., :3]
     panel2 = np.stack([a8[..., 3], b8[..., 0], np.zeros_like(a8[..., 0])], axis=-1)
@@ -509,7 +524,7 @@ def eye_preview(a8: np.ndarray, b8: np.ndarray, c8: np.ndarray, d8: np.ndarray) 
     shade = (a8[..., 0].astype(float) / 255.0) * 60.0
     panel3 = np.clip(255.0 - shade[..., None] - ink[..., None] * 230.0, 0, 255).astype(np.uint8).repeat(3, axis=-1)
     panel4 = np.stack([255 - c8[..., 1], 255 - c8[..., 3], np.zeros_like(c8[..., 0])], axis=-1)
-    panel5 = np.stack([np.zeros_like(d8), np.zeros_like(d8), d8], axis=-1)
+    panel5 = np.stack([np.zeros_like(d8[..., 0]), d8[..., 1], d8[..., 0]], axis=-1)
     gap = np.full((height, 2, 3), 255, dtype=np.uint8)
     panels = [panel1, gap, panel2, gap, panel3, gap, panel4, gap, panel5]
     return png_bytes(np.ascontiguousarray(upscale(np.concatenate(panels, axis=1))))

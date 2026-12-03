@@ -104,7 +104,7 @@ inline void paint(const Look& look, float u, float v, float out[3]) {
     const float progress = makeup::mesh::kEyeMapB[texel + 3] / 255.0f;
     if (look.shadow && madeUp) mix(out, look.shadowColor, lid);
     if (look.lowerLid && madeUp) {
-      mix(out, look.lowerLidColor, makeup::mesh::kEyeMapLowerLid[texel / 4] / 255.0f);
+      mix(out, look.lowerLidColor, makeup::mesh::kEyeMapD[texel / 2] / 255.0f);
     }
     if (look.smoky && madeUp) {
       const float outerV = makeup::mesh::kEyeMapA[texel + 2] / 255.0f;

@@ -367,7 +367,7 @@ void measureEyeSkin(const UvGrid& eyes, int side, float* out) {
       const size_t texel = (static_cast<size_t>(row) * eyes.width + col) * 4;
       const uint8_t* mapA = &mesh::kEyeMapA[texel];
       const uint8_t* mapB = &mesh::kEyeMapB[texel];
-      const uint8_t lowerLid = mesh::kEyeMapLowerLid[static_cast<size_t>(row) * eyes.width + col];
+      const uint8_t lowerLid = mesh::kEyeMapD[(static_cast<size_t>(row) * eyes.width + col) * 2];
       if (std::max({mapA[0], mapA[1], mapA[2], mapA[3], mapB[0], lowerLid}) > 25 || mapB[1] < 255) continue;
       skin.add(eyes, eyes.index(side, col, row));
     }
@@ -472,7 +472,7 @@ int measureEyes(const UvGrid& eyes, const RegionColor& skin, float* out, int* lo
         const uint8_t* mapA = &mesh::kEyeMapA[texel];
         const uint8_t* mapB = &mesh::kEyeMapB[texel];
         const size_t index = eyes.index(side, col, row);
-        if (unitByte(mesh::kEyeMapLowerLid[texel / 4]) >= kMaskThreshold) lowerLid[side].add(eyes, index);
+        if (unitByte(mesh::kEyeMapD[texel / 2]) >= kMaskThreshold) lowerLid[side].add(eyes, index);
         if (unitByte(mapB[1]) < EngineConfig::kShadowMinLinerDistance) continue;
         // Mapa A: párpado, pliegue, V externa, lagrimal; B.r: hueso de la ceja.
         for (int region = 0; region < 4; ++region) {
