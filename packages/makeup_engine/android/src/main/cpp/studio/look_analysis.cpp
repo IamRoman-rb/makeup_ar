@@ -367,7 +367,8 @@ void measureEyeSkin(const UvGrid& eyes, int side, float* out) {
       const size_t texel = (static_cast<size_t>(row) * eyes.width + col) * 4;
       const uint8_t* mapA = &mesh::kEyeMapA[texel];
       const uint8_t* mapB = &mesh::kEyeMapB[texel];
-      if (std::max({mapA[0], mapA[1], mapA[2], mapA[3], mapB[0]}) > 25 || mapB[1] < 255) continue;
+      const uint8_t lowerLid = mesh::kEyeMapLowerLid[static_cast<size_t>(row) * eyes.width + col];
+      if (std::max({mapA[0], mapA[1], mapA[2], mapA[3], mapB[0], lowerLid}) > 25 || mapB[1] < 255) continue;
       skin.add(eyes, eyes.index(side, col, row));
     }
   }
@@ -457,17 +458,22 @@ LinerSide measureLinerSide(const UvGrid& eyes, int side, float skinLightness, fl
 }
 
 // Sombras por región y delineado, cada uno del lado con más maquillaje.
-// Devuelve los lados elegidos (bit 0: párpado, bit 1: delineado).
-int measureEyes(const UvGrid& eyes, const RegionColor& skin, float* out) {
+// Devuelve los lados elegidos (bit 0: párpado, bit 1: delineado); el del
+// párpado inferior va en [lowerLidSide].
+int measureEyes(const UvGrid& eyes, const RegionColor& skin, float* out, int* lowerLidSide) {
   std::array<SidePair, kLookEyeRegionCount> regions;
+  // Párpado inferior: su mapa no se cruza con el delineado superior (está
+  // bajo las pestañas inferiores), así que no pasa por el filtro de abajo.
+  SidePair lowerLid;
   for (int side = 0; side < eyes.sides; ++side) {
     for (int row = 0; row < eyes.height; ++row) {
       for (int col = 0; col < eyes.width; ++col) {
         const size_t texel = (static_cast<size_t>(row) * eyes.width + col) * 4;
         const uint8_t* mapA = &mesh::kEyeMapA[texel];
         const uint8_t* mapB = &mesh::kEyeMapB[texel];
-        if (unitByte(mapB[1]) < EngineConfig::kShadowMinLinerDistance) continue;
         const size_t index = eyes.index(side, col, row);
+        if (unitByte(mesh::kEyeMapLowerLid[texel / 4]) >= kMaskThreshold) lowerLid[side].add(eyes, index);
+        if (unitByte(mapB[1]) < EngineConfig::kShadowMinLinerDistance) continue;
         // Mapa A: párpado, pliegue, V externa, lagrimal; B.r: hueso de la ceja.
         for (int region = 0; region < 4; ++region) {
           if (unitByte(mapA[region]) >= kMaskThreshold) regions[region][side].add(eyes, index);
@@ -483,6 +489,7 @@ int measureEyes(const UvGrid& eyes, const RegionColor& skin, float* out) {
         writeBestSide(regions[region], skin, out, kLookEyeRegions + region * kRegionFloats, lid ? kLookLidOther : -1);
     if (region == static_cast<int>(EyeRegion::kLid)) lidSide = side;
   }
+  *lowerLidSide = writeBestSide(lowerLid, skin, out, kLookLowerLid, kLookLowerLidOther);
 
   // Delineado: el lado con el trazo más grueso (measureLinerSide).
   LinerSide best;
@@ -549,10 +556,12 @@ bool analyzeLook(const StillImage& image, const float* landmarks, float* out) {
   UvGrid eyes;
   rectifyToUv(image, landmarks, mesh::kEyeRegionTriangles, mesh::kEyeRegionTriangleCount, mesh::kEyeMapWidth,
               mesh::kEyeMapHeight, mesh::kEyeMapUvRect, true, &eyes);
-  const int eyeSides = measureEyes(eyes, skin, out);
+  int lowerLidSide = 0;
+  const int eyeSides = measureEyes(eyes, skin, out, &lowerLidSide);
   // Bit 0: rubor, bit 1: párpado, bit 2: delineado (0 = mitad u < 0,5 de la malla).
   out[kLookSideMask] = static_cast<float>(cheekSide | (eyeSides << 1));
-  out[kLookBestSides] = static_cast<float>(cheekSide | ((eyeSides & 1) << 1) | faceSides | (browSide << 4));
+  out[kLookBestSides] = static_cast<float>(cheekSide | ((eyeSides & 1) << 1) | faceSides | (browSide << 4) |
+                                           (lowerLidSide << 5));
   return true;
 }
 

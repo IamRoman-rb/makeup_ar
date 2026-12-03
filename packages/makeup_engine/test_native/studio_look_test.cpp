@@ -277,3 +277,23 @@ TEST(look_fotoEspejadaDaLoMismo) {
   CHECK(makeup::deltaE(regionLab(straight, makeup::kLookLips), regionLab(mirrored, makeup::kLookLips)) < 0.01f);
   CHECK_NEAR(mirrored[makeup::kLookLinerExtent], straight[makeup::kLookLinerExtent], 0.051);
 }
+
+// Párpado inferior: se recupera su color, del lado pintado, y una cara sin él
+// da la piel. La ojera de referencia no lo mezcla.
+TEST(look_parpadoInferior) {
+  synthetic::Look look;
+  look.lowerLid = true;
+  look.oneSide = true;
+  const std::vector<float> values = analyze(look);
+  CHECK(values[makeup::kLookLowerLid + makeup::kRegionValid] == 1.0f);
+  CHECK(makeup::deltaE(regionLab(values, makeup::kLookLowerLid), labOf(look.lowerLidColor)) < 0.03f);
+  CHECK(makeup::deltaE(regionLab(values, makeup::kLookLowerLidOther), labOf(look.skin)) < 0.02f);
+  CHECK(makeup::deltaE(regionLab(values, makeup::kLookEyeSkin), labOf(look.skin)) < 0.01f);
+  // El lado pintado (u < 0,5) es el mismo que el del párpado (bit 1 = 0).
+  const int sides = static_cast<int>(values[makeup::kLookBestSides]);
+  CHECK(((sides >> 5) & 1) == ((sides >> 1) & 1));
+
+  synthetic::Look bare;
+  const std::vector<float> none = analyze(bare);
+  CHECK(makeup::deltaE(regionLab(none, makeup::kLookLowerLid), labOf(bare.skin)) < 0.02f);
+}

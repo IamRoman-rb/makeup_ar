@@ -443,6 +443,33 @@ void main() {
       }
     });
 
+    test('párpado inferior medido y corrector de la receta con color y cantidad', () {
+      final recipe = MakeupRecipe(
+        name: 'Ahumado abajo',
+        eyes: EyesSpec(shadow: const [
+          EyeShadowLayer(color: RecipeColor(0x6A3A7A), opacity: 0.5, region: ShadowRegion.lid),
+          EyeShadowLayer(color: RecipeColor(0x3E6B66), opacity: 0.6, region: ShadowRegion.lowerLid),
+        ]),
+        skin: const SkinSpec(concealer: ColorLayer(color: RecipeColor(0xE8C4A8), opacity: 0.3)),
+      );
+      final target = CoachTarget.from(recipe);
+      // En orden de aplicación: el inferior después de las sombras de arriba.
+      expect(target.zones, [
+        CoachZone.primer,
+        CoachZone.concealer,
+        CoachZone.shadowLid,
+        CoachZone.shadowLowerLid,
+        CoachZone.setting,
+      ]);
+      // El corrector sigue siendo manual; el párpado inferior se mide.
+      expect(CoachTarget.isManual(CoachZone.concealer, hasBaseline: true), isTrue);
+      expect(CoachTarget.isManual(CoachZone.shadowLowerLid, hasBaseline: false), isFalse);
+      final concealer = CoachStep.forZone(target, CoachZone.concealer);
+      expect(concealer?.amount, CoachAmount.light);
+      expect(concealer?.color, isNotNull);
+      expect(((concealer?.color?.rgb ?? 0) >> 16) & 0xFF, closeTo(0xE8, 1));
+    });
+
     test('delineado grueso con cola', () {
       final recipe = MakeupRecipe(
         name: 'Gato',

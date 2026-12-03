@@ -116,6 +116,39 @@ void main() {
     expect(rendered.distanceTo(measurements.lips.color), lessThan(0.01));
   });
 
+  // P12: verde agua debajo del ojo (antes se perdía) y el mismo color arriba.
+  test('párpado inferior: se copia aparte del párpado y reproduce la foto', () {
+    final teal = Oklab.fromSrgb(0.24, 0.42, 0.40);
+    final painted = render(skin, teal, ImageRecipePolicy.shadowOpacity);
+    LookMeasurements photo({required bool lidToo}) => LookMeasurements(
+          status: PhotoLookStatus.ok,
+          skin: region(skin),
+          eyeRegions: [
+            region(lidToo ? painted : skin),
+            region(skin),
+            region(skin),
+            region(skin),
+            region(skin),
+            region(painted),
+          ],
+        );
+    final only = ImageRecipeBuilder.build(photo(lidToo: false), name: 'Abajo');
+    final shadows = only.recipe?.eyes?.shadow ?? const [];
+    expect(shadows.map((s) => s.region), [ShadowRegion.lowerLid]);
+    expect(only.worstFitError, lessThan(0.02));
+    expect(valid.validate(only.recipe?.toJson() ?? const {}).isValid, isTrue);
+
+    final both = ImageRecipeBuilder.build(photo(lidToo: true), name: 'Arriba y abajo').recipe;
+    expect(both?.eyes?.shadow?.map((s) => s.region), [ShadowRegion.lid, ShadowRegion.lowerLid]);
+
+    // La guía da por bien el párpado inferior armado desde la misma foto.
+    final recipe = only.recipe;
+    expect(recipe, isNotNull);
+    if (recipe == null) return;
+    final target = CoachTarget.from(recipe);
+    expect(CoachEvaluator.evaluateZone(CoachZone.shadowLowerLid, target, photo(lidToo: false)), CoachVerdict.ok);
+  });
+
   // P10: la foto de medio rostro del E20 (colores del log PHOTO). La piel
   // general (frente con brillo, #F5D2BE) es mucho más clara que la de la
   // mejilla y la ojera: con ella el párpado salía casi negro y el rubor

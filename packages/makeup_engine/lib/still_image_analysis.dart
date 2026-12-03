@@ -87,6 +87,8 @@ final class FaceImageAnalysis {
     this.highlightOther = FaceImageRegion.missing,
     this.browsOther = FaceImageRegion.missing,
     this.bestSides = 0,
+    this.lowerLid = FaceImageRegion.missing,
+    this.lowerLidOther = FaceImageRegion.missing,
   });
 
   // Índices de kLook* (look_analysis.h).
@@ -116,9 +118,11 @@ final class FaceImageAnalysis {
   static const int _highlightOther = _contourOther + regionFloats;
   static const int _browsOther = _highlightOther + regionFloats;
   static const int _bestSides = _browsOther + regionFloats;
+  static const int _lowerLid = _bestSides + 1;
+  static const int _lowerLidOther = _lowerLid + regionFloats;
 
   /// Cantidad de valores que manda el nativo (kLookValueCount).
-  static const int valueCount = _bestSides + 1;
+  static const int valueCount = _lowerLidOther + regionFloats;
 
   /// null si la lista no tiene el largo esperado o trae valores no finitos.
   static FaceImageAnalysis? fromValues(List<double> values) {
@@ -156,6 +160,8 @@ final class FaceImageAnalysis {
       highlightOther: FaceImageRegion._at(values, _highlightOther),
       browsOther: FaceImageRegion._at(values, _browsOther),
       bestSides: values[_bestSides].round(),
+      lowerLid: FaceImageRegion._at(values, _lowerLid),
+      lowerLidOther: FaceImageRegion._at(values, _lowerLidOther),
     );
   }
 
@@ -218,8 +224,14 @@ final class FaceImageAnalysis {
   final FaceImageRegion browsOther;
 
   /// Lado de la región elegida (0 = mitad u < 0,5 de la malla; el "otro" es
-  /// el contrario): bit 0 rubor, 1 párpado, 2 contorno, 3 iluminador, 4 cejas.
+  /// el contrario): bit 0 rubor, 1 párpado, 2 contorno, 3 iluminador, 4 cejas,
+  /// 5 párpado inferior.
   final int bestSides;
+
+  /// Sombra del párpado inferior (banda bajo las pestañas inferiores), del
+  /// lado con más maquillaje, y la del otro lado.
+  final FaceImageRegion lowerLid;
+  final FaceImageRegion lowerLidOther;
 }
 
 /// Un color de la paleta de un producto: sRGB [0, 1] y fracción del área.

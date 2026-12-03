@@ -271,7 +271,9 @@ abstract final class ImageRecipeBuilder {
 
     // Sombras: las regiones que se apartan de la piel, hasta 4 (las de más
     // contraste), sin repetir un color casi igual. El hueso de la ceja solo
-    // si es más claro que la piel (si no, son las cejas).
+    // si es más claro que la piel (si no, son las cejas). El párpado inferior
+    // no se une con las de arriba: es otra zona (P12: el mismo verde arriba y
+    // abajo del ojo son dos capas).
     final candidates =
         <({ShadowRegion region, LookRegion measured, double delta})>[
           for (final region in ShadowRegion.values)
@@ -286,8 +288,11 @@ abstract final class ImageRecipeBuilder {
     final chosen = <({ShadowRegion region, LookRegion measured, double delta})>[];
     for (final c in candidates) {
       if (chosen.length >= RecipeLimits.maxShadowLayers) break;
+      bool sameZone(ShadowRegion a, ShadowRegion b) => (a == ShadowRegion.lowerLid) == (b == ShadowRegion.lowerLid);
       if (chosen.any(
-        (other) => other.measured.color.distanceTo(c.measured.color) < ImageRecipePolicy.shadowMergeDelta,
+        (other) =>
+            sameZone(other.region, c.region) &&
+            other.measured.color.distanceTo(c.measured.color) < ImageRecipePolicy.shadowMergeDelta,
       )) {
         continue;
       }

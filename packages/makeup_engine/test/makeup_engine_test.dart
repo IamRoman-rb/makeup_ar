@@ -236,8 +236,10 @@ void main() {
     values[16] = 0.95;
     values[38] = 2; // placement low
     // Después de los lados: piel junto al rubor, ojera, contorno, iluminador y cejas.
-    // Al final: el otro lado de 5 regiones y los lados elegidos.
-    const otherSides = FaceImageAnalysis.valueCount - 5 * FaceImageAnalysis.regionFloats - 1;
+    // Después: el otro lado de 5 regiones y los lados elegidos; al final, el
+    // párpado inferior y su otro lado.
+    const lowerLid = FaceImageAnalysis.valueCount - 2 * FaceImageAnalysis.regionFloats;
+    const otherSides = lowerLid - 5 * FaceImageAnalysis.regionFloats - 1;
     const tail = otherSides - 5 * FaceImageAnalysis.regionFloats;
     const brows = otherSides - FaceImageAnalysis.regionFloats;
     values[tail - 4] = 0.35; // grosor del delineado
@@ -251,7 +253,10 @@ void main() {
     values[otherSides] = 1; // rubor del otro lado válido
     values[otherSides + 1] = 0.66;
     values[otherSides + 4 * FaceImageAnalysis.regionFloats] = 1; // cejas del otro lado
-    values[FaceImageAnalysis.valueCount - 1] = 17; // lados: rubor 1, cejas 1
+    values[lowerLid - 1] = 49; // lados: rubor 1, cejas 1, párpado inferior 1
+    values[lowerLid] = 1; // párpado inferior válido
+    values[lowerLid + 1] = 0.45;
+    values[lowerLid + FaceImageAnalysis.regionFloats] = 1; // y su otro lado
     handler = (_) => values;
     final analysis = await MakeupEngine().analyzeFaceImage(Uint8List.fromList([1, 2, 3]));
     expect(calls.single.method, 'analyzeFaceImage');
@@ -282,7 +287,10 @@ void main() {
     expect(analysis.contourOther.valid, isFalse);
     expect(analysis.highlightOther.valid, isFalse);
     expect(analysis.browsOther.valid, isTrue);
-    expect(analysis.bestSides, 17);
+    expect(analysis.bestSides, 49);
+    expect(analysis.lowerLid.valid, isTrue);
+    expect(analysis.lowerLid.l, closeTo(0.45, 1e-9));
+    expect(analysis.lowerLidOther.valid, isTrue);
   });
 
   test('analyzeFaceImage: estado de rechazo, largo inválido y errores', () async {

@@ -52,7 +52,12 @@ final class EngineImageAnalyzer implements IImageLookAnalyzer {
     lipInterior: _region(analysis.lipInterior),
     cheeks: _region(analysis.cheeks),
     cheekPlacement: CheekPlacement.values[analysis.cheekPlacement.clamp(0, CheekPlacement.values.length - 1)],
-    eyeRegions: [for (final region in analysis.eyeRegions) _region(region)],
+    // En el orden de ShadowRegion: las 5 del layout y el párpado inferior,
+    // que el nativo manda al final.
+    eyeRegions: [
+      for (final region in analysis.eyeRegions) _region(region),
+      _region(analysis.lowerLid),
+    ],
     liner: _region(analysis.liner),
     linerExtent: analysis.linerExtent,
     wingExtent: analysis.wingExtent,
@@ -68,6 +73,7 @@ final class EngineImageAnalyzer implements IImageLookAnalyzer {
     contourOther: _region(analysis.contourOther),
     highlightOther: _region(analysis.highlightOther),
     browsOther: _region(analysis.browsOther),
+    lowerLidOther: _region(analysis.lowerLidOther),
     bestSides: analysis.bestSides,
   );
 

@@ -175,6 +175,10 @@ final class CoachTarget {
     final skin = recipe.skin;
     final foundation = skin?.foundation;
     if (foundation != null) add(CoachZone.foundation, foundation.color, foundation.coverage);
+    // El corrector sigue siendo un paso manual (no se mide): su color y su
+    // cantidad solo van al texto del paso.
+    final concealer = skin?.concealer;
+    if (concealer != null) add(CoachZone.concealer, concealer.color, concealer.opacity);
     final contour = skin?.contour;
     if (contour != null) {
       add(CoachZone.contour, contour.color, contour.opacity, maskStrength: CoachPolicy.contourMaskStrength);
@@ -287,7 +291,12 @@ final class CoachStep {
   /// El paso de [zone] en [target] (también el texto de un paso manual en
   /// vivo), o null si el look no la tiene.
   static CoachStep? forZone(CoachTarget target, CoachZone zone) {
-    if (zone.isFixed) return target.fixedSteps ? CoachStep.plain(zone) : null;
+    if (zone.isFixed) {
+      // El corrector de la receta lleva su color y su cantidad.
+      final color = target.colors[zone];
+      if (color != null) return CoachStep.color(zone, color.color.toRecipeColor(), _amount(color.opacity));
+      return target.fixedSteps ? CoachStep.plain(zone) : null;
+    }
     final liner = target.liner;
     if (zone == CoachZone.eyeLiner) {
       return liner == null ? null : CoachStep.liner(_width(liner.thickness), wing: liner.wing >= ImageRecipePolicy.wingMin);
@@ -387,6 +396,7 @@ abstract final class CoachEvaluator {
         CoachZone.contour => 2,
         CoachZone.highlight => 3,
         CoachZone.brows => 4,
+        CoachZone.shadowLowerLid => 5,
         _ => null,
       };
 
@@ -396,6 +406,7 @@ abstract final class CoachEvaluator {
         CoachZone.contour => m.contourOther,
         CoachZone.highlight => m.highlightOther,
         CoachZone.brows => m.browsOther,
+        CoachZone.shadowLowerLid => m.lowerLidOther,
         _ => LookRegion.missing,
       };
 

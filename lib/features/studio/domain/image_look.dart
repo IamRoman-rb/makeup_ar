@@ -52,6 +52,7 @@ final class LookMeasurements {
     this.contourOther = LookRegion.missing,
     this.highlightOther = LookRegion.missing,
     this.browsOther = LookRegion.missing,
+    this.lowerLidOther = LookRegion.missing,
     this.bestSides = 0,
   });
 
@@ -104,10 +105,11 @@ final class LookMeasurements {
   final LookRegion contourOther;
   final LookRegion highlightOther;
   final LookRegion browsOther;
+  final LookRegion lowerLidOther;
 
   /// Lado de la región principal (0 = mitad u < 0,5 de la malla; la del
   /// "otro" es la contraria): bit 0 rubor, 1 párpado, 2 contorno,
-  /// 3 iluminador, 4 cejas.
+  /// 3 iluminador, 4 cejas, 5 párpado inferior.
   final int bestSides;
 
   LookRegion eye(ShadowRegion region) =>
