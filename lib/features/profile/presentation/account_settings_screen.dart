@@ -119,6 +119,8 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
               subtitle: Text(l10n.changePasswordDesc, style: GoogleFonts.inter(fontSize: 12, color: colors.muted)),
               trailing: OutlinedButton(onPressed: _changePassword, child: Text(l10n.changeBtn)),
             ),
+            const Divider(height: 30),
+            const AppLockSwitch(),
             // Sin sección de notificaciones: la app no manda notificaciones ni
             // mails, y unos interruptores que no hacen nada serían engañosos.
             const SizedBox(height: 40),
@@ -171,6 +173,32 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
             const SizedBox(height: 40),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Prende o apaga el bloqueo con el bloqueo del teléfono (feature app_lock).
+/// Apagarlo pide el desbloqueo; prenderlo no.
+class AppLockSwitch extends StatelessWidget {
+  const AppLockSwitch({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
+    final lock = AppServices.appLock;
+    return ListenableBuilder(
+      listenable: lock,
+      builder: (context, _) => SwitchListTile(
+        key: const ValueKey('app-lock-switch'),
+        contentPadding: EdgeInsets.zero,
+        value: lock.enabled,
+        onChanged: lock.authenticating
+            ? null
+            : (value) => lock.setEnabled(value, reason: l10n.appLockDisableReason),
+        title: Text(l10n.appLockSetting, style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w500, color: colors.ink)),
+        subtitle: Text(l10n.appLockSettingDesc, style: GoogleFonts.inter(fontSize: 12, color: colors.muted)),
       ),
     );
   }
