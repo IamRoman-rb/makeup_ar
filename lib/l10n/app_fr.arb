@@ -619,5 +619,6 @@
     "coachHeavierRight": "{zone} : plus chargé du côté droit.",
     "coachTipUneven": "Estompez ce côté ou ajoutez-en un peu de l’autre jusqu’à ce qu’ils soient égaux.",
     "coachZoneShadowLowerLid": "Paupière inférieure",
-    "studioLayerConcealer": "Anticernes"
+    "studioLayerConcealer": "Anticernes",
+    "studioLayerLipGradient": "Dégradé des lèvres"
 }

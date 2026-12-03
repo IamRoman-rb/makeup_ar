@@ -23,6 +23,12 @@
           "additionalProperties": false,
           "required": ["color", "opacity"],
           "properties": { "color": { "$ref": "#/$defs/hex" }, "opacity": { "$ref": "#/$defs/unit" } }
+        },
+        "gradient": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["color", "spread"],
+          "properties": { "color": { "$ref": "#/$defs/hex" }, "spread": { "$ref": "#/$defs/unit" } }
         }
       }
     },

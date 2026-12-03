@@ -2693,6 +2693,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Concealer'**
   String get studioLayerConcealer;
+
+  /// No description provided for @studioLayerLipGradient.
+  ///
+  /// In en, this message translates to:
+  /// **'Lip gradient'**
+  String get studioLayerLipGradient;
 }
 
 class _AppLocalizationsDelegate

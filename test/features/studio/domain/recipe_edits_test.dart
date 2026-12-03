@@ -92,6 +92,23 @@ void main() {
     expect(liner.eyes?.liner?.color, color);
   });
 
+  test('degradé de labios: se agrega con labial, se abre y se quita', () {
+    const berry = RecipeColor(0xC2263F);
+    final lips = RecipeEdits.withColorOrAdd(MakeupRecipe(name: 'x'), RecipeLayer.lips, const RecipeColor(0xE07A62));
+    final withGradient = RecipeEdits.withColorOrAdd(lips, RecipeLayer.lipGradient, berry);
+    expect(withGradient.lips?.gradient?.color, berry);
+    expect(withGradient.lips?.gradient?.spread, 0.5);
+    expect(RecipeEdits.layersOf(withGradient), contains(RecipeLayer.lipGradient));
+    final wider = RecipeEdits.withAmount(withGradient, RecipeLayer.lipGradient, 0.8);
+    expect(wider.lips?.gradient?.spread, 0.8);
+    expect(RecipeEdits.valueOf(wider, RecipeLayer.lipGradient)?.amount, 0.8);
+    final without = RecipeEdits.without(wider, RecipeLayer.lipGradient);
+    expect(without.lips?.gradient, isNull);
+    expect(without.lips, isNotNull);
+    // Sin labial no hay degradé.
+    expect(RecipeEdits.withColorOrAdd(MakeupRecipe(name: 'x'), RecipeLayer.lipGradient, berry).lips, isNull);
+  });
+
   test('iris: se agrega, se edita y se quita', () {
     const blue = RecipeColor(0x3A7BD5);
     final base = MakeupRecipe(name: 'x');

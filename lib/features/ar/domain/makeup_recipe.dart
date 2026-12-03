@@ -166,6 +166,19 @@ final class ColorLayer {
   Map<String, Object?> toJson() => {'color': color.toHex(), 'opacity': opacity};
 }
 
+/// Degradé del labial (`lips.gradient`): el color del centro de la boca y
+/// cuánto se abre hacia el borde (0..1), como el labial degradé coreano.
+final class LipGradient {
+  const LipGradient({required this.color, required this.spread});
+
+  final RecipeColor color;
+
+  /// 0..1.
+  final double spread;
+
+  Map<String, Object?> toJson() => {'color': color.toHex(), 'spread': spread};
+}
+
 final class LipsSpec {
   const LipsSpec({
     required this.color,
@@ -174,6 +187,7 @@ final class LipsSpec {
     this.gloss,
     this.lumaFollow,
     this.liner,
+    this.gradient,
   });
 
   final RecipeColor color;
@@ -186,6 +200,7 @@ final class LipsSpec {
   /// 0..1, cuánto sigue la luminosidad del color objetivo.
   final double? lumaFollow;
   final ColorLayer? liner;
+  final LipGradient? gradient;
 
   Map<String, Object?> toJson() => {
         'color': color.toHex(),
@@ -194,6 +209,7 @@ final class LipsSpec {
         if (gloss != null) 'gloss': gloss,
         if (lumaFollow != null) 'lumaFollow': lumaFollow,
         if (liner != null) 'liner': liner?.toJson(),
+        if (gradient != null) 'gradient': gradient?.toJson(),
       };
 }
 

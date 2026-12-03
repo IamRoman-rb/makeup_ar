@@ -1519,4 +1519,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get studioLayerConcealer => 'Corretivo';
+
+  @override
+  String get studioLayerLipGradient => 'Degradê dos lábios';
 }

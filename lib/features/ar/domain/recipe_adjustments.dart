@@ -37,6 +37,8 @@ MakeupRecipe adjustRecipe(
             gloss: lips.gloss,
             lumaFollow: lips.lumaFollow,
             liner: _scaleLayer(lips.liner, scale),
+            // El degradé no tiene opacidad propia: escala con la del labial.
+            gradient: lips.gradient,
           ),
     cheeks: cheeks == null || !shows(MakeupZone.cheeks)
         ? null

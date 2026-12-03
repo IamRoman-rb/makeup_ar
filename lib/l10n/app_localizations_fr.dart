@@ -1534,4 +1534,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get studioLayerConcealer => 'Anticernes';
+
+  @override
+  String get studioLayerLipGradient => 'Dégradé des lèvres';
 }

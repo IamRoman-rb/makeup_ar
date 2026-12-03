@@ -619,5 +619,6 @@
     "coachHeavierRight": "{zone}: ficou mais carregado do lado direito.",
     "coachTipUneven": "Esfume esse lado ou aplique um pouco no outro até ficarem iguais.",
     "coachZoneShadowLowerLid": "Pálpebra inferior",
-    "studioLayerConcealer": "Corretivo"
+    "studioLayerConcealer": "Corretivo",
+    "studioLayerLipGradient": "Degradê dos lábios"
 }

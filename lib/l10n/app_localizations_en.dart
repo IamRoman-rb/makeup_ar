@@ -1510,4 +1510,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studioLayerConcealer => 'Concealer';
+
+  @override
+  String get studioLayerLipGradient => 'Lip gradient';
 }
