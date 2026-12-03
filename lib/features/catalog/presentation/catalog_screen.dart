@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ar_makeup_app/app_services.dart';
@@ -37,6 +39,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
   final AppUser? _user = AppServices.auth.currentUser;
   late final Stream<AppUser?> _userStream = AppServices.auth.watchCurrentUser();
   late final Stream<Set<String>> _savedStream = AppServices.savedLooks.watchSavedIds(_user?.id ?? '');
+  // Los guardados en un notifier: tocar un corazón reconstruye solo los
+  // corazones, no la pantalla con todas las tarjetas.
+  final ValueNotifier<Set<String>> _saved = ValueNotifier(const <String>{});
+  StreamSubscription<Set<String>>? _savedSubscription;
   // Ya ordenado por el repositorio (catalog_order).
   late final Stream<List<CatalogLook>> _looksStream = AppServices.catalog.watchLooks();
 
@@ -46,10 +52,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
     _searchController.addListener(() {
       setState(() { _searchQuery = _searchController.text.toLowerCase(); });
     });
+    _savedSubscription = _savedStream.listen((ids) => _saved.value = ids);
   }
 
   @override
   void dispose() {
+    _savedSubscription?.cancel();
+    _saved.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -137,11 +146,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
       builder: (context, userSnapshot) {
         final isAdmin = userSnapshot.data?.isAdmin ?? false;
 
-        return StreamBuilder<Set<String>>(
-          stream: _savedStream,
-          builder: (context, savedSnapshot) {
-        final savedLooks = savedSnapshot.data ?? const <String>{};
-
         return Scaffold(
       floatingActionButton: isAdmin
           ? FloatingActionButton(
@@ -152,10 +156,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
             )
           : null,
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0),
-            child: Column(
+        // Lista perezosa: solo se construyen (y decodifican sus portadas) las
+        // tarjetas que entran en pantalla.
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              sliver: SliverToBoxAdapter(
+                child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const SizedBox(height: 20),
@@ -224,21 +232,29 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   ),
                 ),
                 const SizedBox(height: 30),
+              ],
+                ),
+              ),
+            ),
 
                 // LISTA DE FILTROS
                 StreamBuilder<List<CatalogLook>>(
                         stream: _looksStream,
                         builder: (context, snapshot) {
-                          if (snapshot.connectionState == ConnectionState.waiting) return Center(child: CircularProgressIndicator(color: context.colors.gold));
+                          if (snapshot.connectionState == ConnectionState.waiting) {
+                            return SliverToBoxAdapter(child: Center(child: CircularProgressIndicator(color: context.colors.gold)));
+                          }
 
                           if (snapshot.hasError) {
-                            return Padding(padding: const EdgeInsets.all(40.0), child: Text(l10n.catalogLoadError('${snapshot.error}')));
+                            return SliverToBoxAdapter(
+                                child: Padding(padding: const EdgeInsets.all(40.0), child: Text(l10n.catalogLoadError('${snapshot.error}'))));
                           }
 
                           // Caso de base de datos vacía general
                           final allLooks = snapshot.data ?? const <CatalogLook>[];
                           if (allLooks.isEmpty) {
-                            return Padding(padding: const EdgeInsets.all(40.0), child: Text(l10n.noLooksFound(l10n.categoryAll)));
+                            return SliverToBoxAdapter(
+                                child: Padding(padding: const EdgeInsets.all(40.0), child: Text(l10n.noLooksFound(l10n.categoryAll))));
                           }
 
                           // LÓGICA DE DOBLE FILTRADO
@@ -258,7 +274,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
                           // Mensajes de vacío dinámicos (Usan métodos de traducción con variables)
                           if (filteredLooks.isEmpty) {
-                            return Padding(
+                            return SliverToBoxAdapter(child: Padding(
                                 padding: const EdgeInsets.all(40.0),
                                 child: Text(
                                   _searchQuery.isNotEmpty
@@ -267,12 +283,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                   textAlign: TextAlign.center,
                                   style: GoogleFonts.inter(color: context.colors.muted),
                                 )
-                            );
+                            ));
                           }
 
-                          return ListView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
+                          return SliverPadding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                            sliver: SliverList.builder(
                             itemCount: filteredLooks.length,
                             itemBuilder: (context, index) {
                               final look = filteredLooks[index];
@@ -280,7 +296,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               final category = look.category;
                               final image = look.image;
 
-                              final isSaved = savedLooks.contains(look.id);
                               // Looks del Studio: receta válida para este motor.
                               final recipe = look.recipe;
 
@@ -304,15 +319,21 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                           Positioned(
                                             top: 9,
                                             right: 9,
-                                            child: _CardIconButton(
-                                              tooltip: isSaved ? l10n.unsaveLookTooltip : l10n.saveLookTooltip,
-                                              toggled: isSaved,
-                                              onTap: () => AppServices.savedLooks.toggle(userId: user.id, lookId: look.id),
-                                              icon: Icon(
-                                                isSaved ? Icons.favorite : Icons.favorite_border,
-                                                color: isSaved ? const Color(0xFFE91E63) : context.colors.muted,
-                                                size: 20,
-                                              ),
+                                            child: ValueListenableBuilder<Set<String>>(
+                                              valueListenable: _saved,
+                                              builder: (context, savedLooks, _) {
+                                                final isSaved = savedLooks.contains(look.id);
+                                                return _CardIconButton(
+                                                  tooltip: isSaved ? l10n.unsaveLookTooltip : l10n.saveLookTooltip,
+                                                  toggled: isSaved,
+                                                  onTap: () => AppServices.savedLooks.toggle(userId: user.id, lookId: look.id),
+                                                  icon: Icon(
+                                                    isSaved ? Icons.favorite : Icons.favorite_border,
+                                                    color: isSaved ? const Color(0xFFE91E63) : context.colors.muted,
+                                                    size: 20,
+                                                  ),
+                                                );
+                                              },
                                             ),
                                           ),
                                           if (isAdmin)
@@ -339,19 +360,16 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                 ),
                               );
                             },
+                            ),
                           );
                         },
                       ),
-                const SizedBox(height: 40),
-              ],
-            ),
-          ),
+            const SliverToBoxAdapter(child: SizedBox(height: 40)),
+          ],
         ),
       ),
       bottomNavigationBar: const SharedBottomNav(currentIndex: 0),
     );
-          },
-        );
       },
     );
   }

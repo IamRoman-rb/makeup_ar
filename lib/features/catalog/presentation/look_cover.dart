@@ -2,6 +2,14 @@ import 'package:flutter/material.dart';
 
 import 'package:ar_makeup_app/features/ar/domain/makeup_recipe.dart';
 
+/// Ancho en píxeles físicos al que decodificar una portada que ocupa el
+/// ancho disponible: sin esto una foto de 4000 px se decodifica entera (~64 MB
+/// en RGBA) para una tarjeta de ~1000 px.
+int coverDecodeWidth(BuildContext context, BoxConstraints constraints) {
+  final width = constraints.maxWidth.isFinite ? constraints.maxWidth : MediaQuery.sizeOf(context).width;
+  return (width * MediaQuery.devicePixelRatioOf(context)).round().clamp(1, 2048);
+}
+
 /// Portada de un look del catálogo: la imagen cargada por el admin o, si no
 /// tiene (o no carga), un degradé con los colores de la receta. Antes se usaba
 /// una foto de Unsplash: cada apertura del catálogo le pedía una imagen a un
@@ -29,12 +37,15 @@ class LookCover extends StatelessWidget {
     final url = imageUrl;
     final placeholder = _placeholder();
     if (url == null || !(url.startsWith('https://') || url.startsWith('http://'))) return placeholder;
-    return Image.network(
-      url,
-      height: height,
-      width: double.infinity,
-      fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => placeholder,
+    return LayoutBuilder(
+      builder: (context, constraints) => Image.network(
+        url,
+        height: height,
+        width: double.infinity,
+        fit: BoxFit.cover,
+        cacheWidth: coverDecodeWidth(context, constraints),
+        errorBuilder: (_, _, _) => placeholder,
+      ),
     );
   }
 

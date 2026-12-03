@@ -22,6 +22,21 @@ void main() {
     expect(find.byType(Image), findsNothing);
   });
 
+  testWidgets('la portada de red se decodifica al ancho en pantalla, no al de la foto', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      home: Center(
+        child: SizedBox(width: 300, child: LookCover(imageUrl: 'https://example.com/a.jpg', recipe: recipe)),
+      ),
+    ));
+    final image = tester.widget<Image>(find.byType(Image));
+    final provider = image.image;
+    expect(provider, isA<ResizeImage>());
+    expect((provider as ResizeImage).width, 900);
+  });
+
   testWidgets('una imagen que no es URL tampoco se pide', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: LookCover(imageUrl: 'portada.jpg', recipe: null)));
     expect(find.byKey(const ValueKey('look-cover-placeholder')), findsOneWidget);

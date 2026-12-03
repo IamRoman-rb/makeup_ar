@@ -85,8 +85,8 @@ Plan para el servidor (no implementado):
 
 **Pendiente, a decidir con mediciones del E20** (con 5 presets son baratos; crecen con el catálogo):
 - `watchLooks` decodifica JSON y valida la receta de todas las filas en el hilo de UI en cada cambio de cualquier look, y una vez por pantalla que escucha (catálogo y guardados). Posible arreglo: memoizar por `id` + `updated_at` y compartir un solo stream.
-- Avatar: `FileImage` sin `ResizeImage`/`cacheWidth` y `pickImage` sin `maxWidth`. Una foto de 12 MP se decodifica a ~48 MB para un círculo de 100 px (riesgo de memoria con 2 GB).
-- Catálogo: la lista no es perezosa (`shrinkWrap`) y los `StreamBuilder` de usuario y guardados envuelven toda la pantalla; cada corazón reconstruye todos los items. Portadas de red sin `cacheWidth`.
+- ~~Avatar sin `ResizeImage` y `pickImage` sin `maxWidth`~~: ya estaba resuelto (registro, perfil y edición decodifican al tamaño del círculo; `pickImage` a 1024).
+- ~~Catálogo~~ (2026-12-03): lista perezosa (`CustomScrollView` + `SliverList`), los guardados en un `ValueNotifier` (un corazón reconstruye solo los corazones) y portadas de red con `cacheWidth` al ancho en pantalla (`coverDecodeWidth`). Falta medir en el E20: memoria con el catálogo abierto (`dumpsys meminfo`) contra main anterior.
 - Arranque: `VipService.configure` espera a la base; son independientes y podrían ir en paralelo. Medir `db` y `revenuecat`.
 - PBKDF2: medir el login (20000 iteraciones).
 - SQLite sin WAL: solo si las escrituras se notan.
