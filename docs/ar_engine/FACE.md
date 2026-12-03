@@ -56,6 +56,8 @@ Los genera `tools/uv_masks/gen_face_maps.py` con los parámetros de `tools/uv_ma
 | `kFaceMapRgb` | RGB8 128×224, media cara | piel (base; 0 en ojos, cejas y labios, difuminado hacia el borde de la cara), contorno, iluminador (ya × piel) |
 | `kEyeMapA` | RGBA8 192×160, ojo derecho | párpado, pliegue, V externa, lagrimal |
 | `kEyeMapB` | RGBA8 192×160 | hueso de la ceja, distancia a la línea de pestañas, distancia al wing, avance del wing |
+| `kEyeMapLowerLid` | R8 192×160 | párpado inferior (§13) |
+| `kFaceMapConcealer` | R8 128×224, media cara | corrector de ojeras, ya × piel (§13) |
 
 **Coordenadas del ojo:** `s` va de 0 en el ángulo externo a 1 en el lagrimal. `t` va de 0 en la línea de pestañas a 1 en el borde inferior de la ceja, y es negativo debajo del párpado inferior. Párpado, pliegue, V externa y hueso de la ceja son ventanas o gaussianas en (s, t).
 
@@ -112,8 +114,8 @@ salida: layerOver(color, cámara, 1 − Π(1 − a_i))
 
 | Pasada | Lecturas | Cubre |
 |---|---|---|
-| Cara | 2 (mapa de cara y, solo donde hay alguna capa, cámara) | toda la cara, ~25–35 % de la pantalla |
-| Ojos | 4 (mapas A, B y C y, solo donde hay alguna capa, cámara) | zona de ojos |
+| Cara | 3 (mapa de cara; mapa del corrector solo si la receta lo trae; cámara solo donde hay alguna capa) | toda la cara, ~25–35 % de la pantalla |
+| Ojos | 5 (mapas A, B y C; mapa del párpado inferior solo si algún slot lo usa; cámara solo donde hay alguna capa) | zona de ojos |
 | Labios | 3 (P4) | ~2 % |
 
 ## 5. Calibración
@@ -371,3 +373,27 @@ Receta: `eyes.iris: {color, opacity}`, opcional (cambio aditivo al esquema; las 
 **Studio:** capa "Iris (lentes de color)" en el editor (`RecipeLayer.iris`). El QA no la evalúa: no va sobre la piel. El análisis "Desde foto" no la mide (las fotos de referencia casi nunca tienen lentes).
 
 **Para probar en el E20:** arnés del tracker → opción "Iris azul". Revisar que el color no se salga de la abertura al mirar a los costados, al parpadear y con la cabeza girada, y que el reflejo de la luz quede blanco.
+
+## 13. Párpado inferior y corrector de ojeras (2026-12-02)
+
+Receta (cambio aditivo a `makeup-recipe/2`; las recetas viejas siguen valiendo): región de sombra `lower_lid` y `skin.concealer: {color, opacity}`.
+
+**Mapas** (`gen_face_maps.py`, parámetros `eyeMap.lowerLid` y `faceMap.concealer` de `face.json`; vistas previas en `img/eye_maps.png`, último panel, y `img/face_maps.png`, último panel):
+- **Párpado inferior** (`kEyeMapLowerLid`, R8 en la grilla de los ojos): banda bajo la línea de pestañas inferior, de `depthInner` (0,005 UV) en el lagrimal a `depthOuter` (0,013) en el ángulo externo, como un ahumado inferior. Se apaga antes del lagrimal y no entra en la abertura.
+- **Corrector** (`kFaceMapConcealer`, R8 en la grilla de la cara): la ojera, entre la línea inferior del ojo y el borde de la mejilla (landmarks 117–121 y 128). Más fuerte hacia el lagrimal (`outerFade`) y recortado por la piel. Baja hasta v ≈ 0,52, fuera del rectángulo de los ojos: por eso va en la pasada de cara.
+- No había canales libres: los dos son texturas nuevas (unidades 6 y 7), cada una leída solo si la receta la usa (rama por uniform).
+
+**Sombreado:**
+- **Párpado inferior:** una región más del selector de sombras (`uShadowLowerLid`), con los mismos slots, acabados y modelo de color.
+- **Corrector:** capa después de la base. Su color se sombrea con `s_c = mix(s, max(s, 1), a · kConcealerShadingLift)` (0,7): la ojera, más oscura que la piel media (s < 1), sube hacia la luz de la piel; donde la piel ya está más iluminada no cambia nada. Sin ese levante el corrector copiaría la sombra de la ojera en vez de taparla. Referencia en `face_shading.py` (`Layer.shading_lift`, tests `ConcealerTest`).
+
+**Calibración** (`img/face_calibration.png`): la cara sintética ahora tiene ojeras leves (la luz baja 12 % en la zona del corrector). La última columna es "Natural" con un corrector un tono más claro que la piel de cada fila: tapa la ojera en los 5 tonos y con luz cálida y fría. Un corrector de color fijo (#E9C9AE) quedaba como un parche claro y grisáceo en pieles profundas. Por eso **ningún preset trae corrector**, igual que la base: se elige en el editor. El QA del Studio lo marca "calcáreo" en piel profunda, como a la base y al iluminador. Gótico y Glam dorado suman párpado inferior.
+
+**Revisiones de cierre (2026-12-02):**
+- `perf-auditor`: sin allocations ni cruces JNI por frame; las dos texturas son RAII y se liberan con las demás. Aplicado: los binds de las unidades 6 y 7 se saltean si la receta no usa esos mapas. No aplicado: `reserve` de las muestras del analizador (mismo patrón que las otras regiones, fuera del hilo de render).
+- `shader-reviewer`: lecturas dentro de ramas por uniform válidas en GLES 3.00, conteo de lecturas y precisión correctos. Aplicado: rangos de los uniforms OKLab en los encabezados, nombres de la fórmula de `eyes.frag` y el selector del párpado inferior apagado en un slot sin opacidad (no se lee su mapa por nada).
+
+**Pendiente en el E20:**
+- fps con el protocolo de §7 (las dos lecturas nuevas son solo con la receta que las usa);
+- la forma de las dos máscaras en una cara real, en especial el borde de la ojera hacia la mejilla;
+- `kConcealerShadingLift`.

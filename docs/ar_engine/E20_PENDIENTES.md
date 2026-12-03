@@ -36,3 +36,11 @@ Qué probar:
 ## 4. iPhone (cuando haya una Mac)
 
 El Swift del ajuste y de la guía se escribió sin compilador: ver el checklist de `IOS.md`.
+
+## Párpado inferior y corrector (2026-12-02; FACE.md §13, F4_PLAN P12, COACH.md)
+
+- **Render:** Gótico o Glam dorado (traen párpado inferior) y un look con corrector armado en el editor (un tono un poco más claro que tu piel). Mirar la forma de las dos máscaras: la banda bajo las pestañas inferiores y el borde de la ojera hacia la mejilla.
+- **fps:** protocolo de `motor_ar_propio.md` §11.5 con esos dos looks contra uno sin ellos (hasta 2 lecturas de textura más).
+- **Corrector:** si tapa poco o deja la ojera gris, ajustar `kConcealerShadingLift` (`engine_config.h`, hoy 0,7).
+- **Desde foto:** repetir la foto de P8 (verde agua debajo del ojo): tiene que salir `lower_lid`.
+- **Guía:** con un look con párpado inferior, que la zona "Párpado inferior" pase a bien al aplicarlo.

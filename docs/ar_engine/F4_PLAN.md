@@ -225,3 +225,17 @@ Con los colores de esa foto (y pieles locales estimadas), el párpado pasa de `#
   - se despejan y reproducen la foto con error < 0,02;
   - la sombra natural y un reflejo leve no cuentan;
   - la guía da "bien" al look armado desde la misma foto (las dos features usan el mismo modelo).
+
+## P12: párpado inferior desde la foto (2026-12-02)
+
+El límite de P8 (el verde agua debajo del ojo se perdía porque la receta no tenía dónde ponerlo) quedó resuelto con la región `lower_lid` (FACE.md §13).
+
+- **Medida:** `analyzeLook` mide el párpado inferior con su mapa (`kEyeMapLowerLid`), del lado con más maquillaje, y también el otro lado (asimetría en la guía). Va al final del layout (`kLookLowerLid`, `kLookLowerLidOther`; bit 5 de `kLookBestSides`): no se mueve ningún índice. La ojera de referencia (`kLookEyeSkin`) ya no incluye esa banda.
+- **Receta:** `lower_lid` entra entre las sombras candidatas con el mismo umbral, pero **no se une con las de arriba**: el mismo verde arriba y abajo del ojo son dos capas, no una.
+- **Lo que no se copia:** el corrector, por la misma razón que la base (copiaría el tono de piel de otra persona).
+- **Tests:**
+  - una foto con verde agua solo abajo da `lower_lid` con error < 0,02;
+  - con el mismo color arriba, da `lid` + `lower_lid`;
+  - la guía da "bien" al párpado inferior de esa receta;
+  - test de host con la foto sintética: se recupera el color del lado pintado y una cara sin él da la piel.
+- **En el E20:** repetir la foto de referencia de P8.

@@ -129,7 +129,8 @@ EyeUniforms resolveEyes(const EyeShadowStyle shadows[kMaxEyeShadows], const Line
     if (region == static_cast<int>(EyeRegion::kBrowBone)) {
       out.shadowSelectB[i] = 1.0f;
     } else if (region == static_cast<int>(EyeRegion::kLowerLid)) {
-      out.shadowSelectLowerLid[i] = 1.0f;
+      // Solo con opacidad: así el shader no lee su mapa por un slot vacío.
+      out.shadowSelectLowerLid[i] = out.shadowAmount[i] > 0.0f ? 1.0f : 0.0f;
     } else {
       out.shadowSelectA[i][region] = 1.0f;
     }

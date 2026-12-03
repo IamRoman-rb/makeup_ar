@@ -114,6 +114,11 @@ Todos los umbrales están en `CoachPolicy` (`coach_policy.dart`): son **valores 
 
 **Resumen.** `CoachSession` guarda el primer problema estable de cada zona y las que se pasaron. `CoachSummary` arma, al llegar a "Listo", una tarjeta: bien de entrada, corregido, pasado sin verificar, a mano o pendiente. Tiene el botón "Volver al look".
 
+## Párpado inferior y corrector (2026-12-02)
+
+- **Párpado inferior** (`CoachZone.shadowLowerLid`): zona medida, después de las sombras de arriba en el orden de aplicación. Usa la medida del motor (FACE.md §13, F4_PLAN P12) y entra en el aviso de asimetría (bit 5 de `bestSides`). Textos en el grupo de ojos.
+- **Corrector:** sigue siendo un paso manual ("Hecho"). Si la receta trae `skin.concealer`, el paso muestra su color y "suave / media / cubriente", como los demás. Medirlo en vivo queda para cuando se calibre en el E20: la ojera cambia mucho con la luz y sin la referencia de cara lavada no se sabe cuánto había.
+
 ## Límite conocido: resolución del delineado
 
 - En la cámara frontal a 720p, con la cara a ~30 cm, un delineado fino mide 1–2 px.

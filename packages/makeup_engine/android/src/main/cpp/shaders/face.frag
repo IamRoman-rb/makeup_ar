@@ -28,8 +28,9 @@
 //                             .r piel, .g contorno, .b iluminador, .a zona de
 //                             efectos mejillas + nariz, [0,1].
 //   uConcealerMap  sampler2D  mapa del corrector R8 (mesh/face_maps.h),
-//                             unidad 6: la ojera ya multiplicada por la piel, [0,1].
-//   uConcealerLab  vec3   OKLab del corrector.
+//                             unidad 6: máscara de la ojera (generada ya
+//                             multiplicada por el canal de piel), [0,1].
+//   uConcealerLab  vec3   OKLab del corrector (L en [0,1], a/b en ±0,4).
 //   uConcealerAmount float opacidad del corrector × fundido, [0,1]; 0 = sin
 //                         corrector (no se lee su mapa).
 //   uConcealerLift float  cuánto levanta el sombreado de la ojera con

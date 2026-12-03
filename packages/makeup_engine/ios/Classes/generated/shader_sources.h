@@ -757,8 +757,9 @@ inline constexpr char k_face_frag[] = R"GLSL(#version 300 es
 //                             .r piel, .g contorno, .b iluminador, .a zona de
 //                             efectos mejillas + nariz, [0,1].
 //   uConcealerMap  sampler2D  mapa del corrector R8 (mesh/face_maps.h),
-//                             unidad 6: la ojera ya multiplicada por la piel, [0,1].
-//   uConcealerLab  vec3   OKLab del corrector.
+//                             unidad 6: mscara de la ojera (generada ya
+//                             multiplicada por el canal de piel), [0,1].
+//   uConcealerLab  vec3   OKLab del corrector (L en [0,1], a/b en 0,4).
 //   uConcealerAmount float opacidad del corrector  fundido, [0,1]; 0 = sin
 //                         corrector (no se lee su mapa).
 //   uConcealerLift float  cunto levanta el sombreado de la ojera con
@@ -919,7 +920,8 @@ inline constexpr char k_eyes_frag[] = R"GLSL(#version 300 es
 // delineado y las pestaas encima, en una sola pasada. Especificacin y tests:
 // tools/makeup/face_shading.py (compose); si cambia uno, cambia el otro.
 //
-//   sombra_i  a = (mapaA  selectA_i + mapaB.r  selectB_i + inferior  selectInf_i)
+//   sombra_i  a = (mapaA  uShadowSelect[i] + mapaB.r  uShadowBrowBone_i +
+//                  prpado inferior  uShadowLowerLid_i)
 //                  opacidad  orientacin
 //   pestaas  a = max(hebras, raz)  opacidad + hebras inferiores  opacidad_inf
 //             (hebras procedurales en coordenadas de la lnea, ver lashStrands)
@@ -948,7 +950,7 @@ inline constexpr char k_eyes_frag[] = R"GLSL(#version 300 es
 //                              distancia a la lnea de pestaas y al wing
 //                              (normalizadas, 1 = lejos); avance del wing [0,1].
 //   uSkinLightness  float  L OKLab medida de la piel, [0,1]; >= 0,1 desde la CPU.
-//   uShadowLab[4]   vec3   OKLab de cada sombra.
+//   uShadowLab[4]   vec3   OKLab de cada sombra (L en [0,1], a/b en 0,4).
 //   uShadowAmount   vec4   opacidad de cada sombra  fundido, [0,1]; 0 = vaco.
 //   uShadowSelect[4] vec4  selector one-hot de la regin de cada sombra sobre
 //                          el mapa A (0 si la regin es el hueso de la ceja).

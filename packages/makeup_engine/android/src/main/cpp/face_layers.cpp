@@ -1,5 +1,7 @@
 #include "face_layers.h"
 
+#include <algorithm>
+#include <iterator>
 #include <vector>
 
 #include "engine_config.h"
@@ -297,8 +299,11 @@ void FaceLayers::drawFace(const FaceUniforms& face, const LayerFrame& frame) {
   bindCommon(program, frame);
   glActiveTexture(GL_TEXTURE0 + kFaceMapUnit);
   glBindTexture(GL_TEXTURE_2D, faceMap_.get());
-  glActiveTexture(GL_TEXTURE0 + kConcealerMapUnit);
-  glBindTexture(GL_TEXTURE_2D, faceConcealerMap_.get());
+  // El shader solo lee el mapa del corrector si la receta lo trae.
+  if (face.concealerAmount > 0.0f) {
+    glActiveTexture(GL_TEXTURE0 + kConcealerMapUnit);
+    glBindTexture(GL_TEXTURE_2D, faceConcealerMap_.get());
+  }
   glActiveTexture(GL_TEXTURE0);
   glUniformMatrix2fv(program.cheekMatrix, 1, GL_FALSE, face.cheekMatrix);
   glUniform2fv(program.cheekOffset, 1, face.cheekOffset);
@@ -337,8 +342,12 @@ void FaceLayers::drawEyes(const EyeUniforms& eyes, const LayerFrame& frame) {
   glBindTexture(GL_TEXTURE_2D, eyeMapB_.get());
   glActiveTexture(GL_TEXTURE0 + kEyeMapCUnit);
   glBindTexture(GL_TEXTURE_2D, eyeMapC_.get());
-  glActiveTexture(GL_TEXTURE0 + kLowerLidMapUnit);
-  glBindTexture(GL_TEXTURE_2D, eyeLowerLidMap_.get());
+  // Ídem el del párpado inferior: solo si algún slot lo usa.
+  if (std::any_of(std::begin(eyes.shadowSelectLowerLid), std::end(eyes.shadowSelectLowerLid),
+                  [](float s) { return s > 0.0f; })) {
+    glActiveTexture(GL_TEXTURE0 + kLowerLidMapUnit);
+    glBindTexture(GL_TEXTURE_2D, eyeLowerLidMap_.get());
+  }
   glActiveTexture(GL_TEXTURE0);
   const float a = frame.alpha;
   glUniform3fv(program.shadowLab, kMaxEyeShadows, &eyes.shadowLab[0][0]);

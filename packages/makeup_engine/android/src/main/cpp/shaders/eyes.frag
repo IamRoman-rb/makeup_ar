@@ -4,7 +4,8 @@
 // delineado y las pestañas encima, en una sola pasada. Especificación y tests:
 // tools/makeup/face_shading.py (compose); si cambia uno, cambia el otro.
 //
-//   sombra_i  a = (mapaA · selectA_i + mapaB.r · selectB_i + inferior · selectInf_i)
+//   sombra_i  a = (mapaA · uShadowSelect[i] + mapaB.r · uShadowBrowBone_i +
+//                  párpado inferior · uShadowLowerLid_i)
 //                 · opacidad · orientación
 //   pestañas  a = max(hebras, raíz) · opacidad + hebras inferiores · opacidad_inf
 //             (hebras procedurales en coordenadas de la línea, ver lashStrands)
@@ -33,7 +34,7 @@
 //                              distancia a la línea de pestañas y al wing
 //                              (normalizadas, 1 = lejos); avance del wing [0,1].
 //   uSkinLightness  float  L OKLab medida de la piel, [0,1]; >= 0,1 desde la CPU.
-//   uShadowLab[4]   vec3   OKLab de cada sombra.
+//   uShadowLab[4]   vec3   OKLab de cada sombra (L en [0,1], a/b en ±0,4).
 //   uShadowAmount   vec4   opacidad de cada sombra × fundido, [0,1]; 0 = vacío.
 //   uShadowSelect[4] vec4  selector one-hot de la región de cada sombra sobre
 //                          el mapa A (0 si la región es el hueso de la ceja).
