@@ -1,6 +1,8 @@
 // Auditoría de accesibilidad por pantalla (docs/compliance/ACCESSIBILITY.md):
 // área táctil de 48 dp, etiqueta en todo lo tocable, contraste WCAG del texto
 // y nada que desborde. Se corre en español e inglés a 360 dp de ancho (E20).
+import 'package:ar_makeup_app/features/coach/domain/coach_assistant.dart';
+import 'package:ar_makeup_app/features/coach/presentation/coach_ask_sheet.dart';
 import 'package:ar_makeup_app/app_services.dart';
 import 'package:ar_makeup_app/features/age_guard/domain/age_guard.dart';
 import 'package:ar_makeup_app/features/age_guard/presentation/age_scan_screen.dart';
@@ -113,6 +115,24 @@ void main() {
           return AppLockScreen(
               title: l10n.appLockTitle, message: l10n.appLockMessage, unlockLabel: l10n.appLockUnlock, onUnlock: () {});
         }),
+    'preguntas a la guía': () => Scaffold(
+          body: Align(
+            alignment: Alignment.bottomCenter,
+            child: CoachAskSheet(
+              assistant: _SilentAssistant(),
+              conversation: [
+                const CoachChatMessage.user('¿Cuánto rubor me pongo?'),
+                const CoachChatMessage.assistant('Poco: dos toques en la parte alta del pómulo y difuminá hacia la sien.'),
+              ],
+              locale: 'es',
+              look: const {},
+              state: () => const {},
+              onReply: (_) {},
+              onStopSpeaking: () {},
+              listener: _SilentListener(),
+            ),
+          ),
+        ),
     'catálogo': () => const CatalogScreen(),
     'guardados': () => const SavedLooksScreen(),
     'pasos': () => StepByStepScreen(lookId: CatalogSeed.idFor(RecipePresets.all.first.id)),
@@ -235,4 +255,23 @@ void main() {
       });
     }
   }
+}
+
+final class _SilentAssistant implements ICoachAssistant {
+  @override
+  Future<CoachAnswer> ask({
+    required String locale,
+    required Map<String, Object?> look,
+    required Map<String, Object?> state,
+    required List<CoachChatMessage> messages,
+  }) async =>
+      const CoachAnswer.failed(CoachAskFailure.offline);
+}
+
+final class _SilentListener implements ICoachListener {
+  @override
+  Future<CoachHeard> listen({required String locale}) async => const CoachHeard(CoachListenStatus.canceled);
+
+  @override
+  Future<void> cancel() async {}
 }

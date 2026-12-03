@@ -14,6 +14,7 @@ import 'package:ar_makeup_app/features/ar/presentation/camera_screen.dart';
 import 'package:ar_makeup_app/features/ar/presentation/test_filter_view.dart';
 import 'package:ar_makeup_app/features/coach/presentation/coach_screen.dart';
 import 'package:ar_makeup_app/features/my_looks/presentation/my_looks_screen.dart';
+import 'package:ar_makeup_app/features/vip/presentation/vip_paywall_screen.dart';
 import 'package:ar_makeup_app/features/legal/presentation/privacy_center_screen.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart'; // <-- 1. Importación del traductor
 import 'package:ar_makeup_app/features/profile/presentation/profile_labels.dart';
@@ -208,6 +209,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             builder: (_) => MyLooksScreen(
                               repository: AppServices.aiLooks(user.id),
                               generator: AppServices.recipeGenerator,
+                              account: AppServices.aiAccount,
+                              onOpenPaywall: () => Navigator.push<void>(
+                                context,
+                                MaterialPageRoute(builder: (_) => const VipPaywallScreen()),
+                              ),
                               onTryOn: (recipe) {
                                 final look = TestFilterOption(id: 'ai-${recipe.name.hashCode}', label: recipe.name, recipe: recipe);
                                 Navigator.push(context, MaterialPageRoute(

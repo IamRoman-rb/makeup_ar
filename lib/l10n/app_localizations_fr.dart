@@ -582,8 +582,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Décrivez le look (ex. : lèvres rouges et eye-liner graphique)';
 
   @override
-  String myAiLooksDailyLimit(int count) {
-    return 'Jusqu\'à $count par jour';
+  String myAiLooksWeeklyLimit(int count) {
+    return 'Jusqu\'à $count par semaine avec le VIP';
   }
 
   @override
@@ -620,7 +620,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String myAiLooksErrorQuota(int count) {
-    return 'Vous avez atteint la limite de $count looks pour aujourd\'hui. Réessayez demain.';
+    return 'Vous avez déjà créé vos $count looks IA de la semaine. Ils se renouvellent le lundi.';
   }
 
   @override
@@ -848,7 +848,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get vipHeadline =>
-      'Débloquez les vidéos des tutoriels qui en contiennent';
+      'Débloquez l\'IA (créer des looks et interroger le guide) et les vidéos des tutoriels';
 
   @override
   String get signupPhotoFailed =>
@@ -1631,4 +1631,102 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get appLockDisableReason =>
       'Déverrouillez pour désactiver le verrouillage';
+
+  @override
+  String myAiLooksWeeklyLeft(int left, int total) {
+    return 'Il en reste $left sur $total cette semaine';
+  }
+
+  @override
+  String get myAiLooksUnlimited => 'Sans limite (admin)';
+
+  @override
+  String get myAiLooksNeedVip =>
+      'Créer des looks avec l\'IA fait partie du VIP.';
+
+  @override
+  String get aiBecomeVip => 'Devenir VIP';
+
+  @override
+  String get aiContinue => 'Continuer';
+
+  @override
+  String get coachAskTooltip => 'Demander à l\'IA';
+
+  @override
+  String get coachAskTitle => 'Demandez au guide';
+
+  @override
+  String get coachAskIntro =>
+      'Posez toutes vos questions sur ce look. L\'IA (Claude) reçoit votre question et ce que le guide a mesuré, jamais l\'image de la caméra.';
+
+  @override
+  String get coachAskHint => 'Écrivez votre question';
+
+  @override
+  String get coachAskSend => 'Envoyer';
+
+  @override
+  String get coachAskListen => 'Demander à voix haute';
+
+  @override
+  String get coachAskStopListening => 'Arrêter l\'écoute';
+
+  @override
+  String get coachAskListening => 'Je vous écoute…';
+
+  @override
+  String get coachAskThinking => 'Réflexion…';
+
+  @override
+  String get coachAskYou => 'Vous';
+
+  @override
+  String get coachAskAi => 'Guide IA';
+
+  @override
+  String coachAskLeft(int count) {
+    return 'Il vous reste $count questions aujourd\'hui';
+  }
+
+  @override
+  String get coachAskQuota =>
+      'Vous avez utilisé les questions du jour. Le guide continue ses indications.';
+
+  @override
+  String get coachAskNeedVip => 'Interroger l\'IA fait partie du VIP.';
+
+  @override
+  String get coachAskOffline =>
+      'Pas de connexion avec l\'IA. Le guide continue ses indications.';
+
+  @override
+  String get coachAskUnavailable =>
+      'L\'IA n\'est pas disponible pour le moment. Réessayez plus tard.';
+
+  @override
+  String get coachAskRefused =>
+      'L\'IA n\'a pas pu répondre à cela. Essayez de reformuler.';
+
+  @override
+  String get coachAskError => 'La question n\'a pas pu être envoyée.';
+
+  @override
+  String get coachMicPermission =>
+      'Pour poser une question à voix haute, il faut l\'autorisation du micro. Ce que vous dites est converti en texte par la reconnaissance vocale du téléphone et seul le texte est envoyé ; l\'app n\'enregistre pas d\'audio.';
+
+  @override
+  String get coachMicDenied =>
+      'Pas d’autorisation du micro : écrivez la question.';
+
+  @override
+  String get coachMicNoMatch => 'Je n\'ai pas bien entendu. Réessayez.';
+
+  @override
+  String get coachMicUnavailable =>
+      'La reconnaissance vocale n\'est pas disponible sur ce téléphone : écrivez la question.';
+
+  @override
+  String get coachMicNetwork =>
+      'La reconnaissance vocale a besoin d’une connexion.';
 }

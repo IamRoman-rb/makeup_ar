@@ -1,9 +1,9 @@
 /// Generación de recetas con IA (F2): contrato del dominio, sin Flutter.
 ///
-/// Hoy la única implementación es LocalRecipeGenerator (sin IA: el preset
-/// más parecido). Cuando haya servidor, otra implementación lo llama (la key
-/// del modelo vive en el servidor, nunca en la app) y vuelve a validar cada
-/// variante; functions/src/generateRecipe.ts queda como referencia.
+/// Implementaciones: ServerRecipeGenerator (Claude a través del servidor de
+/// IA, server/; la key vive en el servidor, nunca en la app, y la app vuelve a
+/// validar cada variante) y LocalRecipeGenerator (sin servidor: el preset más
+/// parecido).
 library;
 
 import '../../ar/domain/makeup_recipe.dart';
@@ -16,10 +16,13 @@ enum GenerationFailure {
   /// El usuario no es admin.
   notAdmin,
 
+  /// La IA es parte del VIP y la persona no lo tiene: mostrar el paywall.
+  notVip,
+
   /// Texto vacío, demasiado largo o receta base inválida.
   invalidInput,
 
-  /// Se agotó la cuota diaria.
+  /// Se agotó la cuota (filtros con IA de la semana).
   quotaExhausted,
 
   /// El modelo o la red no respondieron.

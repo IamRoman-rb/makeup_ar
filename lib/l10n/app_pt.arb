@@ -233,8 +233,8 @@
     "studioLayerBrows": "Sobrancelhas",
     "myAiLooksTitle": "Meus looks com IA",
     "myAiLooksPromptHint": "Descreva o look (ex.: lábios vermelhos e delineado gráfico)",
-    "myAiLooksDailyLimit": "Até {count} por dia",
-    "@myAiLooksDailyLimit": {
+    "myAiLooksWeeklyLimit": "Até {count} por semana com o VIP",
+    "@myAiLooksWeeklyLimit": {
         "placeholders": {
             "count": {
                 "type": "int"
@@ -258,7 +258,7 @@
             }
         }
     },
-    "myAiLooksErrorQuota": "Você atingiu o limite de {count} looks hoje. Tente amanhã.",
+    "myAiLooksErrorQuota": "Você já criou seus {count} looks com IA desta semana. Eles se renovam na segunda-feira.",
     "@myAiLooksErrorQuota": {
         "placeholders": {
             "count": {
@@ -344,7 +344,7 @@
     "vipNothingToRestore": "Não encontramos compras para restaurar.",
     "vipRestore": "Restaurar compras",
     "vipNoPlans": "Ainda não há nenhum plano VIP configurado.",
-    "vipHeadline": "Desbloqueie os vídeos dos tutoriais que os incluem",
+    "vipHeadline": "Desbloqueie a IA (criar looks e perguntar ao guia) e os vídeos dos tutoriais",
     "signupPhotoFailed": "Sua conta foi criada, mas não conseguimos salvar a foto. Você pode adicioná-la depois pelo seu perfil.",
     "startupError": "Não foi possível iniciar o app. Verifique sua conexão.",
     "commonRetry": "Tentar de novo",
@@ -648,5 +648,32 @@
     "appLockNotConfigured": "Seu celular não tem bloqueio de tela: configure um para proteger o app.",
     "appLockSetting": "Bloquear com o bloqueio do celular",
     "appLockSettingDesc": "Pede a digital, o rosto, o padrão ou o PIN ao abrir o app, ao voltar depois de 30 segundos e ao abrir a câmera. O app não vê esses dados: o celular só responde sim ou não.",
-    "appLockDisableReason": "Desbloqueie para desligar o bloqueio"
+    "appLockDisableReason": "Desbloqueie para desligar o bloqueio",
+    "myAiLooksWeeklyLeft": "Restam {left} de {total} nesta semana",
+    "myAiLooksUnlimited": "Sem limite (admin)",
+    "myAiLooksNeedVip": "Criar looks com IA faz parte do VIP.",
+    "aiContinue": "Continuar",
+    "coachAskTooltip": "Perguntar à IA",
+    "coachAskTitle": "Pergunte ao guia",
+    "coachAskIntro": "Pergunte o que precisar sobre este look. A IA (Claude) recebe sua pergunta e o que o guia mediu, nunca a imagem da câmera.",
+    "coachAskHint": "Escreva sua pergunta",
+    "coachAskSend": "Enviar",
+    "coachAskListen": "Perguntar por voz",
+    "coachAskStopListening": "Parar de ouvir",
+    "coachAskListening": "Estou ouvindo…",
+    "coachAskThinking": "Pensando…",
+    "coachAskYou": "Você",
+    "coachAskAi": "Guia com IA",
+    "coachAskLeft": "Restam {count} perguntas hoje",
+    "coachAskQuota": "Você já usou as perguntas de hoje. O guia continua com suas indicações.",
+    "coachAskNeedVip": "Perguntar à IA faz parte do VIP.",
+    "coachAskOffline": "Sem conexão com a IA. O guia continua com suas indicações.",
+    "coachAskUnavailable": "A IA não está disponível agora. Tente daqui a pouco.",
+    "coachAskRefused": "A IA não conseguiu responder isso. Tente perguntar de outra forma.",
+    "coachAskError": "Não foi possível enviar a pergunta.",
+    "coachMicPermission": "Para perguntar por voz é preciso a permissão do microfone. O que você disser vira texto com o reconhecimento de voz do celular e só o texto é enviado; o app não grava áudio.",
+    "coachMicDenied": "Sem permissão do microfone: escreva a pergunta.",
+    "coachMicNoMatch": "Não entendi bem. Tente de novo.",
+    "coachMicUnavailable": "O reconhecimento de voz não está disponível neste celular: escreva a pergunta.",
+    "coachMicNetwork": "O reconhecimento de voz precisa de conexão."
 }

@@ -1,9 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Cámara: maquillaje en vivo y Guía. Los frames se procesan en el
-         teléfono y no se guardan ni se envían (docs/compliance/DATA_INVENTORY.md).
-         Sin RECORD_AUDIO: la app no graba audio (CameraController usa
-         enableAudio: false y el motor nativo no abre el micrófono). -->
+         teléfono y no se guardan ni se envían (docs/compliance/DATA_INVENTORY.md). -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Micrófono: solo para preguntarle por voz a la guía con IA, y se pide
+         recién al tocar el micrófono. El reconocedor de voz del sistema pasa
+         lo dicho a texto y solo el texto sale del teléfono; la app no graba ni
+         guarda audio (CoachListener.kt, docs/ar_engine/AI_SERVER.md). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Servidor de IA (Claude) y RevenueCat. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Bloqueo de la app con el bloqueo del teléfono (huella, patrón, PIN):
          el sistema muestra su diálogo y solo devuelve sí o no. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />

@@ -233,8 +233,8 @@
     "studioLayerBrows": "Sourcils",
     "myAiLooksTitle": "Mes looks IA",
     "myAiLooksPromptHint": "Décrivez le look (ex. : lèvres rouges et eye-liner graphique)",
-    "myAiLooksDailyLimit": "Jusqu'à {count} par jour",
-    "@myAiLooksDailyLimit": {
+    "myAiLooksWeeklyLimit": "Jusqu'à {count} par semaine avec le VIP",
+    "@myAiLooksWeeklyLimit": {
         "placeholders": {
             "count": {
                 "type": "int"
@@ -258,7 +258,7 @@
             }
         }
     },
-    "myAiLooksErrorQuota": "Vous avez atteint la limite de {count} looks pour aujourd'hui. Réessayez demain.",
+    "myAiLooksErrorQuota": "Vous avez déjà créé vos {count} looks IA de la semaine. Ils se renouvellent le lundi.",
     "@myAiLooksErrorQuota": {
         "placeholders": {
             "count": {
@@ -344,7 +344,7 @@
     "vipNothingToRestore": "Aucun achat à restaurer.",
     "vipRestore": "Restaurer les achats",
     "vipNoPlans": "Aucune offre VIP n'est encore configurée.",
-    "vipHeadline": "Débloquez les vidéos des tutoriels qui en contiennent",
+    "vipHeadline": "Débloquez l'IA (créer des looks et interroger le guide) et les vidéos des tutoriels",
     "signupPhotoFailed": "Votre compte a été créé, mais la photo n'a pas pu être enregistrée. Vous pourrez l'ajouter plus tard depuis votre profil.",
     "startupError": "Impossible de démarrer l'application. Vérifiez votre connexion.",
     "commonRetry": "Réessayer",
@@ -648,5 +648,32 @@
     "appLockNotConfigured": "Votre téléphone n'a pas de verrouillage d'écran : configurez-en un pour protéger l'app.",
     "appLockSetting": "Verrouiller avec le verrouillage du téléphone",
     "appLockSettingDesc": "Demande l'empreinte, le visage, le schéma ou le code à l'ouverture de l'app, au retour après 30 secondes et à l'ouverture de la caméra. L'app ne voit jamais ces données : le téléphone répond seulement oui ou non.",
-    "appLockDisableReason": "Déverrouillez pour désactiver le verrouillage"
+    "appLockDisableReason": "Déverrouillez pour désactiver le verrouillage",
+    "myAiLooksWeeklyLeft": "Il en reste {left} sur {total} cette semaine",
+    "myAiLooksUnlimited": "Sans limite (admin)",
+    "myAiLooksNeedVip": "Créer des looks avec l'IA fait partie du VIP.",
+    "aiContinue": "Continuer",
+    "coachAskTooltip": "Demander à l'IA",
+    "coachAskTitle": "Demandez au guide",
+    "coachAskIntro": "Posez toutes vos questions sur ce look. L'IA (Claude) reçoit votre question et ce que le guide a mesuré, jamais l'image de la caméra.",
+    "coachAskHint": "Écrivez votre question",
+    "coachAskSend": "Envoyer",
+    "coachAskListen": "Demander à voix haute",
+    "coachAskStopListening": "Arrêter l'écoute",
+    "coachAskListening": "Je vous écoute…",
+    "coachAskThinking": "Réflexion…",
+    "coachAskYou": "Vous",
+    "coachAskAi": "Guide IA",
+    "coachAskLeft": "Il vous reste {count} questions aujourd'hui",
+    "coachAskQuota": "Vous avez utilisé les questions du jour. Le guide continue ses indications.",
+    "coachAskNeedVip": "Interroger l'IA fait partie du VIP.",
+    "coachAskOffline": "Pas de connexion avec l'IA. Le guide continue ses indications.",
+    "coachAskUnavailable": "L'IA n'est pas disponible pour le moment. Réessayez plus tard.",
+    "coachAskRefused": "L'IA n'a pas pu répondre à cela. Essayez de reformuler.",
+    "coachAskError": "La question n'a pas pu être envoyée.",
+    "coachMicPermission": "Pour poser une question à voix haute, il faut l'autorisation du micro. Ce que vous dites est converti en texte par la reconnaissance vocale du téléphone et seul le texte est envoyé ; l'app n'enregistre pas d'audio.",
+    "coachMicDenied": "Pas d’autorisation du micro : écrivez la question.",
+    "coachMicNoMatch": "Je n'ai pas bien entendu. Réessayez.",
+    "coachMicUnavailable": "La reconnaissance vocale n'est pas disponible sur ce téléphone : écrivez la question.",
+    "coachMicNetwork": "La reconnaissance vocale a besoin d’une connexion."
 }
