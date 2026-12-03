@@ -15,6 +15,7 @@ Leídas del archivo `LICENSE` de cada paquete en la caché local.
 | google_fonts | 8.2.1 | BSD-3-Clause (las fuentes Playfair Display e Inter: SIL OFL 1.1) |
 | image_picker | 1.0.8 | BSD-3-Clause |
 | intl | 0.20.3 | BSD-3-Clause |
+| local_auth (bloqueo con el bloqueo del teléfono; trae androidx.biometric, Apache 2.0) | 3.0.2 | BSD-3-Clause |
 | path / path_provider | 1.9.1 / 2.1.6 | BSD-3-Clause |
 | permission_handler | 11.4.0 | MIT |
 | purchases_flutter (RevenueCat) | 10.12.0 | MIT |

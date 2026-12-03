@@ -67,3 +67,11 @@ El Swift del ajuste y de la guía se escribió sin compilador: ver el checklist 
 
 - **Sin modelo (hoy):** registrarse y abrir el Espejo: no aparece el consentimiento y el Espejo sigue sin tracker (sin costo nuevo).
 - **Con modelo** (después de entrenar): ms por lectura (`makeup_age`), fps del Espejo (tracker prestado ~1,5 s cada 4 s) y de un filtro, escaneo con luz buena y baja, falsos bloqueos de adultas de 20 a 25.
+
+## Bloqueo de la app (2026-12-03; feature `app_lock`)
+
+- Al abrir la app pide la huella, el patrón o el PIN (diálogo del sistema). Cancelar deja la pantalla "App bloqueada" con "Desbloquear".
+- Salir menos de 30 s y volver: no pide. Más de 30 s: pide. El diálogo del PIN/patrón no debe pedirse dos veces seguidas.
+- Abrir Espejo, un filtro, la Guía o el Studio: pide de nuevo. Cancelar deja "La cámara está bloqueada" y el botón reintenta.
+- Configuración de la cuenta → apagar el interruptor pide el desbloqueo; prenderlo no.
+- Que siga andando todo lo del motor con `FlutterFragmentActivity` (cámara, FLAG_SECURE: capturas en negro) y que el arranque en frío no empeore (`STARTUP`).

@@ -18,6 +18,7 @@ Documento técnico, no asesoramiento legal. Describe lo que hace el código hoy;
 | Estimación de edad (dato biométrico) | Muestra de la cara del tracker (512 px) → recorte de 112 px | Memoria nativa del motor; el recorte se pisa en la lectura siguiente. Solo vuelve P(menor) al hilo de Dart, que decide sí/no y lo descarta. Con consentimiento explícito en el registro | No | Ninguna | Automático | `age_crop.cpp`, `LiteRtAgeEstimator.kt`, `lib/features/age_guard/` |
 | Landmarks / medidas de la Guía | Tracker | Memoria, durante la sesión de la Guía | No | Sesión | Automático | `lib/features/coach/` |
 | Foto de referencia / de producto (Studio, solo admin interno) | Galería (`image_picker`) | Bytes en memoria → motor → números (colores Oklab, coberturas). La copia temporal del selector se borra al leerla | No | Ninguna (solo la receta resultante) | `discardPickedFile` | `studio_screen.dart`, `engine_image_analyzer.dart`, `lib/shared/data/picked_files.dart` |
+| Bloqueo de la app (huella, cara, patrón, PIN) | Diálogo del sistema (`local_auth`: BiometricPrompt / LocalAuthentication) | **Nada**: la app nunca recibe la huella, la cara ni el código; el sistema solo devuelve sí o no. Se guarda solo si el bloqueo está prendido (`app_lock.json`, un booleano) | No | Mientras esté instalada | Configuración de la cuenta → interruptor | `lib/features/app_lock/` |
 | Foto de perfil | Galería (`image_picker`, máx. 1024 px) | Se re-codifica a PNG de máx. 512 px **sin metadatos** (EXIF/GPS) en `documents/profile_photos/<uid>-<ms>.png`. El temporal del selector se borra | No (salvo copia de seguridad del sistema, §4) | Mientras exista la cuenta | "Quitar foto", cambio de foto o borrado de cuenta (`deleteAllFor`) | `profile_photo_store.dart` |
 | Email, nombre, fecha de nacimiento | Registro / Editar perfil | Tabla `users` | No | Mientras exista la cuenta | Borrado de cuenta (fila borrada de verdad) | `drift_auth_repository.dart` |
 | Edad | Calculada de la fecha de nacimiento | Columna `users.age` (ya no se pide aparte) | No | Ídem | Ídem | `AgePolicy` |
@@ -38,9 +39,11 @@ Documento técnico, no asesoramiento legal. Describe lo que hace el código hoy;
 |---|---|---|---|
 | Android | `CAMERA` | Maquillaje en vivo, Guía, vista previa del Studio | Al abrir la cámara, con explicación previa (`camera_permission_gate.dart`); si se niega no se insiste en la sesión y se ofrece "Permitir cámara"/"Abrir ajustes" |
 | Android | `INTERNET`, `BILLING` y los que agreguen los plugins | RevenueCat/Billing, fuentes, imágenes del catálogo | Instalación (no son runtime) |
+| Android | `USE_BIOMETRIC` | Bloqueo de la app con el bloqueo del teléfono | Instalación (no es runtime) |
 | Android | ~~`RECORD_AUDIO`~~ | Quitado: nadie graba audio | — |
 | Android | Fotos | `image_picker_android 0.8.13+19` abre el selector de documentos del sistema (`useAndroidPhotoPicker` en false): no declara ni pide permiso de almacenamiento (verificado en su manifest) | — |
 | iOS | `NSCameraUsageDescription` | Ídem cámara | El motor (`EngineSession.swift`) con el diálogo del sistema |
+| iOS | `NSFaceIDUsageDescription` | Bloqueo de la app con Face ID | La primera vez que se pide el desbloqueo |
 | iOS | `NSPhotoLibraryUsageDescription` | Foto de perfil y fotos del Studio | Selector del sistema |
 | iOS | ~~`NSMicrophoneUsageDescription`~~ | Quitado | — |
 
