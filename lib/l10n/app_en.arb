@@ -1036,5 +1036,6 @@
     "ageScanDeclined": "The account cannot be created without the age check.",
     "ageScanMinor": "We cannot create the account: the age check suggests you may be under 18. The estimate can be wrong, but for now there is no other way to verify age.",
     "ageBlockedLive": "The camera was closed: the age check suggests you may be under 18. This app is for adults only.",
-    "ageBlockedBack": "Back"
+    "ageBlockedBack": "Back",
+    "privacyAgeCheck": "Age check: with your consent, the camera estimates on the phone whether you may be under 18. Neither the image nor the result is stored, so it does not appear among your data."
 }

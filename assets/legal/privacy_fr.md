@@ -19,6 +19,7 @@ L'application n'a pas de serveur propre. Votre compte, votre profil, vos looks e
 - Guide de maquillage : mesure les couleurs et les positions de votre visage sur le téléphone pendant la séance. Aucune image n'est conservée.
 - Photos de référence et de produit (Studio) : analysées sur le téléphone ; seuls des nombres (couleurs et intensités) sont conservés. La photo n'est ni conservée ni envoyée. Utilisez vos propres photos ou celles de personnes qui vous ont donné leur accord.
 - Looks enregistrés et « Mes looks » : les recettes de maquillage que vous enregistrez.
+- Vérification de l'âge (donnée biométrique, avec votre consentement explicite) : à l'inscription et pendant l'utilisation de la caméra, un modèle estime sur le téléphone si vous pourriez avoir moins de 18 ans. Seul le résultat oui/non est utilisé à ce moment-là : ni l'image, ni le score, ni aucun modèle de votre visage ne sont conservés, et rien ne quitte le téléphone. Si la vérification indique que vous pourriez être mineur, le compte n'est pas créé ou la caméra est fermée. [REVISAR: donnée biométrique (loi 25.326, art. 2 et 7 ; RGPD art. 9 le cas échéant), base légale et absence de recours avec une pièce d'identité.]
 
 ## Tiers qui reçoivent des données
 
@@ -50,6 +51,8 @@ Le titulaire des données personnelles a le droit d'y accéder gratuitement à d
 ## Mineurs
 
 Il faut avoir au moins {{minimumAge}} ans pour créer un compte. [REVISAR: âge minimum, consentement des parents ou tuteurs (art. 26 du Code civil et commercial) et loi 26.061.]
+
+L'application estime aussi l'âge avec la caméra (voir « Vérification de l'âge »). L'estimation peut se tromper, surtout autour de 18 ans : le seuil écarte aussi certains jeunes adultes. Pour l'instant, il n'y a pas d'autre moyen de vérifier l'âge dans l'application.
 
 ## Sécurité
 

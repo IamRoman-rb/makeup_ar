@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'app_services.dart';
 import 'l10n/app_localizations.dart';
+import 'package:ar_makeup_app/features/age_guard/data/engine_age_estimator.dart';
 import 'package:ar_makeup_app/features/auth/presentation/splash_screen.dart';
 import 'shared/theme/app_theme.dart';
 import 'startup_trace.dart';
@@ -30,11 +31,23 @@ void _silentDebugPrint(String? message, {int? wrapWidth}) {}
 /// Licencias que no vienen de un paquete de pub (las de los paquetes las
 /// junta Flutter solo): los modelos y la malla de MediaPipe que van dentro
 /// del motor (packages/makeup_engine/third_party). Se ven en Perfil >
-/// Privacidad y datos > Licencias de terceros.
+/// Privacidad y datos > Licencias de terceros. El estimador de edad
+/// (AGE_GUARD.md) se entrena con FairFace (CC BY 4.0): la atribución aparece
+/// solo si la app trae el modelo.
 Stream<LicenseEntry> _thirdPartyLicenses() async* {
   final apache = await rootBundle.loadString('assets/legal/apache-2.0.txt');
   yield LicenseEntryWithLineBreaks(const ['MediaPipe (Face Landmarker, Face Geometry)'], apache);
+  if (await EngineAgeEstimator().isAvailable()) {
+    yield LicenseEntryWithLineBreaks(const ['FairFace (age estimator training data)'], _fairFaceAttribution);
+  }
 }
+
+const _fairFaceAttribution =
+    'The age estimator was trained by the app developer with the FairFace dataset: '
+    'K. Kärkkäinen and J. Joo, "FairFace: Face Attribute Dataset for Balanced Race, Gender, and Age '
+    'for Bias Measurement and Mitigation", WACV 2021 (https://github.com/joojs/fairface). '
+    'FairFace is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). '
+    'The model is a derived work; no dataset images are included in the app.';
 
 class ARMakeupApp extends StatefulWidget {
   const ARMakeupApp({super.key});

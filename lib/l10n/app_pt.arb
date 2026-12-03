@@ -637,5 +637,6 @@
     "ageScanDeclined": "Sem a verificação de idade não é possível criar a conta.",
     "ageScanMinor": "Não podemos criar a conta: a verificação de idade indica que você pode ter menos de 18 anos. A estimativa pode errar, mas por enquanto não há outra forma de verificar a idade.",
     "ageBlockedLive": "A câmera foi fechada: a verificação de idade indica que você pode ter menos de 18 anos. O app é só para adultos.",
-    "ageBlockedBack": "Voltar"
+    "ageBlockedBack": "Voltar",
+    "privacyAgeCheck": "Verificação de idade: com seu consentimento, a câmera estima no celular se você pode ter menos de 18 anos. A imagem e o resultado não são guardados, por isso não aparecem entre seus dados."
 }

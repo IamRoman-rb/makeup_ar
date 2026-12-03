@@ -1581,4 +1581,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ageBlockedBack => 'Volver';
+
+  @override
+  String get privacyAgeCheck =>
+      'Control de edad: con tu consentimiento, la cámara estima en el teléfono si podrías ser menor de 18 años. No se guardan la imagen ni el resultado, por eso no aparece entre tus datos.';
 }

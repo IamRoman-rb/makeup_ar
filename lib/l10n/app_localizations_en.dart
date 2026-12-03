@@ -1568,4 +1568,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ageBlockedBack => 'Back';
+
+  @override
+  String get privacyAgeCheck =>
+      'Age check: with your consent, the camera estimates on the phone whether you may be under 18. Neither the image nor the result is stored, so it does not appear among your data.';
 }

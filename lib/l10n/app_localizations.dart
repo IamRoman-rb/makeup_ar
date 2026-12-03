@@ -2789,6 +2789,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get ageBlockedBack;
+
+  /// No description provided for @privacyAgeCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Age check: with your consent, the camera estimates on the phone whether you may be under 18. Neither the image nor the result is stored, so it does not appear among your data.'**
+  String get privacyAgeCheck;
 }
 
 class _AppLocalizationsDelegate

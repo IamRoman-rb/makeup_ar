@@ -943,5 +943,6 @@
     "ageScanDeclined": "Sin la verificación de edad no se puede crear la cuenta.",
     "ageScanMinor": "No podemos crear la cuenta: el control de edad indica que podrías ser menor de 18 años. La estimación puede equivocarse, pero por ahora no hay otra forma de verificar la edad.",
     "ageBlockedLive": "La cámara se cerró: el control de edad indica que podrías ser menor de 18 años. La app es solo para personas adultas.",
-    "ageBlockedBack": "Volver"
+    "ageBlockedBack": "Volver",
+    "privacyAgeCheck": "Control de edad: con tu consentimiento, la cámara estima en el teléfono si podrías ser menor de 18 años. No se guardan la imagen ni el resultado, por eso no aparece entre tus datos."
 }
