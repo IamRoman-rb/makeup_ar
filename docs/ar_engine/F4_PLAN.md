@@ -220,7 +220,7 @@ Con los colores de esa foto (y pieles locales estimadas), el párpado pasa de `#
 - **Umbrales altos a propósito:** debajo del pómulo hay sombra natural y arriba un reflejo aunque no haya producto. A calibrar con fotos reales (línea `PHOTO`, que ya trae los colores de `contour` y `highlight`).
 - **Lo que no se copia:**
   - la base (copiaría el tono de piel de otra persona);
-  - las cejas (el motor todavía no las dibuja; solo cambiarían lo que exige la guía).
+  - las cejas: el motor las dibuja desde 2026-12-03 (FACE.md §14), pero la foto muestra la ceja natural de otra persona, no producto (mismo criterio que la base).
 - **Tests** (`image_recipe_test.dart`):
   - se despejan y reproducen la foto con error < 0,02;
   - la sombra natural y un reflejo leve no cuentan;
