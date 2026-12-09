@@ -49,6 +49,9 @@ dependencies:
   # Base local SQLite (docs/ar_engine/LOCAL_DB.md).
   drift: ^2.35.3
   drift_flutter: ^0.3.1
+  # El mismo que trae drift (directo solo por el tipo Database de la apertura
+  # cifrada); compilado como SQLite3MultipleCiphers, ver hooks al final.
+  sqlite3: ^3.5.2
   # PBKDF2-HMAC-SHA256 de las contraseñas locales.
   crypto: ^3.0.8
   # Foto de perfil en la carpeta de documentos de la app.
@@ -124,3 +127,9 @@ flutter_launcher_icons:
   ios: true
   image_path: "assets/app_icon.jpg"
   min_sdk_android: 21
+# Base local cifrada: SQLite3MultipleCiphers (MIT) en lugar de SQLite, el
+# mismo package:sqlite3 que ya usa drift. Ver docs/ar_engine/LOCAL_DB.md.
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc

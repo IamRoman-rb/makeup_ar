@@ -1374,6 +1374,78 @@ abstract class AppLocalizations {
   /// **'Wrong email or password.'**
   String get authErrorWrongCredentials;
 
+  /// No description provided for @dniLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ID number (DNI)'**
+  String get dniLabel;
+
+  /// No description provided for @authErrorInvalidDni.
+  ///
+  /// In en, this message translates to:
+  /// **'The DNI must have 7 or 8 digits.'**
+  String get authErrorInvalidDni;
+
+  /// No description provided for @authErrorDniTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'That DNI is already registered to another account.'**
+  String get authErrorDniTaken;
+
+  /// No description provided for @authErrorIdentityOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You need an internet connection to check your DNI.'**
+  String get authErrorIdentityOffline;
+
+  /// No description provided for @authErrorIdentityUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t check your DNI. Please try again later.'**
+  String get authErrorIdentityUnavailable;
+
+  /// No description provided for @authErrorMissingBirthDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Your date of birth is missing.'**
+  String get authErrorMissingBirthDate;
+
+  /// No description provided for @completeIdentityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your details'**
+  String get completeIdentityTitle;
+
+  /// No description provided for @completeIdentityBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To keep using the app we need your DNI and your date of birth. The DNI prevents duplicate accounts: it\'s stored encrypted on this phone and can\'t be changed later.'**
+  String get completeIdentityBody;
+
+  /// No description provided for @completeIdentitySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and continue'**
+  String get completeIdentitySave;
+
+  /// No description provided for @completeIdentitySignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get completeIdentitySignOut;
+
+  /// No description provided for @dniShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show DNI'**
+  String get dniShow;
+
+  /// No description provided for @dniHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide DNI'**
+  String get dniHide;
+
   /// No description provided for @currentPassword.
   ///
   /// In en, this message translates to:
@@ -1937,78 +2009,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lower lid'**
   String get coachZoneShadowLowerLid;
-
-  /// No description provided for @ageScanTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Age check'**
-  String get ageScanTitle;
-
-  /// No description provided for @ageScanConsentBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This app is for adults (18+) only. To check, the camera estimates your age for a few seconds. This is biometric data: it is processed only on this phone, neither the image nor the result is stored, and nothing leaves the phone. Only the yes/no answer is used to create your account. While you use the camera, the same check repeats every few seconds.'**
-  String get ageScanConsentBody;
-
-  /// No description provided for @ageScanAccept.
-  ///
-  /// In en, this message translates to:
-  /// **'I agree, start'**
-  String get ageScanAccept;
-
-  /// No description provided for @ageScanCancel.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get ageScanCancel;
-
-  /// No description provided for @ageScanLook.
-  ///
-  /// In en, this message translates to:
-  /// **'Look at the camera in good light with your face uncovered.'**
-  String get ageScanLook;
-
-  /// No description provided for @ageScanProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'Reading… {done} of {total}'**
-  String ageScanProgress(int done, int total);
-
-  /// No description provided for @ageScanTimedOut.
-  ///
-  /// In en, this message translates to:
-  /// **'We could not see your face clearly. Try more light and face the camera.'**
-  String get ageScanTimedOut;
-
-  /// No description provided for @ageScanRetry.
-  ///
-  /// In en, this message translates to:
-  /// **'Try again'**
-  String get ageScanRetry;
-
-  /// No description provided for @ageScanDeclined.
-  ///
-  /// In en, this message translates to:
-  /// **'The account cannot be created without the age check.'**
-  String get ageScanDeclined;
-
-  /// No description provided for @ageScanMinor.
-  ///
-  /// In en, this message translates to:
-  /// **'We cannot create the account: the age check suggests you may be under 18. The estimate can be wrong, but for now there is no other way to verify age.'**
-  String get ageScanMinor;
-
-  /// No description provided for @ageBlockedLive.
-  ///
-  /// In en, this message translates to:
-  /// **'The camera was closed: the age check suggests you may be under 18. This app is for adults only.'**
-  String get ageBlockedLive;
-
-  /// No description provided for @ageBlockedBack.
-  ///
-  /// In en, this message translates to:
-  /// **'Back'**
-  String get ageBlockedBack;
 
   /// No description provided for @privacyAgeCheck.
   ///

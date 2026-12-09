@@ -13,6 +13,9 @@ enum AiServerError {
   /// El servidor rechazó la entrada (400/413).
   invalidInput,
 
+  /// El recurso ya es de otra cuenta (409; por ejemplo, el DNI).
+  conflict,
+
   /// La IA no quiso o no pudo responder eso (422 refused).
   refused,
 
@@ -90,6 +93,9 @@ final class AiServerClient {
           {Duration timeout = const Duration(seconds: 60)}) =>
       _send('POST', _uri(path), body, timeout);
 
+  Future<Map<String, Object?>> delete(String path, {Duration timeout = const Duration(seconds: 15)}) =>
+      _send('DELETE', _uri(path), null, timeout);
+
   Future<Map<String, Object?>> _send(String method, Uri uri, Map<String, Object?>? body, Duration timeout) async {
     final AiHttpResponse response;
     try {
@@ -118,6 +124,7 @@ final class AiServerClient {
       (402, _) => AiServerError.notVip,
       (429, _) => AiServerError.quotaExhausted,
       (400 || 413, _) => AiServerError.invalidInput,
+      (409, _) => AiServerError.conflict,
       (422, 'no_valid_variants') => AiServerError.noValidVariants,
       (422, _) => AiServerError.refused,
       (>= 500, _) => AiServerError.unavailable,

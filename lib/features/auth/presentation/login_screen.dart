@@ -5,7 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart';
 import 'package:ar_makeup_app/app_services.dart';
 import 'package:ar_makeup_app/features/auth/presentation/auth_messages.dart';
-import 'package:ar_makeup_app/features/catalog/presentation/catalog_screen.dart';
+import 'package:ar_makeup_app/features/auth/presentation/complete_identity_screen.dart';
 import 'package:ar_makeup_app/features/auth/presentation/signup_screen.dart';
 import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
@@ -45,10 +45,12 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
       final user = AppServices.auth.currentUser;
-      if (user != null) unawaited(AppServices.afterSignIn(user.id));
+      if (user == null) return;
+      unawaited(AppServices.afterSignIn(user.id));
+      // Cuentas de antes del DNI: primero lo completan.
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => const CatalogScreen()),
+        MaterialPageRoute(builder: (context) => homeFor(user)),
       );
     } catch (e) {
       // Error inesperado de la base (no una contraseña mala).

@@ -32,7 +32,7 @@ void main() {
 
   testWidgets('contraseña incorrecta: avisa y no abre sesión', (tester) async {
     await tester.runAsync(() async {
-      await auth.signUp(email: 'ana@mail.com', password: 'secreta', profile: const UserProfile(name: 'Ana'));
+      await auth.signUp(email: 'ana@mail.com', password: 'secreta', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4), dni: '30123456'));
       await auth.signOut();
     });
     await tester.pumpWidget(app());
@@ -49,7 +49,7 @@ void main() {
 
   testWidgets('contraseña correcta: abre sesión y va al catálogo', (tester) async {
     await tester.runAsync(() async {
-      await auth.signUp(email: 'ana@mail.com', password: 'secreta', profile: const UserProfile(name: 'Ana'));
+      await auth.signUp(email: 'ana@mail.com', password: 'secreta', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4), dni: '30123456'));
       await auth.signOut();
     });
     await tester.pumpWidget(app());

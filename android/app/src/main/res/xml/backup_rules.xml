@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 y anteriores. La base local está cifrada con una clave que no
+     sale de este teléfono (docs/ar_engine/LOCAL_DB.md): restaurarla en otro
+     no sirve, así que no viaja en el backup. -->
+<full-backup-content>
+    <exclude domain="root" path="app_flutter/makeup_ar.sqlite" />
+    <exclude domain="root" path="app_flutter/makeup_ar.sqlite-journal" />
+</full-backup-content>

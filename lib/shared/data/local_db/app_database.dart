@@ -1,6 +1,11 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
+import 'database_cipher.dart';
 import 'tables.dart';
 
 export 'tables.dart';
@@ -16,15 +21,25 @@ typedef DatabaseSeed = Future<void> Function(AppDatabase db);
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor, {this._seed});
 
-  /// Archivo `makeup_ar.sqlite` en la carpeta de la app, abierto en un
-  /// isolate de fondo (drift_flutter): las consultas no bloquean la UI.
-  factory AppDatabase.open({DatabaseSeed? seed}) =>
-      AppDatabase(driftDatabase(name: 'makeup_ar'), seed: seed);
+  /// Archivo `makeup_ar.sqlite` en la carpeta de la app, cifrado con
+  /// [keyHex] ([DatabaseCipher]) y abierto en un isolate de fondo
+  /// (drift_flutter): las consultas no bloquean la UI.
+  factory AppDatabase.open({required String keyHex, DatabaseSeed? seed}) => AppDatabase(
+        driftDatabase(name: fileName, native: DriftNativeOptions(setup: DatabaseCipher.setup(keyHex))),
+        seed: seed,
+      );
+
+  /// Nombre del archivo, sin `.sqlite`.
+  static const String fileName = 'makeup_ar';
+
+  /// Donde drift_flutter guarda la base.
+  static Future<File> defaultFile() async =>
+      File(p.join((await getApplicationDocumentsDirectory()).path, '$fileName.sqlite'));
 
   final DatabaseSeed? _seed;
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -32,6 +47,13 @@ class AppDatabase extends _$AppDatabase {
           await m.createAll();
           final seed = _seed;
           if (seed != null) await seed(this);
+        },
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            // v2: DNI de la cuenta, único.
+            await m.addColumn(users, users.dni);
+            await m.createIndex(usersDni);
+          }
         },
         beforeOpen: (details) async {
           // Sin esto SQLite ignora las referencias (y el borrado en cascada).

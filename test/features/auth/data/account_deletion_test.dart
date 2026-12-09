@@ -42,6 +42,10 @@ final class _FailingDelete implements IAuthRepository {
   Future<AppUser?> restoreSession() => _inner.restoreSession();
 
   @override
+  Future<AuthFailure?> completeIdentity({required String dni, required DateTime birthDate}) =>
+      _inner.completeIdentity(dni: dni, birthDate: birthDate);
+
+  @override
   Future<AuthFailure?> signUp({required String email, required String password, required UserProfile profile}) =>
       _inner.signUp(email: email, password: password, profile: profile);
 
@@ -77,7 +81,7 @@ void main() {
   });
 
   Future<String> signUp(IAuthRepository auth) async {
-    await auth.signUp(email: 'ana@mail.com', password: 'secreta', profile: const UserProfile(name: 'Ana'));
+    await auth.signUp(email: 'ana@mail.com', password: 'secreta', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4), dni: '30123456'));
     final id = auth.currentUser?.id ?? '';
     final photos = Directory(p.join(root.path, 'profile_photos'))..createSync();
     File(p.join(photos.path, '$id-1.png')).writeAsStringSync('x');

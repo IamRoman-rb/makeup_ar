@@ -118,6 +118,15 @@ final class AppLockController extends ChangeNotifier {
     return ok;
   }
 
+  /// Antes de mostrar un dato sensible (el DNI completo): pide el bloqueo
+  /// del teléfono aunque el bloqueo de la app esté apagado. Un teléfono sin
+  /// bloqueo configurado no puede pedir nada y deja pasar.
+  Future<bool> confirmSensitive(String reason) async {
+    final ok = await _authenticate(reason);
+    notifyListeners();
+    return ok;
+  }
+
   DateTime? _lastSuccessAt;
   DateTime? _lastCameraCancelAt;
 

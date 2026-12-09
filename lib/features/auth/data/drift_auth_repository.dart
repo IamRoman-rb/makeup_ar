@@ -6,19 +6,25 @@ import '../../../shared/data/local_db/app_database.dart';
 import '../../../shared/data/local_db/ids.dart';
 import '../../../shared/data/local_db/json_columns.dart';
 import '../domain/app_user.dart';
+import '../domain/dni.dart';
+import '../domain/identity_registry.dart';
+import '../../legal/domain/legal_info.dart';
 import '../domain/password_hasher.dart';
 
 /// [IAuthRepository] sobre la base local: cuentas con contraseña hasheada
-/// ([PasswordHasher]) y una sesión abierta por dispositivo.
+/// ([PasswordHasher]) y una sesión abierta por dispositivo. El DNI es único en
+/// la base (índice) y entre teléfonos ([IIdentityRegistry]).
 final class DriftAuthRepository implements IAuthRepository {
   DriftAuthRepository(
     this._db, {
+    this._identity = const LocalOnlyIdentityRegistry(),
     this._hasher = const PasswordHasher(),
     this._clock = DateTime.now,
     this._allowLocalAdmin = LocalAdminPolicy.enabled,
   });
 
   final AppDatabase _db;
+  final IIdentityRegistry _identity;
   final PasswordHasher _hasher;
   final DateTime Function() _clock;
 
@@ -52,40 +58,101 @@ final class DriftAuthRepository implements IAuthRepository {
     final normalized = AuthRules.normalizeEmail(email);
     if (!AuthRules.isValidEmail(normalized)) return AuthFailure.invalidEmail;
     if (!AuthRules.isStrongEnough(password)) return AuthFailure.weakPassword;
+    final dni = _parseDni(profile.dni);
+    if (dni == null) return AuthFailure.invalidDni;
+    if (profile.birthDate == null) return AuthFailure.missingBirthDate;
     if (await _findByEmail(normalized) != null) return AuthFailure.emailInUse;
+    if (await _findByDni(dni.digits) != null) return AuthFailure.dniTaken;
 
     // Fuera de la transacción: corre en otro isolate y tarda.
     final hash = await _hasher.hash(password);
     final now = _clock().millisecondsSinceEpoch;
     final id = newId();
-    final failure = await _db.transaction(() async {
-      if (await _findByEmail(normalized) != null) return AuthFailure.emailInUse;
+    final claimFailure = _claimFailure(await _identity.claim(userId: id, dni: dni));
+    if (claimFailure != null) return claimFailure;
+    final AuthFailure? failure;
+    try {
+      failure = await _db.transaction(() async {
+        if (await _findByEmail(normalized) != null) return AuthFailure.emailInUse;
+        if (await _findByDni(dni.digits) != null) return AuthFailure.dniTaken;
       // Sin servidor que lo decida, la primera cuenta del dispositivo es admin
       // (solo en builds internos: LocalAdminPolicy).
-      final isFirst = _allowLocalAdmin && (await (_db.select(_db.users)..limit(1)).get()).isEmpty;
-      await _db.into(_db.users).insert(UsersCompanion.insert(
-            id: id,
-            email: normalized,
-            passwordHash: hash.hash,
-            passwordSalt: hash.salt,
-            passwordIterations: hash.iterations,
-            name: profile.name,
-            birthDate: Value(_date(profile.birthDate)),
-            age: Value(profile.age),
-            skinType: Value(profile.skinType),
-            skinTone: Value(profile.skinTone),
-            preferences: Value(jsonEncode(profile.preferences)),
-            photoPath: Value(profile.photoPath),
-            isAdmin: Value(isFirst),
-            createdAt: now,
-            updatedAt: now,
-          ));
-      await _openSession(id);
-      return null;
-    });
-    if (failure == null) await restoreSession();
-    return failure;
+        final isFirst = _allowLocalAdmin && (await (_db.select(_db.users)..limit(1)).get()).isEmpty;
+        await _db.into(_db.users).insert(UsersCompanion.insert(
+              id: id,
+              email: normalized,
+              passwordHash: hash.hash,
+              passwordSalt: hash.salt,
+              passwordIterations: hash.iterations,
+              name: profile.name,
+              birthDate: Value(_date(profile.birthDate)),
+              age: Value(profile.age),
+              dni: Value(dni.digits),
+              skinType: Value(profile.skinType),
+              skinTone: Value(profile.skinTone),
+              preferences: Value(jsonEncode(profile.preferences)),
+              photoPath: Value(profile.photoPath),
+              isAdmin: Value(isFirst),
+              createdAt: now,
+              updatedAt: now,
+            ));
+        await _openSession(id);
+        return null;
+      });
+    } catch (_) {
+      // La cuenta no se creó: el DNI no queda reservado a nombre de nadie.
+      await _identity.release(id);
+      rethrow;
+    }
+    if (failure != null) {
+      await _identity.release(id);
+      return failure;
+    }
+    await restoreSession();
+    return null;
   }
+
+  @override
+  Future<AuthFailure?> completeIdentity({required String dni, required DateTime birthDate}) async {
+    final user = _current;
+    if (user == null) return AuthFailure.notSignedIn;
+    final row = await _findById(user.id);
+    if (row == null) return AuthFailure.notSignedIn;
+    final age = AgePolicy.ageAt(birthDate, _clock());
+    // Una vez puesto, el DNI no cambia: solo se completa la fecha.
+    if (row.dni != null) {
+      await _writeIdentity(user.id, dni: row.dni, birthDate: birthDate, age: age);
+      return null;
+    }
+    final parsed = Dni.tryParse(dni);
+    if (parsed == null) return AuthFailure.invalidDni;
+    final other = await _findByDni(parsed.digits);
+    if (other != null && other.id != user.id) return AuthFailure.dniTaken;
+    final claimFailure = _claimFailure(await _identity.claim(userId: user.id, dni: parsed));
+    if (claimFailure != null) return claimFailure;
+    await _writeIdentity(user.id, dni: parsed.digits, birthDate: birthDate, age: age);
+    return null;
+  }
+
+  Future<void> _writeIdentity(String userId, {required String? dni, required DateTime birthDate, required int age}) async {
+    await (_db.update(_db.users)..where((u) => u.id.equals(userId))).write(UsersCompanion(
+      dni: Value(dni),
+      birthDate: Value(_date(birthDate)),
+      age: Value(age),
+      updatedAt: Value(_clock().millisecondsSinceEpoch),
+      dirty: const Value(true),
+    ));
+    await restoreSession();
+  }
+
+  static Dni? _parseDni(String? raw) => raw == null ? null : Dni.tryParse(raw);
+
+  static AuthFailure? _claimFailure(DniClaim claim) => switch (claim) {
+        DniClaim.ok => null,
+        DniClaim.taken => AuthFailure.dniTaken,
+        DniClaim.offline => AuthFailure.identityOffline,
+        DniClaim.unavailable => AuthFailure.identityUnavailable,
+      };
 
   @override
   Future<AuthFailure?> signIn({required String email, required String password}) async {
@@ -169,10 +236,16 @@ final class DriftAuthRepository implements IAuthRepository {
       await (_db.delete(_db.users)..where((u) => u.id.equals(user.id))).go();
     });
     _current = null;
+    // Después de borrar: sin red, la cuenta se borra igual (el DNI queda
+    // reservado en el servidor hasta que se libere a mano).
+    await _identity.release(user.id);
   }
 
   Future<UserRow?> _findByEmail(String email) =>
       (_db.select(_db.users)..where((u) => u.email.equals(email))).getSingleOrNull();
+
+  Future<UserRow?> _findByDni(String digits) =>
+      (_db.select(_db.users)..where((u) => u.dni.equals(digits))).getSingleOrNull();
 
   Future<UserRow?> _findById(String id) => (_db.select(_db.users)..where((u) => u.id.equals(id))).getSingleOrNull();
 
@@ -210,6 +283,7 @@ final class DriftAuthRepository implements IAuthRepository {
         skinTone: row.skinTone,
         preferences: decodeStringList(row.preferences),
         photoPath: row.photoPath,
+        dni: row.dni,
       ),
     );
   }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+. Igual que backup_rules.xml: la base cifrada no viaja. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="app_flutter/makeup_ar.sqlite" />
+        <exclude domain="root" path="app_flutter/makeup_ar.sqlite-journal" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="app_flutter/makeup_ar.sqlite" />
+        <exclude domain="root" path="app_flutter/makeup_ar.sqlite-journal" />
+    </device-transfer>
+</data-extraction-rules>

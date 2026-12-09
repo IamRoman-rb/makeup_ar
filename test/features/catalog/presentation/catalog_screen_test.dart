@@ -46,7 +46,7 @@ void main() {
   }
 
   Future<void> signUp(WidgetTester tester, String email) => tester.runAsync(
-        () => auth.signUp(email: email, password: 'secreta', profile: const UserProfile(name: 'Ana')),
+        () => auth.signUp(email: email, password: 'secreta', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4), dni: '${30000000 + email.length}')),
       );
 
   testWidgets('muestra los presets sembrados y el corazón guarda el look', (tester) async {

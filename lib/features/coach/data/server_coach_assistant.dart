@@ -52,6 +52,6 @@ final class ServerCoachAssistant implements ICoachAssistant {
         AiServerError.offline => CoachAskFailure.offline,
         AiServerError.unavailable => CoachAskFailure.unavailable,
         AiServerError.refused || AiServerError.noValidVariants => CoachAskFailure.refused,
-        AiServerError.invalidInput || AiServerError.unknown => CoachAskFailure.invalid,
+        AiServerError.invalidInput || AiServerError.conflict || AiServerError.unknown => CoachAskFailure.invalid,
       };
 }

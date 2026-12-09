@@ -4,8 +4,6 @@
 import 'package:ar_makeup_app/features/coach/domain/coach_assistant.dart';
 import 'package:ar_makeup_app/features/coach/presentation/coach_ask_sheet.dart';
 import 'package:ar_makeup_app/app_services.dart';
-import 'package:ar_makeup_app/features/age_guard/domain/age_guard.dart';
-import 'package:ar_makeup_app/features/age_guard/presentation/age_scan_screen.dart';
 import 'package:ar_makeup_app/features/app_lock/presentation/app_lock_gate.dart';
 import 'package:ar_makeup_app/features/ar/domain/recipe_presets.dart';
 import 'package:ar_makeup_app/features/ar/presentation/camera_screen.dart';
@@ -13,6 +11,7 @@ import 'package:ar_makeup_app/features/ar/presentation/test_filter_view.dart';
 import 'package:ar_makeup_app/features/auth/data/drift_auth_repository.dart';
 import 'package:ar_makeup_app/features/auth/domain/app_user.dart';
 import 'package:ar_makeup_app/features/auth/domain/password_hasher.dart';
+import 'package:ar_makeup_app/features/auth/presentation/complete_identity_screen.dart';
 import 'package:ar_makeup_app/features/auth/presentation/login_screen.dart';
 import 'package:ar_makeup_app/features/auth/presentation/signup_screen.dart';
 import 'package:ar_makeup_app/features/catalog/data/catalog_seed.dart';
@@ -41,14 +40,6 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../features/ar/presentation/test_filter_view_test.dart' show FakeRenderer;
 import '../helpers/memory_database.dart';
-
-final class _NoFaceAgeEstimator implements IAgeEstimator {
-  @override
-  Future<bool> isAvailable() async => true;
-
-  @override
-  Future<AgeReading> estimate() async => const AgeReading(AgeReadingStatus.noFace);
-}
 
 final class _NoFaceSampler implements ICoachSampler {
   @override
@@ -102,7 +93,7 @@ void main() {
   final screens = <String, Widget Function()>{
     'login': () => const LoginScreen(),
     'registro': () => const SignUpScreen(),
-    'verificación de edad': () => AgeScanScreen(estimator: _NoFaceAgeEstimator(), renderer: FakeRenderer()),
+    'completar datos': () => const CompleteIdentityScreen(),
     'bloqueo de la app': () => Builder(builder: (context) {
           final l10n = AppLocalizations.of(context)!;
           return AppLockScreen(
@@ -212,7 +203,7 @@ void main() {
         final semantics = tester.ensureSemantics();
 
         await tester.runAsync(
-          () => auth.signUp(email: 'ana@mail.com', password: 'secreta', profile: const UserProfile(name: 'Ana')),
+          () => auth.signUp(email: 'ana@mail.com', password: 'secreta', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4), dni: '30123456')),
         );
         await tester.pumpWidget(MaterialApp(
           theme: theme,

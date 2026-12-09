@@ -6,7 +6,11 @@ import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _profile = UserProfile(name: 'Ana', age: 30, skinType: 'Dry', skinTone: 'Tan', preferences: ['Bold']);
+final _profile = UserProfile(
+    name: 'Ana', age: 30, skinType: 'Dry', skinTone: 'Tan', preferences: ['Bold'], birthDate: DateTime(1996, 3, 9), dni: '30123456');
+
+/// Otra persona: otro DNI.
+final _bea = UserProfile(name: 'Bea', birthDate: DateTime(1990, 1, 2), dni: '31222333');
 
 void main() {
   late AppDatabase db;
@@ -45,7 +49,7 @@ void main() {
     expect(user?.profile.preferences, ['Bold']);
 
     await repo.signOut();
-    expect(await repo.signUp(email: 'bea@mail.com', password: 'secreta', profile: _profile), isNull);
+    expect(await repo.signUp(email: 'bea@mail.com', password: 'secreta', profile: _bea), isNull);
     expect(repo.currentUser?.isAdmin, isFalse, reason: 'solo la primera');
   });
 
@@ -119,7 +123,7 @@ void main() {
   test('VIP: vencimiento guardado y admin siempre ve el contenido', () async {
     await repo.signUp(email: 'ana@mail.com', password: 'secreta', profile: _profile);
     await repo.signOut();
-    await repo.signUp(email: 'bea@mail.com', password: 'secreta', profile: _profile);
+    await repo.signUp(email: 'bea@mail.com', password: 'secreta', profile: _bea);
     final now = DateTime(2026, 11, 2);
     expect(repo.currentUser?.canSeePremiumAt(now), isFalse);
     await repo.setPremiumUntil(DateTime(2026, 12, 1));
@@ -178,7 +182,7 @@ void main() {
     await repo.signUp(email: 'ana@mail.com', password: 'secreta', profile: _profile);
     final uid = repo.currentUser?.id ?? '';
     await repo.signOut();
-    await repo.signUp(email: 'bea@mail.com', password: 'secreta', profile: _profile);
+    await repo.signUp(email: 'bea@mail.com', password: 'secreta', profile: _bea);
     final otherUid = repo.currentUser?.id ?? '';
     await repo.signOut();
     await repo.signIn(email: 'ana@mail.com', password: 'secreta');

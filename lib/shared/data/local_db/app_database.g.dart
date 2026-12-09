@@ -124,6 +124,15 @@ class $UsersTable extends Users with TableInfo<$UsersTable, UserRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _dniMeta = const VerificationMeta('dni');
+  @override
+  late final GeneratedColumn<String> dni = GeneratedColumn<String>(
+    'dni',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _skinTypeMeta = const VerificationMeta(
     'skinType',
   );
@@ -221,6 +230,7 @@ class $UsersTable extends Users with TableInfo<$UsersTable, UserRow> {
     name,
     birthDate,
     age,
+    dni,
     skinType,
     skinTone,
     preferences,
@@ -327,6 +337,12 @@ class $UsersTable extends Users with TableInfo<$UsersTable, UserRow> {
         age.isAcceptableOrUnknown(data['age']!, _ageMeta),
       );
     }
+    if (data.containsKey('dni')) {
+      context.handle(
+        _dniMeta,
+        dni.isAcceptableOrUnknown(data['dni']!, _dniMeta),
+      );
+    }
     if (data.containsKey('skin_type')) {
       context.handle(
         _skinTypeMeta,
@@ -430,6 +446,10 @@ class $UsersTable extends Users with TableInfo<$UsersTable, UserRow> {
         DriftSqlType.int,
         data['${effectivePrefix}age'],
       )!,
+      dni: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dni'],
+      ),
       skinType: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}skin_type'],
@@ -485,6 +505,10 @@ class UserRow extends DataClass implements Insertable<UserRow> {
   /// yyyy-MM-dd.
   final String? birthDate;
   final int age;
+
+  /// DNI, solo dígitos (7 u 8). Nulo en las cuentas creadas antes de la
+  /// versión 2: al entrar se pide completarlo. La base entera está cifrada.
+  final String? dni;
   final String skinType;
   final String skinTone;
 
@@ -510,6 +534,7 @@ class UserRow extends DataClass implements Insertable<UserRow> {
     required this.name,
     this.birthDate,
     required this.age,
+    this.dni,
     required this.skinType,
     required this.skinTone,
     required this.preferences,
@@ -536,6 +561,9 @@ class UserRow extends DataClass implements Insertable<UserRow> {
       map['birth_date'] = Variable<String>(birthDate);
     }
     map['age'] = Variable<int>(age);
+    if (!nullToAbsent || dni != null) {
+      map['dni'] = Variable<String>(dni);
+    }
     map['skin_type'] = Variable<String>(skinType);
     map['skin_tone'] = Variable<String>(skinTone);
     map['preferences'] = Variable<String>(preferences);
@@ -567,6 +595,7 @@ class UserRow extends DataClass implements Insertable<UserRow> {
           ? const Value.absent()
           : Value(birthDate),
       age: Value(age),
+      dni: dni == null && nullToAbsent ? const Value.absent() : Value(dni),
       skinType: Value(skinType),
       skinTone: Value(skinTone),
       preferences: Value(preferences),
@@ -598,6 +627,7 @@ class UserRow extends DataClass implements Insertable<UserRow> {
       name: serializer.fromJson<String>(json['name']),
       birthDate: serializer.fromJson<String?>(json['birthDate']),
       age: serializer.fromJson<int>(json['age']),
+      dni: serializer.fromJson<String?>(json['dni']),
       skinType: serializer.fromJson<String>(json['skinType']),
       skinTone: serializer.fromJson<String>(json['skinTone']),
       preferences: serializer.fromJson<String>(json['preferences']),
@@ -622,6 +652,7 @@ class UserRow extends DataClass implements Insertable<UserRow> {
       'name': serializer.toJson<String>(name),
       'birthDate': serializer.toJson<String?>(birthDate),
       'age': serializer.toJson<int>(age),
+      'dni': serializer.toJson<String?>(dni),
       'skinType': serializer.toJson<String>(skinType),
       'skinTone': serializer.toJson<String>(skinTone),
       'preferences': serializer.toJson<String>(preferences),
@@ -644,6 +675,7 @@ class UserRow extends DataClass implements Insertable<UserRow> {
     String? name,
     Value<String?> birthDate = const Value.absent(),
     int? age,
+    Value<String?> dni = const Value.absent(),
     String? skinType,
     String? skinTone,
     String? preferences,
@@ -663,6 +695,7 @@ class UserRow extends DataClass implements Insertable<UserRow> {
     name: name ?? this.name,
     birthDate: birthDate.present ? birthDate.value : this.birthDate,
     age: age ?? this.age,
+    dni: dni.present ? dni.value : this.dni,
     skinType: skinType ?? this.skinType,
     skinTone: skinTone ?? this.skinTone,
     preferences: preferences ?? this.preferences,
@@ -690,6 +723,7 @@ class UserRow extends DataClass implements Insertable<UserRow> {
       name: data.name.present ? data.name.value : this.name,
       birthDate: data.birthDate.present ? data.birthDate.value : this.birthDate,
       age: data.age.present ? data.age.value : this.age,
+      dni: data.dni.present ? data.dni.value : this.dni,
       skinType: data.skinType.present ? data.skinType.value : this.skinType,
       skinTone: data.skinTone.present ? data.skinTone.value : this.skinTone,
       preferences: data.preferences.present
@@ -718,6 +752,7 @@ class UserRow extends DataClass implements Insertable<UserRow> {
           ..write('name: $name, ')
           ..write('birthDate: $birthDate, ')
           ..write('age: $age, ')
+          ..write('dni: $dni, ')
           ..write('skinType: $skinType, ')
           ..write('skinTone: $skinTone, ')
           ..write('preferences: $preferences, ')
@@ -742,6 +777,7 @@ class UserRow extends DataClass implements Insertable<UserRow> {
     name,
     birthDate,
     age,
+    dni,
     skinType,
     skinTone,
     preferences,
@@ -765,6 +801,7 @@ class UserRow extends DataClass implements Insertable<UserRow> {
           other.name == this.name &&
           other.birthDate == this.birthDate &&
           other.age == this.age &&
+          other.dni == this.dni &&
           other.skinType == this.skinType &&
           other.skinTone == this.skinTone &&
           other.preferences == this.preferences &&
@@ -786,6 +823,7 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
   final Value<String> name;
   final Value<String?> birthDate;
   final Value<int> age;
+  final Value<String?> dni;
   final Value<String> skinType;
   final Value<String> skinTone;
   final Value<String> preferences;
@@ -806,6 +844,7 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
     this.name = const Value.absent(),
     this.birthDate = const Value.absent(),
     this.age = const Value.absent(),
+    this.dni = const Value.absent(),
     this.skinType = const Value.absent(),
     this.skinTone = const Value.absent(),
     this.preferences = const Value.absent(),
@@ -827,6 +866,7 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
     required String name,
     this.birthDate = const Value.absent(),
     this.age = const Value.absent(),
+    this.dni = const Value.absent(),
     this.skinType = const Value.absent(),
     this.skinTone = const Value.absent(),
     this.preferences = const Value.absent(),
@@ -855,6 +895,7 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
     Expression<String>? name,
     Expression<String>? birthDate,
     Expression<int>? age,
+    Expression<String>? dni,
     Expression<String>? skinType,
     Expression<String>? skinTone,
     Expression<String>? preferences,
@@ -876,6 +917,7 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
       if (name != null) 'name': name,
       if (birthDate != null) 'birth_date': birthDate,
       if (age != null) 'age': age,
+      if (dni != null) 'dni': dni,
       if (skinType != null) 'skin_type': skinType,
       if (skinTone != null) 'skin_tone': skinTone,
       if (preferences != null) 'preferences': preferences,
@@ -899,6 +941,7 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
     Value<String>? name,
     Value<String?>? birthDate,
     Value<int>? age,
+    Value<String?>? dni,
     Value<String>? skinType,
     Value<String>? skinTone,
     Value<String>? preferences,
@@ -920,6 +963,7 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
       name: name ?? this.name,
       birthDate: birthDate ?? this.birthDate,
       age: age ?? this.age,
+      dni: dni ?? this.dni,
       skinType: skinType ?? this.skinType,
       skinTone: skinTone ?? this.skinTone,
       preferences: preferences ?? this.preferences,
@@ -967,6 +1011,9 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
     if (age.present) {
       map['age'] = Variable<int>(age.value);
     }
+    if (dni.present) {
+      map['dni'] = Variable<String>(dni.value);
+    }
     if (skinType.present) {
       map['skin_type'] = Variable<String>(skinType.value);
     }
@@ -1008,6 +1055,7 @@ class UsersCompanion extends UpdateCompanion<UserRow> {
           ..write('name: $name, ')
           ..write('birthDate: $birthDate, ')
           ..write('age: $age, ')
+          ..write('dni: $dni, ')
           ..write('skinType: $skinType, ')
           ..write('skinTone: $skinTone, ')
           ..write('preferences: $preferences, ')
@@ -3822,6 +3870,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LookDraftsTable lookDrafts = $LookDraftsTable(this);
   late final $SavedLooksTable savedLooks = $SavedLooksTable(this);
   late final $AiLooksTable aiLooks = $AiLooksTable(this);
+  late final Index usersDni = Index(
+    'users_dni',
+    'CREATE UNIQUE INDEX users_dni ON users (dni)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3833,6 +3885,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     lookDrafts,
     savedLooks,
     aiLooks,
+    usersDni,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -3873,6 +3926,7 @@ typedef $$UsersTableCreateCompanionBuilder =
       required String name,
       Value<String?> birthDate,
       Value<int> age,
+      Value<String?> dni,
       Value<String> skinType,
       Value<String> skinTone,
       Value<String> preferences,
@@ -3895,6 +3949,7 @@ typedef $$UsersTableUpdateCompanionBuilder =
       Value<String> name,
       Value<String?> birthDate,
       Value<int> age,
+      Value<String?> dni,
       Value<String> skinType,
       Value<String> skinTone,
       Value<String> preferences,
@@ -4025,6 +4080,11 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
 
   ColumnFilters<int> get age => $composableBuilder(
     column: $table.age,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dni => $composableBuilder(
+    column: $table.dni,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4203,6 +4263,11 @@ class $$UsersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get dni => $composableBuilder(
+    column: $table.dni,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get skinType => $composableBuilder(
     column: $table.skinType,
     builder: (column) => ColumnOrderings(column),
@@ -4286,6 +4351,9 @@ class $$UsersTableAnnotationComposer
 
   GeneratedColumn<int> get age =>
       $composableBuilder(column: $table.age, builder: (column) => column);
+
+  GeneratedColumn<String> get dni =>
+      $composableBuilder(column: $table.dni, builder: (column) => column);
 
   GeneratedColumn<String> get skinType =>
       $composableBuilder(column: $table.skinType, builder: (column) => column);
@@ -4431,6 +4499,7 @@ class $$UsersTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String?> birthDate = const Value.absent(),
                 Value<int> age = const Value.absent(),
+                Value<String?> dni = const Value.absent(),
                 Value<String> skinType = const Value.absent(),
                 Value<String> skinTone = const Value.absent(),
                 Value<String> preferences = const Value.absent(),
@@ -4451,6 +4520,7 @@ class $$UsersTableTableManager
                 name: name,
                 birthDate: birthDate,
                 age: age,
+                dni: dni,
                 skinType: skinType,
                 skinTone: skinTone,
                 preferences: preferences,
@@ -4473,6 +4543,7 @@ class $$UsersTableTableManager
                 required String name,
                 Value<String?> birthDate = const Value.absent(),
                 Value<int> age = const Value.absent(),
+                Value<String?> dni = const Value.absent(),
                 Value<String> skinType = const Value.absent(),
                 Value<String> skinTone = const Value.absent(),
                 Value<String> preferences = const Value.absent(),
@@ -4493,6 +4564,7 @@ class $$UsersTableTableManager
                 name: name,
                 birthDate: birthDate,
                 age: age,
+                dni: dni,
                 skinType: skinType,
                 skinTone: skinTone,
                 preferences: preferences,

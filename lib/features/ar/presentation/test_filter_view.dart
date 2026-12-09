@@ -6,12 +6,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../age_guard/data/engine_age_estimator.dart';
-import '../../age_guard/domain/age_guard.dart';
 import '../../app_lock/presentation/app_lock_controller.dart';
 import '../../app_lock/presentation/app_lock_gate.dart';
 import '../data/makeup_renderer_factory.dart';
-import '../data/native_gpu_makeup_renderer.dart';
 import '../domain/i_makeup_renderer.dart';
 import '../domain/makeup_recipe.dart';
 import '../domain/recipe_adjustments.dart';
@@ -67,8 +64,6 @@ final class TestFilterLabels {
     required this.unavailable,
     this.lightAdaptation,
     this.screenCaptured,
-    this.ageBlocked,
-    this.ageBlockedBack,
   });
 
   final String noFilter;
@@ -97,10 +92,6 @@ final class TestFilterLabels {
 
   /// Aviso sobre la cámara tapada mientras se graba la pantalla (iOS).
   final String? screenCaptured;
-
-  /// Control de edad: aviso y botón de la pantalla de bloqueo.
-  final String? ageBlocked;
-  final String? ageBlockedBack;
 
   String finish(LipFinish finish) => switch (finish) {
         LipFinish.matte => matte,
@@ -163,9 +154,6 @@ class TestFilterView extends StatefulWidget {
     this.cameraPermission,
     this.bottomAction,
     this.coveredBottom,
-    this.ageGuard = true,
-    this.ageEstimator,
-    this.ageGuardPolicy = const AgeGuardPolicy(),
   });
 
   final TestFilterLabels labels;
@@ -224,18 +212,6 @@ class TestFilterView extends StatefulWidget {
   /// ubica justo encima y lo sigue al arrastrarlo.
   final ValueListenable<double>? coveredBottom;
 
-  /// Control de edad en vivo (docs/ar_engine/AGE_GUARD.md): con la cámara
-  /// abierta pide una lectura cada [AgeGuardPolicy.liveInterval] y, si
-  /// [LiveAgeGuard] bloquea, cierra la cámara y muestra el aviso. El escaneo
-  /// del registro lo apaga (lleva su propia cuenta).
-  final bool ageGuard;
-
-  /// Inyectable para tests; por defecto, el motor nativo cuando el renderer
-  /// es el nativo en Android (el respaldo sin maquillaje no tiene estimador).
-  final IAgeEstimator? ageEstimator;
-
-  final AgeGuardPolicy ageGuardPolicy;
-
   @override
   State<TestFilterView> createState() => _TestFilterViewState();
 }
@@ -282,18 +258,6 @@ class _TestFilterViewState extends State<TestFilterView> {
   bool _lightAdaptation = true;
   bool _comparing = false;
 
-  late final IAgeEstimator? _ageEstimator = !widget.ageGuard
-      ? null
-      : widget.ageEstimator ??
-          (_rendererInstance is NativeGpuMakeupRenderer && Platform.isAndroid ? EngineAgeEstimator() : null);
-  late final LiveAgeGuard _ageGuard = LiveAgeGuard(policy: widget.ageGuardPolicy);
-  Timer? _ageTimer;
-  bool _ageInFlight = false;
-  bool _ageBlocked = false;
-
-  /// Se pregunta una vez si la app trae el modelo, antes de prender nada.
-  bool? _ageAvailable;
-
   @override
   void initState() {
     super.initState();
@@ -315,13 +279,12 @@ class _TestFilterViewState extends State<TestFilterView> {
     if (lock == null || !mounted) return;
     if (lock.locked && _surface != null && !_suspendedByLock) {
       _statsTimer?.cancel();
-      _ageTimer?.cancel();
       setState(() {
         _suspendedByLock = true;
         _surface = null;
       });
       unawaited(_renderer.stop());
-    } else if (!lock.locked && _suspendedByLock && !_starting && !_ageBlocked) {
+    } else if (!lock.locked && _suspendedByLock && !_starting) {
       _suspendedByLock = false;
       _starting = true;
       unawaited(_startRenderer().whenComplete(() => _starting = false));
@@ -364,7 +327,6 @@ class _TestFilterViewState extends State<TestFilterView> {
     _appLock?.removeListener(_onAppLockChanged);
     _appLock?.cameraClosed(appInForeground: WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed);
     _statsTimer?.cancel();
-    _ageTimer?.cancel();
     _stats.dispose();
     if (_rendererUsed) unawaited(_rendererInstance.stop());
     SystemChrome.setPreferredOrientations(DeviceOrientation.values);
@@ -462,60 +424,6 @@ class _TestFilterViewState extends State<TestFilterView> {
     // pantalla, la cámara no queda a la vista hasta el primer tick.
     if (_watchScreenCapture) unawaited(_pollStats());
     _statsTimer = Timer.periodic(_statsPeriod, (_) => _pollStats());
-    if (_ageEstimator != null) {
-      _ageTimer = Timer.periodic(widget.ageGuardPolicy.liveInterval, (_) => _checkAge());
-    }
-  }
-
-  /// Una lectura del control de edad; nunca más de una en vuelo.
-  Future<void> _checkAge() async {
-    final estimator = _ageEstimator;
-    if (estimator == null || _ageInFlight || _ageBlocked) return;
-    _ageInFlight = true;
-    try {
-      // Sin modelo no se prende el tracker del Espejo ni se vuelve a preguntar.
-      final available = _ageAvailable ??= await estimator.isAvailable();
-      if (!mounted || _ageBlocked) return;
-      if (!available) {
-        _ageGuard.add(const AgeReading(AgeReadingStatus.noModel));
-        _ageTimer?.cancel();
-        return;
-      }
-      // El Espejo no tiene tracker: se prende solo durante la lectura (el
-      // motor recorta la cara en el primer frame con cara, AGE_GUARD.md §5).
-      final borrowTracker = widget.mirrorOnly;
-      if (borrowTracker) await _renderer.setTrackingEnabled(true);
-      final AgeReading reading;
-      try {
-        reading = await estimator.estimate();
-      } finally {
-        if (borrowTracker && mounted && widget.mirrorOnly && !_ageBlocked) {
-          await _renderer.setTrackingEnabled(false);
-        }
-      }
-      if (!mounted || _ageBlocked) return;
-      switch (_ageGuard.add(reading)) {
-        case LiveAgeState.inactive:
-          _ageTimer?.cancel();
-        case LiveAgeState.blocked:
-          await _blockForAge();
-        case LiveAgeState.watching:
-          break;
-      }
-    } finally {
-      _ageInFlight = false;
-    }
-  }
-
-  /// Puede ser menor: se cierra la cámara y queda el aviso. No se guarda nada.
-  Future<void> _blockForAge() async {
-    _ageTimer?.cancel();
-    _statsTimer?.cancel();
-    setState(() {
-      _ageBlocked = true;
-      _surface = null;
-    });
-    await _renderer.stop();
   }
 
   /// iOS no deja bloquear las grabaciones de pantalla: la vista consulta si
@@ -597,12 +505,6 @@ class _TestFilterViewState extends State<TestFilterView> {
 
   @override
   Widget build(BuildContext context) {
-    if (_ageBlocked) {
-      return AgeBlockedView(
-        message: widget.labels.ageBlocked ?? widget.labels.unavailable,
-        backLabel: widget.labels.ageBlockedBack,
-      );
-    }
     final surface = _surface;
     // Cerrada por el bloqueo de la app (la tapa la compuerta): sin spinner.
     if (_suspendedByLock) return ColoredBox(color: context.colors.cameraBackdrop);
@@ -1018,42 +920,6 @@ class CameraLockedView extends StatelessWidget {
                   icon: const Icon(Icons.fingerprint),
                   label: Text(unlockLabel),
                 ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Control de edad: la cámara se cerró porque la persona puede ser menor.
-/// Sin apelación en la app (AGE_GUARD.md §6).
-class AgeBlockedView extends StatelessWidget {
-  const AgeBlockedView({super.key, required this.message, this.backLabel});
-
-  final String message;
-  final String? backLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final back = backLabel;
-    return ColoredBox(
-      color: context.colors.cameraBackdrop,
-      child: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.no_photography_outlined, size: 48, color: context.colors.onCamera),
-                const SizedBox(height: 16),
-                Text(message, key: const ValueKey('age-blocked'), textAlign: TextAlign.center, style: TextStyle(color: context.colors.onCamera)),
-                if (back != null) ...[
-                  const SizedBox(height: 24),
-                  FilledButton(onPressed: () => Navigator.maybePop(context), child: Text(back)),
-                ],
               ],
             ),
           ),

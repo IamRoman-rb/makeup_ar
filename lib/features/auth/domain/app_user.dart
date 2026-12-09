@@ -12,6 +12,7 @@ final class UserProfile {
     this.skinTone = 'Light',
     this.preferences = const [],
     this.photoPath,
+    this.dni,
   });
 
   final String name;
@@ -26,6 +27,10 @@ final class UserProfile {
   /// Foto en la carpeta de documentos de la app; null sin foto.
   final String? photoPath;
 
+  /// DNI, solo dígitos ([Dni.digits]). null en cuentas creadas antes de pedirlo.
+  /// No se cambia con [IAuthRepository.updateProfile]: una vez puesto queda.
+  final String? dni;
+
   UserProfile copyWith({String? photoPath}) => UserProfile(
         name: name,
         birthDate: birthDate,
@@ -34,6 +39,7 @@ final class UserProfile {
         skinTone: skinTone,
         preferences: preferences,
         photoPath: photoPath ?? this.photoPath,
+        dni: dni,
       );
 }
 
@@ -50,9 +56,8 @@ final class AppUser {
   final String email;
   final UserProfile profile;
 
-  /// Puede usar el Studio y el editor del catálogo y ve los videos VIP. Sin
-  /// servidor, lo es la primera cuenta creada en el dispositivo, y solo en
-  /// builds internos ([LocalAdminPolicy]).
+  /// Ve los videos VIP sin pagar. Sin servidor, lo es la primera cuenta
+  /// creada en el dispositivo, y solo en builds internos ([LocalAdminPolicy]).
   final bool isAdmin;
 
   /// Vencimiento del VIP (entitlement de RevenueCat); null sin VIP.
@@ -65,6 +70,10 @@ final class AppUser {
 
   /// Ve los videos de los tutoriales: VIP vigente o admin.
   bool canSeePremiumAt(DateTime now) => isAdmin || isPremiumAt(now);
+
+  /// Cuenta de antes de pedir DNI (o sin fecha de nacimiento): al entrar
+  /// tiene que completarlos ([IAuthRepository.completeIdentity]).
+  bool get needsIdentity => profile.dni == null || profile.birthDate == null;
 }
 
 /// Quién puede ser admin sin servidor (docs/compliance/LEGAL_MATRIX.md, H1).
@@ -90,6 +99,21 @@ enum AuthFailure {
   /// Email o contraseña incorrectos (no se distingue cuál, a propósito).
   wrongCredentials,
   notSignedIn,
+
+  /// El DNI no tiene 7 u 8 dígitos.
+  invalidDni,
+
+  /// Otra cuenta (en este teléfono o en otro) ya usa ese DNI.
+  dniTaken,
+
+  /// Sin conexión: el DNI se comprueba en el servidor.
+  identityOffline,
+
+  /// El servidor no pudo comprobar el DNI.
+  identityUnavailable,
+
+  /// Falta la fecha de nacimiento.
+  missingBirthDate,
 }
 
 abstract final class AuthRules {
@@ -113,8 +137,13 @@ abstract interface class IAuthRepository {
   /// Lee la sesión guardada al arrancar.
   Future<AppUser?> restoreSession();
 
-  /// Crea la cuenta y abre sesión. null si salió bien.
+  /// Crea la cuenta y abre sesión. null si salió bien. [UserProfile.dni] es
+  /// obligatorio y se reserva en el servidor antes de crear la cuenta.
   Future<AuthFailure?> signUp({required String email, required String password, required UserProfile profile});
+
+  /// Para cuentas sin DNI o sin fecha ([AppUser.needsIdentity]): reserva el DNI
+  /// y guarda los dos. Si la cuenta ya tenía DNI, no lo cambia.
+  Future<AuthFailure?> completeIdentity({required String dni, required DateTime birthDate});
 
   /// null si salió bien.
   Future<AuthFailure?> signIn({required String email, required String password});
@@ -131,7 +160,7 @@ abstract interface class IAuthRepository {
 
   /// Borra la cuenta y sus datos de la base en una transacción (sesión,
   /// guardados, Mis looks, borradores del Studio; los looks que publicó
-  /// quedan sin autor) y cierra la sesión. La foto de perfil es un archivo:
+  /// quedan sin autor), libera el DNI en el servidor y cierra la sesión. La foto de perfil es un archivo:
   /// la borra quien llama (ProfilePhotoStore.deleteAllFor).
   Future<void> deleteAccount();
 }

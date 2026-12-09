@@ -5,9 +5,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:ar_makeup_app/app_services.dart';
-import 'package:ar_makeup_app/features/age_guard/domain/age_guard.dart';
-import 'package:ar_makeup_app/features/age_guard/presentation/age_scan_screen.dart';
 import 'package:ar_makeup_app/features/auth/domain/app_user.dart';
+import 'package:ar_makeup_app/features/auth/domain/dni.dart';
 import 'package:ar_makeup_app/features/auth/presentation/auth_messages.dart';
 import 'package:ar_makeup_app/features/catalog/presentation/catalog_screen.dart';
 import 'package:ar_makeup_app/features/legal/domain/legal_document.dart';
@@ -23,16 +22,11 @@ class SignUpScreen extends StatefulWidget {
     super.key,
     this.legalInfo = const LegalInfo.fromEnvironment(),
     this.clock = DateTime.now,
-    this.ageScan = AgeScanScreen.run,
   });
 
   /// Edad mínima y datos de los textos legales (por `--dart-define`).
   final LegalInfo legalInfo;
   final DateTime Function() clock;
-
-  /// Control de edad por cámara (docs/ar_engine/AGE_GUARD.md §4), después de
-  /// la fecha y los términos. null = la persona canceló. Inyectable para tests.
-  final Future<AgeVerificationOutcome?> Function(BuildContext context) ageScan;
 
   @override
   State<SignUpScreen> createState() => _SignUpScreenState();
@@ -41,6 +35,7 @@ class SignUpScreen extends StatefulWidget {
 class _SignUpScreenState extends State<SignUpScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
+  final _dniController = TextEditingController();
   final _passwordController = TextEditingController();
 
   DateTime? _selectedDate;
@@ -72,6 +67,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
+    _dniController.dispose();
     _passwordController.dispose();
     // Foto elegida y nunca guardada (se fue sin registrarse): fuera de la caché.
     final picked = _imageFile;
@@ -107,8 +103,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Future<void> _register() async {
     final l10n = AppLocalizations.of(context)!; // Instancia del traductor para los errores
 
-    if (_nameController.text.isEmpty || _emailController.text.isEmpty || _passwordController.text.isEmpty || _selectedDate == null) {
+    if (_nameController.text.isEmpty ||
+        _emailController.text.isEmpty ||
+        _dniController.text.trim().isEmpty ||
+        _passwordController.text.isEmpty ||
+        _selectedDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.fillRequiredFields)));
+      return;
+    }
+    final dni = Dni.tryParse(_dniController.text);
+    if (dni == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.authErrorInvalidDni)));
       return;
     }
     if (!_acceptedLegal) {
@@ -123,31 +128,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
     }
     final birthDate = _selectedDate;
 
-    // Escaneo de edad: sin el modelo devuelve unavailable sin mostrar nada y
-    // rige la fecha. No se guarda la imagen ni el resultado.
-    final ageOutcome = await widget.ageScan(context);
-    if (!mounted) return;
-    switch (ageOutcome) {
-      case AgeVerificationOutcome.adult:
-      case AgeVerificationOutcome.unavailable:
-        break;
-      case AgeVerificationOutcome.possibleMinor:
-        await showDialog<void>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(l10n.ageScanTitle),
-            content: Text(l10n.ageScanMinor, key: const ValueKey('age-scan-minor')),
-            actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.ageBlockedBack))],
-          ),
-        );
-        return;
-      case null:
-      case AgeVerificationOutcome.pending:
-      case AgeVerificationOutcome.timedOut:
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.ageScanDeclined)));
-        return;
-    }
-
     setState(() => _isLoading = true);
     try {
       final auth = AppServices.auth;
@@ -159,6 +139,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         skinType: _selectedSkinType,
         skinTone: _selectedSkinTone,
         preferences: _selectedPreferences.toList(),
+        dni: dni.digits,
       );
       final failure = await auth.signUp(
         email: _emailController.text,
@@ -265,6 +246,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
             _buildTextField(l10n.fullName, 'Jane Doe', _nameController),
             const SizedBox(height: 15),
             _buildTextField(l10n.email, 'jane@example.com', _emailController),
+            const SizedBox(height: 15),
+            _buildTextField(l10n.dniLabel, '12.345.678', _dniController, isNumber: true, key: const ValueKey('signup-dni')),
             const SizedBox(height: 15),
 
             Row(
@@ -442,8 +425,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
         MaterialPageRoute<void>(builder: (_) => LegalDocumentScreen(kind: kind, info: widget.legalInfo)),
       );
 
-  Widget _buildTextField(String label, String hint, TextEditingController controller, {bool isNumber = false}) {
+  Widget _buildTextField(String label, String hint, TextEditingController controller, {bool isNumber = false, Key? key}) {
     return TextFormField(
+      key: key,
       controller: controller,
       keyboardType: isNumber ? TextInputType.number : TextInputType.text,
       decoration: InputDecoration(

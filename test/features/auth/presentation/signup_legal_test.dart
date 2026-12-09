@@ -1,6 +1,8 @@
 import 'package:ar_makeup_app/app_services.dart';
-import 'package:ar_makeup_app/features/age_guard/domain/age_guard.dart';
 import 'package:ar_makeup_app/features/auth/data/drift_auth_repository.dart';
+import 'package:ar_makeup_app/features/auth/domain/app_user.dart';
+import 'package:ar_makeup_app/features/auth/domain/dni.dart';
+import 'package:ar_makeup_app/features/auth/domain/identity_registry.dart';
 import 'package:ar_makeup_app/features/auth/domain/password_hasher.dart';
 import 'package:ar_makeup_app/features/auth/presentation/signup_screen.dart';
 import 'package:ar_makeup_app/features/legal/domain/legal_info.dart';
@@ -11,14 +13,28 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../helpers/memory_database.dart';
 
+/// Registro del servidor que contesta siempre lo mismo.
+final class _FixedRegistry implements IIdentityRegistry {
+  _FixedRegistry(this.answer);
+
+  final DniClaim answer;
+  final List<String> released = [];
+
+  @override
+  Future<DniClaim> claim({required String userId, required Dni dni}) async => answer;
+
+  @override
+  Future<void> release(String userId) async => released.add(userId);
+}
+
 void main() {
   setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
 
   Future<DriftAuthRepository> pumpSignUp(WidgetTester tester,
-      {int minimumAge = 0, AgeVerificationOutcome? ageOutcome = AgeVerificationOutcome.unavailable}) async {
+      {int minimumAge = 0, IIdentityRegistry identity = const LocalOnlyIdentityRegistry()}) async {
     final db = memoryDatabaseForWidgets();
     addTearDown(db.close);
-    final auth = DriftAuthRepository(db, hasher: const PasswordHasher(iterations: 1));
+    final auth = DriftAuthRepository(db, identity: identity, hasher: const PasswordHasher(iterations: 1));
     AppServices.useForTesting(database: db, auth: auth);
     tester.view.physicalSize = const Size(1080, 4000);
     tester.view.devicePixelRatio = 2;
@@ -30,17 +46,17 @@ void main() {
       home: SignUpScreen(
         legalInfo: LegalInfo(minimumAge: minimumAge),
         clock: () => DateTime(2026, 11, 2),
-        ageScan: (_) async => ageOutcome,
       ),
     ));
     return auth;
   }
 
-  Future<void> fillForm(WidgetTester tester) async {
+  Future<void> fillForm(WidgetTester tester, {String dni = '30.123.456'}) async {
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'Ana');
     await tester.enterText(fields.at(1), 'ana@mail.com');
-    await tester.enterText(fields.at(2), 'secreta');
+    await tester.enterText(find.byKey(const ValueKey('signup-dni')), dni);
+    await tester.enterText(fields.at(3), 'secreta');
     // Fecha: el selector arranca en 2000-01-01.
     await tester.tap(find.text('mm/dd/yyyy'));
     await tester.pumpAndSettle();
@@ -56,9 +72,10 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('no pide la edad aparte de la fecha y muestra los enlaces legales', (tester) async {
+  testWidgets('pide el DNI, no pide la edad aparte de la fecha y muestra los enlaces legales', (tester) async {
     await pumpSignUp(tester);
-    expect(find.byType(TextFormField), findsNWidgets(3));
+    expect(find.byType(TextFormField), findsNWidgets(4));
+    expect(find.byKey(const ValueKey('signup-dni')), findsOneWidget);
     expect(find.text('Política de privacidad'), findsOneWidget);
     expect(find.text('Términos y condiciones'), findsOneWidget);
     expect(find.text('Opcional. Se guarda solo en este teléfono, achicada y sin datos de ubicación.'), findsOneWidget);
@@ -84,8 +101,8 @@ void main() {
     expect(auth.currentUser, isNull);
   });
 
-  Future<void> acceptAndSubmit(WidgetTester tester, {bool settle = true}) async {
-    await fillForm(tester);
+  Future<void> acceptAndSubmit(WidgetTester tester, {bool settle = true, String dni = '30.123.456'}) async {
+    await fillForm(tester, dni: dni);
     final accept = find.byKey(const ValueKey('accept-legal'));
     await tester.ensureVisible(accept);
     await tester.tap(accept);
@@ -94,28 +111,40 @@ void main() {
     if (settle) await tester.pumpAndSettle();
   }
 
-  testWidgets('control de edad: "puede ser menor" no crea la cuenta y avisa', (tester) async {
-    final auth = await pumpSignUp(tester, ageOutcome: AgeVerificationOutcome.possibleMinor);
-    await acceptAndSubmit(tester);
-    expect(find.byKey(const ValueKey('age-scan-minor')), findsOneWidget);
+  testWidgets('un DNI con letras o de pocos números no crea la cuenta', (tester) async {
+    final auth = await pumpSignUp(tester);
+    await acceptAndSubmit(tester, dni: '12AB');
+    expect(find.text('El DNI tiene que tener 7 u 8 números.'), findsOneWidget);
     expect(auth.currentUser, isNull);
   });
 
-  testWidgets('control de edad: cancelar el escaneo no crea la cuenta', (tester) async {
-    final auth = await pumpSignUp(tester, ageOutcome: null);
+  testWidgets('un DNI que ya usa otra cuenta del teléfono no crea la cuenta', (tester) async {
+    final auth = await pumpSignUp(tester);
+    await tester.runAsync(() async {
+      expect(
+        await auth.signUp(
+          email: 'otra@mail.com',
+          password: 'secreta',
+          profile: UserProfile(name: 'Otra', birthDate: DateTime(1990), dni: '30123456'),
+        ),
+        isNull,
+      );
+      await auth.signOut();
+    });
     await acceptAndSubmit(tester);
-    expect(find.text('Sin la verificación de edad no se puede crear la cuenta.'), findsOneWidget);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    expect(find.text('Ese DNI ya está registrado en otra cuenta.'), findsOneWidget);
     expect(auth.currentUser, isNull);
   });
 
-  testWidgets('control de edad: adulta sigue al alta de la cuenta', (tester) async {
-    await pumpSignUp(tester, ageOutcome: AgeVerificationOutcome.adult);
-    // Sin asentar: el alta sigue con la base y navega al catálogo (cubierto
-    // en signup_and_password_test); acá solo importa que el escaneo no corta.
+  testWidgets('sin conexión con el servidor no se crea la cuenta y lo dice', (tester) async {
+    final registry = _FixedRegistry(DniClaim.offline);
+    final auth = await pumpSignUp(tester, identity: registry);
     await acceptAndSubmit(tester, settle: false);
-    await tester.pump();
-    expect(find.byKey(const ValueKey('age-scan-minor')), findsNothing);
-    expect(find.text('Sin la verificación de edad no se puede crear la cuenta.'), findsNothing);
-    expect(find.byType(CircularProgressIndicator), findsWidgets); // alta en curso
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
+    await tester.pumpAndSettle();
+    expect(find.text('Necesitás conexión a internet para comprobar tu DNI.'), findsOneWidget);
+    expect(auth.currentUser, isNull);
   });
 }

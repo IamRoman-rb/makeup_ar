@@ -723,6 +723,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authErrorWrongCredentials => 'Wrong email or password.';
 
   @override
+  String get dniLabel => 'ID number (DNI)';
+
+  @override
+  String get authErrorInvalidDni => 'The DNI must have 7 or 8 digits.';
+
+  @override
+  String get authErrorDniTaken =>
+      'That DNI is already registered to another account.';
+
+  @override
+  String get authErrorIdentityOffline =>
+      'You need an internet connection to check your DNI.';
+
+  @override
+  String get authErrorIdentityUnavailable =>
+      'We couldn\'t check your DNI. Please try again later.';
+
+  @override
+  String get authErrorMissingBirthDate => 'Your date of birth is missing.';
+
+  @override
+  String get completeIdentityTitle => 'Complete your details';
+
+  @override
+  String get completeIdentityBody =>
+      'To keep using the app we need your DNI and your date of birth. The DNI prevents duplicate accounts: it\'s stored encrypted on this phone and can\'t be changed later.';
+
+  @override
+  String get completeIdentitySave => 'Save and continue';
+
+  @override
+  String get completeIdentitySignOut => 'Sign out';
+
+  @override
+  String get dniShow => 'Show DNI';
+
+  @override
+  String get dniHide => 'Hide DNI';
+
+  @override
   String get currentPassword => 'Current password';
 
   @override
@@ -1089,50 +1129,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachZoneShadowLowerLid => 'Lower lid';
-
-  @override
-  String get ageScanTitle => 'Age check';
-
-  @override
-  String get ageScanConsentBody =>
-      'This app is for adults (18+) only. To check, the camera estimates your age for a few seconds. This is biometric data: it is processed only on this phone, neither the image nor the result is stored, and nothing leaves the phone. Only the yes/no answer is used to create your account. While you use the camera, the same check repeats every few seconds.';
-
-  @override
-  String get ageScanAccept => 'I agree, start';
-
-  @override
-  String get ageScanCancel => 'Cancel';
-
-  @override
-  String get ageScanLook =>
-      'Look at the camera in good light with your face uncovered.';
-
-  @override
-  String ageScanProgress(int done, int total) {
-    return 'Reading… $done of $total';
-  }
-
-  @override
-  String get ageScanTimedOut =>
-      'We could not see your face clearly. Try more light and face the camera.';
-
-  @override
-  String get ageScanRetry => 'Try again';
-
-  @override
-  String get ageScanDeclined =>
-      'The account cannot be created without the age check.';
-
-  @override
-  String get ageScanMinor =>
-      'We cannot create the account: the age check suggests you may be under 18. The estimate can be wrong, but for now there is no other way to verify age.';
-
-  @override
-  String get ageBlockedLive =>
-      'The camera was closed: the age check suggests you may be under 18. This app is for adults only.';
-
-  @override
-  String get ageBlockedBack => 'Back';
 
   @override
   String get privacyAgeCheck =>

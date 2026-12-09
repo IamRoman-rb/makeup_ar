@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:ar_makeup_app/app_services.dart';
 import 'package:ar_makeup_app/features/auth/domain/app_user.dart';
+import 'package:ar_makeup_app/features/auth/domain/dni.dart';
 import 'package:ar_makeup_app/features/legal/domain/legal_info.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart'; // <-- 1. Importación del traductor
 import 'package:ar_makeup_app/features/profile/presentation/profile_labels.dart';
@@ -23,6 +24,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _nameController = TextEditingController();
 
   DateTime? _selectedDate;
+
+  /// El DNI completo a la vista (después de confirmar con el bloqueo).
+  bool _dniVisible = false;
   bool _isLoading = true;
   bool _isSaving = false;
 
@@ -233,6 +237,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             // CAMPOS DE TEXTO TRADUCIDOS
             _buildTextField(l10n.fullName, 'Jane Doe', _nameController),
             const SizedBox(height: 15),
+            _buildDniRow(l10n),
+            const SizedBox(height: 15),
 
             Row(
               children: [
@@ -345,6 +351,37 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   static const int _avatarDecodePx = 300;
+
+  /// DNI: no se edita. Enmascarado; "Mostrar" lo pide con el bloqueo del
+  /// teléfono y se vuelve a ocultar al salir de la pantalla.
+  Widget _buildDniRow(AppLocalizations l10n) {
+    final raw = AppServices.auth.currentUser?.profile.dni;
+    final dni = raw == null ? null : Dni.tryParse(raw);
+    if (dni == null) return const SizedBox.shrink();
+    return InputDecorator(
+      key: const ValueKey('profile-dni'),
+      decoration: InputDecoration(
+        labelText: l10n.dniLabel,
+        labelStyle: GoogleFonts.inter(color: context.colors.muted, fontSize: 12),
+        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: context.colors.divider)),
+        suffixIcon: IconButton(
+          tooltip: _dniVisible ? l10n.dniHide : l10n.dniShow,
+          icon: Icon(_dniVisible ? Icons.visibility_off : Icons.visibility, color: context.colors.muted),
+          onPressed: () => _toggleDni(l10n),
+        ),
+      ),
+      child: Text(_dniVisible ? dni.formatted : dni.masked, style: GoogleFonts.inter(color: context.colors.ink)),
+    );
+  }
+
+  Future<void> _toggleDni(AppLocalizations l10n) async {
+    if (_dniVisible) {
+      setState(() => _dniVisible = false);
+      return;
+    }
+    final ok = await AppServices.appLock.confirmSensitive(l10n.dniShow);
+    if (ok && mounted) setState(() => _dniVisible = true);
+  }
 
   Widget _buildTextField(String label, String hint, TextEditingController controller, {bool isNumber = false}) {
     return TextFormField(
