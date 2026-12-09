@@ -32,7 +32,9 @@ Desde noviembre de 2026 la app no usa Firebase: cuentas, catálogo, guardados, b
 
 Fechas en ms desde epoch. JSON guardado como texto y validado al leer (recetas con `RecipeValidator` y `minEngine`).
 
-- `users`: email único en minúsculas, `password_hash`/`password_salt`/`password_iterations`, perfil (nombre, fecha de nacimiento `yyyy-MM-dd`, edad, tipo y tono de piel, gustos en JSON, `photo_path`), `is_admin`, `premium_until`.
+- `users`: email único en minúsculas, `password_hash`/`password_salt`/`password_iterations`, perfil (nombre, fecha de nacimiento `yyyy-MM-dd`, edad, tipo y tono de piel, gustos en JSON, `photo_path`), `dni` (solo dígitos; índice único `users_dni`; nulo en cuentas de antes de la v2), `is_admin`, `premium_until`.
+
+Versiones del esquema: **v1** el inicial; **v2** (2026-12-09) suma `users.dni` y el índice único (`onUpgrade`, con test en `test/shared/data/local_db/migration_v2_test.dart`).
 - `sessions`: una sola fila (`slot = 'current'`) con `user_id`. La clave es texto a propósito: una `INTEGER PRIMARY KEY` sin valor toma un rowid nuevo y habría varias sesiones.
 - `looks`: nombre, categoría (`Lips`/`Eyes`/`Complexion`), portada, `steps` (JSON), `sort_order`, `recipe`/`recipe_schema`/`min_engine`/`source`, `video_url`, `created_by`.
 - `look_drafts`: los campos de `StudioLook.toMap()`.
@@ -60,6 +62,25 @@ Plan para el servidor (no implementado):
 3. Bajada: cambios con `updated_at` mayor al último sincronizado; gana el `updated_at` más nuevo.
 4. `is_admin` y `premium_until` vuelven a ser del servidor (el webhook de RevenueCat).
 5. **Hecho para la IA (2026-12-03):** `server/` con Claude, ver `AI_SERVER.md`. Lo que sigue es el plan original. La IA del Studio llama al servidor. **La key del LLM vive en el servidor, nunca en la app** (CLAUDE.md). La nueva implementación de `IRecipeGenerator` reemplaza a `LocalRecipeGenerator` en `AppServices` y vuelve a validar cada variante.
+
+## Cifrado (2026-12-09)
+
+La base entera está cifrada en el teléfono, página por página.
+
+- **Motor:** SQLite3MultipleCiphers (licencia MIT; ChaCha20-Poly1305 por defecto). Es el mismo `package:sqlite3` que usa drift, compilado con cifrado por `hooks: user_defines: sqlite3: source: sqlite3mc` en `pubspec.yaml`. No hay paquetes nuevos (`sqlite3` pasó a dependencia directa solo por el tipo de la apertura). Los tests de host usan el mismo binario.
+- **Apertura** (`DatabaseCipher`, `lib/shared/data/local_db/database_cipher.dart`): corre en el isolate de la base. Archivo nuevo o en claro → `PRAGMA rekey` (lo cifra en el lugar); cifrado → `PRAGMA key` y una lectura de prueba. Sin el binario con cifrado no abre (falla en voz alta, no queda en claro sin aviso).
+- **Clave:** 32 bytes aleatorios por instalación, por el canal `makeup/db_key` (`database_key.dart`):
+  - Android (`MainActivity.kt`): cifrados con AES-GCM por una clave del **Android Keystore** que no se puede exportar, en `noBackupFilesDir/db_key.bin`;
+  - iOS (`AppDelegate.swift`): Keychain, `AfterFirstUnlockThisDeviceOnly` (sin compilar: no hay Mac; ver `IOS.md`).
+- **Bases viejas:** al primer arranque con esta versión se cifran en el lugar (línea `STARTUP db_encrypt`).
+- **Clave perdida** (reseteo de credenciales, base copiada de otro teléfono): la base que no abre se **renombra** (`makeup_ar.sqlite.unreadable-<ms>`, no se borra), se borra la clave y se arranca con una base nueva. Las cuentas viven solo en el teléfono, así que eso es empezar de cero.
+- **Backups:** la base no entra en el backup de Android (`backup_rules.xml`, `data_extraction_rules.xml`): restaurada en otro teléfono no se podría abrir.
+
+Qué protege: una copia del archivo fuera del teléfono (backup, extracción forense o con root sin la app corriendo). Qué **no** protege: a quien tenga el teléfono desbloqueado con la app abierta, ni a root con la app corriendo (puede leer la memoria).
+
+Costo: la clave se pide una vez al abrir (decenas de ms en el Keystore) y el cifrado por página es barato. **Medir en el E20:** `STARTUP db` antes y después, con una base vieja (línea `db_encrypt`) y con una ya cifrada.
+
+Cómo verificar en el teléfono que el archivo está cifrado: `adb exec-out run-as <applicationId> cat app_flutter/makeup_ar.sqlite > copia.sqlite` y `sqlite3 copia.sqlite .tables` tiene que fallar con `file is not a database`.
 
 ## Decisiones y límites
 

@@ -8,18 +8,18 @@ Effective date: {{effectiveDate}}. This is a technical draft that describes what
 
 ## Where your data is stored
 
-Your account, profile, saved looks and profile photo are stored only on this phone, in the app's private storage. We do not send them to any server of ours. The only thing that goes through our server is the VIP AI features (see below).
+Your account, profile, saved looks and profile photo are stored only on this phone, in the app's private storage. We do not send them to any server of ours. The only things that go through our server are the VIP AI guide and the check that your DNI is not used by another account (see below).
 
 ## What data we use and why
 
-- Account: email, name, date of birth and a password stored in transformed form (PBKDF2 hash), never in plain text. Used to open your account on this phone and to calculate your age.
+- Account: email, name, date of birth, DNI (national ID number) and a password stored in transformed form (PBKDF2 hash), never in plain text. Used to open your account on this phone, calculate your age (from the date) and prevent duplicate accounts (with the DNI). The DNI cannot be changed after sign-up.
 - Profile (optional): skin type, skin tone and makeup preferences. Used to personalise the app. [REVISAR: whether skin tone may be sensitive data under art. 2 of Law 25,326 and which consent it requires.]
 - Profile photo (optional): you pick it from your gallery. We store a reduced copy without metadata (location, camera, date) in the app folder.
 - Live camera: the image is processed on the phone to locate face points (eyes, lips, outline) and draw virtual makeup. No photos or videos are recorded, nothing is sent anywhere, and the image is not used to recognise who you are: no templates to identify people are created.
 - Makeup guide: measures colours and positions of your face on the phone during the session. No image is stored.
 - Reference and product photos (Studio): analysed on the phone; only numbers (colours and intensities) are kept. The photo is neither stored nor uploaded. Use photos of yourself or with the permission of the person shown.
 - Saved looks and "My looks": the makeup recipes you save.
-- Age check (biometric data, with your explicit consent): when you sign up and while you use the camera, a model estimates on the phone whether you may be under 18. Only the yes/no result is used at that moment: neither the image, the score nor any template of your face is stored, and nothing leaves the phone. If the check suggests you may be a minor, the account is not created or the camera is closed. [REVISAR: biometric data (Law 25,326, arts. 2 and 7; GDPR art. 9 if applicable), legal basis, and that there is no appeal with an ID document.]
+- DNI: when you sign up, the app sends your DNI to our server only to check that no other account uses it. The server does not store the number: it stores a fingerprint (an HMAC with a secret server key) together with your account's random identifier. When you delete your account, the app asks the server to delete that fingerprint. [REVISAR: DNI as personal data (Law 25,326), legal basis, purpose and retention period.]
 - AI guide (VIP): when you ask the guide something, we send our server the text of your question, your account's random identifier (to check VIP and count your quota), the look's name and steps and what the guide measured at that moment (for example, "the lips need more color"). We never send camera images or images of your face. Our server doesn't store your texts or the answers: only how many times you used the AI in the week and in the day, for the limits. Don't write personal data in your questions.
 - Voice questions (optional, Android): if you tap the microphone in the guide, the app asks for permission to use it. What you say is turned into text by the phone's speech recognition (depending on the phone, the phone itself or Google's servers may do it). The app doesn't record or store audio: it only uses the text, as if you had typed it.
 
@@ -56,11 +56,11 @@ The data subject has the right to access their personal data free of charge at i
 
 You must be at least {{minimumAge}} years old to create an account. [REVISAR: minimum age, parental consent (art. 26 Civil and Commercial Code) and Law 26,061.]
 
-The app also estimates age with the camera (see "Age check"). The estimate can be wrong, especially close to 18: the threshold is set so that some young adults are also kept out. For now there is no other way to verify age within the app.
+Age is calculated from the date of birth you provide.
 
 ## Security
 
-Data is kept in the app's private storage, which other apps cannot access. The password is stored with a salted hash. The phone's database is not separately encrypted: someone who unlocks your phone or gains administrator (root) access could read it. Use a screen lock.
+Data is kept in the app's private storage, which other apps cannot access. The password is stored with a salted hash. The phone's database is encrypted (ChaCha20-Poly1305) with a key kept by the system (Android Keystore or iOS Keychain) that never leaves the phone: a copy of the file cannot be read. Someone with your phone unlocked and the app open could still see your data. Use a screen lock.
 
 ## Changes
 

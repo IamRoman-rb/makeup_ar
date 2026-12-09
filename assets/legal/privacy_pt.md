@@ -8,18 +8,18 @@ Vigência: {{effectiveDate}}. Este texto é um rascunho técnico que descreve o 
 
 ## Onde seus dados ficam guardados
 
-Sua conta, seu perfil, seus looks salvos e sua foto de perfil ficam guardados só neste telefone, no armazenamento privado do app. Não os enviamos a nenhum servidor nosso. A única coisa que passa pelo nosso servidor são as funções com IA do VIP (veja abaixo).
+Sua conta, seu perfil, seus looks salvos e sua foto de perfil ficam guardados só neste telefone, no armazenamento privado do app. Não os enviamos a nenhum servidor nosso. Só passam pelo nosso servidor o guia com IA do VIP e a verificação de que seu DNI não está em outra conta (veja abaixo).
 
 ## Quais dados usamos e para quê
 
-- Conta: e-mail, nome, data de nascimento e uma senha guardada de forma transformada (hash PBKDF2), nunca em texto claro. Servem para abrir sua conta neste telefone e calcular sua idade.
+- Conta: e-mail, nome, data de nascimento, DNI (documento) e uma senha guardada de forma transformada (hash PBKDF2), nunca em texto claro. Servem para abrir sua conta neste telefone, calcular sua idade (pela data) e evitar contas repetidas (pelo DNI). O DNI não pode ser alterado depois do cadastro.
 - Perfil (opcional): tipo e tom de pele e preferências de maquiagem. Servem para personalizar o app. [REVISAR: se o tom de pele pode ser considerado dado sensível segundo o art. 2 da Lei 25.326 e qual consentimento exige.]
 - Foto de perfil (opcional): você a escolhe na galeria. Guardamos uma cópia reduzida e sem metadados (localização, câmera, data) na pasta do app.
 - Câmera ao vivo: a imagem é processada no telefone para localizar pontos do rosto (olhos, lábios, contorno) e desenhar a maquiagem virtual. Nenhuma foto ou vídeo é gravado, nada é enviado e a imagem não é usada para reconhecer quem você é: não são criados modelos para identificar pessoas.
 - Guia de maquiagem: mede cores e posições do seu rosto no telefone durante a sessão. Nenhuma imagem é guardada.
 - Fotos de referência e de produto (Studio): analisadas no telefone; ficam só números (cores e intensidades). A foto não é guardada nem enviada. Use fotos suas ou com permissão da pessoa que aparece.
 - Looks salvos e "Meus looks": as receitas de maquiagem que você salva.
-- Verificação de idade (dado biométrico, com seu consentimento explícito): ao se cadastrar e enquanto você usa a câmera, um modelo estima no celular se você pode ter menos de 18 anos. Só o resultado sim/não é usado naquele momento: a imagem, a pontuação e nenhum modelo do seu rosto são guardados, e nada sai do celular. Se a verificação indicar que você pode ser menor, a conta não é criada ou a câmera é fechada. [REVISAR: dado biométrico (Lei 25.326, arts. 2 e 7; RGPD art. 9 se aplicável), base legal e que não há recurso com documento.]
+- DNI: ao se cadastrar, o app envia seu DNI ao nosso servidor só para verificar que ele não está em outra conta. O servidor não guarda o número: guarda uma impressão (HMAC com uma chave secreta do servidor) junto com o identificador aleatório da sua conta. Ao excluir sua conta, o app pede ao servidor que apague essa impressão. [REVISAR: DNI como dado pessoal (Lei 25.326), base legal, finalidade e prazo de conservação.]
 - Guia com IA (VIP): quando você pergunta algo ao guia, enviamos ao nosso servidor o texto da sua pergunta, o identificador aleatório da sua conta (para verificar o VIP e contar sua cota), o nome e os passos do look e o que o guia mediu naquele momento (por exemplo, "falta cor nos lábios"). Nunca enviamos imagens da câmera nem do seu rosto. Nosso servidor não guarda seus textos nem as respostas: só quantas vezes você usou a IA na semana e no dia, para os limites. Não escreva dados pessoais nas suas perguntas.
 - Perguntas por voz (opcional, Android): se você tocar no microfone no guia, o app pede permissão para usá-lo. O que você diz vira texto pelo reconhecimento de voz do celular (dependendo do celular, pode ser feito pelo próprio celular ou pelos servidores do Google). O app não grava nem guarda áudio: só usa o texto, como se você tivesse escrito.
 
@@ -56,11 +56,11 @@ O titular dos dados pessoais tem a faculdade de exercer o direito de acesso a el
 
 Para criar uma conta é preciso ter pelo menos {{minimumAge}} anos. [REVISAR: idade mínima, consentimento de pais ou responsáveis (art. 26 do Código Civil e Comercial) e Lei 26.061.]
 
-Além disso, o app estima a idade com a câmera (ver "Verificação de idade"). A estimativa pode errar, principalmente perto dos 18 anos: o limite deixa de fora também alguns adultos jovens. Por enquanto não há outra forma de verificar a idade no app.
+A idade é calculada pela data de nascimento que você informa.
 
 ## Segurança
 
-Os dados ficam no armazenamento privado do app, ao qual outros apps não têm acesso. A senha é guardada com hash e sal. O banco de dados do telefone não é criptografado à parte: quem desbloquear seu telefone ou tiver acesso de administrador (root) poderia lê-lo. Use um bloqueio de tela.
+Os dados ficam no armazenamento privado do app, ao qual outros apps não têm acesso. A senha é guardada com hash e sal. O banco de dados do telefone é criptografado (ChaCha20-Poly1305) com uma chave guardada pelo sistema (Android Keystore ou Keychain do iOS) que não sai do telefone: uma cópia do arquivo não pode ser lida. Quem estiver com seu telefone desbloqueado e o app aberto ainda poderia ver seus dados. Use um bloqueio de tela.
 
 ## Alterações
 

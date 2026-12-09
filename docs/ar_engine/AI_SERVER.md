@@ -84,6 +84,20 @@ Cómo se cuida el cupo:
 - **Sin servidor.** Sin `--dart-define=AI_SERVER_URL` la app no muestra el botón de preguntar y la guía sigue con sus reglas.
 - **Catálogo.** El mismo proceso sirve el catálogo de filtros, con su propia base (`data/catalog.sqlite`) y rutas de admin con token (`CATALOG_API.md`).
 
+## Identidad: DNI único (2026-12-09)
+
+El registro pide DNI y una persona tiene una sola cuenta. En el teléfono, el índice único de `users.dni` (base cifrada, `LOCAL_DB.md`); entre teléfonos, este servidor (`server/src/identity.ts`).
+
+- `POST /v1/identity/dni` `{userId, dni}` (dni: solo dígitos, 7 u 8):
+  - 200 `{ok, outcome: "claimed" | "already"}` (repetir el pedido es idempotente);
+  - **409 `dni_taken`** si el DNI es de otra cuenta o la cuenta ya tiene otro;
+  - 400 si el DNI o el `userId` no son válidos; 503 `identity_disabled` sin `DNI_PEPPER`.
+- `DELETE /v1/identity/:userId` → `{ok, released}`: la app lo llama al borrar la cuenta. Sin red, la cuenta se borra igual y la huella queda.
+- **Qué se guarda:** `HMAC-SHA256(DNI_PEPPER, "makeup-dni:" + dni)` y el `userId` en `data/identity.sqlite`. Nunca el número; ni el DNI ni la huella van al log. `DNI_PEPPER` (`openssl rand -hex 32`) vive solo en el `.env`: sin él, una copia de la base no sirve para probar DNI por DNI. **No se cambia nunca** (los DNI ya registrados dejarían de coincidir).
+- **nginx:** `/v1/identity/` tiene su zona, 10 por minuto por IP: los DNI son casi consecutivos y así nadie prueba uno tras otro para ver cuáles están registrados.
+- **En la app:** `ServerIdentityRegistry` con `AI_SERVER_URL`; sin él, `LocalOnlyIdentityRegistry` (único solo en el teléfono). El registro necesita conexión: sin red, "Necesitás conexión a internet para comprobar tu DNI". Las cuentas de antes del DNI lo completan al entrar ("Completá tus datos").
+- **Límite conocido:** las cuentas no tienen contraseña en el servidor. Quien conozca el `userId` aleatorio de otra persona podría liberar su DNI (no verlo). Es el mismo nivel de confianza que el cupo de la guía; cerrarlo requiere cuentas en el servidor.
+
 ## 4. Prueba local (esta PC + E20)
 
 Gasta tokens de la cuenta de Anthropic.

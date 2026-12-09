@@ -143,10 +143,14 @@ Por ahora `https://api.<DOMINIO>/v1/health` da **502**: falta el servidor Node (
 
 Todas las variables, con un comentario cada una, están en `deploy/env.production.example`.
 
-1. Generá el token de admin del catálogo en el VPS. Copialo a tu gestor de contraseñas y no lo pegues en ningún archivo del repo.
+1. Generá en el VPS **dos** secretos distintos, corriendo dos veces:
    ```
    openssl rand -hex 32
    ```
+   - el primero es el token de admin del catálogo (`ADMIN_API_TOKEN`);
+   - el segundo es `DNI_PEPPER`, la clave con la que se guardan los DNI. **Este no se cambia nunca**: si cambia, los DNI ya registrados dejan de coincidir y se podrían repetir.
+
+   Copialos a tu gestor de contraseñas y no los pegues en ningún archivo del repo.
 2. Creá el archivo vacío con los permisos correctos y editalo:
    ```
    sudo install -m 600 -o makeup -g makeup /dev/null /opt/makeup-ai/.env
@@ -162,9 +166,10 @@ Todas las variables, con un comentario cada una, están en `deploy/env.productio
 | `ADMIN_USER_IDS` | Tu id de cuenta (y el de otros admins, separados por coma) | En la app: Perfil → Centro de privacidad → descargar datos → `account_id` |
 | `RECIPE_WEEKLY_QUOTA`, `COACH_DAILY_QUOTA` | `2` y `20` | Ya están en la plantilla |
 | `CLAUDE_MODEL`, `CLAUDE_FALLBACK` | `claude-opus-5-5` y `true` | Ya están en la plantilla |
-| `ADMIN_API_TOKEN` | El token del punto 1 | `openssl rand -hex 32` |
+| `ADMIN_API_TOKEN` | El primer secreto del punto 1 | `openssl rand -hex 32` |
+| `DNI_PEPPER` | El segundo secreto del punto 1 | `openssl rand -hex 32`. Sin él, el registro de cuentas nuevas falla |
 | `HOST`, `PORT` | `127.0.0.1` y `8787` | Solo nginx habla con Node |
-| `DB_PATH`, `CATALOG_DB_PATH` | `/opt/makeup-ai/data/quota.sqlite` y `/opt/makeup-ai/data/catalog.sqlite` | Rutas absolutas |
+| `DB_PATH`, `CATALOG_DB_PATH`, `IDENTITY_DB_PATH` | `/opt/makeup-ai/data/quota.sqlite`, `/opt/makeup-ai/data/catalog.sqlite` y `/opt/makeup-ai/data/identity.sqlite` | Rutas absolutas |
 
 4. Guardá con `Ctrl+O`, Enter, y salí con `Ctrl+X`. Verificá los permisos:
    ```
@@ -245,6 +250,15 @@ Todas las variables, con un comentario cada una, están en `deploy/env.productio
    ```
    Tiene que devolver `"admin":true`.
 
+5. Probá el DNI único con un número de prueba (no uses uno real):
+   ```
+   curl -s -X POST $API/v1/identity/dni -H "Content-Type: application/json" -d '{"userId":"prueba-0001","dni":"10000001"}'
+   curl -s -o /dev/null -w "%{http_code}
+" -X POST $API/v1/identity/dni -H "Content-Type: application/json" -d '{"userId":"prueba-0002","dni":"10000001"}'
+   curl -s -X DELETE $API/v1/identity/prueba-0001
+   ```
+   Resultados esperados: `{"ok":true,"outcome":"claimed"}`, después `409`, y `{"ok":true,"released":true}`.
+
 ## 9. Probar desde el E20 (15 min)
 
 En tu PC, con el teléfono conectado:
@@ -256,6 +270,9 @@ flutter run --profile -d <id> --dart-define-from-file=env/revenuecat.json --dart
 Va con HTTPS: no hace falta `adb reverse`, y la app sale del teléfono por la red normal (wifi o datos).
 
 Qué probar:
+- **Registro con DNI:** cuenta nueva con un DNI; otra cuenta (en el mismo teléfono o en otro) con el mismo DNI tiene que dar "Ese DNI ya está registrado". En modo avión: "Necesitás conexión…".
+- **Cuenta vieja:** una cuenta creada antes de esta versión pide "Completá tus datos" al entrar.
+- **Base cifrada:** el primer arranque con la versión nueva muestra `STARTUP db_encrypt` en logcat; anotá `STARTUP db` antes y después.
 - **Guía con IA:** catálogo → un look → "Guíame" → "Preguntarle a la IA". Hacé una pregunta escrita y una por voz. La respuesta se lee en voz alta.
 - **Cupo:** con una cuenta no admin y VIP, "Te quedan N preguntas hoy" baja. Sin VIP aparece el paywall.
 - **Logs en el VPS:** `journalctl -u makeup-ai -f` muestra una línea por pregunta, con `ms` y tokens. No muestra textos.

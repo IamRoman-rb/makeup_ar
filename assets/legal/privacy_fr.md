@@ -8,18 +8,18 @@ Date d'entrée en vigueur : {{effectiveDate}}. Ce texte est un brouillon techniq
 
 ## Où sont conservées vos données
 
-Votre compte, votre profil, vos looks enregistrés et votre photo de profil sont conservés uniquement sur ce téléphone, dans le stockage privé de l'application. Nous ne les envoyons à aucun de nos serveurs. Seules les fonctions IA du VIP passent par notre serveur (voir ci-dessous).
+Votre compte, votre profil, vos looks enregistrés et votre photo de profil sont conservés uniquement sur ce téléphone, dans le stockage privé de l'application. Nous ne les envoyons à aucun de nos serveurs. Seuls le guide IA du VIP et la vérification que votre DNI n'est pas utilisé par un autre compte passent par notre serveur (voir ci-dessous).
 
 ## Quelles données nous utilisons et pourquoi
 
-- Compte : e-mail, nom, date de naissance et un mot de passe conservé sous forme transformée (hachage PBKDF2), jamais en clair. Ils servent à ouvrir votre compte sur ce téléphone et à calculer votre âge.
+- Compte : e-mail, nom, date de naissance, DNI (numéro d'identité) et un mot de passe conservé sous forme transformée (hachage PBKDF2), jamais en clair. Ils servent à ouvrir votre compte sur ce téléphone, à calculer votre âge (avec la date) et à éviter les comptes en double (avec le DNI). Le DNI ne peut plus être modifié après l'inscription.
 - Profil (facultatif) : type et teint de peau et préférences de maquillage. Ils servent à personnaliser l'application. [REVISAR: le teint de peau peut-il être une donnée sensible selon l'art. 2 de la loi 25.326 et quel consentement exige-t-il.]
 - Photo de profil (facultative) : vous la choisissez dans votre galerie. Nous en conservons une copie réduite, sans métadonnées (lieu, appareil, date), dans le dossier de l'application.
 - Caméra en direct : l'image est traitée sur le téléphone pour repérer des points du visage (yeux, lèvres, contour) et dessiner le maquillage virtuel. Aucune photo ni vidéo n'est enregistrée, rien n'est envoyé et l'image ne sert pas à vous reconnaître : aucun modèle d'identification des personnes n'est créé.
 - Guide de maquillage : mesure les couleurs et les positions de votre visage sur le téléphone pendant la séance. Aucune image n'est conservée.
 - Photos de référence et de produit (Studio) : analysées sur le téléphone ; seuls des nombres (couleurs et intensités) sont conservés. La photo n'est ni conservée ni envoyée. Utilisez vos propres photos ou celles de personnes qui vous ont donné leur accord.
 - Looks enregistrés et « Mes looks » : les recettes de maquillage que vous enregistrez.
-- Vérification de l'âge (donnée biométrique, avec votre consentement explicite) : à l'inscription et pendant l'utilisation de la caméra, un modèle estime sur le téléphone si vous pourriez avoir moins de 18 ans. Seul le résultat oui/non est utilisé à ce moment-là : ni l'image, ni le score, ni aucun modèle de votre visage ne sont conservés, et rien ne quitte le téléphone. Si la vérification indique que vous pourriez être mineur, le compte n'est pas créé ou la caméra est fermée. [REVISAR: donnée biométrique (loi 25.326, art. 2 et 7 ; RGPD art. 9 le cas échéant), base légale et absence de recours avec une pièce d'identité.]
+- DNI : à l'inscription, l'application envoie votre DNI à notre serveur uniquement pour vérifier qu'aucun autre compte ne l'utilise. Le serveur ne conserve pas le numéro : il conserve une empreinte (HMAC avec une clé secrète du serveur) avec l'identifiant aléatoire de votre compte. Quand vous supprimez votre compte, l'application demande au serveur d'effacer cette empreinte. [REVISAR: DNI comme donnée personnelle (loi 25.326), base légale, finalité et durée de conservation.]
 - Guide IA (VIP) : quand vous posez une question au guide, nous envoyons à notre serveur le texte de votre question, l'identifiant aléatoire de votre compte (pour vérifier le VIP et compter votre quota), le nom et les étapes du look et ce que le guide a mesuré à ce moment (par exemple, « il manque de la couleur sur les lèvres »). Nous n'envoyons jamais d'images de la caméra ni de votre visage. Notre serveur ne conserve ni vos textes ni les réponses : seulement le nombre d'utilisations de l'IA dans la semaine et dans la journée, pour les limites. N'écrivez pas de données personnelles dans vos questions.
 - Questions à voix haute (optionnel, Android) : si vous touchez le micro dans le guide, l'app vous demande l'autorisation de l'utiliser. Ce que vous dites est converti en texte par la reconnaissance vocale du téléphone (selon le téléphone, par le téléphone lui-même ou par les serveurs de Google). L'app n'enregistre ni ne conserve d'audio : elle utilise seulement le texte, comme si vous l'aviez écrit.
 
@@ -56,11 +56,11 @@ Le titulaire des données personnelles a le droit d'y accéder gratuitement à d
 
 Il faut avoir au moins {{minimumAge}} ans pour créer un compte. [REVISAR: âge minimum, consentement des parents ou tuteurs (art. 26 du Code civil et commercial) et loi 26.061.]
 
-L'application estime aussi l'âge avec la caméra (voir « Vérification de l'âge »). L'estimation peut se tromper, surtout autour de 18 ans : le seuil écarte aussi certains jeunes adultes. Pour l'instant, il n'y a pas d'autre moyen de vérifier l'âge dans l'application.
+L'âge est calculé à partir de la date de naissance que vous indiquez.
 
 ## Sécurité
 
-Les données sont dans le stockage privé de l'application, inaccessible aux autres applications. Le mot de passe est conservé avec un hachage salé. La base de données du téléphone n'est pas chiffrée séparément : une personne qui déverrouille votre téléphone ou obtient un accès administrateur (root) pourrait la lire. Utilisez un verrouillage d'écran.
+Les données sont dans le stockage privé de l'application, inaccessible aux autres applications. Le mot de passe est conservé avec un hachage salé. La base de données du téléphone est chiffrée (ChaCha20-Poly1305) avec une clé conservée par le système (Android Keystore ou trousseau iOS) qui ne quitte jamais le téléphone : une copie du fichier est illisible. Une personne ayant votre téléphone déverrouillé avec l'application ouverte pourrait quand même voir vos données. Utilisez un verrouillage d'écran.
 
 ## Modifications
 

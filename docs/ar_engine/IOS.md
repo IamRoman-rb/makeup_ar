@@ -63,6 +63,15 @@ python tools/ios/check_ios_cpp.py
 - **Privacy manifest:** crear `ios/Runner/PrivacyInfo.xcprivacy` desde Xcode (File > New > App Privacy) y agregarlo al target Runner. Declarar `NSPrivacyTracking = false`, sin dominios de tracking, y los tipos de datos de `DATA_INVENTORY.md` §6 (identificador de usuario y compras, vinculados, sin tracking). Revisar el reporte de privacidad de Xcode (Product > Archive > Generate Privacy Report) para las APIs de motivo obligatorio de los pods.
 - **Textos de permisos:** `Info.plist` tiene `NSCameraUsageDescription` y `NSPhotoLibraryUsageDescription` en español (se quitó la del micrófono, sin uso). Para inglés, portugués y francés agregar `InfoPlist.strings` localizados desde Xcode.
 
+## Base local cifrada (pendiente de compilar en una Mac)
+
+`ios/Runner/AppDelegate.swift` registra el canal `makeup/db_key` (clave de 32 bytes en el Keychain, `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`). Se escribió sin Mac. En la primera compilación:
+
+- que compile y que el registro y el login anden (si el canal falla, la app no abre la base);
+- que la línea `STARTUP db` aparezca en la consola;
+- que una copia de `Documents/makeup_ar.sqlite` no abra con `sqlite3` (`file is not a database`);
+- que `hooks: user_defines: sqlite3: source: sqlite3mc` baje el binario de iOS (`libsqlite3mc.arm64.ios.dylib`).
+
 ## Checklist de paridad visual con Android (criterio de salida de la fase 4)
 
 Con el arnés, en el iPhone y en el E20, con la misma luz:

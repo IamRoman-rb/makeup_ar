@@ -2,6 +2,8 @@
 
 **Fecha:** 2026-12-03 · **Rama:** `feat/age-guard`
 
+> **No se usa (2026-12-09).** Entrenado y evaluado, el modelo bloqueaba al 31 % de los adultos (al 52 % de 20 a 29 años) y no era parejo entre grupos. Se sacaron el escaneo del registro (`AgeScanScreen`) y la guardia en vivo de `TestFilterView`. La edad sale de la fecha de nacimiento (`AgePolicy`) y el registro pide DNI para que una persona tenga una sola cuenta (`LOCAL_DB.md`, `AI_SERVER.md` §Identidad). Quedan el dominio (`lib/features/age_guard/domain`), el estimador del plugin y las herramientas de `tools/model/age/`, apagados, por si se retoma con un modelo mejor; lo que sigue describe cómo era.
+
 La app es para mayores de 18. Además de la fecha de nacimiento (`AgePolicy`), un modelo estima con la cámara si la persona puede ser menor:
 
 - **en el registro:** consentimiento biométrico y un escaneo de unos segundos;
