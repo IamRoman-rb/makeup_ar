@@ -1,2 +1,7 @@
 # Scripts de shell siempre con LF (bash falla con CRLF)
 *.sh text eol=lf
+
+# Kit de despliegue y plantillas de entorno: van a Ubuntu, siempre LF
+# (systemd y bash leen el \r como parte del valor o del comando).
+deploy/** text eol=lf
+server/.env*.example text eol=lf

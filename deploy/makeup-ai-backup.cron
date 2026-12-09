@@ -1,0 +1,7 @@
+# Backup diario de las bases de la API (deploy/backup.sh). El VPS está en UTC:
+# 03:30 UTC son las 00:30 en Argentina.
+# Activar (paso 10 de docs/ar_engine/DEPLOY_DONWEB.md):
+#   sudo install -m 644 -o root -g root deploy/makeup-ai-backup.cron /etc/cron.d/makeup-ai-backup
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+30 3 * * * makeup /usr/local/bin/makeup-ai-backup >> /opt/makeup-ai/backups/backup.log 2>&1

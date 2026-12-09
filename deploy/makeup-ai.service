@@ -1,0 +1,39 @@
+# API de makeup_ar (catálogo de filtros e IA). Un solo proceso Node detrás de
+# nginx; escucha en 127.0.0.1:8787 (HOST y PORT del .env).
+# La instala deploy/setup_vps.sh en /etc/systemd/system/makeup-ai.service.
+#   systemctl status makeup-ai
+#   journalctl -u makeup-ai -f
+[Unit]
+Description=makeup_ar API (catalogo de filtros e IA)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=makeup
+Group=makeup
+WorkingDirectory=/opt/makeup-ai
+# Variables y keys: solo en este archivo (chmod 600, dueño makeup). Sin
+# comillas alrededor de los valores.
+EnvironmentFile=/opt/makeup-ai/.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /opt/makeup-ai/current/lib/src/index.js
+Restart=always
+RestartSec=5
+
+# Endurecimiento: el proceso solo puede escribir sus bases SQLite.
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/makeup-ai/data
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
