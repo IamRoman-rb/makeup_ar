@@ -1,10 +1,12 @@
 # Servidor de IA (Claude): crear looks y preguntarle a la guía
 
-Estado (2026-12-03): implementado en `feat/claude-ai`, probado con tests. Falta la prueba real con una key de Anthropic y el despliegue en DonWeb.
+Estado (2026-12-09): implementado y probado con tests. Falta la prueba real con una key de Anthropic y el despliegue en DonWeb (`DEPLOY_DONWEB.md`).
+
+> **Cambio (2026-12-09):** la app ya no crea ni edita filtros. Se sacaron el Studio, el editor del catálogo y "Crear con IA" de Mis looks. Los filtros se publican en el **catálogo del servidor** (`CATALOG_API.md`). `POST /v1/recipes` sigue existiendo para que un admin genere una receta, la revise y la publique con el PUT del catálogo. Desde la app, la IA queda solo para la guía.
 
 ## 1. Qué hace y por qué un servidor
 
-- **Crear looks con IA** (Mis looks y Studio): un pedido de texto se convierte en 3 recetas `makeup-recipe/2` (fiel, más intensa, más sutil). También hay remix de una receta.
+- **Crear recetas con IA** (`/v1/recipes`; hoy solo lo usan los admins, desde el servidor): un pedido de texto se convierte en 3 recetas `makeup-recipe/2` (fiel, más intensa, más sutil). También hay remix de una receta.
 - **Preguntarle a la guía** ("Guíame", por texto o voz): la respuesta se muestra y se dice en voz alta.
 - **La IA es parte del VIP** (el mismo entitlement `vip` de RevenueCat). Cupos para quien paga:
   - **2 looks por semana ISO**, de lunes 00:00 a domingo 23:59, hora de Argentina (UTC-3).
@@ -79,7 +81,8 @@ Cómo se cuida el cupo:
   - No viajan imágenes.
   - Los logs del servidor tienen solo números (ms, tokens, cantidad de variantes), nunca el texto.
   - En el servidor quedan solo los contadores (`data/quota.sqlite`).
-- **Sin servidor.** Sin `--dart-define=AI_SERVER_URL` la app sigue como antes: `LocalRecipeGenerator` y sin botón de preguntar.
+- **Sin servidor.** Sin `--dart-define=AI_SERVER_URL` la app no muestra el botón de preguntar y la guía sigue con sus reglas.
+- **Catálogo.** El mismo proceso sirve el catálogo de filtros, con su propia base (`data/catalog.sqlite`) y rutas de admin con token (`CATALOG_API.md`).
 
 ## 4. Prueba local (esta PC + E20)
 
@@ -107,62 +110,20 @@ Gasta tokens de la cuenta de Anthropic.
    ```
    HTTP sin TLS a `127.0.0.1` solo se permite en debug y profile (`network_security_config.xml`).
 5. Probar:
-   - Mis looks: crear un look.
    - Guía: "Preguntarle a la IA", por texto y por micrófono.
-   - Cupo:
-     1. Con una cuenta no admin y VIP, crear 3 looks: el tercero da 429.
-     2. Con `COACH_DAILY_QUOTA=2`, hacer la tercera pregunta.
+   - Cupo: con una cuenta no admin y VIP y `COACH_DAILY_QUOTA=2`, hacer la tercera pregunta.
 6. Anotar la latencia y los tokens de las líneas JSON que imprime el servidor (`ms`, `inTokens`, `outTokens`, `cacheRead`).
 
 ## 5. Despliegue en DonWeb
 
-Hace falta un **Cloud Server (VPS)**, porque el hosting compartido de DonWeb no corre Node.
+Paso a paso en **`DEPLOY_DONWEB.md`**, con el kit de `deploy/`:
+- `setup_vps.sh` prepara el VPS;
+- nginx con HTTPS y certbot;
+- la unidad systemd endurecida;
+- `deploy.sh` publica desde tu PC y vuelve atrás si algo falla;
+- backups diarios.
 
-1. **Crear el servidor.** Cloud Server con Ubuntu LTS, 1 vCPU y 1 GB alcanzan para empezar. Apuntar un dominio o subdominio al servidor (registro A), por ejemplo `ia.tudominio.com.ar`.
-2. **Instalar Node 22 LTS o más nuevo** (NodeSource o `nvm`) y nginx. Crear el usuario sin privilegios `makeup` y copiar `server/` a `/opt/makeup-ai`, sin `node_modules` ni `.env`.
-3. **Instalar y compilar:**
-   ```
-   npm ci
-   npm run build
-   ```
-   El build copia el esquema desde `docs/ar_engine/`. Si solo subís `server/`, subí también `src/generated/recipe_v2.schema.json` ya generado, o el repo completo.
-4. **Crear `/opt/makeup-ai/.env`.** Va con `chmod 600` y dueño `makeup`. Completar:
-   - `ANTHROPIC_API_KEY`;
-   - `REVENUECAT_SECRET_KEY`;
-   - `ADMIN_USER_IDS`;
-   - `HOST=127.0.0.1`;
-   - `PORT=8787`.
-5. **Crear el servicio `systemd`** en `/etc/systemd/system/makeup-ai.service`:
-   ```
-   [Unit]
-   Description=makeup_ar IA
-   After=network.target
-
-   [Service]
-   User=makeup
-   WorkingDirectory=/opt/makeup-ai
-   ExecStart=/usr/bin/node lib/src/index.js
-   Restart=always
-   RestartSec=5
-
-   [Install]
-   WantedBy=multi-user.target
-   ```
-   Activarlo:
-   ```
-   systemctl enable --now makeup-ai
-   ```
-   Los logs se ven con `journalctl -u makeup-ai`.
-6. **Configurar nginx** como proxy reverso con HTTPS:
-   - `proxy_pass http://127.0.0.1:8787`;
-   - `proxy_read_timeout 180s`, porque una receta puede tardar;
-   - `client_max_body_size 64k`;
-   - certificado de Let's Encrypt con `certbot --nginx`.
-7. **Configurar el firewall:** solo 22 y 443, más 80 para renovar el certificado.
-8. **Compilar la app de tienda** con `--dart-define=AI_SERVER_URL=https://ia.tudominio.com.ar`.
-9. **Respaldos y mantenimiento:**
-   - copiar `data/quota.sqlite` (no es crítico: si se pierde, los cupos vuelven a cero);
-   - actualizar dependencias (`npm audit`).
+La plantilla del `.env` de producción está en `deploy/env.production.example`.
 
 ## 6. Costos estimados
 
@@ -173,7 +134,7 @@ A medir en la prueba. Precios de Opus 5.5: US$4 por millón de tokens de entrada
 | Un look (3 recetas, `effort` medium) | ~1,6 k tokens (sistema con esquema, en caché a partir del segundo) | ~3–5 k | ~US$0,07–0,11 |
 | Una pregunta a la guía (`effort` low) | ~0,8–2 k (crece con el historial) | ~0,3–0,8 k | ~US$0,01–0,02 |
 
-- **Peor caso por VIP al mes** (2 looks por semana más 20 preguntas por día, todos los días): ~US$0,8 de looks + ~US$9 de guía. El uso real suele ser mucho menor.
+- **Peor caso por VIP al mes** (20 preguntas por día, todos los días): ~US$9 de guía. El uso real suele ser mucho menor. Los looks ya no los crean los usuarios: su costo es solo el de los admins.
 - **Precio del VIP:** tiene que cubrir esto.
 - **Ajuste fino:** `COACH_DAILY_QUOTA`, `CLAUDE_MODEL` (por ejemplo `claude-sonnet-5-5` para la guía) y el `effort` se cambian en el servidor sin publicar la app. Para cambiar el modelo solo de la guía hay que tocar `service.ts`.
 - **Caché:** el prompt de la guía es corto (~350 tokens) y puede no llegar al mínimo de la caché.
@@ -185,5 +146,5 @@ A medir en la prueba. Precios de Opus 5.5: US$4 por millón de tokens de entrada
   cd server
   npm test
   ```
-- App: `flutter test test/features/coach test/features/my_looks test/features/studio test/shared`.
+- App: `flutter test test/features/coach test/shared`.
 - Plugin: `flutter test` en `packages/makeup_engine`, más `CoachListenerTest` en JVM.
