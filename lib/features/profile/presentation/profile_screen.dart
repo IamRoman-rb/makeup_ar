@@ -10,11 +10,6 @@ import 'package:ar_makeup_app/features/auth/presentation/login_screen.dart';
 import 'package:ar_makeup_app/features/catalog/presentation/saved_looks_screen.dart';
 import 'package:ar_makeup_app/features/profile/presentation/account_settings_screen.dart';
 import 'package:ar_makeup_app/features/profile/presentation/language_screen.dart';
-import 'package:ar_makeup_app/features/ar/presentation/camera_screen.dart';
-import 'package:ar_makeup_app/features/ar/presentation/test_filter_view.dart';
-import 'package:ar_makeup_app/features/coach/presentation/coach_screen.dart';
-import 'package:ar_makeup_app/features/my_looks/presentation/my_looks_screen.dart';
-import 'package:ar_makeup_app/features/vip/presentation/vip_paywall_screen.dart';
 import 'package:ar_makeup_app/features/legal/presentation/privacy_center_screen.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart'; // <-- 1. Importación del traductor
 import 'package:ar_makeup_app/features/profile/presentation/profile_labels.dart';
@@ -198,38 +193,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(height: 20),
 
-                    // Looks del usuario ("Mis looks"), guardados en la base local.
-                    Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: OutlinedButton.icon(
-                          icon: Icon(Icons.auto_awesome, color: context.colors.gold),
-                          label: Text(l10n.myAiLooksTitle, style: GoogleFonts.inter(color: context.colors.ink, fontWeight: FontWeight.w600)),
-                          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                          onPressed: () => Navigator.push(context, MaterialPageRoute(
-                            builder: (_) => MyLooksScreen(
-                              repository: AppServices.aiLooks(user.id),
-                              generator: AppServices.recipeGenerator,
-                              account: AppServices.aiAccount,
-                              onOpenPaywall: () => Navigator.push<void>(
-                                context,
-                                MaterialPageRoute(builder: (_) => const VipPaywallScreen()),
-                              ),
-                              onTryOn: (recipe) {
-                                final look = TestFilterOption(id: 'ai-${recipe.name.hashCode}', label: recipe.name, recipe: recipe);
-                                Navigator.push(context, MaterialPageRoute(
-                                  builder: (camera) => CameraScreen(
-                                    initialLook: look,
-                                    // La guía reemplaza a la cámara; al salir vuelve a "Mis looks".
-                                    onOpenCoach: () => Navigator.of(camera).pushReplacement(
-                                      MaterialPageRoute<void>(builder: (_) => CoachScreen(look: look)),
-                                    ),
-                                  ),
-                                ));
-                              },
-                            ),
-                          )),
-                        ),
-                      ),
                     const SizedBox(height: 35),
 
                     Padding(

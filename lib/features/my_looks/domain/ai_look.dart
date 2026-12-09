@@ -1,27 +1,16 @@
-/// Looks generados con IA por usuarios finales ("Mis looks", §10.13 del
-/// informe): prompt -> 3 variantes -> probar -> guardar. Dominio puro.
-///
-/// Se guardan en `users/{uid}/ai_looks`: el cliente solo los lee
-/// (firestore.rules); guardar y borrar pasan por las callables `saveAiLook` y
-/// `deleteAiLook` (functions/src/aiLooks.ts), que validan la receta y ponen
-/// el tope.
+/// Looks que los usuarios crearon con IA en la app ("Mis looks"). La creación
+/// de filtros pasó al servidor (docs/ar_engine/CATALOG_API.md): la app ya no
+/// crea looks nuevos, pero los guardados siguen en la base local para la
+/// exportación de datos y el borrado de la cuenta. Dominio puro.
 library;
 
 import '../../ar/domain/makeup_recipe.dart';
 import '../../ar/domain/recipe_validator.dart';
 
-/// Límites de "Mis looks". La cuota de generación la impone el servidor de IA
-/// (server/, RECIPE_WEEKLY_QUOTA; los admins no tienen): acá solo se muestra
-/// cuando el servidor no dice el número.
+/// Límites de "Mis looks".
 abstract final class AiLookLimits {
-  /// Filtros con IA por semana (lunes a domingo, hora de Argentina) con el VIP.
-  static const int weeklyGenerations = 2;
-
   /// Looks guardados por usuario (MAX_AI_LOOKS).
   static const int maxSaved = 30;
-
-  /// Largo máximo del pedido (MAX_PROMPT_LENGTH).
-  static const int maxPromptLength = 300;
 }
 
 final class AiLook {

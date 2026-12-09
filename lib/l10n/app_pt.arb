@@ -91,228 +91,10 @@
     "tutStep3Title": "Gold Highlighter",
     "tutStep3Desc": "Aplique suavemente o iluminador nos pontos altos do rosto: parte superior das maçãs do rosto, ponte do nariz e arco do cupido para um brilho deslumbrante.",
     "tryOnAr": "Experimentar em RA",
-    "studioTitle": "Studio IA",
-    "studioMenuStudio": "Criar com IA (Studio)",
-    "studioMenuSteps": "Editar passos do tutorial",
-    "studioPromptHint": "Descreva o look (ex.: lábios góticos e blush laranja)",
-    "studioGenerate": "Gerar",
-    "studioRemixHint": "Ajuste (ex.: mais natural, tons mais quentes)",
-    "studioRemix": "Remix",
-    "studioNote": "Studio: escolha uma variante e ajuste antes de publicar.",
-    "studioEmpty": "Escreva um pedido e toque em Gerar.",
-    "studioSaveDraft": "Salvar rascunho",
-    "studioPublish": "Publicar",
-    "studioDrafts": "Rascunhos",
-    "studioNoDrafts": "Não há rascunhos.",
-    "studioDeleteDraft": "Excluir rascunho",
-    "studioSaved": "Rascunho salvo.",
-    "studioPublished": "Look publicado no catálogo.",
-    "studioSaveError": "Não foi possível salvar. Verifique a conexão.",
-    "studioName": "Nome",
-    "studioCategory": "Categoria",
-    "studioImageUrl": "URL da imagem (opcional)",
     "studioCancel": "Cancelar",
-    "studioAccept": "OK",
-    "studioRemove": "Remover",
-    "studioColorHex": "Cor (#RRGGBB)",
-    "studioFinish": "Acabamento",
-    "studioLayerLips": "Batom",
-    "studioLayerLipLiner": "Contorno labial",
-    "studioLayerCheeks": "Blush",
-    "studioLayerFoundation": "Base",
-    "studioLayerContour": "Contorno",
-    "studioLayerHighlight": "Iluminador",
-    "studioLayerEyeLiner": "Delineador",
-    "studioLayerLashes": "Cílios",
-    "studioLayerShadow": "Sombra {index}",
-    "@studioLayerShadow": {
-        "description": "Capa editable (sombra de ojos número index).",
-        "placeholders": {
-            "index": {
-                "type": "int"
-            }
-        }
-    },
-    "studioFallback": "A IA não retornou variantes válidas: mostrando o preset mais parecido.",
-    "studioErrorAuth": "Faça login para usar o Studio.",
-    "studioErrorAdmin": "Somente administradores podem gerar looks.",
-    "studioErrorInput": "O pedido deve ter entre 1 e 300 caracteres.",
-    "studioErrorQuota": "A cota de hoje acabou. Tente amanhã.",
-    "studioErrorUnavailable": "O gerador não responde. Tente novamente mais tarde.",
-    "studioErrorAppCheck": "O app não passou na verificação (App Check).",
-    "studioErrorUnknown": "Não foi possível gerar.",
-    "studioFromPhoto": "Da foto",
-    "studioPalette": "Paleta de produto",
-    "studioPhotoNoticeTitle": "Foto de referência",
-    "studioPhotoNotice": "A foto é analisada neste telefone: não é enviada nem salva. Use fotos próprias ou com permissão da pessoa que aparece.",
-    "studioContinue": "Continuar",
-    "studioPhotoNoFace": "Nenhum rosto foi encontrado na foto.",
-    "studioPhotoSmall": "O rosto está muito pequeno: use uma foto mais próxima.",
-    "studioPhotoProfile": "O rosto está virado: use uma foto de frente.",
-    "studioPhotoBad": "Não foi possível analisar a foto.",
-    "studioPhotoFaithful": "Foto · fiel",
-    "studioPhotoBolder": "Foto · intensa",
-    "studioPhotoSubtler": "Foto · sutil",
-    "studioPhotoRough": "Ajuste aproximado: confira as cores na pré-visualização.",
-    "studioRegionConfidence": "{layer}: {percent}%",
-    "@studioRegionConfidence": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            },
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
-    "studioPaletteEmpty": "Nenhuma cor foi encontrada na foto.",
-    "studioPalettePickLayer": "Onde vai esta cor?",
-    "studioNewShadow": "Nova sombra",
-    "studioQaTitle": "Controle de qualidade",
-    "studioQaVisibility": "Visibilidade",
-    "studioQaClipping": "Saturação",
-    "studioQaConsistency": "Tons de pele",
-    "studioQaCoverage": "Cobertura",
-    "studioQaCost": "Desempenho",
-    "studioQaOk": "Ok",
-    "studioQaCostOk": "Dentro do medido no telefone de referência",
-    "studioQaInvisible": "{layer}: não aparece em nenhum tom de pele",
-    "@studioQaInvisible": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            }
-        }
-    },
-    "studioQaSubtle": "{layer}: quase não aparece",
-    "@studioQaSubtle": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            }
-        }
-    },
-    "studioQaWashedOut": "{layer}: cor muito saturada, desbota com a luz",
-    "@studioQaWashedOut": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            }
-        }
-    },
-    "studioQaChalky": "{layer}: fica esbranquiçado em pele escura",
-    "@studioQaChalky": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            }
-        }
-    },
-    "studioQaAshy": "{layer}: fica acinzentado em pele escura",
-    "@studioQaAshy": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            }
-        }
-    },
-    "studioQaFades": "{layer}: não aparece em alguns tons",
-    "@studioQaFades": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            }
-        }
-    },
-    "studioQaExtremeLiner": "Delineado e asa no máximo",
-    "studioQaMaskFoundation": "Base muito pesada (efeito máscara)",
-    "studioQaHeavyBlush": "Blush muito grande e intenso",
-    "studioQaEffects": "3 efeitos ao mesmo tempo: não medido no telefone de referência",
-    "studioQaBlocked": "Corrija os itens em vermelho para publicar.",
-    "studioLayerIris": "Íris (lentes coloridas)",
-    "studioLayerBrows": "Sobrancelhas",
-    "myAiLooksTitle": "Meus looks com IA",
-    "myAiLooksPromptHint": "Descreva o look (ex.: lábios vermelhos e delineado gráfico)",
-    "myAiLooksWeeklyLimit": "Até {count} por semana com o VIP",
-    "@myAiLooksWeeklyLimit": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
-    "myAiLooksGenerate": "Gerar",
-    "myAiLooksVariants": "Escolha uma variante",
-    "myAiLooksSuggestion": "Sugestão",
-    "myAiLooksTry": "Experimentar",
-    "myAiLooksSave": "Salvar",
-    "myAiLooksSaved": "Salvo nos seus looks",
-    "myAiLooksSavedTitle": "Salvos",
-    "myAiLooksEmpty": "Você ainda não salvou looks com IA.",
-    "myAiLooksDelete": "Excluir",
-    "myAiLooksDeleteConfirm": "Excluir \"{name}\"?",
-    "@myAiLooksDeleteConfirm": {
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
-    "myAiLooksErrorQuota": "Você já criou seus {count} looks com IA desta semana. Eles se renovam na segunda-feira.",
-    "@myAiLooksErrorQuota": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
-    "myAiLooksErrorFull": "Você já tem {count} looks salvos. Exclua um para salvar outro.",
-    "@myAiLooksErrorFull": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
-    "myAiLooksErrorLogin": "Entre na sua conta para criar looks.",
-    "myAiLooksErrorGeneric": "Não foi possível concluir. Tente novamente.",
-    "myAiLooksFallback": "A IA não respondeu: sugerimos um look parecido.",
-    "myAiLooksInvalidPrompt": "Escreva entre 1 e {max} caracteres.",
-    "@myAiLooksInvalidPrompt": {
-        "placeholders": {
-            "max": {
-                "type": "int"
-            }
-        }
-    },
     "loginError": "Não foi possível entrar: {details}",
     "errorWithDetails": "Erro: {details}",
-    "commonCancel": "Cancelar",
-    "commonDelete": "Excluir",
-    "catalogCreateLookTooltip": "Criar look (admin)",
     "catalogLoadError": "Erro ao carregar os looks: {details}",
-    "filterEditorNewTitle": "Novo look",
-    "filterEditorEditTitle": "Editar look",
-    "filterEditorDefaultName": "Novo look",
-    "filterEditorSaved": "Look salvo com sucesso! 🚀",
-    "filterEditorSaveError": "Não foi possível salvar o look: {details}",
-    "filterEditorDeleteTitle": "Excluir look?",
-    "filterEditorDeleteBody": "Esta ação não pode ser desfeita.",
-    "filterEditorDeleted": "Look excluído 🗑️",
-    "filterEditorAdminOnly": "Só um administrador pode criar ou editar looks.",
-    "filterEditorDeleteTooltip": "Excluir look",
-    "filterEditorName": "Nome do look",
-    "filterEditorCategory": "Categoria",
-    "filterEditorCoverUrl": "URL da imagem de capa (opcional)",
-    "filterEditorVideoUrl": "URL do vídeo do tutorial (opcional, só VIP)",
-    "filterEditorSteps": "Passos do tutorial",
-    "filterEditorAddStep": "Adicionar passo",
-    "filterEditorNoSteps": "Ainda não há passos.",
-    "filterEditorStep": "Passo {number}",
-    "filterEditorRemoveStep": "Remover passo",
-    "filterEditorStepTitle": "Título",
-    "filterEditorStepImage": "URL da imagem (opcional)",
-    "filterEditorStepDescription": "Descrição / instruções",
     "stepsEmpty": "Ainda não há passos para este look.",
     "tutorialNoVideoTitle": "Sem vídeo para este look",
     "tutorialNoVideoBody": "Ainda não enviamos um vídeo para este tutorial.",
@@ -344,7 +126,7 @@
     "vipNothingToRestore": "Não encontramos compras para restaurar.",
     "vipRestore": "Restaurar compras",
     "vipNoPlans": "Ainda não há nenhum plano VIP configurado.",
-    "vipHeadline": "Desbloqueie a IA (criar looks e perguntar ao guia) e os vídeos dos tutoriais",
+    "vipHeadline": "Desbloqueie o guia com IA (pergunte por texto ou voz) e os vídeos dos tutoriais",
     "signupPhotoFailed": "Sua conta foi criada, mas não conseguimos salvar a foto. Você pode adicioná-la depois pelo seu perfil.",
     "startupError": "Não foi possível iniciar o app. Verifique sua conexão.",
     "commonRetry": "Tentar de novo",
@@ -425,8 +207,6 @@
     "coachManualDone": "Feito",
     "coachSkipZone": "Pular",
     "coachSkipZoneHint": "Pular para a próxima etapa sem verificar esta",
-    "studioLocalOnly": "A IA ainda não está conectada: mostramos o preset mais parecido com o seu pedido.",
-    "myAiLooksLocalOnly": "A IA ainda não está conectada: sugerimos um look parecido.",
     "authErrorInvalidEmail": "O e-mail não é válido.",
     "authErrorWeakPassword": "A senha deve ter pelo menos {min} caracteres.",
     "authErrorEmailInUse": "Já existe uma conta com esse e-mail.",
@@ -619,12 +399,6 @@
     "coachHeavierRight": "{zone}: ficou mais carregado do lado direito.",
     "coachTipUneven": "Esfume esse lado ou aplique um pouco no outro até ficarem iguais.",
     "coachZoneShadowLowerLid": "Pálpebra inferior",
-    "studioLayerConcealer": "Corretivo",
-    "studioLayerLipGradient": "Degradê dos lábios",
-    "studioSparkleColor": "Brilhos: {layer}",
-    "@studioSparkleColor": {"placeholders": {"layer": {"type": "String"}}},
-    "studioSparkleWhite": "Brilhos brancos",
-    "studioEffectGlitter": "Glitter",
     "ageScanTitle": "Verificação de idade",
     "ageScanConsentBody": "O app é só para maiores de 18 anos. Para conferir, a câmera estima sua idade por alguns segundos. É um dado biométrico: é processado só neste celular, a imagem e o resultado não são guardados e nada sai do celular. Só o sim ou não é usado para criar sua conta. Enquanto você usa a câmera, a mesma verificação se repete a cada poucos segundos.",
     "ageScanAccept": "Aceito, começar",
@@ -649,9 +423,6 @@
     "appLockSetting": "Bloquear com o bloqueio do celular",
     "appLockSettingDesc": "Pede a digital, o rosto, o padrão ou o PIN ao abrir o app, ao voltar depois de 30 segundos e ao abrir a câmera. O app não vê esses dados: o celular só responde sim ou não.",
     "appLockDisableReason": "Desbloqueie para desligar o bloqueio",
-    "myAiLooksWeeklyLeft": "Restam {left} de {total} nesta semana",
-    "myAiLooksUnlimited": "Sem limite (admin)",
-    "myAiLooksNeedVip": "Criar looks com IA faz parte do VIP.",
     "aiContinue": "Continuar",
     "coachAskTooltip": "Perguntar à IA",
     "coachAskTitle": "Pergunte ao guia",

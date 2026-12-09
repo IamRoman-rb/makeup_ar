@@ -91,228 +91,10 @@
     "tutStep3Title": "Gold Highlighter",
     "tutStep3Desc": "Appliquez doucement l'illuminateur sur les points hauts de votre visage : haut des pommettes, arête du nez et arc de cupidon pour un éclat éblouissant.",
     "tryOnAr": "Essayer en RA",
-    "studioTitle": "Studio IA",
-    "studioMenuStudio": "Créer avec l'IA (Studio)",
-    "studioMenuSteps": "Modifier les étapes du tutoriel",
-    "studioPromptHint": "Décrivez le look (ex. : lèvres gothiques et blush orange)",
-    "studioGenerate": "Générer",
-    "studioRemixHint": "Ajustement (ex. : plus naturel, tons plus chauds)",
-    "studioRemix": "Remix",
-    "studioNote": "Studio : choisissez une variante et ajustez-la avant de publier.",
-    "studioEmpty": "Écrivez une demande et touchez Générer.",
-    "studioSaveDraft": "Enregistrer le brouillon",
-    "studioPublish": "Publier",
-    "studioDrafts": "Brouillons",
-    "studioNoDrafts": "Aucun brouillon.",
-    "studioDeleteDraft": "Supprimer le brouillon",
-    "studioSaved": "Brouillon enregistré.",
-    "studioPublished": "Look publié dans le catalogue.",
-    "studioSaveError": "Échec de l'enregistrement. Vérifiez la connexion.",
-    "studioName": "Nom",
-    "studioCategory": "Catégorie",
-    "studioImageUrl": "URL de l'image (facultatif)",
     "studioCancel": "Annuler",
-    "studioAccept": "OK",
-    "studioRemove": "Retirer",
-    "studioColorHex": "Couleur (#RRGGBB)",
-    "studioFinish": "Fini",
-    "studioLayerLips": "Rouge à lèvres",
-    "studioLayerLipLiner": "Crayon à lèvres",
-    "studioLayerCheeks": "Blush",
-    "studioLayerFoundation": "Fond de teint",
-    "studioLayerContour": "Contouring",
-    "studioLayerHighlight": "Enlumineur",
-    "studioLayerEyeLiner": "Eye-liner",
-    "studioLayerLashes": "Cils",
-    "studioLayerShadow": "Fard {index}",
-    "@studioLayerShadow": {
-        "description": "Capa editable (sombra de ojos número index).",
-        "placeholders": {
-            "index": {
-                "type": "int"
-            }
-        }
-    },
-    "studioFallback": "L'IA n'a renvoyé aucune variante valide : affichage du preset le plus proche.",
-    "studioErrorAuth": "Connectez-vous pour utiliser le Studio.",
-    "studioErrorAdmin": "Seuls les administrateurs peuvent générer des looks.",
-    "studioErrorInput": "La demande doit contenir entre 1 et 300 caractères.",
-    "studioErrorQuota": "Le quota du jour est épuisé. Réessayez demain.",
-    "studioErrorUnavailable": "Le générateur ne répond pas. Réessayez plus tard.",
-    "studioErrorAppCheck": "L'app n'a pas passé la vérification (App Check).",
-    "studioErrorUnknown": "Échec de la génération.",
-    "studioFromPhoto": "Depuis une photo",
-    "studioPalette": "Palette produit",
-    "studioPhotoNoticeTitle": "Photo de référence",
-    "studioPhotoNotice": "La photo est analysée sur ce téléphone : elle n’est ni envoyée ni enregistrée. Utilisez vos propres photos ou des photos autorisées par la personne qui y figure.",
-    "studioContinue": "Continuer",
-    "studioPhotoNoFace": "Aucun visage trouvé sur la photo.",
-    "studioPhotoSmall": "Le visage est trop petit : utilisez une photo plus rapprochée.",
-    "studioPhotoProfile": "Le visage est tourné : utilisez une photo de face.",
-    "studioPhotoBad": "La photo n’a pas pu être analysée.",
-    "studioPhotoFaithful": "Photo · fidèle",
-    "studioPhotoBolder": "Photo · intense",
-    "studioPhotoSubtler": "Photo · subtile",
-    "studioPhotoRough": "Correspondance approximative : vérifiez les couleurs dans l’aperçu.",
-    "studioRegionConfidence": "{layer} : {percent} %",
-    "@studioRegionConfidence": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            },
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
-    "studioPaletteEmpty": "Aucune couleur trouvée sur la photo.",
-    "studioPalettePickLayer": "Où va cette couleur ?",
-    "studioNewShadow": "Nouvelle ombre",
-    "studioQaTitle": "Contrôle qualité",
-    "studioQaVisibility": "Visibilité",
-    "studioQaClipping": "Saturation",
-    "studioQaConsistency": "Teintes de peau",
-    "studioQaCoverage": "Couvrance",
-    "studioQaCost": "Performance",
-    "studioQaOk": "OK",
-    "studioQaCostOk": "Dans les limites mesurées sur le téléphone de référence",
-    "studioQaInvisible": "{layer} : invisible sur toutes les peaux",
-    "@studioQaInvisible": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            }
-        }
-    },
-    "studioQaSubtle": "{layer} : à peine visible",
-    "@studioQaSubtle": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            }
-        }
-    },
-    "studioQaWashedOut": "{layer} : couleur très saturée, délavée à la lumière",
-    "@studioQaWashedOut": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            }
-        }
-    },
-    "studioQaChalky": "{layer} : aspect plâtreux sur peau foncée",
-    "@studioQaChalky": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            }
-        }
-    },
-    "studioQaAshy": "{layer} : aspect cendré sur peau foncée",
-    "@studioQaAshy": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            }
-        }
-    },
-    "studioQaFades": "{layer} : invisible sur certaines teintes",
-    "@studioQaFades": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            }
-        }
-    },
-    "studioQaExtremeLiner": "Eye-liner et wing au maximum",
-    "studioQaMaskFoundation": "Fond de teint très couvrant (effet masque)",
-    "studioQaHeavyBlush": "Blush très grand et intense",
-    "studioQaEffects": "3 effets à la fois : non mesuré sur le téléphone de référence",
-    "studioQaBlocked": "Corrigez les points en rouge pour publier.",
-    "studioLayerIris": "Iris (lentilles de couleur)",
-    "studioLayerBrows": "Sourcils",
-    "myAiLooksTitle": "Mes looks IA",
-    "myAiLooksPromptHint": "Décrivez le look (ex. : lèvres rouges et eye-liner graphique)",
-    "myAiLooksWeeklyLimit": "Jusqu'à {count} par semaine avec le VIP",
-    "@myAiLooksWeeklyLimit": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
-    "myAiLooksGenerate": "Générer",
-    "myAiLooksVariants": "Choisissez une variante",
-    "myAiLooksSuggestion": "Suggestion",
-    "myAiLooksTry": "Essayer",
-    "myAiLooksSave": "Enregistrer",
-    "myAiLooksSaved": "Enregistré dans vos looks",
-    "myAiLooksSavedTitle": "Enregistrés",
-    "myAiLooksEmpty": "Vous n'avez encore enregistré aucun look IA.",
-    "myAiLooksDelete": "Supprimer",
-    "myAiLooksDeleteConfirm": "Supprimer « {name} » ?",
-    "@myAiLooksDeleteConfirm": {
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
-    "myAiLooksErrorQuota": "Vous avez déjà créé vos {count} looks IA de la semaine. Ils se renouvellent le lundi.",
-    "@myAiLooksErrorQuota": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
-    "myAiLooksErrorFull": "Vous avez déjà {count} looks enregistrés. Supprimez-en un pour en ajouter un autre.",
-    "@myAiLooksErrorFull": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
-    "myAiLooksErrorLogin": "Connectez-vous pour créer des looks.",
-    "myAiLooksErrorGeneric": "Impossible de terminer. Réessayez.",
-    "myAiLooksFallback": "L'IA n'a pas répondu : voici un look similaire.",
-    "myAiLooksInvalidPrompt": "Écrivez entre 1 et {max} caractères.",
-    "@myAiLooksInvalidPrompt": {
-        "placeholders": {
-            "max": {
-                "type": "int"
-            }
-        }
-    },
     "loginError": "Connexion impossible : {details}",
     "errorWithDetails": "Erreur : {details}",
-    "commonCancel": "Annuler",
-    "commonDelete": "Supprimer",
-    "catalogCreateLookTooltip": "Créer un look (admin)",
     "catalogLoadError": "Impossible de charger les looks : {details}",
-    "filterEditorNewTitle": "Nouveau look",
-    "filterEditorEditTitle": "Modifier le look",
-    "filterEditorDefaultName": "Nouveau look",
-    "filterEditorSaved": "Look enregistré ! 🚀",
-    "filterEditorSaveError": "Impossible d'enregistrer le look : {details}",
-    "filterEditorDeleteTitle": "Supprimer le look ?",
-    "filterEditorDeleteBody": "Cette action est irréversible.",
-    "filterEditorDeleted": "Look supprimé 🗑️",
-    "filterEditorAdminOnly": "Seul un administrateur peut créer ou modifier des looks.",
-    "filterEditorDeleteTooltip": "Supprimer le look",
-    "filterEditorName": "Nom du look",
-    "filterEditorCategory": "Catégorie",
-    "filterEditorCoverUrl": "URL de l'image de couverture (facultatif)",
-    "filterEditorVideoUrl": "URL de la vidéo du tutoriel (facultatif, VIP uniquement)",
-    "filterEditorSteps": "Étapes du tutoriel",
-    "filterEditorAddStep": "Ajouter une étape",
-    "filterEditorNoSteps": "Aucune étape pour l'instant.",
-    "filterEditorStep": "Étape {number}",
-    "filterEditorRemoveStep": "Supprimer l'étape",
-    "filterEditorStepTitle": "Titre",
-    "filterEditorStepImage": "URL de l'image (facultatif)",
-    "filterEditorStepDescription": "Description / instructions",
     "stepsEmpty": "Il n'y a pas encore d'étapes pour ce look.",
     "tutorialNoVideoTitle": "Pas de vidéo pour ce look",
     "tutorialNoVideoBody": "Nous n'avons pas encore de vidéo pour ce tutoriel.",
@@ -344,7 +126,7 @@
     "vipNothingToRestore": "Aucun achat à restaurer.",
     "vipRestore": "Restaurer les achats",
     "vipNoPlans": "Aucune offre VIP n'est encore configurée.",
-    "vipHeadline": "Débloquez l'IA (créer des looks et interroger le guide) et les vidéos des tutoriels",
+    "vipHeadline": "Débloquez le guide IA (posez vos questions par écrit ou à voix haute) et les vidéos des tutoriels",
     "signupPhotoFailed": "Votre compte a été créé, mais la photo n'a pas pu être enregistrée. Vous pourrez l'ajouter plus tard depuis votre profil.",
     "startupError": "Impossible de démarrer l'application. Vérifiez votre connexion.",
     "commonRetry": "Réessayer",
@@ -425,8 +207,6 @@
     "coachManualDone": "Fait",
     "coachSkipZone": "Passer",
     "coachSkipZoneHint": "Passer à l’étape suivante sans vérifier celle-ci",
-    "studioLocalOnly": "L'IA n'est pas encore connectée : voici le preset le plus proche de votre demande.",
-    "myAiLooksLocalOnly": "L'IA n'est pas encore connectée : voici un look similaire.",
     "authErrorInvalidEmail": "Cet e-mail n'est pas valide.",
     "authErrorWeakPassword": "Le mot de passe doit contenir au moins {min} caractères.",
     "authErrorEmailInUse": "Un compte existe déjà avec cet e-mail.",
@@ -619,12 +399,6 @@
     "coachHeavierRight": "{zone} : plus chargé du côté droit.",
     "coachTipUneven": "Estompez ce côté ou ajoutez-en un peu de l’autre jusqu’à ce qu’ils soient égaux.",
     "coachZoneShadowLowerLid": "Paupière inférieure",
-    "studioLayerConcealer": "Anticernes",
-    "studioLayerLipGradient": "Dégradé des lèvres",
-    "studioSparkleColor": "Paillettes : {layer}",
-    "@studioSparkleColor": {"placeholders": {"layer": {"type": "String"}}},
-    "studioSparkleWhite": "Paillettes blanches",
-    "studioEffectGlitter": "Paillettes",
     "ageScanTitle": "Vérification de l'âge",
     "ageScanConsentBody": "L'application est réservée aux plus de 18 ans. Pour le vérifier, la caméra estime votre âge pendant quelques secondes. C'est une donnée biométrique : elle est traitée uniquement sur ce téléphone, ni l'image ni le résultat ne sont conservés et rien ne quitte le téléphone. Seul le oui ou non sert à créer votre compte. Pendant l'utilisation de la caméra, la même vérification se répète toutes les quelques secondes.",
     "ageScanAccept": "J'accepte, commencer",
@@ -649,9 +423,6 @@
     "appLockSetting": "Verrouiller avec le verrouillage du téléphone",
     "appLockSettingDesc": "Demande l'empreinte, le visage, le schéma ou le code à l'ouverture de l'app, au retour après 30 secondes et à l'ouverture de la caméra. L'app ne voit jamais ces données : le téléphone répond seulement oui ou non.",
     "appLockDisableReason": "Déverrouillez pour désactiver le verrouillage",
-    "myAiLooksWeeklyLeft": "Il en reste {left} sur {total} cette semaine",
-    "myAiLooksUnlimited": "Sans limite (admin)",
-    "myAiLooksNeedVip": "Créer des looks avec l'IA fait partie du VIP.",
     "aiContinue": "Continuer",
     "coachAskTooltip": "Demander à l'IA",
     "coachAskTitle": "Demandez au guide",

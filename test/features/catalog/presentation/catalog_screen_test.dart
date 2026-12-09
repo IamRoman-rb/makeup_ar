@@ -65,16 +65,13 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('el botón de crear look aparece solo para el admin (la primera cuenta)', (tester) async {
+  testWidgets('ni el admin crea ni edita looks en la app: eso se hace en el servidor', (tester) async {
+    // La primera cuenta es admin (debug/profile).
     await signUp(tester, 'ana@mail.com');
-    await open(tester);
-    expect(find.byType(FloatingActionButton), findsOneWidget);
-    await close(tester);
-
-    await tester.runAsync(auth.signOut);
-    await signUp(tester, 'bea@mail.com');
+    expect(auth.currentUser?.isAdmin, isTrue);
     await open(tester);
     expect(find.byType(FloatingActionButton), findsNothing);
+    expect(find.byIcon(Icons.edit_outlined), findsNothing);
     await close(tester);
   });
 

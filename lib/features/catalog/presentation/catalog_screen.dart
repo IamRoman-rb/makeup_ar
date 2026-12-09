@@ -9,9 +9,6 @@ import 'package:ar_makeup_app/features/ar/presentation/camera_screen.dart';
 import 'package:ar_makeup_app/features/catalog/domain/catalog_look.dart';
 import 'package:ar_makeup_app/features/coach/presentation/coach_screen.dart';
 import 'package:ar_makeup_app/features/ar/presentation/test_filter_view.dart';
-import 'package:ar_makeup_app/features/studio/data/engine_image_analyzer.dart';
-import 'package:ar_makeup_app/features/studio/presentation/studio_screen.dart';
-import 'package:ar_makeup_app/features/catalog/presentation/filter_editor_screen.dart';
 import 'package:ar_makeup_app/features/catalog/presentation/step_by_step_screen.dart';
 import 'package:ar_makeup_app/shared/widgets/shared_bottom_nav.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart'; // <-- 1. Importamos el traductor
@@ -88,43 +85,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
     ));
   }
 
-  /// Admin: crear un look con IA (Studio) o editar los pasos de un tutorial.
-  Future<void> _openAdminMenu(BuildContext context, String uid) async {
-    final l10n = AppLocalizations.of(context)!;
-    final navigator = Navigator.of(context);
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      builder: (sheet) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.auto_awesome),
-              title: Text(l10n.studioMenuStudio),
-              onTap: () => Navigator.pop(sheet, 'studio'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.list_alt),
-              title: Text(l10n.studioMenuSteps),
-              onTap: () => Navigator.pop(sheet, 'steps'),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (choice == 'studio') {
-      await navigator.push(MaterialPageRoute<void>(
-        builder: (_) => StudioScreen(
-          generator: AppServices.recipeGenerator,
-          repository: AppServices.studioLooks(uid),
-          imageAnalyzer: EngineImageAnalyzer(),
-        ),
-      ));
-    } else if (choice == 'steps') {
-      await navigator.push(MaterialPageRoute<void>(builder: (_) => const FilterEditorScreen()));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final user = _user;
@@ -144,17 +104,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       stream: _userStream,
       initialData: user,
       builder: (context, userSnapshot) {
-        final isAdmin = userSnapshot.data?.isAdmin ?? false;
-
         return Scaffold(
-      floatingActionButton: isAdmin
-          ? FloatingActionButton(
-              backgroundColor: context.colors.ink,
-              tooltip: l10n.catalogCreateLookTooltip,
-              onPressed: () => _openAdminMenu(context, user.id),
-              child: Icon(Icons.add, color: context.colors.onInk),
-            )
-          : null,
       body: SafeArea(
         // Lista perezosa: solo se construyen (y decodifican sus portadas) las
         // tarjetas que entran en pantalla.
@@ -336,18 +286,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                               },
                                             ),
                                           ),
-                                          if (isAdmin)
-                                            Positioned(
-                                              top: 9,
-                                              left: 9,
-                                              child: _CardIconButton(
-                                                tooltip: l10n.filterEditorEditTitle,
-                                                onTap: () => Navigator.push(context, MaterialPageRoute(
-                                                  builder: (_) => FilterEditorScreen(lookId: look.id),
-                                                )),
-                                                icon: Icon(Icons.edit_outlined, color: context.colors.ink, size: 20),
-                                              ),
-                                            ),
                                         ],
                                       ),
                                       const SizedBox(height: 15),

@@ -94,322 +94,9 @@
     "@tryOnAr": {
         "description": "Botón que abre el espejo con el maquillaje del look."
     },
-    "studioTitle": "AI Studio",
-    "@studioTitle": {
-        "description": "Título de la pantalla de creación de looks con IA (admin)."
-    },
-    "studioMenuStudio": "Create with AI (Studio)",
-    "@studioMenuStudio": {
-        "description": "Opción del menú de admin del catálogo."
-    },
-    "studioMenuSteps": "Edit tutorial steps",
-    "@studioMenuSteps": {
-        "description": "Opción del menú de admin del catálogo."
-    },
-    "studioPromptHint": "Describe the look (e.g. gothic lips and orange blush)",
-    "@studioPromptHint": {
-        "description": "Ayuda del campo de texto del Studio."
-    },
-    "studioGenerate": "Generate",
-    "@studioGenerate": {
-        "description": "Botón que pide 3 variantes a la IA."
-    },
-    "studioRemixHint": "Tweak (e.g. more natural, warmer tones)",
-    "@studioRemixHint": {
-        "description": "Ayuda del campo de remix."
-    },
-    "studioRemix": "Remix",
-    "@studioRemix": {
-        "description": "Botón que modifica la variante elegida con IA."
-    },
-    "studioNote": "Studio: pick a variant and adjust it before publishing.",
-    "@studioNote": {
-        "description": "Nota sobre la vista previa del Studio."
-    },
-    "studioEmpty": "Write a request and tap Generate.",
-    "@studioEmpty": {
-        "description": "Estado inicial del Studio."
-    },
-    "studioSaveDraft": "Save draft",
-    "@studioSaveDraft": {
-        "description": "Botón del Studio."
-    },
-    "studioPublish": "Publish",
-    "@studioPublish": {
-        "description": "Botón del Studio."
-    },
-    "studioDrafts": "Drafts",
-    "@studioDrafts": {
-        "description": "Lista de borradores del Studio."
-    },
-    "studioNoDrafts": "No drafts.",
-    "@studioNoDrafts": {
-        "description": "Lista de borradores vacía."
-    },
-    "studioDeleteDraft": "Delete draft",
-    "@studioDeleteDraft": {
-        "description": "Acción sobre un borrador."
-    },
-    "studioSaved": "Draft saved.",
-    "@studioSaved": {
-        "description": "Confirmación."
-    },
-    "studioPublished": "Look published to the catalog.",
-    "@studioPublished": {
-        "description": "Confirmación."
-    },
-    "studioSaveError": "Couldn't save. Check your connection.",
-    "@studioSaveError": {
-        "description": "Error al guardar o publicar."
-    },
-    "studioName": "Name",
-    "@studioName": {
-        "description": "Campo del nombre del look."
-    },
-    "studioCategory": "Category",
-    "@studioCategory": {
-        "description": "Campo de categoría del look."
-    },
-    "studioImageUrl": "Image URL (optional)",
-    "@studioImageUrl": {
-        "description": "Campo de imagen del catálogo."
-    },
     "studioCancel": "Cancel",
     "@studioCancel": {
         "description": "Botón de diálogo."
-    },
-    "studioAccept": "OK",
-    "@studioAccept": {
-        "description": "Botón de diálogo."
-    },
-    "studioRemove": "Remove",
-    "@studioRemove": {
-        "description": "Quitar una capa de la receta."
-    },
-    "studioColorHex": "Color (#RRGGBB)",
-    "@studioColorHex": {
-        "description": "Campo de color HEX."
-    },
-    "studioFinish": "Finish",
-    "@studioFinish": {
-        "description": "Acabado del labial."
-    },
-    "studioLayerLips": "Lipstick",
-    "@studioLayerLips": {
-        "description": "Capa editable."
-    },
-    "studioLayerLipLiner": "Lip liner",
-    "@studioLayerLipLiner": {
-        "description": "Capa editable."
-    },
-    "studioLayerCheeks": "Blush",
-    "@studioLayerCheeks": {
-        "description": "Capa editable."
-    },
-    "studioLayerFoundation": "Foundation",
-    "@studioLayerFoundation": {
-        "description": "Capa editable."
-    },
-    "studioLayerContour": "Contour",
-    "@studioLayerContour": {
-        "description": "Capa editable."
-    },
-    "studioLayerHighlight": "Highlighter",
-    "@studioLayerHighlight": {
-        "description": "Capa editable."
-    },
-    "studioLayerEyeLiner": "Eyeliner",
-    "@studioLayerEyeLiner": {
-        "description": "Capa editable."
-    },
-    "studioLayerLashes": "Lashes",
-    "@studioLayerLashes": {
-        "description": "Capa editable."
-    },
-    "studioLayerShadow": "Shadow {index}",
-    "@studioLayerShadow": {
-        "description": "Capa editable (sombra de ojos número index).",
-        "placeholders": {
-            "index": {
-                "type": "int"
-            }
-        }
-    },
-    "studioFallback": "The AI returned no valid variants: showing the closest preset.",
-    "@studioFallback": {
-        "description": "Aviso de respaldo."
-    },
-    "studioErrorAuth": "Sign in to use the Studio.",
-    "@studioErrorAuth": {
-        "description": "Error de generación."
-    },
-    "studioErrorAdmin": "Only admins can generate looks.",
-    "@studioErrorAdmin": {
-        "description": "Error de generación."
-    },
-    "studioErrorInput": "The request must be 1 to 300 characters.",
-    "@studioErrorInput": {
-        "description": "Error de generación."
-    },
-    "studioErrorQuota": "Today's quota is used up. Try tomorrow.",
-    "@studioErrorQuota": {
-        "description": "Error de generación."
-    },
-    "studioErrorUnavailable": "The generator isn't responding. Try again later.",
-    "@studioErrorUnavailable": {
-        "description": "Error de generación."
-    },
-    "studioErrorAppCheck": "The app failed verification (App Check).",
-    "@studioErrorAppCheck": {
-        "description": "Error de generación."
-    },
-    "studioErrorUnknown": "Couldn't generate.",
-    "@studioErrorUnknown": {
-        "description": "Error de generación."
-    },
-    "studioFromPhoto": "From photo",
-    "studioPalette": "Product palette",
-    "studioPhotoNoticeTitle": "Reference photo",
-    "studioPhotoNotice": "The photo is analyzed on this phone: it is not uploaded or stored. Use your own photos or ones you have permission to use from the person shown.",
-    "studioContinue": "Continue",
-    "studioPhotoNoFace": "No face was found in the photo.",
-    "studioPhotoSmall": "The face is too small: use a closer photo.",
-    "studioPhotoProfile": "The face is turned: use a front-facing photo.",
-    "studioPhotoBad": "The photo could not be analyzed.",
-    "studioPhotoFaithful": "Photo · faithful",
-    "studioPhotoBolder": "Photo · bolder",
-    "studioPhotoSubtler": "Photo · subtler",
-    "studioPhotoRough": "Approximate match: check the colors in the preview.",
-    "studioRegionConfidence": "{layer}: {percent}%",
-    "@studioRegionConfidence": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            },
-            "percent": {
-                "type": "int"
-            }
-        }
-    },
-    "studioPaletteEmpty": "No colors were found in the photo.",
-    "studioPalettePickLayer": "Where does this color go?",
-    "studioNewShadow": "New shadow",
-    "studioQaTitle": "Quality check",
-    "studioQaVisibility": "Visibility",
-    "studioQaClipping": "Saturation",
-    "studioQaConsistency": "Skin tones",
-    "studioQaCoverage": "Coverage",
-    "studioQaCost": "Performance",
-    "studioQaOk": "OK",
-    "studioQaCostOk": "Within what was measured on the reference phone",
-    "studioQaInvisible": "{layer}: not visible on any skin tone",
-    "@studioQaInvisible": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            }
-        }
-    },
-    "studioQaSubtle": "{layer}: barely visible",
-    "@studioQaSubtle": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            }
-        }
-    },
-    "studioQaWashedOut": "{layer}: very saturated, washes out in light",
-    "@studioQaWashedOut": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            }
-        }
-    },
-    "studioQaChalky": "{layer}: looks chalky on deep skin",
-    "@studioQaChalky": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            }
-        }
-    },
-    "studioQaAshy": "{layer}: looks ashy on deep skin",
-    "@studioQaAshy": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            }
-        }
-    },
-    "studioQaFades": "{layer}: not visible on some skin tones",
-    "@studioQaFades": {
-        "placeholders": {
-            "layer": {
-                "type": "String"
-            }
-        }
-    },
-    "studioQaExtremeLiner": "Liner and wing at maximum",
-    "studioQaMaskFoundation": "Very heavy foundation (mask effect)",
-    "studioQaHeavyBlush": "Very large, intense blush",
-    "studioQaEffects": "3 effects at once: not measured on the reference phone",
-    "studioQaBlocked": "Fix the items in red to publish.",
-    "studioLayerIris": "Iris (colored lenses)",
-    "studioLayerBrows": "Brows",
-    "myAiLooksTitle": "My AI looks",
-    "myAiLooksPromptHint": "Describe the look (e.g. red lips and graphic liner)",
-    "myAiLooksWeeklyLimit": "Up to {count} per week with VIP",
-    "@myAiLooksWeeklyLimit": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
-    "myAiLooksGenerate": "Generate",
-    "myAiLooksVariants": "Pick a variant",
-    "myAiLooksSuggestion": "Suggestion",
-    "myAiLooksTry": "Try on",
-    "myAiLooksSave": "Save",
-    "myAiLooksSaved": "Saved to your looks",
-    "myAiLooksSavedTitle": "Saved",
-    "myAiLooksEmpty": "You haven't saved any AI looks yet.",
-    "myAiLooksDelete": "Delete",
-    "myAiLooksDeleteConfirm": "Delete \"{name}\"?",
-    "@myAiLooksDeleteConfirm": {
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
-    "myAiLooksErrorQuota": "You've already created this week's {count} AI looks. They renew on Monday.",
-    "@myAiLooksErrorQuota": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
-    "myAiLooksErrorFull": "You already have {count} saved looks. Delete one to save another.",
-    "@myAiLooksErrorFull": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
-    "myAiLooksErrorLogin": "Sign in to create looks.",
-    "myAiLooksErrorGeneric": "Couldn't complete. Please try again.",
-    "myAiLooksFallback": "The AI didn't respond: here's a similar look.",
-    "myAiLooksInvalidPrompt": "Write between 1 and {max} characters.",
-    "@myAiLooksInvalidPrompt": {
-        "placeholders": {
-            "max": {
-                "type": "int"
-            }
-        }
     },
     "loginError": "Couldn't sign in: {details}",
     "@loginError": {
@@ -427,9 +114,6 @@
             }
         }
     },
-    "commonCancel": "Cancel",
-    "commonDelete": "Delete",
-    "catalogCreateLookTooltip": "Create look (admin)",
     "catalogLoadError": "Couldn't load the looks: {details}",
     "@catalogLoadError": {
         "placeholders": {
@@ -438,42 +122,6 @@
             }
         }
     },
-    "filterEditorNewTitle": "New look",
-    "filterEditorEditTitle": "Edit look",
-    "filterEditorDefaultName": "New look",
-    "filterEditorSaved": "Look saved! 🚀",
-    "filterEditorSaveError": "Couldn't save the look: {details}",
-    "@filterEditorSaveError": {
-        "placeholders": {
-            "details": {
-                "type": "String"
-            }
-        }
-    },
-    "filterEditorDeleteTitle": "Delete look?",
-    "filterEditorDeleteBody": "This can't be undone.",
-    "filterEditorDeleted": "Look deleted 🗑️",
-    "filterEditorAdminOnly": "Only an admin can create or edit looks.",
-    "filterEditorDeleteTooltip": "Delete look",
-    "filterEditorName": "Look name",
-    "filterEditorCategory": "Category",
-    "filterEditorCoverUrl": "Cover image URL (optional)",
-    "filterEditorVideoUrl": "Tutorial video URL (optional, VIP only)",
-    "filterEditorSteps": "Tutorial steps",
-    "filterEditorAddStep": "Add step",
-    "filterEditorNoSteps": "No steps yet.",
-    "filterEditorStep": "Step {number}",
-    "@filterEditorStep": {
-        "placeholders": {
-            "number": {
-                "type": "int"
-            }
-        }
-    },
-    "filterEditorRemoveStep": "Remove step",
-    "filterEditorStepTitle": "Title",
-    "filterEditorStepImage": "Image URL (optional)",
-    "filterEditorStepDescription": "Description / instructions",
     "stepsEmpty": "There are no steps for this look yet.",
     "tutorialNoVideoTitle": "No video for this look",
     "tutorialNoVideoBody": "We haven't uploaded a video for this tutorial yet.",
@@ -533,7 +181,7 @@
     "vipNothingToRestore": "No purchases to restore.",
     "vipRestore": "Restore purchases",
     "vipNoPlans": "No VIP plan is set up yet.",
-    "vipHeadline": "Unlock AI (create looks and ask the guide) and the tutorial videos",
+    "vipHeadline": "Unlock the AI guide (ask by text or voice) and the tutorial videos",
     "signupPhotoFailed": "Your account was created, but we couldn't save the photo. You can add it later from your profile.",
     "startupError": "Couldn't start the app. Check your connection.",
     "commonRetry": "Retry",
@@ -701,8 +349,6 @@
     "coachManualDone": "Done",
     "coachSkipZone": "Skip",
     "coachSkipZoneHint": "Skip to the next step without checking this one",
-    "studioLocalOnly": "The AI isn't connected yet: showing the preset closest to your request.",
-    "myAiLooksLocalOnly": "The AI isn't connected yet: here's a similar look.",
     "authErrorInvalidEmail": "That email isn't valid.",
     "authErrorWeakPassword": "The password must have at least {min} characters.",
     "@authErrorWeakPassword": {
@@ -1018,12 +664,6 @@
     "@coachHeavierRight": {"placeholders": {"zone": {"type": "String"}}},
     "coachTipUneven": "Blend that side or add a little to the other until they match.",
     "coachZoneShadowLowerLid": "Lower lid",
-    "studioLayerConcealer": "Concealer",
-    "studioLayerLipGradient": "Lip gradient",
-    "studioSparkleColor": "Sparkles: {layer}",
-    "@studioSparkleColor": {"placeholders": {"layer": {"type": "String"}}},
-    "studioSparkleWhite": "White sparkles",
-    "studioEffectGlitter": "Glitter",
     "ageScanTitle": "Age check",
     "ageScanConsentBody": "This app is for adults (18+) only. To check, the camera estimates your age for a few seconds. This is biometric data: it is processed only on this phone, neither the image nor the result is stored, and nothing leaves the phone. Only the yes/no answer is used to create your account. While you use the camera, the same check repeats every few seconds.",
     "ageScanAccept": "I agree, start",
@@ -1048,19 +688,6 @@
     "appLockSetting": "Lock with the phone's screen lock",
     "appLockSettingDesc": "Asks for your fingerprint, face, pattern or PIN when you open the app, when you come back after 30 seconds and when you open the camera. The app never sees that data: the phone only answers yes or no.",
     "appLockDisableReason": "Unlock to turn off the lock",
-    "myAiLooksWeeklyLeft": "{left} of {total} left this week",
-    "@myAiLooksWeeklyLeft": {
-        "placeholders": {
-            "left": {
-                "type": "int"
-            },
-            "total": {
-                "type": "int"
-            }
-        }
-    },
-    "myAiLooksUnlimited": "No limit (admin)",
-    "myAiLooksNeedVip": "Creating looks with AI is part of VIP.",
     "aiContinue": "Continue",
     "coachAskTooltip": "Ask the AI",
     "coachAskTitle": "Ask the guide",

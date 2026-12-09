@@ -1,6 +1,5 @@
 import 'package:ar_makeup_app/features/coach/data/server_coach_assistant.dart';
 import 'package:ar_makeup_app/features/coach/domain/coach_assistant.dart';
-import 'package:ar_makeup_app/features/vip/domain/ai_access.dart';
 import 'package:ar_makeup_app/shared/data/ai_server_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -53,20 +52,5 @@ void main() {
       expect((await ask(assistant(const AiHttpResponse(200, {'reply': ''})))).failure, CoachAskFailure.refused);
       expect((await ask(assistant(const AiHttpResponse(200, {}), userId: null))).failure, CoachAskFailure.unauthenticated);
     });
-  });
-
-  test('AiAccount.fromJson', () {
-    final a = AiAccount.fromJson({
-      'vip': true,
-      'admin': false,
-      'recipesLeftThisWeek': 1,
-      'recipeWeeklyQuota': 2,
-      'coachLeftToday': null,
-      'coachDailyQuota': 20,
-    });
-    expect(a?.allowed, isTrue);
-    expect(a?.recipesLeftThisWeek, 1);
-    expect(a?.coachLeftToday, isNull);
-    expect(AiAccount.fromJson({'vip': 'sí'}), isNull);
   });
 }

@@ -17,7 +17,6 @@ import 'package:ar_makeup_app/features/auth/presentation/login_screen.dart';
 import 'package:ar_makeup_app/features/auth/presentation/signup_screen.dart';
 import 'package:ar_makeup_app/features/catalog/data/catalog_seed.dart';
 import 'package:ar_makeup_app/features/catalog/presentation/catalog_screen.dart';
-import 'package:ar_makeup_app/features/catalog/presentation/filter_editor_screen.dart';
 import 'package:ar_makeup_app/features/catalog/presentation/saved_looks_screen.dart';
 import 'package:ar_makeup_app/features/catalog/presentation/step_by_step_screen.dart';
 import 'package:ar_makeup_app/features/coach/domain/coach.dart';
@@ -25,15 +24,12 @@ import 'package:ar_makeup_app/features/coach/presentation/coach_screen.dart';
 import 'package:ar_makeup_app/features/legal/domain/legal_document.dart';
 import 'package:ar_makeup_app/features/legal/presentation/legal_document_screen.dart';
 import 'package:ar_makeup_app/features/legal/presentation/privacy_center_screen.dart';
-import 'package:ar_makeup_app/features/my_looks/presentation/my_looks_screen.dart';
 import 'package:ar_makeup_app/features/profile/presentation/account_settings_screen.dart';
 import 'package:ar_makeup_app/features/profile/presentation/edit_profile_screen.dart';
 import 'package:ar_makeup_app/features/profile/presentation/language_screen.dart';
 import 'package:ar_makeup_app/features/profile/presentation/profile_screen.dart';
-import 'package:ar_makeup_app/features/studio/data/local_recipe_generator.dart';
 import 'package:ar_makeup_app/features/studio/domain/image_look.dart';
 import 'package:ar_makeup_app/features/studio/domain/oklab.dart';
-import 'package:ar_makeup_app/features/studio/presentation/studio_screen.dart';
 import 'package:ar_makeup_app/features/vip/presentation/manage_subscription_screen.dart';
 import 'package:ar_makeup_app/features/vip/presentation/vip_paywall_screen.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart';
@@ -103,9 +99,6 @@ void main() {
   });
   tearDown(() => db.close());
 
-  String uid() => auth.currentUser?.id ?? 'sin-sesion';
-
-  // La primera cuenta es admin: el catálogo muestra también el lápiz.
   final screens = <String, Widget Function()>{
     'login': () => const LoginScreen(),
     'registro': () => const SignUpScreen(),
@@ -156,17 +149,6 @@ void main() {
           sampler: _NoFaceSampler(),
           voice: _SilentVoice(),
         ),
-    'studio': () => StudioScreen(
-          generator: const LocalRecipeGenerator(),
-          repository: AppServices.studioLooks(uid()),
-          renderer: FakeRenderer(),
-        ),
-    'mis looks': () => MyLooksScreen(
-          repository: AppServices.aiLooks(uid()),
-          generator: const LocalRecipeGenerator(),
-          onTryOn: (_) {},
-        ),
-    'editor de looks': () => const FilterEditorScreen(),
   };
 
   // La guía en marcha: el paso manual con "Hecho" y, después, una zona

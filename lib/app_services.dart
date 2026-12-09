@@ -14,16 +14,9 @@ import 'package:ar_makeup_app/features/catalog/data/drift_catalog_repository.dar
 import 'package:ar_makeup_app/features/catalog/domain/catalog_look.dart';
 import 'package:ar_makeup_app/features/my_looks/data/drift_ai_look_repository.dart';
 import 'package:ar_makeup_app/features/my_looks/domain/ai_look.dart';
-import 'package:ar_makeup_app/features/studio/data/drift_look_repository.dart';
-import 'package:ar_makeup_app/features/studio/data/local_recipe_generator.dart';
-import 'package:ar_makeup_app/features/studio/data/server_recipe_generator.dart';
-import 'package:ar_makeup_app/features/studio/domain/recipe_generator.dart';
-import 'package:ar_makeup_app/features/studio/domain/studio_look.dart';
 import 'package:ar_makeup_app/features/coach/data/server_coach_assistant.dart';
 import 'package:ar_makeup_app/features/coach/domain/coach_assistant.dart';
-import 'package:ar_makeup_app/features/vip/data/server_ai_account_service.dart';
 import 'package:ar_makeup_app/features/vip/data/vip_service.dart';
-import 'package:ar_makeup_app/features/vip/domain/ai_access.dart';
 import 'package:ar_makeup_app/shared/data/ai_server_client.dart';
 import 'package:ar_makeup_app/shared/data/local_db/app_database.dart';
 import 'package:ar_makeup_app/shared/theme/theme_controller.dart';
@@ -41,11 +34,9 @@ abstract final class AppServices {
   static ICatalogRepository? _catalog;
   static ISavedLooksRepository? _savedLooks;
   static ProfilePhotoStore? _photos;
-  static IRecipeGenerator? _generator;
 
   /// Servidor de IA (Claude), si la app se compiló con AI_SERVER_URL.
   static AiServerClient? _aiServer = AiServerClient.fromEnvironment();
-  static IAiAccountService? _aiAccount;
   static ICoachAssistant? _coachAssistant;
 
   /// Modo día/noche. Existe desde el arranque (en el modo del sistema) y
@@ -109,19 +100,6 @@ abstract final class AppServices {
 
   static String? _currentUserId() => _auth?.currentUser?.id;
 
-  /// Con servidor de IA, Claude (VIP, cuotas en el servidor); sin él, el
-  /// generador local (sin IA).
-  static IRecipeGenerator get recipeGenerator => _generator ??= switch (_aiServer) {
-        final server? => ServerRecipeGenerator(server, _currentUserId),
-        null => const LocalRecipeGenerator(),
-      };
-
-  /// VIP y cupos de IA según el servidor; null sin servidor de IA.
-  static IAiAccountService? get aiAccount => _aiAccount ??= switch (_aiServer) {
-        final server? => ServerAiAccountService(server, _currentUserId),
-        null => null,
-      };
-
   /// Preguntas a la guía con IA; null sin servidor de IA (la guía sigue con
   /// sus reglas).
   static ICoachAssistant? get coachAssistant => _coachAssistant ??= switch (_aiServer) {
@@ -129,10 +107,8 @@ abstract final class AppServices {
         null => null,
       };
 
-  /// Borradores y publicación del Studio, a nombre del admin [uid].
-  static ILookRepository studioLooks(String uid) => DriftLookRepository(database, uid: uid);
-
-  /// "Mis looks" de [userId].
+  /// Looks creados con IA antes de que la creación pasara al servidor; solo
+  /// para la exportación de datos y el borrado de la cuenta.
   static IAiLookRepository aiLooks(String userId) => DriftAiLookRepository(database, userId: userId);
 
   /// Después de abrir sesión: ata RevenueCat al usuario y trae su VIP.
@@ -159,8 +135,6 @@ abstract final class AppServices {
     ICatalogRepository? catalog,
     ISavedLooksRepository? savedLooks,
     ProfilePhotoStore? photos,
-    IRecipeGenerator? generator,
-    IAiAccountService? aiAccount,
     ICoachAssistant? coachAssistant,
   }) {
     _ready = Future<void>.value();
@@ -169,10 +143,8 @@ abstract final class AppServices {
     _catalog = catalog;
     _savedLooks = savedLooks;
     _photos = photos;
-    _generator = generator ?? const LocalRecipeGenerator();
     // Sin servidor de IA salvo que el test lo pida.
     _aiServer = null;
-    _aiAccount = aiAccount;
     _coachAssistant = coachAssistant;
   }
 }
