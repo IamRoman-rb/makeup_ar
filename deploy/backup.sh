@@ -22,7 +22,7 @@ WORK="$(mktemp -d "$OUT_DIR/.tmp-XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
 copied=0
-for name in quota catalog; do
+for name in quota catalog identity; do
   src="$DATA_DIR/$name.sqlite"
   if [[ ! -f "$src" ]]; then
     echo "$(date -u +%FT%TZ) sin $src, se saltea"

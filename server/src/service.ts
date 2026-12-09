@@ -33,6 +33,8 @@ export type ErrorCode =
   | 'not_found'
   | 'unauthorized'
   | 'admin_disabled'
+  | 'dni_taken'
+  | 'identity_disabled'
   | 'internal';
 
 export class ApiError extends Error {

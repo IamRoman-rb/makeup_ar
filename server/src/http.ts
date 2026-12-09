@@ -8,6 +8,8 @@
 //   GET  /v1/catalog/:id            -> CatalogItem                     (público)
 //   PUT  /v1/admin/catalog/:id      -> {item, changed}                 (Bearer ADMIN_API_TOKEN)
 //   DELETE /v1/admin/catalog/:id    -> {id, deleted, changed}          (Bearer ADMIN_API_TOKEN)
+//   POST /v1/identity/dni           -> {ok, outcome}  409 dni_taken    (DNI único, guarda solo un HMAC)
+//   DELETE /v1/identity/:userId     -> {ok, released}
 //
 // Errores: {error: código, message, details?} con el status de ApiError.
 // Catálogo: docs/ar_engine/CATALOG_API.md.
@@ -15,18 +17,28 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { IncomingMessage, Server, ServerResponse, createServer } from 'node:http';
 
 import { CatalogStore, parseCatalogInput, parseItemId } from './catalog';
-import { ApiError, ServiceDeps, handleCoach, handleMe, handleRecipes } from './service';
+import { IdentityStore, dniHmac, parseIdentityInput } from './identity';
+import { ApiError, ServiceDeps, handleCoach, handleMe, handleRecipes, parseUserId } from './service';
 
 const MAX_BODY = 64 * 1024;
 const CATALOG_LIST_CACHE = 'public, max-age=60';
 const CATALOG_ITEM_CACHE = 'public, max-age=300';
 const CATALOG_ITEM_PATH = /^\/v1\/catalog\/([^/]+)$/;
 const ADMIN_ITEM_PATH = /^\/v1\/admin\/catalog\/([^/]+)$/;
+const IDENTITY_USER_PATH = /^\/v1\/identity\/([^/]+)$/;
 
 export interface AppDeps extends ServiceDeps {
   catalog: CatalogStore;
   /** Token de las rutas de admin; sin token, esas rutas están apagadas. */
   adminApiToken: string | undefined;
+  identity: IdentityStore;
+  /** Secreto del HMAC de los DNI; sin él, las rutas de identidad responden 503. */
+  dniPepper: string | undefined;
+}
+
+function requirePepper(pepper: string | undefined): string {
+  if (!pepper) throw new ApiError(503, 'identity_disabled', 'El control de DNI no está configurado.');
+  return pepper;
 }
 
 function send(res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}): void {
@@ -72,14 +84,16 @@ function parseSince(value: string | null): number {
   return Number(value);
 }
 
-function decodeId(raw: string): string {
-  let id: string;
+function decodeSegment(raw: string): string {
   try {
-    id = decodeURIComponent(raw);
+    return decodeURIComponent(raw);
   } catch {
     throw new ApiError(400, 'invalid_input', 'id inválido.');
   }
-  return parseItemId(id);
+}
+
+function decodeId(raw: string): string {
+  return parseItemId(decodeSegment(raw));
 }
 
 async function readJson(req: IncomingMessage): Promise<unknown> {
@@ -142,6 +156,22 @@ async function route(req: IncomingMessage, res: ServerResponse, deps: AppDeps): 
       deps.log({ route: 'admin.catalog.delete', id, outcome });
       if (outcome === 'missing') throw new ApiError(404, 'not_found', 'No existe ese filtro.');
       return send(res, 200, { id, deleted: true, changed: outcome === 'deleted' });
+    }
+    if (req.method === 'POST' && url.pathname === '/v1/identity/dni') {
+      const pepper = requirePepper(deps.dniPepper);
+      const input = parseIdentityInput(await readJson(req));
+      // Ni el DNI ni su huella van al log.
+      const outcome = deps.identity.claim(dniHmac(pepper, input.dni), input.userId, deps.now());
+      deps.log({ route: 'identity.claim', outcome });
+      if (outcome === 'taken') throw new ApiError(409, 'dni_taken', 'Ese DNI ya está registrado.');
+      return send(res, 200, { ok: true, outcome });
+    }
+    const identityPath = IDENTITY_USER_PATH.exec(url.pathname);
+    if (identityPath && identityPath[1] !== 'dni' && req.method === 'DELETE') {
+      requirePepper(deps.dniPepper);
+      const released = deps.identity.release(parseUserId(decodeSegment(identityPath[1])));
+      deps.log({ route: 'identity.release', outcome: released ? 'released' : 'none' });
+      return send(res, 200, { ok: true, released });
     }
     return send(res, 404, { error: 'not_found', message: 'Ruta desconocida.' });
   } catch (error) {

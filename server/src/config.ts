@@ -16,6 +16,10 @@ export interface ServerConfig {
   catalogDbPath: string;
   /** Token de las rutas de admin del catálogo; sin él, apagadas. */
   adminApiToken: string | undefined;
+  /** Base de los DNI (solo huellas HMAC). */
+  identityDbPath: string;
+  /** Secreto del HMAC de los DNI; sin él, el control de DNI está apagado. */
+  dniPepper: string | undefined;
 }
 
 function intOr(value: string | undefined, fallback: number, min: number): number {
@@ -48,5 +52,7 @@ export function readConfig(env: NodeJS.ProcessEnv): ServerConfig {
     dbPath: nonEmpty(env.DB_PATH) ?? 'data/quota.sqlite',
     catalogDbPath: nonEmpty(env.CATALOG_DB_PATH) ?? 'data/catalog.sqlite',
     adminApiToken: nonEmpty(env.ADMIN_API_TOKEN),
+    identityDbPath: nonEmpty(env.IDENTITY_DB_PATH) ?? 'data/identity.sqlite',
+    dniPepper: nonEmpty(env.DNI_PEPPER),
   };
 }

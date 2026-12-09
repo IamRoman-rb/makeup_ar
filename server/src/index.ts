@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs';
 
 import { SqliteCatalogStore } from './catalog';
 import { readConfig } from './config';
+import { SqliteIdentityStore } from './identity';
 import { RevenueCatAccessResolver } from './entitlements';
 import { createApp } from './http';
 import { ClaudeClient } from './llm';
@@ -21,6 +22,7 @@ if (!config.anthropicApiKey) {
 
 const quota = new SqliteQuotaStore(config.dbPath);
 const catalog = new SqliteCatalogStore(config.catalogDbPath);
+const identity = new SqliteIdentityStore(config.identityDbPath);
 const app = createApp({
   llm: new ClaudeClient(config.anthropicApiKey, config.model, config.fallback),
   quota,
@@ -35,6 +37,8 @@ const app = createApp({
   log: (entry) => console.log(JSON.stringify({ t: new Date().toISOString(), ...entry })),
   catalog,
   adminApiToken: config.adminApiToken,
+  identity,
+  dniPepper: config.dniPepper,
 });
 
 app.listen(config.port, config.host, () => {
@@ -42,7 +46,8 @@ app.listen(config.port, config.host, () => {
     `makeup_ar IA escuchando en http://${config.host}:${config.port} · modelo ${config.model}` +
       ` · respaldo ${config.fallback ? 'sí' : 'no'} · RevenueCat ${config.revenueCatSecretKey ? 'sí' : 'no (modo prueba)'}` +
       ` · admins ${config.adminUserIds.size} · cuotas ${config.recipeWeeklyQuota}/semana, ${config.coachDailyQuota}/día` +
-      ` · catálogo v${catalog.version()} · admin del catálogo ${config.adminApiToken ? 'sí' : 'no'}`,
+      ` · catálogo v${catalog.version()} · admin del catálogo ${config.adminApiToken ? 'sí' : 'no'}` +
+      ` · control de DNI ${config.dniPepper ? 'sí' : 'no'}`,
   );
 });
 
@@ -50,6 +55,7 @@ function shutdown(): void {
   app.close(() => {
     quota.close();
     catalog.close();
+    identity.close();
     process.exit(0);
   });
 }

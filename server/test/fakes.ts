@@ -1,5 +1,6 @@
 // Dobles de prueba: Claude, acceso y reloj, sin red.
 import { SqliteCatalogStore } from '../src/catalog';
+import { SqliteIdentityStore } from '../src/identity';
 import { Access, AccessResolver } from '../src/entitlements';
 import { AppDeps } from '../src/http';
 import { LlmClient, LlmRequest, LlmResponse } from '../src/llm';
@@ -15,6 +16,7 @@ export const USER = 'user-0001-aaaa';
 export const ADMIN = 'admin-0001-aaaa';
 /** Token de admin del catálogo de los tests (no es un secreto). */
 export const ADMIN_TOKEN = 'token-de-prueba-del-catalogo';
+export const DNI_PEPPER = 'pepper-de-prueba';
 
 export class FakeLlm implements LlmClient {
   readonly requests: LlmRequest[] = [];
@@ -52,6 +54,7 @@ export interface TestDeps extends AppDeps {
   access: FakeAccess;
   quota: SqliteQuotaStore;
   catalog: SqliteCatalogStore;
+  identity: SqliteIdentityStore;
   logs: Record<string, unknown>[];
   clock: { now: Date };
 }
@@ -69,6 +72,8 @@ export function makeDeps(): TestDeps {
     log: (entry) => logs.push(entry),
     catalog: new SqliteCatalogStore(':memory:'),
     adminApiToken: ADMIN_TOKEN,
+    identity: new SqliteIdentityStore(':memory:'),
+    dniPepper: DNI_PEPPER,
     logs,
     clock,
   };
