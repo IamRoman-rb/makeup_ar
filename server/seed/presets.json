@@ -1,0 +1,359 @@
+{
+  "schema": "makeup-catalog-seed/1",
+  "items": [
+    {
+      "id": "preset-natural",
+      "name": {
+        "es": "Natural",
+        "en": "Natural",
+        "pt": "Natural",
+        "fr": "Naturel"
+      },
+      "category": "Lips",
+      "vipOnly": false,
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Natural",
+        "lips": {
+          "color": "#B9786E",
+          "opacity": 0.6,
+          "finish": "satin",
+          "gloss": 0.2,
+          "lumaFollow": 0.6
+        },
+        "cheeks": {
+          "color": "#E39A8C",
+          "opacity": 0.2,
+          "spread": 0.7,
+          "placement": "apple"
+        },
+        "eyes": {
+          "shadow": [
+            {
+              "color": "#A57B66",
+              "opacity": 0.25,
+              "region": "lid",
+              "finish": "matte"
+            }
+          ],
+          "lashes": {
+            "opacity": 0.5,
+            "length": 0.4,
+            "volume": 0.3
+          },
+          "brows": {
+            "color": "#6B5446",
+            "opacity": 0.3
+          }
+        }
+      },
+      "thumbnailUrl": null
+    },
+    {
+      "id": "preset-classic_red",
+      "name": {
+        "es": "Rojo clásico",
+        "en": "Classic red",
+        "pt": "Vermelho clássico",
+        "fr": "Rouge classique"
+      },
+      "category": "Lips",
+      "vipOnly": false,
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Rojo clásico",
+        "lips": {
+          "color": "#B3122D",
+          "opacity": 0.85,
+          "finish": "satin",
+          "gloss": 0.3,
+          "lumaFollow": 0.9
+        },
+        "cheeks": {
+          "color": "#E8837A",
+          "opacity": 0.25,
+          "spread": 0.7
+        },
+        "eyes": {
+          "liner": {
+            "color": "#111111",
+            "opacity": 0.9,
+            "thickness": 0.5,
+            "wing": 0.4
+          },
+          "lashes": {
+            "opacity": 0.8,
+            "length": 0.6,
+            "volume": 0.6
+          },
+          "brows": {
+            "color": "#4A3428",
+            "opacity": 0.45
+          }
+        }
+      },
+      "thumbnailUrl": null
+    },
+    {
+      "id": "preset-gothic",
+      "name": {
+        "es": "Gótico",
+        "en": "Gothic",
+        "pt": "Gótico",
+        "fr": "Gothique"
+      },
+      "category": "Lips",
+      "vipOnly": false,
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Gótico",
+        "lips": {
+          "color": "#3B0A1E",
+          "opacity": 0.9,
+          "finish": "matte",
+          "gloss": 0.0,
+          "lumaFollow": 1.0
+        },
+        "eyes": {
+          "shadow": [
+            {
+              "color": "#2B1B2E",
+              "opacity": 0.6,
+              "region": "lid",
+              "finish": "matte"
+            },
+            {
+              "color": "#120A12",
+              "opacity": 0.55,
+              "region": "outer_v",
+              "finish": "matte"
+            },
+            {
+              "color": "#2B1B2E",
+              "opacity": 0.5,
+              "region": "lower_lid",
+              "finish": "matte"
+            }
+          ],
+          "liner": {
+            "color": "#000000",
+            "opacity": 1.0,
+            "thickness": 0.7,
+            "wing": 0.6
+          },
+          "lashes": {
+            "opacity": 0.9,
+            "length": 0.7,
+            "volume": 0.8
+          },
+          "brows": {
+            "color": "#1E1418",
+            "opacity": 0.6
+          }
+        },
+        "skin": {
+          "contour": {
+            "color": "#6E5A5A",
+            "opacity": 0.3
+          }
+        }
+      },
+      "thumbnailUrl": null
+    },
+    {
+      "id": "preset-golden_glam",
+      "name": {
+        "es": "Glam dorado",
+        "en": "Golden glam",
+        "pt": "Glam dourado",
+        "fr": "Glam doré"
+      },
+      "category": "Lips",
+      "vipOnly": false,
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Glam dorado",
+        "lips": {
+          "color": "#A4544A",
+          "opacity": 0.75,
+          "finish": "gloss",
+          "gloss": 0.6,
+          "lumaFollow": 0.85
+        },
+        "cheeks": {
+          "color": "#D9826B",
+          "opacity": 0.3,
+          "spread": 0.6,
+          "placement": "high"
+        },
+        "eyes": {
+          "shadow": [
+            {
+              "color": "#C9A15A",
+              "opacity": 0.5,
+              "region": "lid",
+              "finish": "shimmer",
+              "sparkleColor": "#F2C760"
+            },
+            {
+              "color": "#6B4423",
+              "opacity": 0.45,
+              "region": "crease",
+              "finish": "matte"
+            },
+            {
+              "color": "#F1D9A6",
+              "opacity": 0.4,
+              "region": "inner_corner",
+              "finish": "shimmer",
+              "sparkleColor": "#F7DC8C"
+            },
+            {
+              "color": "#6B4423",
+              "opacity": 0.35,
+              "region": "lower_lid",
+              "finish": "matte"
+            }
+          ],
+          "liner": {
+            "color": "#2A1A12",
+            "opacity": 0.85,
+            "thickness": 0.4,
+            "wing": 0.3
+          },
+          "lashes": {
+            "opacity": 0.85,
+            "length": 0.6,
+            "volume": 0.7
+          },
+          "brows": {
+            "color": "#4E3526",
+            "opacity": 0.45
+          }
+        },
+        "skin": {
+          "highlight": {
+            "color": "#F6E3C2",
+            "opacity": 0.35
+          }
+        },
+        "effects": [
+          {
+            "type": "glitter",
+            "intensity": 0.3,
+            "region": "eyes",
+            "sparkleColor": "#F2C760"
+          }
+        ]
+      },
+      "thumbnailUrl": null
+    },
+    {
+      "id": "preset-coral_gradient",
+      "name": {
+        "es": "Degradé coral",
+        "en": "Coral gradient",
+        "pt": "Degradê coral",
+        "fr": "Dégradé corail"
+      },
+      "category": "Lips",
+      "vipOnly": false,
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Degradé coral",
+        "lips": {
+          "color": "#E07A62",
+          "opacity": 0.7,
+          "finish": "satin",
+          "gloss": 0.35,
+          "lumaFollow": 0.7,
+          "gradient": {
+            "color": "#C2263F",
+            "spread": 0.75
+          }
+        },
+        "cheeks": {
+          "color": "#F29A85",
+          "opacity": 0.3,
+          "spread": 0.7,
+          "placement": "apple"
+        },
+        "eyes": {
+          "shadow": [
+            {
+              "color": "#E3A58F",
+              "opacity": 0.3,
+              "region": "lid",
+              "finish": "satin"
+            }
+          ],
+          "lashes": {
+            "opacity": 0.6,
+            "length": 0.5,
+            "volume": 0.4
+          },
+          "brows": {
+            "color": "#5E4637",
+            "opacity": 0.3
+          }
+        }
+      },
+      "thumbnailUrl": null
+    },
+    {
+      "id": "preset-fresh_pink",
+      "name": {
+        "es": "Rosado fresco",
+        "en": "Fresh pink",
+        "pt": "Rosa fresco",
+        "fr": "Rose frais"
+      },
+      "category": "Lips",
+      "vipOnly": false,
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Rosado fresco",
+        "lips": {
+          "color": "#D9607E",
+          "opacity": 0.7,
+          "finish": "gloss",
+          "gloss": 0.7,
+          "lumaFollow": 0.8
+        },
+        "cheeks": {
+          "color": "#F08A9B",
+          "opacity": 0.32,
+          "spread": 0.75,
+          "placement": "apple"
+        },
+        "eyes": {
+          "shadow": [
+            {
+              "color": "#D9A0A8",
+              "opacity": 0.3,
+              "region": "lid",
+              "finish": "satin"
+            }
+          ],
+          "lashes": {
+            "opacity": 0.6,
+            "length": 0.5,
+            "volume": 0.4
+          },
+          "brows": {
+            "color": "#6B5446",
+            "opacity": 0.3
+          }
+        },
+        "effects": [
+          {
+            "type": "sheen",
+            "intensity": 0.25,
+            "region": "cheeks_nose"
+          }
+        ]
+      },
+      "thumbnailUrl": null
+    }
+  ]
+}

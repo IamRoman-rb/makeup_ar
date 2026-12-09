@@ -13,6 +13,9 @@ export interface ServerConfig {
   host: string;
   port: number;
   dbPath: string;
+  catalogDbPath: string;
+  /** Token de las rutas de admin del catálogo; sin él, apagadas. */
+  adminApiToken: string | undefined;
 }
 
 function intOr(value: string | undefined, fallback: number, min: number): number {
@@ -43,5 +46,7 @@ export function readConfig(env: NodeJS.ProcessEnv): ServerConfig {
     host: nonEmpty(env.HOST) ?? '127.0.0.1',
     port: intOr(env.PORT, 8787, 1),
     dbPath: nonEmpty(env.DB_PATH) ?? 'data/quota.sqlite',
+    catalogDbPath: nonEmpty(env.CATALOG_DB_PATH) ?? 'data/catalog.sqlite',
+    adminApiToken: nonEmpty(env.ADMIN_API_TOKEN),
   };
 }

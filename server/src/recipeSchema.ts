@@ -9,9 +9,27 @@ import schema from './generated/recipe_v2.schema.json';
 
 const ajv = new Ajv2020({ allErrors: false, strict: true });
 const validateFn = ajv.compile(schema);
+// Para el admin del catálogo: todos los errores, con ruta, para corregir.
+const detailedFn = new Ajv2020({ allErrors: true, strict: true }).compile(schema);
+
+export interface RecipeError {
+  path: string;
+  message: string;
+}
+
+export const MAX_RECIPE_ERRORS = 10;
 
 export const recipeSchema: Readonly<Record<string, unknown>> = schema;
 
 export function isValidRecipe(recipe: unknown): boolean {
   return validateFn(recipe) === true;
+}
+
+/** Errores de esquema de [recipe] (vacío si valida), como mucho [MAX_RECIPE_ERRORS]. */
+export function recipeErrors(recipe: unknown): RecipeError[] {
+  if (detailedFn(recipe) === true) return [];
+  return (detailedFn.errors ?? []).slice(0, MAX_RECIPE_ERRORS).map((error) => ({
+    path: error.instancePath || '/',
+    message: error.message ?? 'inválido',
+  }));
 }

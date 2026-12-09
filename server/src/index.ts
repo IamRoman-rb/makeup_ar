@@ -1,8 +1,10 @@
 // Arranque: lee server/.env (si existe), arma las dependencias y escucha.
+// En el VPS las variables llegan por EnvironmentFile (deploy/makeup-ai.service).
 //   npm run dev   (compila y arranca)
 // La key de Claude solo existe en este proceso; nunca se loguea.
 import { existsSync } from 'node:fs';
 
+import { SqliteCatalogStore } from './catalog';
 import { readConfig } from './config';
 import { RevenueCatAccessResolver } from './entitlements';
 import { createApp } from './http';
@@ -18,6 +20,7 @@ if (!config.anthropicApiKey) {
 }
 
 const quota = new SqliteQuotaStore(config.dbPath);
+const catalog = new SqliteCatalogStore(config.catalogDbPath);
 const app = createApp({
   llm: new ClaudeClient(config.anthropicApiKey, config.model, config.fallback),
   quota,
@@ -30,19 +33,23 @@ const app = createApp({
   coachDailyQuota: config.coachDailyQuota,
   now: () => new Date(),
   log: (entry) => console.log(JSON.stringify({ t: new Date().toISOString(), ...entry })),
+  catalog,
+  adminApiToken: config.adminApiToken,
 });
 
 app.listen(config.port, config.host, () => {
   console.log(
     `makeup_ar IA escuchando en http://${config.host}:${config.port} · modelo ${config.model}` +
       ` · respaldo ${config.fallback ? 'sí' : 'no'} · RevenueCat ${config.revenueCatSecretKey ? 'sí' : 'no (modo prueba)'}` +
-      ` · admins ${config.adminUserIds.size} · cuotas ${config.recipeWeeklyQuota}/semana, ${config.coachDailyQuota}/día`,
+      ` · admins ${config.adminUserIds.size} · cuotas ${config.recipeWeeklyQuota}/semana, ${config.coachDailyQuota}/día` +
+      ` · catálogo v${catalog.version()} · admin del catálogo ${config.adminApiToken ? 'sí' : 'no'}`,
   );
 });
 
 function shutdown(): void {
   app.close(() => {
     quota.close();
+    catalog.close();
     process.exit(0);
   });
 }

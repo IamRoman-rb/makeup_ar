@@ -1,7 +1,7 @@
 {
   "name": "makeup-ar-ai-server",
   "private": true,
-  "description": "Servidor de IA de makeup_ar: Claude para crear filtros (makeup-recipe/2) y para la guía, con cuotas y verificación del VIP (RevenueCat). La key de Claude vive solo acá.",
+  "description": "Servidor de makeup_ar: catálogo de filtros (makeup-recipe/2) y Claude para la guía y para crear recetas, con cuotas y verificación del VIP (RevenueCat). La key de Claude vive solo acá.",
   "type": "commonjs",
   "main": "lib/src/index.js",
   "engines": {
@@ -11,7 +11,8 @@
     "build": "node scripts/copy-schema.mjs && tsc",
     "test": "npm run build && node --test \"lib/test/*.test.js\"",
     "dev": "npm run build && node lib/src/index.js",
-    "start": "node lib/src/index.js"
+    "start": "node lib/src/index.js",
+    "catalog:seed": "node lib/src/seed.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

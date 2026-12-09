@@ -30,6 +30,9 @@ export type ErrorCode =
   | 'unavailable'
   | 'refused'
   | 'no_valid_variants'
+  | 'not_found'
+  | 'unauthorized'
+  | 'admin_disabled'
   | 'internal';
 
 export class ApiError extends Error {
@@ -37,6 +40,8 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code: ErrorCode,
     message: string,
+    /** Detalle para quien llama (p. ej. errores de esquema de una receta). */
+    readonly details?: unknown,
   ) {
     super(message);
   }

@@ -1,8 +1,9 @@
 // Dobles de prueba: Claude, acceso y reloj, sin red.
+import { SqliteCatalogStore } from '../src/catalog';
 import { Access, AccessResolver } from '../src/entitlements';
+import { AppDeps } from '../src/http';
 import { LlmClient, LlmRequest, LlmResponse } from '../src/llm';
 import { SqliteQuotaStore } from '../src/quota';
-import { ServiceDeps } from '../src/service';
 
 export const VALID_RECIPE = {
   schema: 'makeup-recipe/2',
@@ -12,6 +13,8 @@ export const VALID_RECIPE = {
 
 export const USER = 'user-0001-aaaa';
 export const ADMIN = 'admin-0001-aaaa';
+/** Token de admin del catálogo de los tests (no es un secreto). */
+export const ADMIN_TOKEN = 'token-de-prueba-del-catalogo';
 
 export class FakeLlm implements LlmClient {
   readonly requests: LlmRequest[] = [];
@@ -44,10 +47,11 @@ export class FakeAccess implements AccessResolver {
   }
 }
 
-export interface TestDeps extends ServiceDeps {
+export interface TestDeps extends AppDeps {
   llm: FakeLlm;
   access: FakeAccess;
   quota: SqliteQuotaStore;
+  catalog: SqliteCatalogStore;
   logs: Record<string, unknown>[];
   clock: { now: Date };
 }
@@ -63,6 +67,8 @@ export function makeDeps(): TestDeps {
     coachDailyQuota: 3,
     now: () => clock.now,
     log: (entry) => logs.push(entry),
+    catalog: new SqliteCatalogStore(':memory:'),
+    adminApiToken: ADMIN_TOKEN,
     logs,
     clock,
   };
