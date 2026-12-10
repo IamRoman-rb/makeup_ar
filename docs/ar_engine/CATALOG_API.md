@@ -155,7 +155,8 @@ npm run catalog:seed                         # CATALOG_DB_PATH o data/catalog.sq
 ```
 
 - `presets.json` (`makeup-catalog-seed/1`) sale de `RecipePresets.all`.
-  - Lleva la ocasión de cada preset (`RecipePreset.category`), los nombres traducidos en el tool, `vipOnly: false` y `thumbnailUrl: null`.
+  - Lleva la ocasión de cada preset (`RecipePreset.category`), los nombres traducidos en el tool, `vipOnly: false` y `thumbnailUrl: "/thumbs/preset-<id>.webp"`.
+  - Las portadas son las mismas que trae la app (`assets/covers/`): `deploy.sh` las empaqueta como `thumbs/preset-<id>.webp` y `makeup-ai-release` las instala en `public/thumbs/`.
   - El test `test/features/catalog/presets_seed_test.dart` verifica que esté al día.
 - El seed valida todo el archivo antes de escribir, así que un ítem malo no deja el catálogo a medias. Es idempotente.
 - Los `preset-*` que ya no están en el archivo se borran con lápida (los teléfonos se enteran por `deleted[]`). Los looks creados por admins (otro id) no se tocan. Así se reemplazaron los 6 presets viejos por los filtros por ocasión (2026-12-10).
@@ -192,9 +193,9 @@ Además, una tabla `sync_state(key, value)` guarda `catalog_version`.
 - Cada receta que llega se valida con `RecipeValidator`. Si no valida o pide un motor más nuevo (`min_engine`), se ignora y se queda la versión anterior.
 - `since` mayor que la versión del servidor (base restaurada): el servidor devuelve todo y la app marca como borrado lo que no vino, salvo los presets sin `remote_version`.
 
-**VIP.** `vipOnly` se muestra con candado. Probar el look o ver su tutorial pide VIP, con la misma regla que los videos (`canSeePremiumAt`).
+**VIP.** `vipOnly` se muestra con candado. Probar el look o ver su tutorial pide VIP (`canSeePremiumAt`; los tutoriales ya no tienen video).
 
 **Pendiente de decidir:**
 - el orden del catálogo (¿`sortOrder` en el servidor?);
-- los tutoriales (pasos y video), que hoy no están en la API;
+- los tutoriales (pasos por idioma, `PresetTutorials`), que hoy no están en la API;
 - si el admin necesita una pantalla web o le alcanza con `curl`.

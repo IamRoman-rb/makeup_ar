@@ -28,7 +28,7 @@ Sua conta, seu perfil, seus looks salvos e sua foto de perfil ficam guardados s�
 - Compras VIP: os pagamentos são processados pelo Google Play ou pela App Store; o app não vê os dados do seu cartão. Para saber se você tem VIP usamos a RevenueCat, Inc., que recebe um identificador aleatório da sua conta (não seu e-mail nem seu nome), os dados da compra e dados técnicos do dispositivo. [REVISAR: transferência internacional de dados (art. 12 Lei 25.326) e contrato com o fornecedor.]
 - IA: as perguntas ao guia são processadas pela Anthropic, PBC (Claude), por meio do nosso servidor. A Anthropic recebe o texto e o contexto descritos acima, nunca imagens nem seu email ou nome. [REVISAR: Anthropic como operador, transferência internacional (art. 12 Lei 25.326), prazos de retenção da Anthropic e contrato.] Nosso servidor fica em [COMPLETAR: provedor e país do servidor].
 - Fontes: o app baixa suas fontes dos servidores do Google Fonts na primeira vez que as usa. O Google recebe o endereço IP e dados técnicos da solicitação.
-- Imagens e vídeos do catálogo: se um look tem uma imagem ou um vídeo hospedado na internet, o servidor que o hospeda recebe seu endereço IP ao exibi-lo.
+- Imagens do catálogo: as capas dos filtros vêm dentro do app e não são baixadas da internet. Se um look tem uma imagem hospedada na internet, o servidor que a hospeda recebe seu endereço IP ao exibi-la.
 - Backup do sistema: se o backup do Android ou do iCloud estiver ativado, o sistema operacional pode incluir os dados do app no seu backup, na sua conta Google ou Apple.
 
 Não vendemos seus dados nem os usamos para publicidade. O app não inclui ferramentas de análise nem de publicidade.

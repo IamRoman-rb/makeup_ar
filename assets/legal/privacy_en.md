@@ -28,7 +28,7 @@ Your account, profile, saved looks and profile photo are stored only on this pho
 - VIP purchases: payments are processed by Google Play or the App Store; the app never sees your card details. To know whether you have VIP we use RevenueCat, Inc., which receives a random identifier of your account (not your email or name), purchase data and technical device data. [REVISAR: international data transfer (art. 12 Law 25,326) and provider agreement.]
 - AI: questions to the guide are processed by Anthropic, PBC (Claude), through our server. Anthropic receives the text and context described above, never images or your email or name. [REVIEW: Anthropic as data processor, international transfer (art. 12 Law 25.326), Anthropic's retention periods and contract.] Our server is located at [COMPLETE: server provider and country].
 - Fonts: the app downloads its fonts from Google Fonts servers the first time it uses them. Google receives your IP address and technical request data.
-- Catalogue images and videos: if a look has an image or video hosted online, the hosting server receives your IP address when it is shown.
+- Catalogue images: the filter covers are bundled with the app and are not downloaded. If a look has an image hosted online, the hosting server receives your IP address when it is shown.
 - System backup: if Android or iCloud backup is enabled, the operating system may include the app's data in your backup, under your Google or Apple account.
 
 We do not sell your data or use it for advertising. The app contains no analytics or advertising tools.

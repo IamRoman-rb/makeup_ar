@@ -20,7 +20,6 @@ Leídas del archivo `LICENSE` de cada paquete en la caché local.
 | permission_handler | 11.4.0 | MIT |
 | purchases_flutter (RevenueCat) | 10.12.0 | MIT |
 | sqlite3 / sqlite3_flutter_libs | 3.5.2 / 0.6.0+eol | MIT (SQLite: dominio público) |
-| video_player | 2.14.0 | BSD-3-Clause |
 | flutter_launcher_icons (solo desarrollo) | 0.14.4 | MIT |
 
 Quitada en esta rama: `no_screenshot` (sin uso).
@@ -43,8 +42,14 @@ Quitada en esta rama: `no_screenshot` (sin uso).
 | LiteRT (`com.google.ai.edge.litert`) | Apache 2.0 | Gradle del plugin | No automáticamente: las licencias de dependencias Android no las junta Flutter. Agregar con el plugin de licencias de Google o a mano si el abogado lo pide |
 | SDK nativo de RevenueCat (purchases-android / purchases-ios) | MIT | Transitivo de `purchases_flutter` | Ídem |
 
+## Contenido
+
+| Componente | Licencia | Dónde | Visible en la app |
+|---|---|---|---|
+| Portadas de los 11 filtros (fotos de producto, sin personas) | [Licencia de Pexels](https://www.pexels.com/license/): uso comercial, sin atribución obligatoria; no vender copias sin modificar ni usarlas como marca | `assets/covers/` (autores y enlaces en `assets/covers/CREDITS.md`) | Sí: los términos nombran a Pexels |
+
 ## A revisar (origen no documentado en el repo)
 
 - `assets/app_icon.jpg`: autoría y derechos del ícono (Ley 11.723). `[COMPLETAR: origen y licencia]`.
-- Portadas, imágenes de pasos y videos que cargue el admin en el catálogo: derechos de cada uno.
+- Portadas e imágenes de pasos que cargue el admin en el catálogo: derechos de cada uno.
 - Historial público del repo con `deepar.aar` y `makeup_base.deepar` (AUDIT.md §4.3): revisar la licencia de DeepAR.

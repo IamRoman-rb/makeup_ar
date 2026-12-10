@@ -89,7 +89,7 @@
           }
         ]
       },
-      "thumbnailUrl": null
+      "thumbnailUrl": "/thumbs/preset-day_champagne.webp"
     },
     {
       "id": "preset-day_rose_gold",
@@ -169,7 +169,7 @@
           }
         }
       },
-      "thumbnailUrl": null
+      "thumbnailUrl": "/thumbs/preset-day_rose_gold.webp"
     },
     {
       "id": "preset-day_soft_brown",
@@ -241,7 +241,7 @@
           }
         }
       },
-      "thumbnailUrl": null
+      "thumbnailUrl": "/thumbs/preset-day_soft_brown.webp"
     },
     {
       "id": "preset-night_smoky_grey",
@@ -324,7 +324,7 @@
           }
         }
       },
-      "thumbnailUrl": null
+      "thumbnailUrl": "/thumbs/preset-night_smoky_grey.webp"
     },
     {
       "id": "preset-night_golden_bronze",
@@ -411,7 +411,7 @@
           }
         ]
       },
-      "thumbnailUrl": null
+      "thumbnailUrl": "/thumbs/preset-night_golden_bronze.webp"
     },
     {
       "id": "preset-cocktail_copper",
@@ -504,7 +504,7 @@
           }
         ]
       },
-      "thumbnailUrl": null
+      "thumbnailUrl": "/thumbs/preset-cocktail_copper.webp"
     },
     {
       "id": "preset-cocktail_champagne_smoky",
@@ -583,7 +583,7 @@
           }
         }
       },
-      "thumbnailUrl": null
+      "thumbnailUrl": "/thumbs/preset-cocktail_champagne_smoky.webp"
     },
     {
       "id": "preset-cocktail_mocha",
@@ -670,7 +670,7 @@
           }
         ]
       },
-      "thumbnailUrl": null
+      "thumbnailUrl": "/thumbs/preset-cocktail_mocha.webp"
     },
     {
       "id": "preset-gothic_vampire",
@@ -742,7 +742,7 @@
           }
         }
       },
-      "thumbnailUrl": null
+      "thumbnailUrl": "/thumbs/preset-gothic_vampire.webp"
     },
     {
       "id": "preset-gothic_plum",
@@ -820,7 +820,7 @@
           }
         }
       },
-      "thumbnailUrl": null
+      "thumbnailUrl": "/thumbs/preset-gothic_plum.webp"
     },
     {
       "id": "preset-gothic_black",
@@ -896,7 +896,7 @@
           }
         }
       },
-      "thumbnailUrl": null
+      "thumbnailUrl": "/thumbs/preset-gothic_black.webp"
     }
   ]
 }

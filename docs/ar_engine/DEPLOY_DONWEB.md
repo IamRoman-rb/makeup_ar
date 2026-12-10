@@ -213,20 +213,22 @@ Todas las variables, con un comentario cada una, están en `deploy/env.productio
    ```
    sudo -u makeup node /opt/makeup-ai/current/lib/src/seed.js --db /opt/makeup-ai/data/catalog.sqlite
    ```
-   Tiene que decir `6 cargados o cambiados … versión 6`. Si lo corrés de nuevo, `0 cargados`.
+   Tiene que decir `11 cargados o cambiados … versión 11`. Si lo corrés de nuevo, `0 cargados`. Si el catálogo tenía los 6 presets viejos, también dice cuántos borró.
+
+   Las portadas de los filtros (`/thumbs/preset-<id>.webp`) las instala `makeup-ai-release` en cada deploy. En un VPS preparado antes del 2026-12-10, actualizá primero el script: `sudo install -m 755 -o root -g root ~/deploy/makeup-ai-release.sh /usr/local/bin/makeup-ai-release` (o corré de nuevo `setup_vps.sh`). Probá una: `curl -sI $API/thumbs/preset-gothic_black.webp` → `200`.
 
 2. Probá desde tu PC:
    ```
    API=https://api.<DOMINIO>
    curl -s $API/v1/health
    curl -s "$API/v1/catalog" | head -c 300; echo
-   curl -s "$API/v1/catalog?since=6"
+   curl -s "$API/v1/catalog?since=11"
    curl -s $API/v1/catalog/preset-gothic_vampire | head -c 300; echo
    curl -s -o /dev/null -w "%{http_code}\n" $API/v1/catalog/no-existe
    ```
    Resultados esperados:
    - `/v1/health` devuelve `{"ok":true}`;
-   - `?since=6` devuelve `{"version":6,"items":[],"deleted":[]}`;
+   - `?since=11` devuelve `{"version":11,"items":[],"deleted":[]}` (en una base nueva);
    - `no-existe` devuelve `404`.
 
 3. Probá el admin. En el VPS, sin mostrar el token en pantalla:

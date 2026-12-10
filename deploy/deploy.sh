@@ -8,8 +8,9 @@
 #
 # 1. Compila y testea server/ localmente (npm ci + npm test, que incluye el
 #    build y copia el esquema de recetas).
-# 2. Arma un paquete solo con lib/, package*.json y seed/ (sin node_modules,
-#    .env ni data/) y lo sube por scp al usuario deploy.
+# 2. Arma un paquete solo con lib/, package*.json, seed/ y las portadas de los
+#    filtros (thumbs/, desde assets/covers/; sin node_modules, .env ni data/)
+#    y lo sube por scp al usuario deploy.
 # 3. En el VPS, makeup-ai-release instala dependencias de producción, cambia
 #    de release y reinicia; si /v1/health no responde, vuelve al anterior.
 # 4. Verifica https://api.<DOMINIO>/v1/health.
@@ -50,6 +51,11 @@ mkdir -p "$STAGE/pkg"
 cp -R lib seed package.json package-lock.json "$STAGE/pkg/"
 # Los tests compilados no van al servidor.
 rm -rf "$STAGE/pkg/lib/test"
+# Portadas de los filtros: el catálogo las nombra /thumbs/preset-<id>.webp.
+mkdir -p "$STAGE/pkg/thumbs"
+for cover in "$ROOT"/assets/covers/*.webp; do
+  cp "$cover" "$STAGE/pkg/thumbs/preset-$(basename "$cover")"
+done
 [[ -f "$STAGE/pkg/lib/src/index.js" && -f "$STAGE/pkg/lib/src/generated/recipe_v2.schema.json" ]] || {
   echo "Falta el build (lib/src/index.js o el esquema generado)." >&2
   exit 1

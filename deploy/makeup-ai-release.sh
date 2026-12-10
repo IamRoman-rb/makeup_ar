@@ -73,6 +73,13 @@ else
   exit 1
 fi
 
+# Portadas de los filtros (paquete thumbs/ -> public/thumbs/, las sirve nginx).
+if [[ -d "$DEST/thumbs" ]]; then
+  install -d -m 755 -o "$SERVICE_USER" -g "$SERVICE_USER" "$APP_DIR/public/thumbs"
+  find "$DEST/thumbs" -maxdepth 1 -type f -name '*.webp' -exec install -m 644 -o "$SERVICE_USER" -g "$SERVICE_USER" {} "$APP_DIR/public/thumbs/" \;
+  echo "==> Portadas: $(find "$DEST/thumbs" -maxdepth 1 -name '*.webp' | wc -l) en public/thumbs"
+fi
+
 rm -f "$UPLOAD"
 # Quedan los últimos releases (el activo nunca se borra).
 current="$(readlink -f "$APP_DIR/current")"

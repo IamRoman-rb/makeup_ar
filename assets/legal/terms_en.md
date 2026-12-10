@@ -22,7 +22,7 @@ Only use your own image or that of people who have given you permission (art. 53
 
 ## VIP subscription
 
-- VIP unlocks the videos of the tutorials that include them. Before you buy, the app shows the price, the length of each period and, if available, the introductory price or free trial, as reported by the store.
+- VIP unlocks the AI makeup guide: you ask it by text or voice while you do your makeup, with a daily limit on questions. Before you buy, the app shows the price, the length of each period and, if available, the introductory price or free trial, as reported by the store.
 - Subscriptions renew automatically at the end of each period at the current price unless you cancel before renewal in Google Play or the App Store (on the App Store, at least 24 hours before the end of the period). Deleting your account or uninstalling the app does not cancel the subscription.
 - To cancel: Profile > Privacy and data > Manage subscription, or directly in the store.
 - The store charges the payment. Refunds follow the store's policies. [REVISAR: right of withdrawal (art. 34 Law 24,240), "botón de arrepentimiento" (Res. SCI 424/2020) and "botón de baja" (Res. SC 316/2018) for in-app purchases.]
@@ -30,7 +30,7 @@ Only use your own image or that of people who have given you permission (art. 53
 
 ## Content and licences
 
-The trademarks, texts, images and videos in the app belong to {{controllerName}} or its licensors. The face detection models are from Google MediaPipe (Apache 2.0 licence). The list of third-party licences is available in the app.
+The trademarks, texts and images in the app belong to {{controllerName}} or its licensors. The face detection models are from Google MediaPipe (Apache 2.0 licence). The photos on the filter covers are from Pexels (Pexels licence). The list of third-party licences is available in the app.
 
 ## Liability
 

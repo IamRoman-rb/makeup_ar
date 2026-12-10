@@ -90,6 +90,8 @@ flutter:
     - assets/
     # Borradores de política y términos (lib/features/legal) y licencias de terceros.
     - assets/legal/
+    # Portadas de los filtros (fotos de banco libres; créditos en CREDITS.md).
+    - assets/covers/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

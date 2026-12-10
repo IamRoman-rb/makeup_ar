@@ -32,7 +32,7 @@ Documento técnico, no asesoramiento legal. Describe lo que hace el código hoy;
 | Contadores de uso de la IA | Servidor | `server/data/quota.sqlite`: id de cuenta, semana/día y cantidad | Vive en el servidor | **Pendiente: definir plazo de borrado** | — | `server/src/quota.ts` |
 | Id de cuenta (UUID v4) | Generado | `users.id`; se manda a **RevenueCat** como `appUserID` y a nuestro servidor de IA | **Sí** (RevenueCat, servidor propio; el servidor lo consulta en RevenueCat) | Según RevenueCat | `Purchases.logOut()` al borrar; borrado en RevenueCat: **pendiente** (§5) | `vip_service.dart` |
 | Compras / estado VIP | Tienda → RevenueCat SDK | `users.premium_until` (caché local) | Sí (tienda, RevenueCat) | Según tienda y RevenueCat | Fila local al borrar la cuenta | `vip_service.dart`, `app_services.dart` |
-| IP y datos técnicos | — | — | Sí: Google Fonts (descarga de fuentes en runtime), hosts de portadas/videos del catálogo, RevenueCat, tiendas | Según cada tercero | — | `google_fonts`, `look_cover.dart`, `step_by_step_screen.dart` |
+| IP y datos técnicos | — | — | Sí: Google Fonts (descarga de fuentes en runtime), hosts de portadas del catálogo cargadas por URL, RevenueCat, tiendas | Según cada tercero | — | `google_fonts`, `look_cover.dart`, `step_by_step_screen.dart` |
 | Logs | `debugPrint` | Logcat/consola **solo en debug y profile** (en release se silencian, `main.dart`); los mensajes de error ya no incluyen el detalle de la excepción | No | — | — | `main.dart` |
 
 **Identificación de personas:** el análisis facial ubica 478 puntos y mide colores para dibujar maquillaje. No genera plantillas biométricas, no compara caras entre sí ni contra una base, y no guarda nada. No se trata, en términos técnicos, de identificación biométrica. Si el tratamiento debe calificarse jurídicamente como "dato biométrico" o "sensible" (Ley 25.326 art. 2) lo decide un abogado; el inventario da la evidencia técnica.
@@ -64,7 +64,7 @@ Android (Auto Backup, `allowBackup` por defecto) e iCloud pueden incluir la base
 | Hosting del servidor de IA (DonWeb, a contratar) | Corre `server/` | Id de cuenta, contadores, texto en tránsito | Cloud Server con HTTPS (`AI_SERVER.md`) | Contrato y ubicación; plazo de borrado de contadores |
 | Google Play Billing / App Store | Cobro | Los que trate cada tienda | Consola de cada tienda | Formularios de Data Safety / App Privacy (§6) |
 | Google Fonts | Tipografías Playfair Display e Inter (OFL) | IP, user agent | `google_fonts` con descarga en runtime | Empaquetar las fuentes y `GoogleFonts.config.allowRuntimeFetching = false` para que no haya llamada a Google (suma ~1 MB al APK: decidir) |
-| Hosts de imágenes/videos del catálogo | Contenido de looks cargado por el admin | IP | URLs en la tabla `looks` | Hoy el catálogo sembrado no tiene URLs; si se agregan, alojar en infraestructura propia o declarada |
+| Hosts de imágenes del catálogo | Contenido de looks cargado por el admin | IP | URLs en la tabla `looks` | Las portadas de los filtros van dentro de la app (`assets/covers/`), sin red; si se agregan URLs, alojar en infraestructura propia o declarada |
 
 ## 6. Para los formularios de las tiendas (borrador, a validar)
 

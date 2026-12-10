@@ -17,6 +17,10 @@ import '../domain/preset_tutorials.dart';
 abstract final class CatalogSeed {
   static String idFor(String presetId) => 'preset-$presetId';
 
+  /// Portada empaquetada del preset (assets/covers/, fotos de banco libres:
+  /// créditos en assets/covers/CREDITS.md). LookCover la resuelve.
+  static String coverFor(String presetId) => 'asset:covers/$presetId.webp';
+
   static Future<void> insertPresets(AppDatabase db, {DateTime? now}) => db.batch((batch) {
     batch.insertAll(db.looks, _rows(now));
   });
@@ -57,6 +61,7 @@ abstract final class CatalogSeed {
           name: presets[i].recipe.name,
           category: presets[i].category,
           recipe: Value(jsonEncode(presets[i].recipe.toJson())),
+          image: Value(coverFor(presets[i].id)),
           steps: Value(jsonEncode([for (final step in PresetTutorials.stepsFor(presets[i].id)) step.toJson()])),
           recipeSchema: const Value(kMakeupRecipeSchemaV2),
           minEngine: const Value(kMakeupEngineVersion),

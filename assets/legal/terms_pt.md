@@ -22,7 +22,7 @@ Use só a sua imagem ou a de pessoas que tenham dado permissão (art. 53 do Cód
 
 ## Assinatura VIP
 
-- O VIP desbloqueia os vídeos dos tutoriais que os incluem. Antes da compra, o app mostra o preço, a duração de cada período e, se houver, o preço promocional ou o teste grátis, como informados pela loja.
+- O VIP desbloqueia o guia de maquiagem com IA: você pergunta por texto ou voz enquanto se maquia, com um limite diário de perguntas. Antes da compra, o app mostra o preço, a duração de cada período e, se houver, o preço promocional ou o teste grátis, como informados pela loja.
 - As assinaturas são renovadas automaticamente ao fim de cada período, pelo preço vigente, a menos que você cancele antes da renovação no Google Play ou na App Store (na App Store, pelo menos 24 horas antes do fim do período). Excluir a conta ou desinstalar o app não cancela a assinatura.
 - Para cancelar: Perfil > Privacidade e dados > Gerenciar assinatura, ou diretamente na loja.
 - O pagamento é cobrado pela loja. Os reembolsos seguem as políticas dela. [REVISAR: direito de arrependimento (art. 34 Lei 24.240), "botón de arrepentimiento" (Res. SCI 424/2020) e "botón de baja" (Res. SC 316/2018) para compras no app.]
@@ -30,7 +30,7 @@ Use só a sua imagem ou a de pessoas que tenham dado permissão (art. 53 do Cód
 
 ## Conteúdo e licenças
 
-As marcas, textos, imagens e vídeos do app pertencem a {{controllerName}} ou a seus licenciantes. Os modelos de detecção facial são do Google MediaPipe (licença Apache 2.0). A lista de licenças de terceiros está no app.
+As marcas, textos e imagens do app pertencem a {{controllerName}} ou a seus licenciantes. Os modelos de detecção facial são do Google MediaPipe (licença Apache 2.0). As fotos das capas dos filtros são do Pexels (licença do Pexels). A lista de licenças de terceiros está no app.
 
 ## Responsabilidade
 

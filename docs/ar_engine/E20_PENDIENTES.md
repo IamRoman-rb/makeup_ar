@@ -85,3 +85,11 @@ Instalar encima de la versión anterior, sin borrar datos (`adb install -r`): la
   - el negro y el bordó de los góticos quedan como carbón y malva profundo: las sombras mezclan conservando la luz de la piel;
   - el iluminador en piel profunda tiende a gris: está bajo a propósito.
 - **Ajuste:** con lo anotado se cambian colores y opacidades en `recipe_presets.dart` y se regeneran el seed (`export_presets.dart`) y el QA (`qa_reference.py`).
+
+## Tutoriales y portadas (2026-12-10; LOCAL_DB.md v4)
+
+Instalar encima sin borrar datos: la migración v4 llena los pasos y las portadas.
+
+- **Portadas:** cada filtro con su foto (sin red: probar en modo avión). Que ninguna se vea pixelada ni tarde en aparecer al hacer scroll.
+- **Paso a paso:** abrir el tutorial de 2 o 3 filtros. Sin la sección de video; cada paso con sus muestras de color. Cambiar el idioma a inglés y ver que los pasos cambian.
+- **Memoria:** el catálogo con 11 fotos de 800×1000 (se decodifican al ancho de la pantalla). Si el scroll se traba, anotar y bajamos el tamaño.

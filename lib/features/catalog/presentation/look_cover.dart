@@ -10,16 +10,29 @@ int coverDecodeWidth(BuildContext context, BoxConstraints constraints) {
   return (width * MediaQuery.devicePixelRatioOf(context)).round().clamp(1, 2048);
 }
 
-/// Portada de un look del catálogo: la imagen cargada por el admin o, si no
-/// tiene (o no carga), un degradé con los colores de la receta. Antes se usaba
-/// una foto de Unsplash: cada apertura del catálogo le pedía una imagen a un
-/// servicio externo.
+/// Portada de un look del catálogo: una foto empaquetada en la app
+/// (`asset:covers/<id>.webp`, los filtros de la app), una URL `http(s)` o, si
+/// no tiene (o no carga), un degradé con los colores de la receta. Las fotos
+/// de los filtros van en la app a propósito: antes cada apertura del catálogo
+/// le pedía una imagen a Unsplash.
 class LookCover extends StatelessWidget {
   const LookCover({super.key, required this.imageUrl, required this.recipe, this.height = 350});
 
   final String? imageUrl;
   final MakeupRecipe? recipe;
   final double height;
+
+  /// Prefijo de las portadas empaquetadas: `asset:covers/x.webp` es
+  /// `assets/covers/x.webp`.
+  static const String assetScheme = 'asset:';
+
+  /// Ruta en el bundle de una portada `asset:`; null si no es una.
+  static String? assetPath(String? image) {
+    if (image == null || !image.startsWith(assetScheme)) return null;
+    final path = image.substring(assetScheme.length);
+    if (path.isEmpty || path.contains('..')) return null;
+    return 'assets/$path';
+  }
 
   /// Colores de la receta para el degradé: labios, rubor y sombras (hasta 3).
   static List<Color> coverColors(MakeupRecipe? recipe) {
@@ -36,6 +49,19 @@ class LookCover extends StatelessWidget {
   Widget build(BuildContext context) {
     final url = imageUrl;
     final placeholder = _placeholder();
+    final asset = assetPath(url);
+    if (asset != null) {
+      return LayoutBuilder(
+        builder: (context, constraints) => Image.asset(
+          asset,
+          height: height,
+          width: double.infinity,
+          fit: BoxFit.cover,
+          cacheWidth: coverDecodeWidth(context, constraints),
+          errorBuilder: (_, _, _) => placeholder,
+        ),
+      );
+    }
     if (url == null || !(url.startsWith('https://') || url.startsWith('http://'))) return placeholder;
     return LayoutBuilder(
       builder: (context, constraints) => Image.network(

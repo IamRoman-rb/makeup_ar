@@ -38,7 +38,8 @@ String buildSeed() {
         'vipOnly': false,
         'recipe': preset.recipe.toJson(),
         // La app arma la portada desde la receta.
-        'thumbnailUrl': null,
+        // Las sirve nginx; deploy.sh sube assets/covers/ como preset-<id>.webp.
+        'thumbnailUrl': '/thumbs/preset-${preset.id}.webp',
       },
   ];
   final missing = RecipePresets.all.where((p) => !translations.containsKey(p.id)).map((p) => p.id).toList();

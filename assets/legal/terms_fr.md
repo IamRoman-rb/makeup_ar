@@ -22,7 +22,7 @@ N'utilisez que votre image ou celle de personnes qui vous ont donné leur accord
 
 ## Abonnement VIP
 
-- Le VIP débloque les vidéos des tutoriels qui en contiennent. Avant l'achat, l'application affiche le prix, la durée de chaque période et, le cas échéant, le prix de lancement ou l'essai gratuit, tels qu'indiqués par la boutique.
+- Le VIP débloque le guide maquillage IA : vous lui posez vos questions par écrit ou à voix haute pendant que vous vous maquillez, avec une limite quotidienne de questions. Avant l'achat, l'application affiche le prix, la durée de chaque période et, le cas échéant, le prix de lancement ou l'essai gratuit, tels qu'indiqués par la boutique.
 - Les abonnements se renouvellent automatiquement à la fin de chaque période au prix en vigueur, sauf résiliation avant le renouvellement dans Google Play ou l'App Store (sur l'App Store, au moins 24 heures avant la fin de la période). Supprimer le compte ou désinstaller l'application ne résilie pas l'abonnement.
 - Pour résilier : Profil > Confidentialité et données > Gérer l'abonnement, ou directement dans la boutique.
 - Le paiement est encaissé par la boutique. Les remboursements suivent ses politiques. [REVISAR: droit de rétractation (art. 34 loi 24.240), « botón de arrepentimiento » (Rés. SCI 424/2020) et « botón de baja » (Rés. SC 316/2018) pour les achats intégrés.]
@@ -30,7 +30,7 @@ N'utilisez que votre image ou celle de personnes qui vous ont donné leur accord
 
 ## Contenu et licences
 
-Les marques, textes, images et vidéos de l'application appartiennent à {{controllerName}} ou à ses concédants. Les modèles de détection faciale proviennent de Google MediaPipe (licence Apache 2.0). La liste des licences tierces est disponible dans l'application.
+Les marques, textes et images de l'application appartiennent à {{controllerName}} ou à ses concédants. Les modèles de détection faciale proviennent de Google MediaPipe (licence Apache 2.0). Les photos des couvertures des filtres proviennent de Pexels (licence Pexels). La liste des licences tierces est disponible dans l'application.
 
 ## Responsabilité
 
