@@ -78,8 +78,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
     navigator.push(MaterialPageRoute<void>(
       builder: (camera) => CameraScreen(
         initialLook: look,
-        // Reemplaza la cámara: se cierra antes de que arranque el video del
-        // tutorial (cámara, motor y video juntos no entran en el E20).
+        // Reemplaza la cámara: el tutorial no la necesita y en el E20 conviene
+        // liberarla (motor y cámara ocupan memoria).
         onOpenTutorial: () => Navigator.of(camera).pushReplacement(
           MaterialPageRoute<void>(builder: (_) => StepByStepScreen(lookId: lookId)),
         ),

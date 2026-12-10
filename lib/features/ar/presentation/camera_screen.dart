@@ -27,7 +27,7 @@ class CameraScreen extends StatefulWidget {
 
   /// Botón "Ver tutorial" en la barra (null = sin botón). Es un callback para
   /// que la feature `ar` no dependa del catálogo; quien lo pasa decide si
-  /// reemplaza esta pantalla (la cámara se cierra antes del video) o vuelve.
+  /// reemplaza esta pantalla o vuelve.
   final VoidCallback? onOpenTutorial;
 
   /// Botón "Guíame" sobre la cámara (guía de maquillaje con el look; null =

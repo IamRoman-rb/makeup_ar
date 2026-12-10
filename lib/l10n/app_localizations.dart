@@ -708,30 +708,6 @@ abstract class AppLocalizations {
   /// **'There are no steps for this look yet.'**
   String get stepsEmpty;
 
-  /// No description provided for @tutorialNoVideoTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No video for this look'**
-  String get tutorialNoVideoTitle;
-
-  /// No description provided for @tutorialNoVideoBody.
-  ///
-  /// In en, this message translates to:
-  /// **'We haven\'t uploaded a video for this tutorial yet.'**
-  String get tutorialNoVideoBody;
-
-  /// No description provided for @tutorialVipTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'VIP tutorial'**
-  String get tutorialVipTitle;
-
-  /// No description provided for @tutorialVipBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock the secrets of this look.'**
-  String get tutorialVipBody;
-
   /// No description provided for @becomeVip.
   ///
   /// In en, this message translates to:
@@ -891,7 +867,7 @@ abstract class AppLocalizations {
   /// No description provided for @vipHeadline.
   ///
   /// In en, this message translates to:
-  /// **'Unlock the AI guide (ask by text or voice) and the tutorial videos'**
+  /// **'Unlock the AI makeup guide: ask it by text or voice while you do your makeup'**
   String get vipHeadline;
 
   /// No description provided for @signupPhotoFailed.

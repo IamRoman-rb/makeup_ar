@@ -56,8 +56,9 @@ final class AppUser {
   final String email;
   final UserProfile profile;
 
-  /// Ve los videos VIP sin pagar. Sin servidor, lo es la primera cuenta
-  /// creada en el dispositivo, y solo en builds internos ([LocalAdminPolicy]).
+  /// Admin local: ve el contenido VIP de la app sin pagar. Sin servidor, lo es
+  /// la primera cuenta creada en el dispositivo, y solo en builds internos
+  /// ([LocalAdminPolicy]).
   final bool isAdmin;
 
   /// Vencimiento del VIP (entitlement de RevenueCat); null sin VIP.
@@ -68,7 +69,8 @@ final class AppUser {
     return until != null && until.isAfter(now);
   }
 
-  /// Ve los videos de los tutoriales: VIP vigente o admin.
+  /// Ve el contenido VIP de la app: VIP vigente o admin. (Desde 2026-12-10
+  /// los tutoriales no tienen video; la guía con IA la habilita el servidor.)
   bool canSeePremiumAt(DateTime now) => isAdmin || isPremiumAt(now);
 
   /// Cuenta de antes de pedir DNI (o sin fecha de nacimiento): al entrar
@@ -79,7 +81,7 @@ final class AppUser {
 /// Quién puede ser admin sin servidor (docs/compliance/LEGAL_MATRIX.md, H1).
 ///
 /// En un build de tienda la primera cuenta de cada teléfono sería admin: vería
-/// el Studio, el editor y los videos VIP sin pagar. Por eso el admin local
+/// el contenido VIP sin pagar. Por eso el admin local
 /// solo existe en debug y profile (medir en el E20) o con
 /// `--dart-define=LOCAL_ADMIN=true` en un build interno. Cuando haya
 /// servidor, el rol vuelve a decidirlo el servidor.

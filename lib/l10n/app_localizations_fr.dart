@@ -335,19 +335,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stepsEmpty => 'Il n\'y a pas encore d\'étapes pour ce look.';
 
   @override
-  String get tutorialNoVideoTitle => 'Pas de vidéo pour ce look';
-
-  @override
-  String get tutorialNoVideoBody =>
-      'Nous n\'avons pas encore de vidéo pour ce tutoriel.';
-
-  @override
-  String get tutorialVipTitle => 'Tutoriel VIP';
-
-  @override
-  String get tutorialVipBody => 'Découvrez les secrets de ce look.';
-
-  @override
   String get becomeVip => 'Devenez VIP';
 
   @override
@@ -439,7 +426,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get vipHeadline =>
-      'Débloquez le guide IA (posez vos questions par écrit ou à voix haute) et les vidéos des tutoriels';
+      'Débloquez le guide maquillage IA : posez vos questions par écrit ou à voix haute pendant que vous vous maquillez';
 
   @override
   String get signupPhotoFailed =>

@@ -46,7 +46,7 @@ class AppDatabase extends _$AppDatabase {
   final DatabasePresetSync? _presetSync;
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -61,9 +61,11 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(users, users.dni);
             await m.createIndex(usersDni);
           }
-          if (from < 3) {
-            // v3: solo datos. Los filtros por ocasión reemplazan a los 6
-            // presets viejos (docs/ar_engine/LOCAL_DB.md).
+          if (from < 4) {
+            // v3 y v4: solo datos (docs/ar_engine/LOCAL_DB.md). v3: los
+            // filtros por ocasión reemplazan a los 6 presets viejos; v4: los
+            // presets traen su tutorial y su portada. Una sola llamada pone
+            // los presets al día desde cualquier versión anterior.
             final presetSync = _presetSync;
             if (presetSync != null) await presetSync(this);
           }

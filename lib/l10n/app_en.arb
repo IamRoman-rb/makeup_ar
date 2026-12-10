@@ -127,10 +127,6 @@
         }
     },
     "stepsEmpty": "There are no steps for this look yet.",
-    "tutorialNoVideoTitle": "No video for this look",
-    "tutorialNoVideoBody": "We haven't uploaded a video for this tutorial yet.",
-    "tutorialVipTitle": "VIP tutorial",
-    "tutorialVipBody": "Unlock the secrets of this look.",
     "becomeVip": "Go VIP",
     "profileLoadError": "Couldn't load your profile: {details}",
     "@profileLoadError": {
@@ -185,7 +181,7 @@
     "vipNothingToRestore": "No purchases to restore.",
     "vipRestore": "Restore purchases",
     "vipNoPlans": "No VIP plan is set up yet.",
-    "vipHeadline": "Unlock the AI guide (ask by text or voice) and the tutorial videos",
+    "vipHeadline": "Unlock the AI makeup guide: ask it by text or voice while you do your makeup",
     "signupPhotoFailed": "Your account was created, but we couldn't save the photo. You can add it later from your profile.",
     "startupError": "Couldn't start the app. Check your connection.",
     "commonRetry": "Retry",

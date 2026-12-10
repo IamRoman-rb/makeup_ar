@@ -4,25 +4,88 @@ library;
 
 import '../../ar/domain/makeup_recipe.dart';
 
+/// Texto por idioma (`es`, `en`, `pt`, `fr`). Los looks viejos guardaban un
+/// solo texto: se lee como `es`.
+typedef LocalizedText = Map<String, String>;
+
+/// Texto de [text] en [languageCode]; si falta, en español; si tampoco, el
+/// primero que haya; si no hay ninguno, vacío.
+String localizedText(LocalizedText text, String languageCode) {
+  final exact = text[languageCode];
+  if (exact != null && exact.trim().isNotEmpty) return exact;
+  final spanish = text['es'];
+  if (spanish != null && spanish.trim().isNotEmpty) return spanish;
+  for (final value in text.values) {
+    if (value.trim().isNotEmpty) return value;
+  }
+  return '';
+}
+
 /// Un paso del tutorial.
 final class TutorialStep {
-  const TutorialStep({this.title = '', this.image = '', this.description = ''});
+  const TutorialStep({this.title = const {}, this.image = '', this.description = const {}, this.colors = const []});
 
-  final String title;
+  /// Paso con texto en un solo idioma (se guarda como `es`).
+  TutorialStep.single({String title = '', this.image = '', String description = ''})
+      : title = {if (title.isNotEmpty) 'es': title},
+        description = {if (description.isNotEmpty) 'es': description},
+        colors = const [];
+
+  final LocalizedText title;
 
   /// URL de la imagen del paso; vacía sin imagen.
   final String image;
-  final String description;
+  final LocalizedText description;
 
-  bool get isEmpty => title.trim().isEmpty && image.trim().isEmpty && description.trim().isEmpty;
+  /// Colores del paso (0xRRGGBB), sacados de la receta: las muestras que ve
+  /// el usuario en lugar de una foto.
+  final List<int> colors;
 
-  Map<String, String> toJson() => {'title': title, 'image': image, 'description': description};
+  String titleFor(String languageCode) => localizedText(title, languageCode);
+  String descriptionFor(String languageCode) => localizedText(description, languageCode);
 
-  /// null si no es un mapa.
+  bool get isEmpty =>
+      title.values.every((t) => t.trim().isEmpty) &&
+      image.trim().isEmpty &&
+      description.values.every((t) => t.trim().isEmpty) &&
+      colors.isEmpty;
+
+  Map<String, Object> toJson() => {
+    'title': title,
+    'image': image,
+    'description': description,
+    if (colors.isNotEmpty) 'colors': [for (final rgb in colors) _hex(rgb)],
+  };
+
+  /// null si no es un mapa. Acepta el formato viejo (textos sueltos).
   static TutorialStep? fromJson(Object? raw) {
     if (raw is! Map) return null;
-    String text(Object? value) => value is String ? value : '';
-    return TutorialStep(title: text(raw['title']), image: text(raw['image']), description: text(raw['description']));
+    final image = raw['image'];
+    final colors = raw['colors'];
+    return TutorialStep(
+      title: _localized(raw['title']),
+      image: image is String ? image : '',
+      description: _localized(raw['description']),
+      colors: colors is List ? [for (final c in colors) ?_parseHex(c)] : const [],
+    );
+  }
+
+  static LocalizedText _localized(Object? value) {
+    if (value is String) return value.isEmpty ? const {} : {'es': value};
+    if (value is Map) {
+      return {
+        for (final entry in value.entries)
+          if (entry.key is String && entry.value is String) entry.key as String: entry.value as String,
+      };
+    }
+    return const {};
+  }
+
+  static String _hex(int rgb) => '#${(rgb & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+
+  static int? _parseHex(Object? value) {
+    if (value is! String || !RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(value)) return null;
+    return int.parse(value.substring(1), radix: 16);
   }
 }
 
@@ -40,14 +103,15 @@ final class CatalogLook {
   final String id;
   final String name;
 
-  /// LookCategory.wireName ('Lips', 'Eyes', 'Complexion'); texto libre en
+  /// LookCategory.wireName (la ocasión: 'Day', 'Night', 'Cocktail', 'Gothic'); texto libre en
   /// looks viejos.
   final String category;
 
   /// catalogSortKey: menor primero.
   final int sortKey;
 
-  /// URL de la portada; null usa la portada generada desde la receta.
+  /// Portada: URL `http(s)`, un asset de la app (`asset:covers/...`) o null
+  /// (la portada generada desde la receta).
   final String? image;
   final List<TutorialStep> steps;
 
@@ -63,16 +127,12 @@ final class TutorialEdit {
     required this.name,
     required this.category,
     this.image,
-    this.videoUrl,
     this.steps = const [],
   });
 
   final String name;
   final String category;
   final String? image;
-
-  /// Video del tutorial (contenido VIP); null o vacío lo quita.
-  final String? videoUrl;
   final List<TutorialStep> steps;
 }
 
@@ -89,10 +149,6 @@ abstract interface class ICatalogRepository {
   Future<String> saveTutorial(TutorialEdit edit, {String? id, required String userId});
 
   Future<void> deleteLook(String id);
-
-  /// Video del tutorial (contenido VIP); null si no tiene. Quien llama
-  /// decide si el usuario lo puede ver (AppUser.canSeePremiumAt).
-  Future<String?> videoUrl(String id);
 }
 
 abstract interface class ISavedLooksRepository {

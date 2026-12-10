@@ -42,12 +42,10 @@ final class DriftCatalogRepository implements ICatalogRepository {
   Future<String> saveTutorial(TutorialEdit edit, {String? id, required String userId}) async {
     final now = _clock().millisecondsSinceEpoch;
     final image = edit.image?.trim();
-    final video = edit.videoUrl?.trim();
     final fields = LooksCompanion(
       name: Value(edit.name),
       category: Value(edit.category),
       image: Value(image == null || image.isEmpty ? null : image),
-      videoUrl: Value(video == null || video.isEmpty ? null : video),
       steps: Value(jsonEncode([for (final step in edit.steps) if (!step.isEmpty) step.toJson()])),
       updatedAt: Value(now),
       dirty: const Value(true),
@@ -75,13 +73,6 @@ final class DriftCatalogRepository implements ICatalogRepository {
       updatedAt: Value(now),
       dirty: const Value(true),
     ));
-  }
-
-  @override
-  Future<String?> videoUrl(String id) async {
-    final row = await _byId(id).getSingleOrNull();
-    final url = row?.videoUrl;
-    return url == null || url.isEmpty ? null : url;
   }
 
   /// Fila → dominio. La receta pasa por [lookRecipe]: valida y respeta

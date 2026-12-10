@@ -20,7 +20,6 @@ final List<_Allowed> _allowed = [
   (file: 'profile/presentation/edit_profile_screen.dart', line: RegExp(r"'color': const Color\(0x"), reason: 'tonos de piel (dato)'),
   (file: 'catalog/presentation/look_cover.dart', line: RegExp('.'), reason: 'portada ilustrada de un look (sus colores)'),
   (file: 'profile/presentation/profile_screen.dart', line: RegExp(r'_decorativeTile\(|Colors\.white\.withValues'), reason: 'ilustraciones del perfil'),
-  (file: 'catalog/presentation/step_by_step_screen.dart', line: RegExp(r'colors: \[Color\(0x'), reason: 'degradé del panel de video'),
   (file: 'catalog/presentation/', line: RegExp(r'Color\(0xFFE91E63\)'), reason: 'corazón de favoritos: mismo rosa en los dos modos'),
 ];
 

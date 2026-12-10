@@ -20,16 +20,20 @@ void main() {
     db = AppDatabase(NativeDatabase.memory(), seed: CatalogSeed.insertPresets);
     catalog = DriftCatalogRepository(db, clock: () => now);
     saved = DriftSavedLooksRepository(db, clock: () => now);
-    await db.into(db.users).insert(UsersCompanion.insert(
-          id: 'u1',
-          email: 'ana@mail.com',
-          passwordHash: 'h',
-          passwordSalt: 's',
-          passwordIterations: 1,
-          name: 'Ana',
-          createdAt: 1,
-          updatedAt: 1,
-        ));
+    await db
+        .into(db.users)
+        .insert(
+          UsersCompanion.insert(
+            id: 'u1',
+            email: 'ana@mail.com',
+            passwordHash: 'h',
+            passwordSalt: 's',
+            passwordIterations: 1,
+            name: 'Ana',
+            createdAt: 1,
+            updatedAt: 1,
+          ),
+        );
   });
   tearDown(() => db.close());
 
@@ -41,29 +45,44 @@ void main() {
   });
 
   test('un tutorial nuevo va al final; editarlo conserva la receta', () async {
-    const edit = TutorialEdit(
+    final edit = TutorialEdit(
       name: 'Ojos ahumados',
       category: 'Eyes',
       image: ' https://img/portada.jpg ',
-      videoUrl: 'https://video/1.mp4',
-      steps: [TutorialStep(title: 'Base'), TutorialStep(), TutorialStep(description: 'Difuminar')],
+      steps: [
+        TutorialStep.single(title: 'Base'),
+        const TutorialStep(),
+        TutorialStep.single(description: 'Difuminar'),
+      ],
     );
     final id = await catalog.saveTutorial(edit, userId: 'u1');
     var looks = await catalog.watchLooks().first;
     expect(looks.last.id, id);
     final created = await catalog.look(id);
     expect(created?.image, 'https://img/portada.jpg');
-    expect(created?.steps.map((s) => s.title), ['Base', ''], reason: 'los pasos vacíos no se guardan');
-    expect(await catalog.videoUrl(id), 'https://video/1.mp4');
+    expect(created?.steps.map((s) => s.titleFor('es')), ['Base', ''], reason: 'los pasos vacíos no se guardan');
 
     final presetId = CatalogSeed.idFor(RecipePresets.all.first.id);
-    await catalog.saveTutorial(const TutorialEdit(name: 'Natural editado', category: 'Lips', videoUrl: ''), id: presetId, userId: 'u1');
+    await catalog.saveTutorial(
+      const TutorialEdit(name: 'Natural editado', category: 'Lips'),
+      id: presetId,
+      userId: 'u1',
+    );
     final edited = await catalog.look(presetId);
     expect(edited?.name, 'Natural editado');
     expect(edited?.recipe, isNotNull, reason: 'el editor no toca la receta');
-    expect(await catalog.videoUrl(presetId), isNull);
     looks = await catalog.watchLooks().first;
     expect(looks.first.id, presetId, reason: 'editar no cambia el orden');
+  });
+
+  test('los presets sembrados traen su paso a paso en los 4 idiomas, con colores', () async {
+    for (final preset in RecipePresets.all) {
+      final look = await catalog.look(CatalogSeed.idFor(preset.id));
+      final steps = look?.steps ?? const <TutorialStep>[];
+      expect(steps.length, greaterThanOrEqualTo(5), reason: preset.id);
+      expect(steps.first.titleFor('fr'), isNot(steps.first.titleFor('es')), reason: 'traducido');
+      expect(steps.expand((s) => s.colors), contains(preset.recipe.lips?.color.rgb), reason: preset.id);
+    }
   });
 
   test('borrar deja lápida: desaparece del catálogo pero la fila queda para sincronizar', () async {
@@ -77,24 +96,32 @@ void main() {
   });
 
   test('una receta rota o de un motor más nuevo no rompe el catálogo', () async {
-    await db.into(db.looks).insert(LooksCompanion.insert(
-          id: 'roto',
-          name: 'Roto',
-          category: 'Lips',
-          recipe: const Value('{no es json'),
-          createdAt: 1,
-          updatedAt: 1,
-        ));
-    await db.into(db.looks).insert(LooksCompanion.insert(
-          id: 'futuro',
-          name: 'Futuro',
-          category: 'Lips',
-          // JSON válido: solo minEngine lo deja afuera.
-          recipe: Value(jsonEncode(RecipePresets.all.first.recipe.toJson())),
-          minEngine: const Value(999),
-          createdAt: 2,
-          updatedAt: 2,
-        ));
+    await db
+        .into(db.looks)
+        .insert(
+          LooksCompanion.insert(
+            id: 'roto',
+            name: 'Roto',
+            category: 'Lips',
+            recipe: const Value('{no es json'),
+            createdAt: 1,
+            updatedAt: 1,
+          ),
+        );
+    await db
+        .into(db.looks)
+        .insert(
+          LooksCompanion.insert(
+            id: 'futuro',
+            name: 'Futuro',
+            category: 'Lips',
+            // JSON válido: solo minEngine lo deja afuera.
+            recipe: Value(jsonEncode(RecipePresets.all.first.recipe.toJson())),
+            minEngine: const Value(999),
+            createdAt: 2,
+            updatedAt: 2,
+          ),
+        );
     final looks = await catalog.watchLooks().first;
     expect(looks.firstWhere((l) => l.id == 'roto').recipe, isNull);
     expect(looks.firstWhere((l) => l.id == 'futuro').recipe, isNull);

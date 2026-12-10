@@ -99,7 +99,8 @@ class Looks extends Table with SyncColumns {
   /// Origen de la receta en JSON ({type, prompt?, model?}).
   TextColumn get source => text().nullable()();
 
-  /// Video del tutorial (contenido VIP).
+  /// Video del tutorial: sin uso desde 2026-12-10 (los tutoriales ya no
+  /// tienen video). Queda para no cambiar el esquema.
   TextColumn get videoUrl => text().nullable()();
   TextColumn get createdBy => text().nullable()();
   IntColumn get createdAt => integer()();

@@ -65,6 +65,6 @@ void main() {
         ));
     final version = await db.customSelect('PRAGMA user_version').getSingle();
     // Sigue de largo hasta la versión actual (v3 solo cambia datos).
-    expect(version.data.values.single, 3);
+    expect(version.data.values.single, 4);
   });
 }

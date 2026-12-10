@@ -6,7 +6,7 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:ar_makeup_app/features/vip/data/revenue_cat_config.dart';
 
 /// Wrapper sobre el SDK de RevenueCat para la suscripción VIP que
-/// desbloquea los videos de los tutoriales.
+/// desbloquea la guía de maquillaje con IA.
 ///
 /// Sin servidor no hay webhook: el vencimiento del entitlement lo informa el
 /// SDK en el teléfono ([purchase], [restore], [activeUntil]) y la app lo
