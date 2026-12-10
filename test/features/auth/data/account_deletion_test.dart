@@ -30,7 +30,10 @@ final class _FailingDelete implements IAuthRepository {
   final DriftAuthRepository _inner;
 
   @override
-  Future<void> deleteAccount() async => throw StateError('disco lleno');
+  Future<void> deleteAccount({String? password}) async => throw StateError('disco lleno');
+
+  @override
+  Future<void> syncAccount() => _inner.syncAccount();
 
   @override
   AppUser? get currentUser => _inner.currentUser;
@@ -81,7 +84,7 @@ void main() {
   });
 
   Future<String> signUp(IAuthRepository auth) async {
-    await auth.signUp(email: 'ana@mail.com', password: 'secreta', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4), dni: '30123456'));
+    await auth.signUp(email: 'ana@mail.com', password: 'secreta1234', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4), dni: '30123456'));
     final id = auth.currentUser?.id ?? '';
     final photos = Directory(p.join(root.path, 'profile_photos'))..createSync();
     File(p.join(photos.path, '$id-1.png')).writeAsStringSync('x');

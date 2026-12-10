@@ -5,7 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart';
 import 'package:ar_makeup_app/app_services.dart';
 import 'package:ar_makeup_app/features/auth/presentation/auth_messages.dart';
+import 'package:ar_makeup_app/features/auth/domain/app_user.dart';
 import 'package:ar_makeup_app/features/auth/presentation/complete_identity_screen.dart';
+import 'package:ar_makeup_app/features/auth/presentation/migrate_account_dialog.dart';
 import 'package:ar_makeup_app/features/auth/presentation/signup_screen.dart';
 import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
@@ -23,6 +25,18 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
 
   @override
+  void initState() {
+    super.initState();
+    // La sesión se cerró sola (venció o era de la versión solo local).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !AppServices.takeSessionReset()) return;
+      final l10n = AppLocalizations.of(context);
+      if (l10n == null) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.authSessionReset, style: GoogleFonts.inter())));
+    });
+  }
+
+  @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
@@ -33,11 +47,16 @@ class _LoginScreenState extends State<LoginScreen> {
     final l10n = AppLocalizations.of(context)!;
     setState(() => _isLoading = true);
     try {
-      final failure = await AppServices.auth.signIn(
-        email: _emailController.text,
-        password: _passwordController.text.trim(),
-      );
+      final email = _emailController.text;
+      final password = _passwordController.text.trim();
+      var failure = await AppServices.auth.signIn(email: email, password: password);
       if (!mounted) return;
+      if (failure == AuthFailure.migrationRequired) {
+        failure = await _migrate(email, password);
+        if (!mounted) return;
+        // Canceló el diálogo: se queda en el login, sin mensaje.
+        if (failure == null && AppServices.auth.currentUser == null) return;
+      }
       if (failure != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(authFailureText(l10n, failure), style: GoogleFonts.inter())),
@@ -47,7 +66,7 @@ class _LoginScreenState extends State<LoginScreen> {
       final user = AppServices.auth.currentUser;
       if (user == null) return;
       unawaited(AppServices.afterSignIn(user.id));
-      // Cuentas de antes del DNI: primero lo completan.
+      // Cuentas de antes del DNI (solo locales): primero lo completan.
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => homeFor(user)),
@@ -61,6 +80,29 @@ class _LoginScreenState extends State<LoginScreen> {
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  /// Cuenta local de antes del servidor: pide lo que falte y la pasa al
+  /// servidor con el mismo id. null si salió bien o si canceló.
+  Future<AuthFailure?> _migrate(String email, String password) async {
+    final migration = AppServices.accountMigration;
+    if (migration == null) return AuthFailure.unavailable;
+    final needs = await migration.needsFor(email: email, password: password);
+    if (needs == null) return AuthFailure.wrongCredentials;
+    if (!mounted) return null;
+    final input = await showDialog<MigrationInput>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => MigrateAccountDialog(needs: needs),
+    );
+    if (input == null) return null;
+    return migration.migrate(
+      email: email,
+      password: password,
+      newPassword: input.newPassword,
+      dni: input.dni,
+      birthDate: input.birthDate,
+    );
   }
 
   @override

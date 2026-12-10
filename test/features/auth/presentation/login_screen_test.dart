@@ -32,7 +32,7 @@ void main() {
 
   testWidgets('contraseña incorrecta: avisa y no abre sesión', (tester) async {
     await tester.runAsync(() async {
-      await auth.signUp(email: 'ana@mail.com', password: 'secreta', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4), dni: '30123456'));
+      await auth.signUp(email: 'ana@mail.com', password: 'secreta1234', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4), dni: '30123456'));
       await auth.signOut();
     });
     await tester.pumpWidget(app());
@@ -49,12 +49,12 @@ void main() {
 
   testWidgets('contraseña correcta: abre sesión y va al catálogo', (tester) async {
     await tester.runAsync(() async {
-      await auth.signUp(email: 'ana@mail.com', password: 'secreta', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4), dni: '30123456'));
+      await auth.signUp(email: 'ana@mail.com', password: 'secreta1234', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4), dni: '30123456'));
       await auth.signOut();
     });
     await tester.pumpWidget(app());
     await tester.enterText(find.byType(TextFormField).at(0), ' ANA@mail.com');
-    await tester.enterText(find.byType(TextFormField).at(1), 'secreta');
+    await tester.enterText(find.byType(TextFormField).at(1), 'secreta1234');
     await tester.tap(find.byType(ElevatedButton));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pump();

@@ -9,9 +9,12 @@ import 'package:ar_makeup_app/features/app_lock/presentation/app_lock_controller
 import 'package:ar_makeup_app/features/auth/data/account_deletion.dart';
 import 'package:ar_makeup_app/features/auth/data/drift_auth_repository.dart';
 import 'package:ar_makeup_app/features/auth/data/profile_photo_store.dart';
-import 'package:ar_makeup_app/features/auth/data/server_identity_registry.dart';
+import 'package:ar_makeup_app/features/auth/data/secure_session_token_store.dart';
+import 'package:ar_makeup_app/features/auth/data/server_auth_api.dart';
+import 'package:ar_makeup_app/features/auth/data/server_auth_repository.dart';
+import 'package:ar_makeup_app/features/auth/data/server_session.dart';
 import 'package:ar_makeup_app/features/auth/domain/app_user.dart';
-import 'package:ar_makeup_app/features/auth/domain/identity_registry.dart';
+import 'package:ar_makeup_app/features/auth/domain/auth_server.dart';
 import 'package:ar_makeup_app/features/catalog/data/catalog_seed.dart';
 import 'package:ar_makeup_app/features/catalog/data/drift_catalog_repository.dart';
 import 'package:ar_makeup_app/features/catalog/domain/catalog_look.dart';
@@ -39,8 +42,10 @@ abstract final class AppServices {
   static ISavedLooksRepository? _savedLooks;
   static ProfilePhotoStore? _photos;
 
-  /// Servidor de IA (Claude), si la app se compiló con AI_SERVER_URL.
+  /// Servidor (cuentas, VIP y guía con IA), si la app se compiló con
+  /// AI_SERVER_URL. Sin él, las cuentas son solo locales y no hay IA.
   static AiServerClient? _aiServer = AiServerClient.fromEnvironment();
+  static ServerSession? _serverSession;
   static ICoachAssistant? _coachAssistant;
 
   /// Modo día/noche. Existe desde el arranque (en el modo del sistema) y
@@ -78,7 +83,7 @@ abstract final class AppServices {
         seed: CatalogSeed.insertPresets,
         presetSync: CatalogSeed.syncPresets,
       );
-      final auth = _auth ??= DriftAuthRepository(database, identity: _identityRegistry());
+      final auth = _auth ??= _authRepository(database);
       try {
         user = await auth.restoreSession();
         break;
@@ -144,14 +149,18 @@ abstract final class AppServices {
     debugPrint('makeup_db: la base local no abre con la clave guardada; quedó apartada y se crea una nueva');
   }
 
-  /// DNI único entre teléfonos si hay servidor; si no, solo en este teléfono.
-  static IIdentityRegistry _identityRegistry() {
+  /// Con servidor, cuentas del servidor (DNI único entre teléfonos, VIP)
+  /// con la base como espejo; sin él, cuentas solo locales.
+  static IAuthRepository _authRepository(AppDatabase database) {
+    final local = DriftAuthRepository(database);
     final server = _aiServer;
     if (server == null) {
-      debugPrint('makeup_identity: sin AI_SERVER_URL, el DNI es único solo en este teléfono');
-      return const LocalOnlyIdentityRegistry();
+      debugPrint('makeup_auth: sin AI_SERVER_URL, cuentas solo en este teléfono');
+      return local;
     }
-    return ServerIdentityRegistry(server);
+    final api = ServerAuthApi(server);
+    final session = _serverSession ??= ServerSession(api, SecureSessionTokenStore());
+    return ServerAuthRepository(local: local, server: api, session: session);
   }
 
   static AppDatabase get database => _database ?? (throw StateError('AppServices.ready todavía no terminó'));
@@ -167,14 +176,38 @@ abstract final class AppServices {
   /// Borrado de la cuenta en la base y las fotos.
   static AccountDeletion accountDeletion() => AccountDeletion(auth: auth, photos: photos);
 
-  static String? _currentUserId() => _auth?.currentUser?.id;
-
-  /// Preguntas a la guía con IA; null sin servidor de IA (la guía sigue con
-  /// sus reglas).
-  static ICoachAssistant? get coachAssistant => _coachAssistant ??= switch (_aiServer) {
-        final server? => ServerCoachAssistant(server, _currentUserId),
-        null => null,
+  /// Migración de cuentas locales de antes del servidor; null sin servidor.
+  static IAccountMigration? get accountMigration => switch (_auth) {
+        final IAccountMigration migration => migration,
+        _ => null,
       };
+
+  /// Las cuentas viven en el servidor (borrar la cuenta pide la contraseña).
+  static bool get accountsOnServer => _auth is ServerAuthRepository;
+
+  /// La sesión se cerró sola (venció o era de la versión solo local): el
+  /// login lo explica una vez.
+  static bool takeSessionReset() {
+    final auth = _auth;
+    if (auth is! ServerAuthRepository || !auth.sessionWasReset) return false;
+    auth.acknowledgeSessionReset();
+    return true;
+  }
+
+  /// Preguntas a la guía con IA; null sin servidor (la guía sigue con sus
+  /// reglas).
+  static ICoachAssistant? get coachAssistant {
+    final existing = _coachAssistant;
+    if (existing != null) return existing;
+    final server = _aiServer;
+    final session = _serverSession;
+    if (server == null || session == null) return null;
+    return _coachAssistant = ServerCoachAssistant(
+      server,
+      session.authorized,
+      signedIn: () => _auth?.currentUser != null && session.hasTokens,
+    );
+  }
 
   /// Looks creados con IA antes de que la creación pasara al servidor; solo
   /// para la exportación de datos y el borrado de la cuenta.
@@ -184,9 +217,25 @@ abstract final class AppServices {
   static Future<void> afterSignIn(String userId) => refreshVip(userId);
 
   /// El VIP se compra fuera de la app y vive en el servidor; la app solo lo
-  /// lee. Sin servidor o sin red, queda el último valor guardado.
+  /// lee (GET /v1/account). Sin servidor o sin red, queda el último valor
+  /// guardado. Se llama al arrancar, después de entrar y al volver la app a
+  /// primer plano (si pasaron más de [vipRefreshEvery]).
   static Future<void> refreshVip(String userId) async {
-    // Fase B: GET /v1/account con la sesión del servidor.
+    final auth = _auth;
+    if (auth == null || auth.currentUser?.id != userId) return;
+    _lastVipRefresh = DateTime.now();
+    await auth.syncAccount();
+  }
+
+  static const Duration vipRefreshEvery = Duration(minutes: 10);
+  static DateTime? _lastVipRefresh;
+
+  /// La app volvió a primer plano: refresca el VIP si hace rato que no.
+  static Future<void> onResumed() async {
+    final user = _auth?.currentUser;
+    final last = _lastVipRefresh;
+    if (user == null || (last != null && DateTime.now().difference(last) < vipRefreshEvery)) return;
+    await refreshVip(user.id);
   }
 
   /// Tests: base en memoria y repositorios a medida, sin [ready].
@@ -205,8 +254,9 @@ abstract final class AppServices {
     _catalog = catalog;
     _savedLooks = savedLooks;
     _photos = photos;
-    // Sin servidor de IA salvo que el test lo pida.
+    // Sin servidor salvo que el test lo pida.
     _aiServer = null;
+    _serverSession = null;
     _coachAssistant = coachAssistant;
   }
 }

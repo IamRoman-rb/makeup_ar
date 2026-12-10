@@ -682,7 +682,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String authErrorWeakPassword(int min) {
-    return 'Le mot de passe doit contenir au moins $min caractères.';
+    return 'Le mot de passe doit contenir au moins $min caractères, avec des lettres et des chiffres.';
   }
 
   @override
@@ -710,6 +710,65 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get authErrorMissingBirthDate => 'Votre date de naissance manque.';
+
+  @override
+  String get authErrorMigrationRequired =>
+      'Votre compte doit passer sur notre serveur pour que vous puissiez continuer à l\'utiliser.';
+
+  @override
+  String get authErrorTooYoung =>
+      'Vous n\'avez pas l\'âge minimum pour créer un compte.';
+
+  @override
+  String get authErrorOffline =>
+      'Pas de connexion. Vérifiez internet et réessayez.';
+
+  @override
+  String get authErrorUnavailable =>
+      'Le serveur n\'a pas répondu. Réessayez dans un moment.';
+
+  @override
+  String get authErrorRateLimited =>
+      'Trop de tentatives. Patientez quelques minutes.';
+
+  @override
+  String get authErrorSessionExpired =>
+      'Votre session a expiré. Reconnectez-vous.';
+
+  @override
+  String get authSessionReset =>
+      'Nous avons mis à jour les comptes : reconnectez-vous.';
+
+  @override
+  String get migrateTitle => 'Mettez à jour votre compte';
+
+  @override
+  String get migrateBody =>
+      'Les comptes sont maintenant sur notre serveur, pour pouvoir les utiliser sur un autre téléphone. Vos looks enregistrés restent sur ce téléphone.';
+
+  @override
+  String migrateNewPassword(int min) {
+    return 'Nouveau mot de passe ($min caractères ou plus, avec lettres et chiffres)';
+  }
+
+  @override
+  String get migrateSubmit => 'Mettre à jour et se connecter';
+
+  @override
+  String get deleteAccountServerDesc =>
+      'Cela supprime votre compte et votre profil de notre serveur (votre DNI est libéré) et, de ce téléphone, votre photo, vos looks enregistrés et Mes looks. C\'est irréversible. Si vous êtes VIP, il est perdu avec le compte.';
+
+  @override
+  String get deleteAccountPasswordHint =>
+      'Pour confirmer, saisissez votre mot de passe.';
+
+  @override
+  String get deleteAccountWrongPassword =>
+      'Mot de passe incorrect. Rien n\'a été supprimé.';
+
+  @override
+  String get deleteAccountOffline =>
+      'Pas de connexion : rien n\'a été supprimé. Réessayez.';
 
   @override
   String get completeIdentityTitle => 'Complétez vos informations';

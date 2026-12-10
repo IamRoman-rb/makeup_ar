@@ -678,7 +678,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String authErrorWeakPassword(int min) {
-    return 'La contraseña debe tener al menos $min caracteres.';
+    return 'La contraseña debe tener al menos $min caracteres, con letras y números.';
   }
 
   @override
@@ -706,6 +706,65 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authErrorMissingBirthDate => 'Falta tu fecha de nacimiento.';
+
+  @override
+  String get authErrorMigrationRequired =>
+      'Tu cuenta tiene que pasar a nuestro servidor para seguir usándola.';
+
+  @override
+  String get authErrorTooYoung =>
+      'No llegás a la edad mínima para crear una cuenta.';
+
+  @override
+  String get authErrorOffline =>
+      'Sin conexión. Revisá internet y probá de nuevo.';
+
+  @override
+  String get authErrorUnavailable =>
+      'El servidor no respondió. Probá de nuevo en un rato.';
+
+  @override
+  String get authErrorRateLimited =>
+      'Demasiados intentos. Esperá unos minutos.';
+
+  @override
+  String get authErrorSessionExpired =>
+      'Tu sesión venció. Iniciá sesión de nuevo.';
+
+  @override
+  String get authSessionReset =>
+      'Actualizamos las cuentas: iniciá sesión de nuevo.';
+
+  @override
+  String get migrateTitle => 'Actualizá tu cuenta';
+
+  @override
+  String get migrateBody =>
+      'Las cuentas ahora viven en nuestro servidor, así podés usarlas en otro teléfono. Tus looks guardados siguen en este teléfono.';
+
+  @override
+  String migrateNewPassword(int min) {
+    return 'Contraseña nueva ($min o más caracteres, con letras y números)';
+  }
+
+  @override
+  String get migrateSubmit => 'Actualizar y entrar';
+
+  @override
+  String get deleteAccountServerDesc =>
+      'Se borran tu cuenta y tu perfil de nuestro servidor (se libera tu DNI) y, de este teléfono, tu foto, tus looks guardados y Mis looks. No se puede deshacer. Si tenés VIP, se pierde con la cuenta.';
+
+  @override
+  String get deleteAccountPasswordHint =>
+      'Para confirmar, escribí tu contraseña.';
+
+  @override
+  String get deleteAccountWrongPassword =>
+      'La contraseña no es correcta. No se borró nada.';
+
+  @override
+  String get deleteAccountOffline =>
+      'Sin conexión: no se borró nada. Probá de nuevo.';
 
   @override
   String get completeIdentityTitle => 'Completá tus datos';

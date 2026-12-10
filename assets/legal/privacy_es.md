@@ -8,18 +8,18 @@ Vigencia: {{effectiveDate}}. Este texto es un borrador técnico que describe lo 
 
 ## Dónde se guardan tus datos
 
-Tu cuenta, tu perfil, tus looks guardados y tu foto de perfil se guardan solo en este teléfono, en el almacenamiento privado de la app. No los enviamos a ningún servidor nuestro. Lo único que pasa por nuestro servidor es la guía con IA del VIP y la comprobación de que tu DNI no esté en otra cuenta (ver abajo).
+Tu cuenta y tu perfil se guardan en nuestro servidor, para que puedas entrar desde otro teléfono, y una copia queda en este teléfono para usar la app sin conexión. Tu foto de perfil, tus looks guardados y "Mis looks" se guardan solo en este teléfono, en el almacenamiento privado de la app. [COMPLETAR: proveedor y país del servidor.]
 
 ## Qué datos usamos y para qué
 
-- Cuenta: email, nombre, fecha de nacimiento, DNI y una contraseña que se guarda transformada (hash PBKDF2), nunca en texto claro. Sirven para abrir tu cuenta en este teléfono, calcular tu edad (con la fecha) y evitar cuentas repetidas (con el DNI). El DNI no se puede cambiar después del registro.
+- Cuenta: email, nombre, fecha de nacimiento, DNI y una contraseña. La contraseña la guarda nuestro servidor transformada (hash), nunca en texto claro; el teléfono guarda solo una credencial de sesión (que vence y se renueva) en el almacenamiento seguro del sistema (Keystore o Keychain). Sirven para abrir tu cuenta, calcular tu edad (con la fecha) y evitar cuentas repetidas (con el DNI). El DNI no se puede cambiar después del registro.
 - Perfil (opcional): tipo y tono de piel y gustos de maquillaje. Sirven para personalizar la app. [REVISAR: si el tono de piel puede considerarse dato sensible según el art. 2 de la Ley 25.326 y qué consentimiento requiere.]
 - Foto de perfil (opcional): la elegís de tu galería. La guardamos achicada y sin metadatos (ubicación, cámara, fecha) en la carpeta de la app.
 - Cámara en vivo: la imagen se procesa en el teléfono para ubicar puntos de la cara (ojos, labios, contorno) y dibujar el maquillaje virtual. No se graban fotos ni videos, no se envían a ningún lado y no se usan para reconocer quién sos: no se crean plantillas para identificar personas.
 - Guía de maquillaje: mide colores y posiciones de tu cara en el teléfono durante la sesión. No se guarda ninguna imagen.
 - Fotos de referencia y de producto (Studio): se analizan en el teléfono y solo quedan números (colores e intensidades). La foto no se guarda ni se sube. Usá fotos tuyas o con permiso de la persona que aparece.
 - Looks guardados y "Mis looks": las recetas de maquillaje que guardás.
-- DNI: al registrarte, la app envía tu DNI a nuestro servidor solo para comprobar que no esté en otra cuenta. El servidor no guarda el número: guarda una huella (HMAC con una clave secreta del servidor) junto al identificador aleatorio de tu cuenta. Al borrar tu cuenta, la app le pide al servidor que borre esa huella. [REVISAR: DNI como dato personal (Ley 25.326), base legal, finalidad y plazo de conservación.]
+- DNI: al registrarte, la app envía tu DNI a nuestro servidor solo para comprobar que no esté en otra cuenta. El servidor no guarda el número: guarda una huella (HMAC con una clave secreta del servidor) junto a tu cuenta. Al borrar tu cuenta se borra esa huella. [REVISAR: DNI como dato personal (Ley 25.326), base legal, finalidad y plazo de conservación.]
 - Guía con IA (VIP): cuando le preguntás algo a la guía, enviamos a nuestro servidor el texto de tu pregunta, el identificador aleatorio de tu cuenta (para verificar el VIP y contar tu cupo), el nombre y los pasos del look y lo que la guía midió en ese momento (por ejemplo, "falta color en los labios"). Nunca enviamos imágenes de la cámara ni de tu cara. Nuestro servidor no guarda tus textos ni las respuestas: solo cuántas veces usaste la IA en la semana y en el día, para los límites. No escribas datos personales en tus preguntas.
 - Preguntas por voz (opcional, Android): si tocás el micrófono en la guía, la app te pide permiso para usarlo. Lo que decís lo pasa a texto el reconocimiento de voz del teléfono (según el teléfono, puede hacerlo el propio teléfono o los servidores de Google). La app no graba ni guarda audio: solo usa el texto, como si lo hubieras escrito.
 
@@ -40,7 +40,7 @@ Al crear la cuenta aceptás esta política. Podés retirar tu consentimiento en 
 ## Cuánto tiempo se guardan
 
 - En el teléfono: mientras exista tu cuenta. Al borrar la cuenta se borran tu perfil, tu foto, tus looks guardados y "Mis looks". Si desinstalás la app, el sistema borra sus datos.
-- Nuestro servidor de IA guarda solo el identificador de tu cuenta y cuántas veces usaste la IA por semana y por día, para aplicar los límites. [COMPLETAR: plazo de borrado de esos contadores.]
+- En nuestro servidor: tu cuenta y tu perfil, mientras exista la cuenta; al borrarla se borran (también la huella del DNI). Además, cuántas veces usaste la IA por semana y por día, para aplicar los límites. [COMPLETAR: plazo de borrado de esos contadores y de los registros técnicos del servidor.]
 
 ## Tus derechos
 

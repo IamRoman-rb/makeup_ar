@@ -1,5 +1,6 @@
-/// Cuentas locales (docs/ar_engine/LOCAL_DB.md). Dominio puro: sin Flutter ni
-/// base de datos.
+/// Cuentas: en el servidor si la app tiene AI_SERVER_URL (con un espejo en la
+/// base local), si no solo locales (docs/ar_engine/LOCAL_DB.md). Dominio puro:
+/// sin Flutter ni base de datos.
 library;
 
 /// Datos del perfil que el usuario carga y edita.
@@ -50,6 +51,7 @@ final class AppUser {
     required this.profile,
     this.isAdmin = false,
     this.premiumUntil,
+    this.onServer = false,
   });
 
   final String id;
@@ -65,6 +67,14 @@ final class AppUser {
   /// app); null sin VIP.
   final DateTime? premiumUntil;
 
+  /// Cuenta del servidor (con espejo local). El servidor pide el DNI al
+  /// registrarse, así que nunca le falta la identidad aunque el espejo de
+  /// otro teléfono no tenga el número.
+  final bool onServer;
+
+  AppUser asServerAccount() =>
+      AppUser(id: id, email: email, profile: profile, isAdmin: isAdmin, premiumUntil: premiumUntil, onServer: true);
+
   bool isPremiumAt(DateTime now) {
     final until = premiumUntil;
     return until != null && until.isAfter(now);
@@ -76,7 +86,7 @@ final class AppUser {
 
   /// Cuenta de antes de pedir DNI (o sin fecha de nacimiento): al entrar
   /// tiene que completarlos ([IAuthRepository.completeIdentity]).
-  bool get needsIdentity => profile.dni == null || profile.birthDate == null;
+  bool get needsIdentity => !onServer && (profile.dni == null || profile.birthDate == null);
 }
 
 /// Quién puede ser admin sin servidor (docs/compliance/LEGAL_MATRIX.md, H1).
@@ -95,7 +105,7 @@ abstract final class LocalAdminPolicy {
 enum AuthFailure {
   invalidEmail,
 
-  /// Menos de [AuthRules.minPasswordLength] caracteres.
+  /// No cumple [AuthRules.isStrongEnough].
   weakPassword,
   emailInUse,
 
@@ -117,17 +127,58 @@ enum AuthFailure {
 
   /// Falta la fecha de nacimiento.
   missingBirthDate,
+
+  /// Email y contraseña son de una cuenta local de antes del servidor: hay
+  /// que pasarla al servidor ([IAccountMigration] en auth_server.dart).
+  migrationRequired,
+
+  /// Menor que la edad mínima que exige el servidor.
+  tooYoung,
+
+  /// Sin conexión con el servidor de cuentas.
+  offline,
+
+  /// El servidor no respondió o rechazó el pedido sin motivo útil.
+  unavailable,
+
+  /// Demasiados intentos seguidos: esperar un rato.
+  rateLimited,
+
+  /// La sesión del servidor venció o se cerró: hay que volver a entrar.
+  sessionExpired,
 }
 
+/// Una operación de la cuenta que no devuelve [AuthFailure] (por ejemplo,
+/// [IAuthRepository.deleteAccount]) falló por este motivo.
+final class AuthFailureException implements Exception {
+  const AuthFailureException(this.failure);
+
+  final AuthFailure failure;
+
+  @override
+  String toString() => 'AuthFailureException(${failure.name})';
+}
+
+/// Las mismas reglas que el servidor (shared/contracts.ts de la web): si
+/// cambian allá, cambian acá.
 abstract final class AuthRules {
-  static const int minPasswordLength = 6;
+  static const int minPasswordLength = 10;
+  static const int maxPasswordLength = 128;
   static final RegExp _email = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static final RegExp _letter = RegExp('[A-Za-z]');
+  static final RegExp _digit = RegExp('[0-9]');
 
   /// Email normalizado: sin espacios alrededor y en minúsculas.
   static String normalizeEmail(String email) => email.trim().toLowerCase();
 
   static bool isValidEmail(String email) => _email.hasMatch(normalizeEmail(email));
-  static bool isStrongEnough(String password) => password.length >= minPasswordLength;
+
+  /// 10 a 128 caracteres, con letras y números (larga antes que "compleja").
+  static bool isStrongEnough(String password) =>
+      password.length >= minPasswordLength &&
+      password.length <= maxPasswordLength &&
+      _letter.hasMatch(password) &&
+      _digit.hasMatch(password);
 }
 
 abstract interface class IAuthRepository {
@@ -161,9 +212,15 @@ abstract interface class IAuthRepository {
   /// Guarda el vencimiento del VIP que informó el servidor.
   Future<void> setPremiumUntil(DateTime? until);
 
+  /// Trae del servidor la cuenta (VIP incluido) y la guarda. Sin servidor o
+  /// sin red no cambia nada; nunca lanza.
+  Future<void> syncAccount();
+
   /// Borra la cuenta y sus datos de la base en una transacción (sesión,
   /// guardados, Mis looks, borradores del Studio; los looks que publicó
-  /// quedan sin autor), libera el DNI en el servidor y cierra la sesión. La foto de perfil es un archivo:
+  /// quedan sin autor) y cierra la sesión. Con cuentas en el servidor, antes
+  /// la borra allá (libera el DNI) y pide [password]; si eso falla lanza
+  /// [AuthFailureException] y no borra nada. La foto de perfil es un archivo:
   /// la borra quien llama (ProfilePhotoStore.deleteAllFor).
-  Future<void> deleteAccount();
+  Future<void> deleteAccount({String? password});
 }

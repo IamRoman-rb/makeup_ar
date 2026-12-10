@@ -65,6 +65,22 @@ class ARMakeupApp extends StatefulWidget {
 class _ARMakeupAppState extends State<ARMakeupApp> {
   Locale? _locale;
 
+  /// Al volver a primer plano, el VIP se refresca si hace rato que no (lo
+  /// pudieron haber comprado fuera de la app mientras tanto).
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(AppServices.onResumed().catchError((Object _) {})));
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   void setLocale(Locale locale) {
     setState(() {
       _locale = locale;

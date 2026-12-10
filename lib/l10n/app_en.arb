@@ -350,7 +350,7 @@
     "coachSkipZone": "Skip",
     "coachSkipZoneHint": "Skip to the next step without checking this one",
     "authErrorInvalidEmail": "That email isn't valid.",
-    "authErrorWeakPassword": "The password must have at least {min} characters.",
+    "authErrorWeakPassword": "The password must have at least {min} characters, with letters and numbers.",
     "@authErrorWeakPassword": {
         "placeholders": {
             "min": {
@@ -366,6 +366,28 @@
     "authErrorIdentityOffline": "You need an internet connection to check your DNI.",
     "authErrorIdentityUnavailable": "We couldn't check your DNI. Please try again later.",
     "authErrorMissingBirthDate": "Your date of birth is missing.",
+    "authErrorMigrationRequired": "Your account needs to move to our server so you can keep using it.",
+    "authErrorTooYoung": "You don't meet the minimum age to create an account.",
+    "authErrorOffline": "No connection. Check your internet and try again.",
+    "authErrorUnavailable": "The server didn't respond. Try again in a while.",
+    "authErrorRateLimited": "Too many attempts. Wait a few minutes.",
+    "authErrorSessionExpired": "Your session expired. Log in again.",
+    "authSessionReset": "We updated accounts: please log in again.",
+    "migrateTitle": "Update your account",
+    "migrateBody": "Accounts now live on our server, so you can use them on another phone. Your saved looks stay on this phone.",
+    "migrateNewPassword": "New password ({min} or more characters, with letters and numbers)",
+    "@migrateNewPassword": {
+        "placeholders": {
+            "min": {
+                "type": "int"
+            }
+        }
+    },
+    "migrateSubmit": "Update and log in",
+    "deleteAccountServerDesc": "This deletes your account and profile from our server (your DNI is released) and, from this phone, your photo, saved looks and My looks. It cannot be undone. If you have VIP, it is lost with the account.",
+    "deleteAccountPasswordHint": "To confirm, enter your password.",
+    "deleteAccountWrongPassword": "Wrong password. Nothing was deleted.",
+    "deleteAccountOffline": "No connection: nothing was deleted. Try again.",
     "completeIdentityTitle": "Complete your details",
     "completeIdentityBody": "To keep using the app we need your DNI and your date of birth. The DNI prevents duplicate accounts: it's stored encrypted on this phone and can't be changed later.",
     "completeIdentitySave": "Save and continue",

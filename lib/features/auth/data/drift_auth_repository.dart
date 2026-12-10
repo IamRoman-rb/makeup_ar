@@ -6,6 +6,7 @@ import '../../../shared/data/local_db/app_database.dart';
 import '../../../shared/data/local_db/ids.dart';
 import '../../../shared/data/local_db/json_columns.dart';
 import '../domain/app_user.dart';
+import '../domain/auth_server.dart';
 import '../domain/dni.dart';
 import '../domain/identity_registry.dart';
 import '../../legal/domain/legal_info.dart';
@@ -14,6 +15,9 @@ import '../domain/password_hasher.dart';
 /// [IAuthRepository] sobre la base local: cuentas con contraseña hasheada
 /// ([PasswordHasher]) y una sesión abierta por dispositivo. El DNI es único en
 /// la base (índice) y entre teléfonos ([IIdentityRegistry]).
+///
+/// Con servidor, es el espejo local de la cuenta del servidor
+/// (ServerAuthRepository usa los métodos de la sección "Espejo").
 final class DriftAuthRepository implements IAuthRepository {
   DriftAuthRepository(
     this._db, {
@@ -157,7 +161,10 @@ final class DriftAuthRepository implements IAuthRepository {
   @override
   Future<AuthFailure?> signIn({required String email, required String password}) async {
     final row = await _findByEmail(AuthRules.normalizeEmail(email));
-    if (row == null || !await _hasher.verify(password, _storedHash(row))) return AuthFailure.wrongCredentials;
+    // Iteraciones 0: espejo de una cuenta del servidor, sin contraseña local.
+    if (row == null || row.passwordIterations == 0 || !await _hasher.verify(password, _storedHash(row))) {
+      return AuthFailure.wrongCredentials;
+    }
     // Iteraciones viejas: se rehace el hash con las actuales (ya sabemos la contraseña).
     if (row.passwordIterations != _hasher.iterations) await _storePassword(row.id, password);
     await _openSession(row.id);
@@ -217,8 +224,15 @@ final class DriftAuthRepository implements IAuthRepository {
     await restoreSession();
   }
 
+  /// Sin servidor no hay nada que sincronizar.
   @override
-  Future<void> deleteAccount() async {
+  Future<void> syncAccount() async {}
+
+  /// [password] no se usa: sin servidor, quien tiene el teléfono abierto en
+  /// la sesión ya es la dueña de la cuenta (y la app puede pedir el bloqueo
+  /// del teléfono).
+  @override
+  Future<void> deleteAccount({String? password}) async {
     final user = _current;
     if (user == null) return;
     final now = _clock().millisecondsSinceEpoch;
@@ -239,6 +253,89 @@ final class DriftAuthRepository implements IAuthRepository {
     // Después de borrar: sin red, la cuenta se borra igual (el DNI queda
     // reservado en el servidor hasta que se libere a mano).
     await _identity.release(user.id);
+  }
+
+  // ------------------------------------------------------------ Espejo
+
+  /// La cuenta local con ese email y contraseña (de antes del servidor), o
+  /// null. No abre sesión.
+  Future<AppUser?> verifyLocalCredentials({required String email, required String password}) async {
+    final row = await _findByEmail(AuthRules.normalizeEmail(email));
+    if (row == null || row.passwordIterations == 0) return null;
+    if (!await _hasher.verify(password, _storedHash(row))) return null;
+    return _toUser(row);
+  }
+
+  /// Otra cuenta de este teléfono (distinta de [exceptId]) ya usa el email o el DNI.
+  Future<AuthFailure?> localConflict({required String email, String? dni, String? exceptId}) async {
+    final byEmail = await _findByEmail(AuthRules.normalizeEmail(email));
+    if (byEmail != null && byEmail.id != exceptId) return AuthFailure.emailInUse;
+    if (dni != null) {
+      final byDni = await _findByDni(dni);
+      if (byDni != null && byDni.id != exceptId) return AuthFailure.dniTaken;
+    }
+    return null;
+  }
+
+  /// Guarda la cuenta del servidor en la base (crea o actualiza la fila con
+  /// el mismo id) y, con [openSession], abre la sesión local.
+  ///
+  /// La contraseña vive en el servidor: la fila queda sin hash local
+  /// (iteraciones 0, que [verifyLocalCredentials] nunca acepta). [dni] solo
+  /// se conoce al registrar o migrar; si no viene, se conserva el que hubiera.
+  /// Una fila vieja de este teléfono con el mismo email y otro id es un
+  /// espejo obsoleto de esa misma persona: se borra.
+  Future<void> mirrorServerAccount(RemoteAccount account, {String? dni, bool openSession = true}) async {
+    final now = _clock().millisecondsSinceEpoch;
+    final email = AuthRules.normalizeEmail(account.email);
+    final premium = account.premiumUntil?.millisecondsSinceEpoch;
+    await _db.transaction(() async {
+      final stale = await _findByEmail(email);
+      if (stale != null && stale.id != account.id) {
+        await (_db.delete(_db.users)..where((u) => u.id.equals(stale.id))).go();
+      }
+      final existing = await _findById(account.id);
+      final birth = account.birthDate;
+      if (existing == null) {
+        await _db.into(_db.users).insert(UsersCompanion.insert(
+              id: account.id,
+              email: email,
+              passwordHash: '',
+              passwordSalt: '',
+              passwordIterations: 0,
+              name: account.name,
+              birthDate: Value(birth == null ? null : formatIsoDate(birth)),
+              age: Value(birth == null ? 0 : AgePolicy.ageAt(birth, _clock())),
+              dni: Value(dni),
+              skinType: Value(account.skinType),
+              skinTone: Value(account.skinTone),
+              preferences: Value(jsonEncode(account.preferences)),
+              premiumUntil: Value(premium),
+              createdAt: now,
+              updatedAt: now,
+              dirty: const Value(false),
+            ));
+      } else {
+        await (_db.update(_db.users)..where((u) => u.id.equals(account.id))).write(UsersCompanion(
+          email: Value(email),
+          passwordHash: const Value(''),
+          passwordSalt: const Value(''),
+          passwordIterations: const Value(0),
+          name: Value(account.name),
+          birthDate: Value(birth == null ? existing.birthDate : formatIsoDate(birth)),
+          age: Value(birth == null ? existing.age : AgePolicy.ageAt(birth, _clock())),
+          dni: Value(dni ?? existing.dni),
+          skinType: Value(account.skinType),
+          skinTone: Value(account.skinTone),
+          preferences: Value(jsonEncode(account.preferences)),
+          premiumUntil: Value(premium),
+          updatedAt: Value(now),
+          dirty: const Value(false),
+        ));
+      }
+      if (openSession) await _openSession(account.id);
+    });
+    await restoreSession();
   }
 
   Future<UserRow?> _findByEmail(String email) =>

@@ -53,14 +53,14 @@ Todas las tablas menos `sessions` tienen:
 
 Los ids son UUID v4 (`newId()`), así no chocan con los de otros dispositivos. La excepción es `users`: borrar la cuenta borra la fila de verdad (datos personales); cuando haya servidor, borrar la cuenta también será una llamada a la API.
 
-Borrar la cuenta (`AccountDeletion`, `docs/compliance/DATA_INVENTORY.md`): en una transacción se borran la fila de `users` (en cascada sesión, `saved_looks` y `ai_looks`) y los `look_drafts` del usuario (de verdad, sin lápida), y los `looks` que publicó quedan con `created_by = NULL` (`dirty`). Después se borran todas sus fotos (`ProfilePhotoStore.deleteAllFor`) y se hace `Purchases.logOut()`.
+Borrar la cuenta (`AccountDeletion`, `docs/compliance/DATA_INVENTORY.md`): en una transacción se borran la fila de `users` (en cascada sesión, `saved_looks` y `ai_looks`) y los `look_drafts` del usuario (de verdad, sin lápida), y los `looks` que publicó quedan con `created_by = NULL` (`dirty`). Después se borran todas sus fotos (`ProfilePhotoStore.deleteAllFor`). Con cuentas en el servidor, antes se borra allá (`DELETE /v1/account`, pide la contraseña).
 
-Plan para el servidor (no implementado):
+Plan para el servidor:
 
-1. Auth en el servidor (tokens). Las cuentas locales se migran al registrarse en el servidor, o se descartan.
+1. **Hecho (2026-12-10):** auth en el servidor de la web con tokens; las cuentas locales se migran al iniciar sesión, con el mismo id (`AI_SERVER.md` §Cuentas y tokens).
 2. Subida: filas con `dirty = true`, en orden de `updated_at`; al confirmar, `dirty = false`.
 3. Bajada: cambios con `updated_at` mayor al último sincronizado; gana el `updated_at` más nuevo.
-4. `is_admin` y `premium_until` vuelven a ser del servidor (el webhook de RevenueCat).
+4. **Hecho a medias (2026-12-10):** `premium_until` lo informa el servidor (`GET /v1/account`). `is_admin` sigue siendo local (`LocalAdminPolicy`). Los pasos 2 y 3 son la fase C (`/v1/sync`).
 5. **Hecho para la IA (2026-12-03):** `server/` con Claude, ver `AI_SERVER.md`. Lo que sigue es el plan original. La IA del Studio llama al servidor. **La key del LLM vive en el servidor, nunca en la app** (CLAUDE.md). La nueva implementación de `IRecipeGenerator` reemplaza a `LocalRecipeGenerator` en `AppServices` y vuelve a validar cada variante.
 
 ## Cifrado (2026-12-09)

@@ -12,6 +12,7 @@ Leídas del archivo `LICENSE` de cada paquete en la caché local.
 | crypto | 3.0.8 | BSD-3-Clause |
 | cupertino_icons | 1.0.9 | MIT |
 | drift / drift_flutter | 2.35.3 / 0.3.1 | MIT |
+| flutter_secure_storage (tokens de la sesión del servidor; Keystore / Keychain) | 11.2.0 | BSD-3-Clause |
 | google_fonts | 8.2.1 | BSD-3-Clause (las fuentes Playfair Display e Inter: SIL OFL 1.1) |
 | image_picker | 1.0.8 | BSD-3-Clause |
 | intl | 0.20.3 | BSD-3-Clause |

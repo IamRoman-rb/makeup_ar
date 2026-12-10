@@ -36,11 +36,11 @@ void main() {
     await tester.tap(find.text('abrir'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('current-password')), 'vieja12 ');
-    await tester.enterText(find.byKey(const ValueKey('new-password')), 'nueva123');
+    await tester.enterText(find.byKey(const ValueKey('new-password')), 'nueva12345');
     await tester.tap(find.text('Cambiar'));
     await tester.pumpAndSettle();
     expect(result?.current, 'vieja12');
-    expect(result?.next, 'nueva123');
+    expect(result?.next, 'nueva12345');
   });
 
   testWidgets('la pantalla de cuenta muestra el email de la sesión', (tester) async {
@@ -48,7 +48,7 @@ void main() {
     final auth = DriftAuthRepository(db, hasher: const PasswordHasher(iterations: 1));
     AppServices.useForTesting(database: db, auth: auth);
     await tester.runAsync(
-      () => auth.signUp(email: 'ana@mail.com', password: 'secreta', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4), dni: '30123456')),
+      () => auth.signUp(email: 'ana@mail.com', password: 'secreta1234', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4), dni: '30123456')),
     );
 
     await tester.pumpWidget(MaterialApp(

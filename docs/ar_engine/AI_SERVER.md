@@ -2,6 +2,8 @@
 
 Estado (2026-12-09): implementado y probado con tests. Falta la prueba real con una key de Anthropic y el despliegue en DonWeb (`DEPLOY_DONWEB.md`).
 
+> **Cambio (2026-12-10): `server/` queda como legado.** Lo reemplaza el servidor de la web (`web_ar_make_up`), con las mismas rutas `/v1` más cuentas con tokens (`/v1/auth`, `/v1/account`, `/v1/sync`). El VIP se paga en la web (Mercado Pago) y sale de `users.premium_until` de esa base, no de RevenueCat. Lo que hace la app está en §Cuentas y tokens. En desarrollo: `http://127.0.0.1:8790` y `adb reverse tcp:8790 tcp:8790` (el 8787 sigue siendo `server/`).
+
 > **Cambio (2026-12-09):** la app ya no crea ni edita filtros. Se sacaron el Studio, el editor del catálogo y "Crear con IA" de Mis looks. Los filtros se publican en el **catálogo del servidor** (`CATALOG_API.md`). `POST /v1/recipes` sigue existiendo para que un admin genere una receta, la revise y la publique con el PUT del catálogo. Desde la app, la IA queda solo para la guía.
 
 ## 1. Qué hace y por qué un servidor
@@ -97,6 +99,29 @@ El registro pide DNI y una persona tiene una sola cuenta. En el teléfono, el í
 - **nginx:** `/v1/identity/` tiene su zona, 10 por minuto por IP: los DNI son casi consecutivos y así nadie prueba uno tras otro para ver cuáles están registrados.
 - **En la app:** `ServerIdentityRegistry` con `AI_SERVER_URL`; sin él, `LocalOnlyIdentityRegistry` (único solo en el teléfono). El registro necesita conexión: sin red, "Necesitás conexión a internet para comprobar tu DNI". Las cuentas de antes del DNI lo completan al entrar ("Completá tus datos").
 - **Límite conocido:** las cuentas no tienen contraseña en el servidor. Quien conozca el `userId` aleatorio de otra persona podría liberar su DNI (no verlo). Es el mismo nivel de confianza que el cupo de la guía; cerrarlo requiere cuentas en el servidor.
+
+## Cuentas y tokens (2026-12-10)
+
+Con `AI_SERVER_URL`, las cuentas viven en el servidor (`ServerAuthRepository`) y la base local es su espejo. Sin `AI_SERVER_URL` todo sigue como antes: cuentas solo locales (`DriftAuthRepository`).
+
+| Qué | Cómo |
+|---|---|
+| Registro | `POST /v1/auth/register` con el id (UUID) generado en el teléfono, email, contraseña, nombre, fecha, DNI, perfil y `acceptTerms`. El servidor reserva el DNI (HMAC); la app ya no llama a `/v1/identity` |
+| Login | `POST /v1/auth/login`. Necesita red; una sesión ya abierta sigue sin red |
+| Tokens | Access de 1 h (`Authorization: Bearer`) y refresh de 30 días que **rota**. Se guardan en `flutter_secure_storage` (Keystore / Keychain), nunca en la base (`SecureSessionTokenStore`) |
+| Refresh | `ServerSession`: refresca si al access le falta menos de un minuto, y ante un 401 refresca una vez y reintenta. **Single-flight**: reusar un refresh viejo revoca la sesión, así que los pedidos concurrentes comparten un solo refresh. Si el servidor lo rechaza, borra los tokens y cierra la sesión local (el login lo explica). Sin red no borra nada |
+| VIP | `GET /v1/account` → `premiumUntil` → `users.premium_until` (`AppServices.refreshVip`: al arrancar, después de entrar y al volver a primer plano si pasaron más de 10 min). La app **no** vende ni lleva a pagar (anti-steering): sin VIP, la guía solo avisa |
+| Guía con IA | `POST /v1/coach/chat` con Bearer, sin `userId` en el cuerpo |
+| Perfil | Se guarda local y se sube con `PATCH /v1/account` (best effort; la sincronización completa es la fase C, `/v1/sync`) |
+| Contraseña | Regla del servidor: 10 a 128 caracteres, con letras y números (`AuthRules`). Cambiarla: `POST /v1/account/password`, devuelve tokens nuevos |
+| Borrar la cuenta | `DELETE /v1/account` con la contraseña (libera el DNI) y después la base local. Si el servidor falla, no se borra nada |
+| Cerrar sesión | Borra los tokens y la sesión local; `POST /v1/auth/logout` best effort |
+
+**Migración de cuentas locales** (de antes del servidor), al iniciar sesión: si el servidor da 401 y email y contraseña son de una cuenta local, se registra en el servidor **con el mismo id** y los datos locales. Si la contraseña no cumple la regla nueva, o a la cuenta le falta el DNI o la fecha, el login los pide (`MigrateAccountDialog`). Si el email ya es de otra cuenta del servidor, es "contraseña incorrecta". Una sesión local sin tokens (app actualizada) se cierra una vez al arrancar.
+
+El espejo local de una cuenta del servidor no tiene contraseña (`password_iterations = 0`, que el login local nunca acepta) y puede no tener el DNI (login en un teléfono nuevo): `AppUser.onServer` evita pedir la identidad. Sin cambios de esquema.
+
+Tests: `test/features/auth/data/server_{session,auth_api,auth_repository}_test.dart` (servidor falso con refresh que rota en `test/helpers/fake_auth_server.dart`).
 
 ## 4. Prueba local (esta PC + E20)
 

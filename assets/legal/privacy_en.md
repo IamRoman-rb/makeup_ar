@@ -8,18 +8,18 @@ Effective date: {{effectiveDate}}. This is a technical draft that describes what
 
 ## Where your data is stored
 
-Your account, profile, saved looks and profile photo are stored only on this phone, in the app's private storage. We do not send them to any server of ours. The only things that go through our server are the VIP AI guide and the check that your DNI is not used by another account (see below).
+Your account and profile are stored on our server, so you can log in from another phone, and a copy stays on this phone so the app works offline. Your profile photo, saved looks and "My looks" are stored only on this phone, in the app's private storage. [COMPLETAR: server provider and country.]
 
 ## What data we use and why
 
-- Account: email, name, date of birth, DNI (national ID number) and a password stored in transformed form (PBKDF2 hash), never in plain text. Used to open your account on this phone, calculate your age (from the date) and prevent duplicate accounts (with the DNI). The DNI cannot be changed after sign-up.
+- Account: email, name, date of birth, DNI (national ID number) and a password. Our server stores the password in transformed form (hash), never in plain text; the phone only keeps a session credential (which expires and renews) in the system's secure storage (Keystore or Keychain). Used to open your account, calculate your age (from the date) and prevent duplicate accounts (with the DNI). The DNI cannot be changed after sign-up.
 - Profile (optional): skin type, skin tone and makeup preferences. Used to personalise the app. [REVISAR: whether skin tone may be sensitive data under art. 2 of Law 25,326 and which consent it requires.]
 - Profile photo (optional): you pick it from your gallery. We store a reduced copy without metadata (location, camera, date) in the app folder.
 - Live camera: the image is processed on the phone to locate face points (eyes, lips, outline) and draw virtual makeup. No photos or videos are recorded, nothing is sent anywhere, and the image is not used to recognise who you are: no templates to identify people are created.
 - Makeup guide: measures colours and positions of your face on the phone during the session. No image is stored.
 - Reference and product photos (Studio): analysed on the phone; only numbers (colours and intensities) are kept. The photo is neither stored nor uploaded. Use photos of yourself or with the permission of the person shown.
 - Saved looks and "My looks": the makeup recipes you save.
-- DNI: when you sign up, the app sends your DNI to our server only to check that no other account uses it. The server does not store the number: it stores a fingerprint (an HMAC with a secret server key) together with your account's random identifier. When you delete your account, the app asks the server to delete that fingerprint. [REVISAR: DNI as personal data (Law 25,326), legal basis, purpose and retention period.]
+- DNI: when you sign up, the app sends your DNI to our server only to check that no other account uses it. The server does not store the number: it stores a fingerprint (an HMAC with a secret server key) with your account. When you delete your account, that fingerprint is deleted. [REVISAR: DNI as personal data (Law 25,326), legal basis, purpose and retention period.]
 - AI guide (VIP): when you ask the guide something, we send our server the text of your question, your account's random identifier (to check VIP and count your quota), the look's name and steps and what the guide measured at that moment (for example, "the lips need more color"). We never send camera images or images of your face. Our server doesn't store your texts or the answers: only how many times you used the AI in the week and in the day, for the limits. Don't write personal data in your questions.
 - Voice questions (optional, Android): if you tap the microphone in the guide, the app asks for permission to use it. What you say is turned into text by the phone's speech recognition (depending on the phone, the phone itself or Google's servers may do it). The app doesn't record or store audio: it only uses the text, as if you had typed it.
 
@@ -40,7 +40,7 @@ By creating an account you accept this policy. You can withdraw your consent at 
 ## Retention
 
 - On the phone: while your account exists. Deleting the account deletes your profile, photo, saved looks and "My looks". Uninstalling the app makes the system delete its data.
-- Our AI server only stores your account identifier and how many times you used the AI per week and per day, to apply the limits. [COMPLETE: deletion period for those counters.]
+- On our server: your account and profile, while the account exists; deleting it deletes them (and the DNI fingerprint). Also how many times you used the AI per week and per day, to apply the limits. [COMPLETAR: deletion period for those counters and the server's technical logs.]
 
 ## Your rights
 

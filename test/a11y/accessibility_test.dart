@@ -199,7 +199,7 @@ void main() {
         final semantics = tester.ensureSemantics();
 
         await tester.runAsync(
-          () => auth.signUp(email: 'ana@mail.com', password: 'secreta', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4), dni: '30123456')),
+          () => auth.signUp(email: 'ana@mail.com', password: 'secreta1234', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4), dni: '30123456')),
         );
         await tester.pumpWidget(MaterialApp(
           theme: theme,

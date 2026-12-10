@@ -8,18 +8,18 @@ Date d'entrée en vigueur : {{effectiveDate}}. Ce texte est un brouillon techniq
 
 ## Où sont conservées vos données
 
-Votre compte, votre profil, vos looks enregistrés et votre photo de profil sont conservés uniquement sur ce téléphone, dans le stockage privé de l'application. Nous ne les envoyons à aucun de nos serveurs. Seuls le guide IA du VIP et la vérification que votre DNI n'est pas utilisé par un autre compte passent par notre serveur (voir ci-dessous).
+Votre compte et votre profil sont conservés sur notre serveur, pour que vous puissiez vous connecter depuis un autre téléphone, et une copie reste sur ce téléphone pour utiliser l'application hors connexion. Votre photo de profil, vos looks enregistrés et « Mes looks » sont conservés uniquement sur ce téléphone, dans le stockage privé de l'application. [COMPLETAR: hébergeur et pays du serveur.]
 
 ## Quelles données nous utilisons et pourquoi
 
-- Compte : e-mail, nom, date de naissance, DNI (numéro d'identité) et un mot de passe conservé sous forme transformée (hachage PBKDF2), jamais en clair. Ils servent à ouvrir votre compte sur ce téléphone, à calculer votre âge (avec la date) et à éviter les comptes en double (avec le DNI). Le DNI ne peut plus être modifié après l'inscription.
+- Compte : e-mail, nom, date de naissance, DNI (numéro d'identité) et un mot de passe. Notre serveur conserve le mot de passe sous forme transformée (hachage), jamais en clair ; le téléphone ne garde qu'un identifiant de session (qui expire et se renouvelle) dans le stockage sécurisé du système (Keystore ou Keychain). Ils servent à ouvrir votre compte, calculer votre âge (avec la date) et éviter les comptes en double (avec le DNI). Le DNI ne peut pas être modifié après l'inscription.
 - Profil (facultatif) : type et teint de peau et préférences de maquillage. Ils servent à personnaliser l'application. [REVISAR: le teint de peau peut-il être une donnée sensible selon l'art. 2 de la loi 25.326 et quel consentement exige-t-il.]
 - Photo de profil (facultative) : vous la choisissez dans votre galerie. Nous en conservons une copie réduite, sans métadonnées (lieu, appareil, date), dans le dossier de l'application.
 - Caméra en direct : l'image est traitée sur le téléphone pour repérer des points du visage (yeux, lèvres, contour) et dessiner le maquillage virtuel. Aucune photo ni vidéo n'est enregistrée, rien n'est envoyé et l'image ne sert pas à vous reconnaître : aucun modèle d'identification des personnes n'est créé.
 - Guide de maquillage : mesure les couleurs et les positions de votre visage sur le téléphone pendant la séance. Aucune image n'est conservée.
 - Photos de référence et de produit (Studio) : analysées sur le téléphone ; seuls des nombres (couleurs et intensités) sont conservés. La photo n'est ni conservée ni envoyée. Utilisez vos propres photos ou celles de personnes qui vous ont donné leur accord.
 - Looks enregistrés et « Mes looks » : les recettes de maquillage que vous enregistrez.
-- DNI : à l'inscription, l'application envoie votre DNI à notre serveur uniquement pour vérifier qu'aucun autre compte ne l'utilise. Le serveur ne conserve pas le numéro : il conserve une empreinte (HMAC avec une clé secrète du serveur) avec l'identifiant aléatoire de votre compte. Quand vous supprimez votre compte, l'application demande au serveur d'effacer cette empreinte. [REVISAR: DNI comme donnée personnelle (loi 25.326), base légale, finalité et durée de conservation.]
+- DNI : à l'inscription, l'application envoie votre DNI à notre serveur uniquement pour vérifier qu'aucun autre compte ne l'utilise. Le serveur ne conserve pas le numéro : il conserve une empreinte (un HMAC avec une clé secrète du serveur) liée à votre compte. Quand vous supprimez votre compte, cette empreinte est supprimée. [REVISAR: DNI comme donnée personnelle (loi 25.326), base légale, finalité et durée de conservation.]
 - Guide IA (VIP) : quand vous posez une question au guide, nous envoyons à notre serveur le texte de votre question, l'identifiant aléatoire de votre compte (pour vérifier le VIP et compter votre quota), le nom et les étapes du look et ce que le guide a mesuré à ce moment (par exemple, « il manque de la couleur sur les lèvres »). Nous n'envoyons jamais d'images de la caméra ni de votre visage. Notre serveur ne conserve ni vos textes ni les réponses : seulement le nombre d'utilisations de l'IA dans la semaine et dans la journée, pour les limites. N'écrivez pas de données personnelles dans vos questions.
 - Questions à voix haute (optionnel, Android) : si vous touchez le micro dans le guide, l'app vous demande l'autorisation de l'utiliser. Ce que vous dites est converti en texte par la reconnaissance vocale du téléphone (selon le téléphone, par le téléphone lui-même ou par les serveurs de Google). L'app n'enregistre ni ne conserve d'audio : elle utilise seulement le texte, comme si vous l'aviez écrit.
 
@@ -40,7 +40,7 @@ En créant un compte, vous acceptez cette politique. Vous pouvez retirer votre c
 ## Durée de conservation
 
 - Sur le téléphone : tant que votre compte existe. La suppression du compte efface votre profil, votre photo, vos looks enregistrés et « Mes looks ». Si vous désinstallez l'application, le système efface ses données.
-- Notre serveur IA conserve seulement l'identifiant de votre compte et le nombre d'utilisations de l'IA par semaine et par jour, pour appliquer les limites. [À COMPLÉTER : délai de suppression de ces compteurs.]
+- Sur notre serveur : votre compte et votre profil, tant que le compte existe ; sa suppression les efface (ainsi que l'empreinte du DNI). Ainsi que le nombre d'utilisations de l'IA par semaine et par jour, pour appliquer les limites. [COMPLETAR: délai de suppression de ces compteurs et des journaux techniques du serveur.]
 
 ## Vos droits
 

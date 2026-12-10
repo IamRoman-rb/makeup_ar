@@ -1299,7 +1299,7 @@ abstract class AppLocalizations {
   /// No description provided for @authErrorWeakPassword.
   ///
   /// In en, this message translates to:
-  /// **'The password must have at least {min} characters.'**
+  /// **'The password must have at least {min} characters, with letters and numbers.'**
   String authErrorWeakPassword(int min);
 
   /// No description provided for @authErrorEmailInUse.
@@ -1349,6 +1349,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your date of birth is missing.'**
   String get authErrorMissingBirthDate;
+
+  /// No description provided for @authErrorMigrationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account needs to move to our server so you can keep using it.'**
+  String get authErrorMigrationRequired;
+
+  /// No description provided for @authErrorTooYoung.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t meet the minimum age to create an account.'**
+  String get authErrorTooYoung;
+
+  /// No description provided for @authErrorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check your internet and try again.'**
+  String get authErrorOffline;
+
+  /// No description provided for @authErrorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The server didn\'t respond. Try again in a while.'**
+  String get authErrorUnavailable;
+
+  /// No description provided for @authErrorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a few minutes.'**
+  String get authErrorRateLimited;
+
+  /// No description provided for @authErrorSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session expired. Log in again.'**
+  String get authErrorSessionExpired;
+
+  /// No description provided for @authSessionReset.
+  ///
+  /// In en, this message translates to:
+  /// **'We updated accounts: please log in again.'**
+  String get authSessionReset;
+
+  /// No description provided for @migrateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update your account'**
+  String get migrateTitle;
+
+  /// No description provided for @migrateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts now live on our server, so you can use them on another phone. Your saved looks stay on this phone.'**
+  String get migrateBody;
+
+  /// No description provided for @migrateNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password ({min} or more characters, with letters and numbers)'**
+  String migrateNewPassword(int min);
+
+  /// No description provided for @migrateSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Update and log in'**
+  String get migrateSubmit;
+
+  /// No description provided for @deleteAccountServerDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes your account and profile from our server (your DNI is released) and, from this phone, your photo, saved looks and My looks. It cannot be undone. If you have VIP, it is lost with the account.'**
+  String get deleteAccountServerDesc;
+
+  /// No description provided for @deleteAccountPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To confirm, enter your password.'**
+  String get deleteAccountPasswordHint;
+
+  /// No description provided for @deleteAccountWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password. Nothing was deleted.'**
+  String get deleteAccountWrongPassword;
+
+  /// No description provided for @deleteAccountOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection: nothing was deleted. Try again.'**
+  String get deleteAccountOffline;
 
   /// No description provided for @completeIdentityTitle.
   ///

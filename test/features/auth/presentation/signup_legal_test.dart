@@ -56,7 +56,7 @@ void main() {
     await tester.enterText(fields.at(0), 'Ana');
     await tester.enterText(fields.at(1), 'ana@mail.com');
     await tester.enterText(find.byKey(const ValueKey('signup-dni')), dni);
-    await tester.enterText(fields.at(3), 'secreta');
+    await tester.enterText(fields.at(3), 'secreta1234');
     // Fecha: el selector arranca en 2000-01-01.
     await tester.tap(find.text('mm/dd/yyyy'));
     await tester.pumpAndSettle();
@@ -124,7 +124,7 @@ void main() {
       expect(
         await auth.signUp(
           email: 'otra@mail.com',
-          password: 'secreta',
+          password: 'secreta1234',
           profile: UserProfile(name: 'Otra', birthDate: DateTime(1990), dni: '30123456'),
         ),
         isNull,

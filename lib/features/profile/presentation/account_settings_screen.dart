@@ -34,52 +34,35 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   }
 
   Future<void> _deleteAccountConfirmation() async {
-    final l10n = AppLocalizations.of(context)!;
-
-    showDialog(
+    // Con cuentas en el servidor, borrar pide la contraseña (la verifica el
+    // servidor, que además libera el DNI).
+    final askPassword = AppServices.accountsOnServer;
+    final confirmed = await showDialog<({String? password})>(
       context: context,
-      builder: (BuildContext context) {
-        final colors = context.colors;
-        return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Text(l10n.deleteAccount, style: GoogleFonts.playfairDisplay(fontWeight: FontWeight.bold, color: colors.danger)),
-          content: Text(
-            l10n.deleteAccountDesc,
-            style: GoogleFonts.inter(color: colors.muted, height: 1.5),
-          ),
-          actions: [
-            TextButton(
-              child: Text(MaterialLocalizations.of(context).cancelButtonLabel, style: GoogleFonts.inter(color: colors.muted)),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: colors.danger, foregroundColor: colors.dangerSurface),
-              onPressed: () async {
-                Navigator.of(context).pop();
-                await _performAccountDeletion();
-              },
-              child: Text(l10n.deleteAccount, style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
-            ),
-          ],
-        );
-      },
+      builder: (_) => DeleteAccountDialog(askPassword: askPassword),
     );
+    if (confirmed == null) return;
+    await _performAccountDeletion(password: confirmed.password);
   }
 
-  /// Base y fotos (AccountDeletion). Si la base falla no se
+  /// Cuenta (servidor y base) y fotos (AccountDeletion). Si algo falla no se
   /// borró nada y se avisa; si queda algún archivo, la cuenta igual se borró
   /// y se dice qué quedó.
-  Future<void> _performAccountDeletion() async {
+  Future<void> _performAccountDeletion({String? password}) async {
     if (_deleting) return;
     setState(() => _deleting = true);
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
-    final result = await AppServices.accountDeletion().run();
+    final result = await AppServices.accountDeletion().run(password: password);
     if (!mounted) return;
     setState(() => _deleting = false);
     switch (result) {
       case AccountDeletionResult.failed:
         messenger.showSnackBar(SnackBar(content: Text(l10n.deleteAccountError)));
+      case AccountDeletionResult.wrongPassword:
+        messenger.showSnackBar(SnackBar(content: Text(l10n.deleteAccountWrongPassword)));
+      case AccountDeletionResult.offline:
+        messenger.showSnackBar(SnackBar(content: Text(l10n.deleteAccountOffline)));
       case AccountDeletionResult.deleted || AccountDeletionResult.deletedWithLeftovers || AccountDeletionResult.notSignedIn:
         Navigator.pushAndRemoveUntil(
           context,
@@ -314,6 +297,85 @@ class _InfoRow extends StatelessWidget {
         Text(
           value,
           style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600, color: colors.ink),
+        ),
+      ],
+    );
+  }
+}
+
+/// Confirmación del borrado de la cuenta. Con [askPassword] (cuentas en el
+/// servidor) pide la contraseña; devuelve null si cancela.
+class DeleteAccountDialog extends StatefulWidget {
+  const DeleteAccountDialog({super.key, required this.askPassword});
+
+  final bool askPassword;
+
+  @override
+  State<DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
+  final _password = TextEditingController();
+  bool _obscure = true;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Text(l10n.deleteAccount, style: GoogleFonts.playfairDisplay(fontWeight: FontWeight.bold, color: colors.danger)),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              widget.askPassword ? l10n.deleteAccountServerDesc : l10n.deleteAccountDesc,
+              style: GoogleFonts.inter(color: colors.muted, height: 1.5),
+            ),
+            if (widget.askPassword) ...[
+              const SizedBox(height: 16),
+              TextField(
+                key: const ValueKey('delete-password'),
+                controller: _password,
+                obscureText: _obscure,
+                decoration: InputDecoration(
+                  labelText: l10n.password,
+                  helperText: l10n.deleteAccountPasswordHint,
+                  helperMaxLines: 2,
+                  suffixIcon: IconButton(
+                    icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility),
+                    tooltip: _obscure ? l10n.showPassword : l10n.hidePassword,
+                    onPressed: () => setState(() => _obscure = !_obscure),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel, style: GoogleFonts.inter(color: colors.muted)),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        ListenableBuilder(
+          listenable: _password,
+          builder: (context, _) => ElevatedButton(
+            key: const ValueKey('delete-confirm'),
+            style: ElevatedButton.styleFrom(backgroundColor: colors.danger, foregroundColor: colors.dangerSurface),
+            onPressed: widget.askPassword && _password.text.isEmpty
+                ? null
+                : () => Navigator.of(context).pop<({String? password})>((password: widget.askPassword ? _password.text : null)),
+            child: Text(l10n.deleteAccount, style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
+          ),
         ),
       ],
     );

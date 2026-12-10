@@ -5,14 +5,14 @@ import 'package:ar_makeup_app/shared/data/ai_server_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  late List<({String method, Uri uri, Map<String, Object?>? body})> calls;
+  late List<({String method, Uri uri, Map<String, Object?>? body, String? bearer})> calls;
 
   AiServerClient client(FutureOr<AiHttpResponse> Function() respond) {
     calls = [];
     return AiServerClient(
       Uri.parse('https://ia.example.com/base/'),
-      transport: (method, uri, {body, required timeout}) async {
-        calls.add((method: method, uri: uri, body: body));
+      transport: (method, uri, {body, bearer, required timeout}) async {
+        calls.add((method: method, uri: uri, body: body, bearer: bearer));
         return respond();
       },
     );
@@ -25,10 +25,35 @@ void main() {
     await c.post('/v1/recipes', {'a': 1});
     expect(calls.last.method, 'POST');
     expect(calls.last.body, {'a': 1});
+    expect(calls.last.bearer, isNull);
+  });
+
+  test('Bearer, PATCH, DELETE con cuerpo y 201 del registro', () async {
+    final c = client(() => const AiHttpResponse(201, {'ok': true}));
+    expect(await c.post('/v1/auth/register', {'a': 1}), {'ok': true});
+    await c.get('/v1/account', bearer: 'ga_1');
+    expect(calls.last.bearer, 'ga_1');
+    await c.patch('/v1/account', {'name': 'Ana'}, bearer: 'ga_1');
+    expect(calls.last.method, 'PATCH');
+    expect(calls.last.body, {'name': 'Ana'});
+    await c.delete('/v1/account', body: {'password': 'x'}, bearer: 'ga_1');
+    expect((calls.last.method, calls.last.bearer), ('DELETE', 'ga_1'));
+    expect(calls.last.body, {'password': 'x'});
+  });
+
+  test('el código del servidor viaja en la excepción', () async {
+    try {
+      await client(() => const AiHttpResponse(409, {'error': 'email_taken', 'message': 'x'})).post('/v1/auth/register', {});
+      fail('no tiró');
+    } on AiServerException catch (e) {
+      expect((e.error, e.status, e.code), (AiServerError.conflict, 409, 'email_taken'));
+    }
   });
 
   test('status y código del servidor -> errores', () {
+    expect(AiServerClient.errorFor(401, {'error': 'unauthorized'}), AiServerError.unauthorized);
     expect(AiServerClient.errorFor(402, null), AiServerError.notVip);
+    expect(AiServerClient.errorFor(403, {'error': 'too_young'}), AiServerError.forbidden);
     expect(AiServerClient.errorFor(429, null), AiServerError.quotaExhausted);
     expect(AiServerClient.errorFor(400, null), AiServerError.invalidInput);
     expect(AiServerClient.errorFor(413, null), AiServerError.invalidInput);

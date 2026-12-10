@@ -674,7 +674,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String authErrorWeakPassword(int min) {
-    return 'The password must have at least $min characters.';
+    return 'The password must have at least $min characters, with letters and numbers.';
   }
 
   @override
@@ -704,6 +704,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authErrorMissingBirthDate => 'Your date of birth is missing.';
+
+  @override
+  String get authErrorMigrationRequired =>
+      'Your account needs to move to our server so you can keep using it.';
+
+  @override
+  String get authErrorTooYoung =>
+      'You don\'t meet the minimum age to create an account.';
+
+  @override
+  String get authErrorOffline =>
+      'No connection. Check your internet and try again.';
+
+  @override
+  String get authErrorUnavailable =>
+      'The server didn\'t respond. Try again in a while.';
+
+  @override
+  String get authErrorRateLimited => 'Too many attempts. Wait a few minutes.';
+
+  @override
+  String get authErrorSessionExpired => 'Your session expired. Log in again.';
+
+  @override
+  String get authSessionReset => 'We updated accounts: please log in again.';
+
+  @override
+  String get migrateTitle => 'Update your account';
+
+  @override
+  String get migrateBody =>
+      'Accounts now live on our server, so you can use them on another phone. Your saved looks stay on this phone.';
+
+  @override
+  String migrateNewPassword(int min) {
+    return 'New password ($min or more characters, with letters and numbers)';
+  }
+
+  @override
+  String get migrateSubmit => 'Update and log in';
+
+  @override
+  String get deleteAccountServerDesc =>
+      'This deletes your account and profile from our server (your DNI is released) and, from this phone, your photo, saved looks and My looks. It cannot be undone. If you have VIP, it is lost with the account.';
+
+  @override
+  String get deleteAccountPasswordHint => 'To confirm, enter your password.';
+
+  @override
+  String get deleteAccountWrongPassword =>
+      'Wrong password. Nothing was deleted.';
+
+  @override
+  String get deleteAccountOffline =>
+      'No connection: nothing was deleted. Try again.';
 
   @override
   String get completeIdentityTitle => 'Complete your details';
