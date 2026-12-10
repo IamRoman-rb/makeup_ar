@@ -1,6 +1,8 @@
 // Carga en el catálogo los presets que trae la app (server/seed/presets.json,
 // generado con `dart run tool/catalog/export_presets.dart`). Upsert directo
 // en la base, sin HTTP; idempotente: un preset sin cambios no sube la versión.
+// Los `preset-*` que ya no están en el archivo se borran (borrado lógico: los
+// teléfonos se enteran por `deleted[]`); los ítems creados por admins, no.
 //
 //   npm run catalog:seed                       (CATALOG_DB_PATH o data/catalog.sqlite)
 //   node lib/src/seed.js --db /opt/makeup-ai/data/catalog.sqlite --file seed/presets.json
@@ -15,8 +17,12 @@ export const SEED_SCHEMA = 'makeup-catalog-seed/1';
 export interface SeedResult {
   changed: string[];
   unchanged: string[];
+  /** Presets viejos borrados (ya no están en el archivo). */
+  removed: string[];
   version: number;
 }
+
+const PRESET_PREFIX = 'preset-';
 
 /** Valida todo el archivo antes de escribir: un ítem malo no deja el catálogo a medias. */
 export function seedCatalog(store: CatalogStore, seed: unknown, now: Date): SeedResult {
@@ -34,9 +40,15 @@ export function seedCatalog(store: CatalogStore, seed: unknown, now: Date): Seed
       throw new Error(`Ítem ${index} (${String(data.id)}): ${detail}`);
     }
   });
-  const result: SeedResult = { changed: [], unchanged: [], version: 0 };
+  const result: SeedResult = { changed: [], unchanged: [], removed: [], version: 0 };
   for (const { id, input } of items) {
     (store.put(id, input, now).changed ? result.changed : result.unchanged).push(id);
+  }
+  const current = new Set(items.map(({ id }) => id));
+  for (const { id } of store.changes(0).items) {
+    if (id.startsWith(PRESET_PREFIX) && !current.has(id) && store.remove(id, now) === 'deleted') {
+      result.removed.push(id);
+    }
   }
   result.version = store.version();
   return result;
@@ -55,7 +67,8 @@ function main(): void {
   try {
     const result = seedCatalog(store, JSON.parse(readFileSync(file, 'utf-8')), new Date());
     console.log(
-      `Catálogo ${dbPath}: ${result.changed.length} cargados o cambiados, ${result.unchanged.length} sin cambios · versión ${result.version}`,
+      `Catálogo ${dbPath}: ${result.changed.length} cargados o cambiados, ${result.unchanged.length} sin cambios, ` +
+        `${result.removed.length} presets viejos borrados · versión ${result.version}`,
     );
   } finally {
     store.close();

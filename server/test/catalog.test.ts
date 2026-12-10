@@ -120,7 +120,8 @@ test('seed: carga los presets versionados y la segunda vez no cambia nada', () =
   const store = new SqliteCatalogStore(':memory:');
   const seed = JSON.parse(readFileSync(join(__dirname, '..', '..', 'seed', 'presets.json'), 'utf-8'));
   const first = seedCatalog(store, seed, NOW);
-  assert.ok(first.changed.length >= 6);
+  assert.ok(first.changed.length >= 11);
+  assert.deepEqual(first.removed, []);
   assert.ok(first.changed.every((id) => id.startsWith('preset-')));
   const second = seedCatalog(store, seed, NOW);
   assert.equal(second.changed.length, 0);
@@ -130,6 +131,25 @@ test('seed: carga los presets versionados y la segunda vez no cambia nada', () =
   const broken = { schema: SEED_SCHEMA, items: [{ id: 'nuevo', ...body() }, { id: 'malo', ...body({ category: 'Nails' }) }] };
   assert.throws(() => seedCatalog(store, broken, NOW), /malo/);
   assert.equal(store.get('nuevo'), undefined);
+});
+
+test('seed: borra los presets que ya no están, no los looks de admins', () => {
+  const store = new SqliteCatalogStore(':memory:');
+  store.put('preset-viejo', parseCatalogInput(body()), NOW);
+  store.put('look-de-admin', parseCatalogInput(body()), NOW);
+  const seed = JSON.parse(readFileSync(join(__dirname, '..', '..', 'seed', 'presets.json'), 'utf-8'));
+  const result = seedCatalog(store, seed, NOW);
+  assert.deepEqual(result.removed, ['preset-viejo']);
+  assert.equal(store.get('preset-viejo'), undefined);
+  assert.ok(store.changes(0).deleted.includes('preset-viejo'));
+  assert.notEqual(store.get('look-de-admin'), undefined);
+  assert.deepEqual(seedCatalog(store, seed, NOW).removed, []);
+});
+
+test('categorías: las ocasiones del catálogo y las regiones viejas', () => {
+  for (const category of ['Day', 'Night', 'Cocktail', 'Gothic', 'Lips']) {
+    assert.equal(parseCatalogInput(body({ category })).category, category);
+  }
 });
 
 // --- HTTP ---

@@ -12,7 +12,9 @@ import { DatabaseSync } from 'node:sqlite';
 import { recipeErrors } from './recipeSchema';
 import { ApiError } from './service';
 
-export const CATEGORIES = ['Lips', 'Eyes', 'Complexion'] as const;
+// Ocasiones (los filtros del catálogo) y, por compatibilidad, las regiones de
+// los looks viejos. Mismos valores que LookCategory.wireName en la app.
+export const CATEGORIES = ['Day', 'Night', 'Cocktail', 'Gothic', 'Lips', 'Eyes', 'Complexion'] as const;
 export type Category = (typeof CATEGORIES)[number];
 export const NAME_LOCALES = ['es', 'en', 'pt', 'fr'] as const;
 export const MAX_NAME_LENGTH = 80;
