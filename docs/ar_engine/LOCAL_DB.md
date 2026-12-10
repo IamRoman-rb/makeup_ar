@@ -34,9 +34,9 @@ Fechas en ms desde epoch. JSON guardado como texto y validado al leer (recetas c
 
 - `users`: email único en minúsculas, `password_hash`/`password_salt`/`password_iterations`, perfil (nombre, fecha de nacimiento `yyyy-MM-dd`, edad, tipo y tono de piel, gustos en JSON, `photo_path`), `dni` (solo dígitos; índice único `users_dni`; nulo en cuentas de antes de la v2), `is_admin`, `premium_until`.
 
-Versiones del esquema: **v1** el inicial; **v2** (2026-12-09) suma `users.dni` y el índice único (`onUpgrade`, con test en `test/shared/data/local_db/migration_v2_test.dart`).
+Versiones del esquema: **v1** el inicial; **v2** (2026-12-09) suma `users.dni` y el índice único (`onUpgrade`, con test en `test/shared/data/local_db/migration_v2_test.dart`); **v3** (2026-12-10) solo cambia datos: los 11 filtros por ocasión (Día, Noche de fiesta, Cóctel, Gótico) reemplazan a los 6 presets viejos. `CatalogSeed.syncPresets` (lo recibe `AppDatabase` como `presetSync`, porque la base no conoce el catálogo) borra los `preset-*` que ya no existen y los guardados que los apuntaban, e inserta los que faltan; no toca los looks de admins ni "Mis looks". Es idempotente: si los presets vuelven a cambiar, alcanza con subir la versión y llamarla de nuevo. Test en `migration_v3_test.dart`.
 - `sessions`: una sola fila (`slot = 'current'`) con `user_id`. La clave es texto a propósito: una `INTEGER PRIMARY KEY` sin valor toma un rowid nuevo y habría varias sesiones.
-- `looks`: nombre, categoría (`Lips`/`Eyes`/`Complexion`), portada, `steps` (JSON), `sort_order`, `recipe`/`recipe_schema`/`min_engine`/`source`, `video_url`, `created_by`.
+- `looks`: nombre, categoría (la ocasión `Day`/`Night`/`Cocktail`/`Gothic`; `Lips`/`Eyes`/`Complexion` en looks viejos), portada, `steps` (JSON), `sort_order`, `recipe`/`recipe_schema`/`min_engine`/`source`, `video_url`, `created_by`.
 - `look_drafts`: los campos de `StudioLook.toMap()`.
 - `saved_looks`: clave (`user_id`, `look_id`).
 - `ai_looks`: `user_id`, `recipe`, `source` (`prompt`/`remix`).

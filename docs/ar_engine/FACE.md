@@ -168,12 +168,12 @@ flutter run --profile -t lib/main_tracker.dart -d <id-del-E20>
 | Prueba | Cómo | Objetivo |
 |---|---|---|
 | Rendimiento | Zona "Todo" con cada preset. Leer el badge y la línea `TRACK`. | Render ≥ 24 fps, tracker ≥ 14 Hz. |
-| Ojos | Abiertos, cerrados y mirando a un costado, con Gótico y Glam dorado. | La sombra no cae en el ojo y el delineado sigue la línea de pestañas. |
-| Mejillas | Natural (apple) y Glam dorado (high). | El rubor queda en el lugar del placement. |
-| Piel | Gótico (contorno) y Glam dorado (iluminador). | El contorno queda bajo el pómulo; el iluminador, arriba del pómulo y en el puente de la nariz; no tapan cejas, ojos ni labios. |
+| Ojos | Abiertos, cerrados y mirando a un costado, con Gótico negro y Dorado bronce. | La sombra no cae en el ojo y el delineado sigue la línea de pestañas. |
+| Mejillas | Rose gold (apple) y Dorado bronce (high). | El rubor queda en el lugar del placement. |
+| Piel | Gótico negro (contorno) y Dorado bronce (iluminador). | El contorno queda bajo el pómulo; el iluminador, arriba del pómulo y en el puente de la nariz; no tapan cejas, ojos ni labios. |
 | Perfil | Girar la cabeza ~60°. | Nada se pinta fuera de la cara. |
 | Pestañas | Ojos abiertos, cerrados y mirando hacia arriba, con cada preset. | Salen de la línea de pestañas sin flotar ni pintar el ojo. |
-| Efectos | Glam dorado (glitter en párpados) y Rosado fresco (sheen en mejillas y nariz); zona "Ojos" y "Mejillas". | El glitter titila en el párpado; el sheen aclara apenas pómulos y nariz. |
+| Efectos | Dorado bronce (glitter en párpados) y Mocha (sheen en mejillas y nariz); zona "Ojos" y "Mejillas". | El glitter titila en el párpado; el sheen aclara apenas pómulos y nariz. |
 | Respaldo | `--dart-define=AR_RENDERER=painter` | El Espejo muestra la cámara normal con el aviso. |
 
 ### Resultados

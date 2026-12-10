@@ -39,7 +39,7 @@ El Swift del ajuste y de la guía se escribió sin compilador: ver el checklist 
 
 ## Párpado inferior y corrector (2026-12-02; FACE.md §13, F4_PLAN P12, COACH.md)
 
-- **Render:** Gótico o Glam dorado (traen párpado inferior) y un look con corrector armado en el editor (un tono un poco más claro que tu piel). Mirar la forma de las dos máscaras: la banda bajo las pestañas inferiores y el borde de la ojera hacia la mejilla.
+- **Render:** Gótico negro o Dorado bronce (traen párpado inferior) y un look con corrector armado en el editor (un tono un poco más claro que tu piel). Mirar la forma de las dos máscaras: la banda bajo las pestañas inferiores y el borde de la ojera hacia la mejilla.
 - **fps:** protocolo de `motor_ar_propio.md` §11.5 con esos dos looks contra uno sin ellos (hasta 2 lecturas de textura más).
 - **Corrector:** si tapa poco o deja la ojera gris, ajustar `kConcealerShadingLift` (`engine_config.h`, hoy 0,7).
 - **Desde foto:** repetir la foto de P8 (verde agua debajo del ojo): tiene que salir `lower_lid`.
@@ -48,20 +48,20 @@ El Swift del ajuste y de la guía se escribió sin compilador: ver el checklist 
 ## Cejas (2026-12-03; FACE.md §14)
 
 - **Render:** todos los presets traen cejas. Mirar la forma sobre tus cejas, de frente y de perfil: que no se salga del pelo, que la cabeza quede más suave que el arco y la cola afinada.
-- **fps:** protocolo de `motor_ar_propio.md` §11.5 con un preset sin párpado inferior (Natural o Rojo clásico) contra `main` antes de este cambio: suma una lectura de textura en la pasada de ojos.
+- **fps:** protocolo de `motor_ar_propio.md` §11.5 con un preset sin párpado inferior (Champagne glow o Rose gold) contra `main` antes de este cambio: suma una lectura de textura en la pasada de ojos.
 - **Intensidad:** si el relleno queda fuerte o con aspecto de "pintado", bajar las opacidades de los presets. Si en el lado en sombra la ceja queda demasiado oscura, subir `kBrowShadingMin` (`engine_config.h`, hoy 0,75).
 
 ## Labial degradé (2026-12-03; LIPS.md §10)
 
-- **Render:** preset "Degradé coral". El centro rojo tiene que quedar sobre la línea de la boca y abrirse hacia el borde sin escalón; con la boca abierta, que el borde interno no se vea manchado.
-- **fps:** protocolo de `motor_ar_propio.md` §11.5 con "Degradé coral" contra "Rosado fresco" (mismo acabado sin degradé). No suma lecturas de textura.
+- **Render:** ningún filtro trae degradé desde 2026-12-10: probarlo con un look desde foto o desde la IA que traiga `gradient`. El centro tiene que quedar sobre la línea de la boca y abrirse hacia el borde sin escalón; con la boca abierta, que el borde interno no se vea manchado.
+- **fps:** protocolo de `motor_ar_propio.md` §11.5 con ese look contra el mismo sin `gradient`. No suma lecturas de textura.
 - **Spread:** si el centro queda muy angosto o muy ancho, ajustar `GRADIENT_CORE` (`lips.frag`, hoy 0,35) o `gradient.sideFalloff` (`lips.json`, hoy 0,75).
 - **Desde foto:** una foto de un labial degradé: tiene que salir `gradient`.
 
 ## Destellos de color (2026-12-03; FACE.md §15)
 
-- **Render:** Glam dorado de cerca, con luz de frente: los destellos del párpado y del glitter tienen que verse dorados, no blancos ni amarillo plano. Si se ven apagados, el color normalizado puede necesitar más intensidad (`kShadowShimmerSparkle`, `kGlitterSparkle`).
-- **fps:** protocolo de `motor_ar_propio.md` §11.5 con Glam dorado contra `main` antes de este cambio. No suma lecturas de textura; el brillo de ojos pasa de float a vec3.
+- **Render:** Dorado bronce de cerca, con luz de frente: los destellos del párpado y del glitter tienen que verse dorados, no blancos ni amarillo plano. Si se ven apagados, el color normalizado puede necesitar más intensidad (`kShadowShimmerSparkle`, `kGlitterSparkle`).
+- **fps:** protocolo de `motor_ar_propio.md` §11.5 con Dorado bronce contra `main` antes de este cambio. No suma lecturas de textura; el brillo de ojos pasa de float a vec3.
 
 ## Control de edad (2026-12-03; AGE_GUARD.md §7)
 
@@ -75,3 +75,13 @@ El Swift del ajuste y de la guía se escribió sin compilador: ver el checklist 
 - Abrir Espejo, un filtro, la Guía o el Studio: pide de nuevo. Cancelar deja "La cámara está bloqueada" y el botón reintenta.
 - Configuración de la cuenta → apagar el interruptor pide el desbloqueo; prenderlo no.
 - Que siga andando todo lo del motor con `FlutterFragmentActivity` (cámara, FLAG_SECURE: capturas en negro) y que el arranque en frío no empeore (`STARTUP`).
+
+## Filtros por ocasión (2026-12-10; recipe_presets.dart, LOCAL_DB.md v3)
+
+Instalar encima de la versión anterior, sin borrar datos (`adb install -r`): la migración v3 cambia los 6 presets viejos por los 11 nuevos.
+
+- **Catálogo:** chips Todos / Día / Noche de fiesta / Cóctel / Gótico; 3 + 2 + 3 + 3 filtros; ya no aparecen Natural, Rojo clásico, etc.
+- **Realismo, uno por uno, con buena luz de frente:** comparar con las fotos de referencia (carpeta "Filtros" del escritorio, fuera del repo) y anotar por filtro qué sobra o falta (párpado, pliegue, labio, rubor, iluminador). Lo que ya se sabe de la grilla de calibración:
+  - el negro y el bordó de los góticos quedan como carbón y malva profundo: las sombras mezclan conservando la luz de la piel;
+  - el iluminador en piel profunda tiende a gris: está bajo a propósito.
+- **Ajuste:** con lo anotado se cambian colores y opacidades en `recipe_presets.dart` y se regeneran el seed (`export_presets.dart`) y el QA (`qa_reference.py`).

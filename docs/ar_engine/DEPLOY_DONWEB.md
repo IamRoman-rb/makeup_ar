@@ -221,7 +221,7 @@ Todas las variables, con un comentario cada una, están en `deploy/env.productio
    curl -s $API/v1/health
    curl -s "$API/v1/catalog" | head -c 300; echo
    curl -s "$API/v1/catalog?since=6"
-   curl -s $API/v1/catalog/preset-classic_red | head -c 300; echo
+   curl -s $API/v1/catalog/preset-gothic_vampire | head -c 300; echo
    curl -s -o /dev/null -w "%{http_code}\n" $API/v1/catalog/no-existe
    ```
    Resultados esperados:

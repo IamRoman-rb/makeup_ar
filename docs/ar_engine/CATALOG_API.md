@@ -13,11 +13,11 @@ Estado (2026-12-09): implementada en `server/` (rama `feat/donweb-deploy`), con 
 
 ```json
 {
-  "id": "preset-classic_red",
-  "name": { "es": "Rojo clásico", "en": "Classic red", "pt": "Vermelho clássico", "fr": "Rouge classique" },
-  "category": "Lips",
+  "id": "preset-gothic_vampire",
+  "name": { "es": "Gótico vampiro", "en": "Gothic vampire", "pt": "Gótico vampiro", "fr": "Gothique vampire" },
+  "category": "Gothic",
   "vipOnly": false,
-  "recipe": { "schema": "makeup-recipe/2", "name": "Rojo clásico", "lips": { "color": "#B3122D", "opacity": 0.85 } },
+  "recipe": { "schema": "makeup-recipe/2", "name": "Gótico vampiro", "lips": { "color": "#5A121E", "opacity": 0.9 } },
   "thumbnailUrl": null,
   "updatedAt": "2026-12-09T12:00:00.000Z",
   "version": 2
@@ -28,7 +28,7 @@ Estado (2026-12-09): implementada en `server/` (rama `feat/donweb-deploy`), con 
 |---|---|
 | `id` | `^[a-z0-9][a-z0-9_-]{0,63}$`. Los presets de la app son `preset-<id>`, los mismos que siembra la app (`CatalogSeed.idFor`) |
 | `name` | Objeto por idioma (`es`, `en`, `pt`, `fr`). `es` es obligatorio; cada texto tiene de 1 a 80 caracteres. La app elige su idioma y, si no está, usa `es` |
-| `category` | `Lips`, `Eyes` o `Complexion` (los mismos que `LookCategory.wireName`) |
+| `category` | Una ocasión: `Day`, `Night`, `Cocktail` o `Gothic` (los filtros del catálogo; la app filtra por estas). Se siguen aceptando `Lips`, `Eyes` y `Complexion` para looks viejos, que la app muestra solo en "Todos". Son los valores de `LookCategory.wireName` |
 | `vipOnly` | `true` o `false` |
 | `recipe` | `makeup-recipe/2`, validada con Ajv contra `docs/ar_engine/recipe_v2.schema.json`. La app la vuelve a validar al recibirla |
 | `thumbnailUrl` | `/thumbs/...` (nginx), `https://...` o `null`. Con `null`, la app genera la portada desde la receta |
@@ -101,8 +101,8 @@ TOKEN=...   # el ADMIN_API_TOKEN
 # Leer
 curl -s "$API/v1/catalog" | head -c 400
 curl -s "$API/v1/catalog?since=6"
-curl -s "$API/v1/catalog/preset-classic_red"
-curl -s -o /dev/null -w "%{http_code}\n" -H 'If-None-Match: W/"item-preset-classic_red-2"' "$API/v1/catalog/preset-classic_red"
+curl -s "$API/v1/catalog/preset-gothic_vampire"
+curl -s -o /dev/null -w "%{http_code}\n" -H 'If-None-Match: W/"item-preset-gothic_vampire-9"' "$API/v1/catalog/preset-gothic_vampire"
 
 # Crear o cambiar (receta en un archivo JSON con el cuerpo completo)
 curl -s -X PUT "$API/v1/admin/catalog/rojo-noche" \
@@ -118,7 +118,7 @@ Cuerpo de ejemplo (`rojo-noche.json`):
 ```json
 {
   "name": { "es": "Rojo noche", "en": "Night red" },
-  "category": "Lips",
+  "category": "Night",
   "vipOnly": true,
   "recipe": { "schema": "makeup-recipe/2", "name": "Rojo noche",
               "lips": { "color": "#8E1B2C", "opacity": 0.9, "finish": "satin", "gloss": 0.3, "lumaFollow": 0.4 } },
@@ -155,9 +155,10 @@ npm run catalog:seed                         # CATALOG_DB_PATH o data/catalog.sq
 ```
 
 - `presets.json` (`makeup-catalog-seed/1`) sale de `RecipePresets.all`.
-  - Lleva la categoría de `LookCategory.of`, los nombres traducidos en el tool, `vipOnly: false` y `thumbnailUrl: null`.
+  - Lleva la ocasión de cada preset (`RecipePreset.category`), los nombres traducidos en el tool, `vipOnly: false` y `thumbnailUrl: null`.
   - El test `test/features/catalog/presets_seed_test.dart` verifica que esté al día.
 - El seed valida todo el archivo antes de escribir, así que un ítem malo no deja el catálogo a medias. Es idempotente.
+- Los `preset-*` que ya no están en el archivo se borran con lápida (los teléfonos se enteran por `deleted[]`). Los looks creados por admins (otro id) no se tocan. Así se reemplazaron los 6 presets viejos por los filtros por ocasión (2026-12-10).
 - En el VPS (paso 8 de `DEPLOY_DONWEB.md`):
   ```
   sudo -u makeup node /opt/makeup-ai/current/lib/src/seed.js --db /opt/makeup-ai/data/catalog.sqlite
@@ -175,7 +176,7 @@ Toca el esquema de la base local (drift), así que **no está implementada**: ha
 
 Además, una tabla `sync_state(key, value)` guarda `catalog_version`.
 
-**Migración.** `schemaVersion` pasa de 1 a 2 con `addColumn` y la tabla nueva, sin borrar datos. Hace falta `dart run build_runner build` y un test de la migración, con la base vieja más la nueva.
+**Migración.** `schemaVersion` sube una versión (hoy la base está en v3) con `addColumn` y la tabla nueva, sin borrar datos. Hace falta `dart run build_runner build` y un test de la migración, con la base vieja más la nueva.
 
 **Cuándo sincronizar:**
 - Al arrancar, después de `AppServices.ready`, en segundo plano y sin bloquear el splash.
