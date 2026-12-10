@@ -144,6 +144,30 @@ abstract class AppLocalizations {
   /// **'Complexion'**
   String get categoryComplexion;
 
+  /// No description provided for @categoryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get categoryDay;
+
+  /// No description provided for @categoryNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Party night'**
+  String get categoryNight;
+
+  /// No description provided for @categoryCocktail.
+  ///
+  /// In en, this message translates to:
+  /// **'Cocktail'**
+  String get categoryCocktail;
+
+  /// No description provided for @categoryGothic.
+  ///
+  /// In en, this message translates to:
+  /// **'Gothic'**
+  String get categoryGothic;
+
   /// No description provided for @noLooksFound.
   ///
   /// In en, this message translates to:

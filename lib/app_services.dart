@@ -74,7 +74,11 @@ abstract final class AppServices {
     final wasPlain = await _isPlainSqlite(file);
     AppUser? user;
     for (var attempt = 0;; attempt++) {
-      final database = _database ??= AppDatabase.open(keyHex: await _databaseKey(file), seed: CatalogSeed.insertPresets);
+      final database = _database ??= AppDatabase.open(
+        keyHex: await _databaseKey(file),
+        seed: CatalogSeed.insertPresets,
+        presetSync: CatalogSeed.syncPresets,
+      );
       final auth = _auth ??= DriftAuthRepository(database, identity: _identityRegistry());
       try {
         user = await auth.restoreSession();

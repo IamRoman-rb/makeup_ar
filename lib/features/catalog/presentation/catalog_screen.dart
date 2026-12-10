@@ -15,6 +15,7 @@ import 'package:ar_makeup_app/l10n/app_localizations.dart'; // <-- 1. Importamos
 import 'package:ar_makeup_app/features/catalog/presentation/catalog_labels.dart';
 import 'package:ar_makeup_app/features/catalog/presentation/look_cover.dart';
 import 'package:ar_makeup_app/shared/theme/app_colors.dart';
+import 'package:ar_makeup_app/features/studio/domain/studio_look.dart';
 
 class CatalogScreen extends StatefulWidget {
   const CatalogScreen({super.key});
@@ -24,8 +25,13 @@ class CatalogScreen extends StatefulWidget {
 }
 
 class _CatalogScreenState extends State<CatalogScreen> {
-  // Claves internas de categoría guardadas en la base (Nunca se traducen)
-  final List<String> internalCategories = ['All', 'Lips', 'Eyes', 'Complexion'];
+  // Filtros del catálogo: "Todos" y las ocasiones (LookCategory.occasions; el
+  // valor guardado en la base nunca se traduce). Los looks con otra categoría
+  // (looks viejos por región) solo aparecen en "Todos".
+  static final List<String> internalCategories = [
+    'All',
+    for (final category in LookCategory.occasions) category.wireName,
+  ];
   int selectedCategoryIndex = 0;
 
   final TextEditingController _searchController = TextEditingController();
@@ -95,9 +101,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     // 3. Categorías visuales (Traducidas según el idioma seleccionado)
     final List<String> displayCategories = [
       l10n.categoryAll,
-      l10n.categoryLips,
-      l10n.categoryEyes,
-      l10n.categoryComplexion,
+      for (final category in internalCategories.skip(1)) lookCategoryLabel(l10n, category),
     ];
 
     return StreamBuilder<AppUser?>(
@@ -217,7 +221,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                             final dbCategory = look.category.toLowerCase();
                             final internalSelectedCategory = internalCategories[selectedCategoryIndex].toLowerCase();
 
-                            final matchesCategory = selectedCategoryIndex == 0 || dbCategory.contains(internalSelectedCategory);
+                            final matchesCategory = selectedCategoryIndex == 0 || dbCategory == internalSelectedCategory;
 
                             return matchesSearch && matchesCategory;
                           }).toList();

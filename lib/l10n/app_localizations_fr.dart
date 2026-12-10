@@ -30,6 +30,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get categoryComplexion => 'Teint';
 
   @override
+  String get categoryDay => 'Jour';
+
+  @override
+  String get categoryNight => 'Soirée';
+
+  @override
+  String get categoryCocktail => 'Cocktail';
+
+  @override
+  String get categoryGothic => 'Gothique';
+
+  @override
   String noLooksFound(Object category) {
     return 'Aucun look trouvé dans la catégorie $category.';
   }

@@ -301,13 +301,13 @@ class _TrackerHarnessState extends State<_TrackerHarness> {
     }
   }
 
-  /// Receta de prueba: ningún preset usa el delineado de labios (P6b). Rojo
-  /// clásico con un delineado bordó.
+  /// Receta de prueba: ningún preset usa el delineado de labios (P6b). Gótico
+  /// vampiro (labio cereza oscuro) con un delineado bordó.
   static TestFilterOption _lipLinerOption() {
-    final red = RecipePresets.all.firstWhere((p) => p.id == 'classic_red').recipe;
+    final red = RecipePresets.byId('gothic_vampire').recipe;
     final lips = red.lips;
     final recipe = MakeupRecipe(
-      name: 'Rojo + delineado',
+      name: 'Vampiro + delineado',
       lips: lips == null
           ? null
           : LipsSpec(

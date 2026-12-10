@@ -84,7 +84,7 @@ Widget _app(Widget home) => MaterialApp(
     );
 
 void main() {
-  final look = TestFilterOption(id: 'look-abc', label: 'Rojo de noche', recipe: RecipePresets.byId('classic_red').recipe);
+  final look = TestFilterOption(id: 'look-abc', label: 'Rojo de noche', recipe: RecipePresets.byId('gothic_vampire').recipe);
 
   testWidgets('Espejo de la barra: solo cámara, sin filtros ni tutorial', (tester) async {
     final renderer = FakeRenderer();
@@ -94,7 +94,7 @@ void main() {
     expect(renderer.tracking, [false]);
     expect(renderer.recipes.every((r) => r == null), isTrue);
     expect(find.descendant(of: find.byType(AppBar), matching: find.text('Espejo')), findsOneWidget);
-    expect(find.text('Rojo clásico'), findsNothing);
+    expect(find.text('Gótico vampiro'), findsNothing);
     expect(find.byType(Slider), findsNothing);
     expect(find.byKey(const ValueKey('camera-open-tutorial')), findsNothing);
   });
@@ -104,9 +104,9 @@ void main() {
     await tester.pumpWidget(_app(CameraScreen(renderer: renderer, initialLook: look)));
     await tester.pumpAndSettle();
     expect(renderer.tracking.where((t) => !t), isEmpty, reason: 'el tracker no se apaga');
-    expect(renderer.recipes.last?.lips?.color.toHex(), '#B3122D');
+    expect(renderer.recipes.last?.lips?.color.toHex(), '#5A121E');
     expect(find.text('Rojo de noche'), findsOneWidget);  // título
-    expect(find.text('Rojo clásico'), findsNothing);
+    expect(find.text('Gótico vampiro'), findsNothing);
     expect(find.text('Sin filtro'), findsNothing);
     expect(find.byType(Slider), findsOneWidget);
     expect(find.text('Mantené para comparar'), findsOneWidget);

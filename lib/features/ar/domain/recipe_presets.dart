@@ -10,10 +10,14 @@ import 'makeup_recipe.dart';
 import 'recipe_validator.dart';
 
 final class RecipePreset {
-  const RecipePreset._(this.id, this.recipe, this._keywords);
+  const RecipePreset._(this.id, this.category, this.recipe, this._keywords);
 
   /// Identificador estable (no se traduce).
   final String id;
+
+  /// Ocasión del catálogo, como se guarda en `looks.category`
+  /// (LookCategory.occasions: 'Day', 'Night', 'Cocktail', 'Gothic').
+  final String category;
   final MakeupRecipe recipe;
 
   /// Palabras clave en minúsculas y sin acentos (es/en/pt/fr).
@@ -21,7 +25,7 @@ final class RecipePreset {
 }
 
 abstract final class RecipePresets {
-  static const String fallbackId = 'natural';
+  static const String fallbackId = 'day_champagne';
 
   static final List<RecipePreset> all = List.unmodifiable([
     for (final entry in _definitions) _build(entry),
@@ -62,7 +66,7 @@ abstract final class RecipePresets {
     if (recipe == null) {
       throw StateError('Preset "${definition.id}" inválido: ${result.errors.join('; ')}');
     }
-    return RecipePreset._(definition.id, recipe, definition.keywords);
+    return RecipePreset._(definition.id, definition.category, recipe, definition.keywords);
   }
 
   static final RegExp _nonLetters = RegExp(r'[^a-z0-9-]+');
@@ -85,139 +89,309 @@ abstract final class RecipePresets {
     return buffer.toString();
   }
 
+  // Filtros del catálogo, armados con fotos de referencia por ocasión (colores
+  // medidos en las fotos; opacidades calibradas con tools/makeup/calibration_grid.py
+  // en 5 tonos de piel). Ojos con capas suaves, labios con lumaFollow alto para
+  // conservar la textura real.
   static const List<_PresetDefinition> _definitions = [
+    // ── Día ──
     _PresetDefinition(
-      id: 'natural',
-      keywords: ['natural', 'nude', 'sutil', 'subtle', 'suave', 'soft', 'day', 'diario', 'everyday', 'sin maquillaje', 'no-makeup', 'no makeup', 'leve', 'naturel', 'leger'],
+      id: 'day_champagne',
+      category: 'Day',
+      keywords: ['dia', 'day', 'jour', 'diario', 'everyday', 'natural', 'nude', 'naturel', 'champagne', 'champan', 'glow', 'luminoso', 'radiante', 'sutil', 'subtle', 'suave', 'soft', 'leve', 'leger', 'sin maquillaje', 'no makeup'],
       json: {
         'schema': kMakeupRecipeSchemaV2,
-        'name': 'Natural',
-        'lips': {'color': '#B9786E', 'opacity': 0.6, 'finish': 'satin', 'gloss': 0.2, 'lumaFollow': 0.6},
-        'cheeks': {'color': '#E39A8C', 'opacity': 0.2, 'spread': 0.7, 'placement': 'apple'},
+        'name': 'Champagne glow',
+        'lips': {'color': '#BF7F78', 'opacity': 0.55, 'finish': 'satin', 'gloss': 0.35, 'lumaFollow': 0.95},
+        'cheeks': {'color': '#C97B62', 'opacity': 0.22, 'spread': 0.75, 'placement': 'high'},
         'eyes': {
           'shadow': [
-            {'color': '#A57B66', 'opacity': 0.25, 'region': 'lid', 'finish': 'matte'},
+            {'color': '#C08A6A', 'opacity': 0.55, 'region': 'lid', 'finish': 'shimmer', 'sparkleColor': '#F3D9B8'},
+            {'color': '#9F6954', 'opacity': 0.42, 'region': 'crease', 'finish': 'matte'},
+            {'color': '#EED8C4', 'opacity': 0.4, 'region': 'inner_corner', 'finish': 'shimmer', 'sparkleColor': '#FFF1DC'},
           ],
-          'lashes': {'opacity': 0.5, 'length': 0.4, 'volume': 0.3},
-          'brows': {'color': '#6B5446', 'opacity': 0.3},
-        },
-      },
-    ),
-    _PresetDefinition(
-      id: 'classic_red',
-      keywords: ['rojo', 'red', 'vermelho', 'rouge', 'clasico', 'classic', 'classico', 'classique', 'noche', 'night', 'elegante', 'elegant'],
-      json: {
-        'schema': kMakeupRecipeSchemaV2,
-        'name': 'Rojo clásico',
-        'lips': {'color': '#B3122D', 'opacity': 0.85, 'finish': 'satin', 'gloss': 0.3, 'lumaFollow': 0.9},
-        'cheeks': {'color': '#E8837A', 'opacity': 0.25, 'spread': 0.7},
-        'eyes': {
-          'liner': {'color': '#111111', 'opacity': 0.9, 'thickness': 0.5, 'wing': 0.4},
-          'lashes': {'opacity': 0.8, 'length': 0.6, 'volume': 0.6},
-          'brows': {'color': '#4A3428', 'opacity': 0.45},
-        },
-      },
-    ),
-    _PresetDefinition(
-      id: 'gothic',
-      keywords: ['gotico', 'gothic', 'goth', 'gotique', 'oscuro', 'dark', 'escuro', 'sombre', 'negro', 'black', 'preto', 'noir', 'vampiro', 'vampire', 'bordo', 'burgundy'],
-      json: {
-        'schema': kMakeupRecipeSchemaV2,
-        'name': 'Gótico',
-        'lips': {'color': '#3B0A1E', 'opacity': 0.9, 'finish': 'matte', 'gloss': 0.0, 'lumaFollow': 1.0},
-        'eyes': {
-          'shadow': [
-            {'color': '#2B1B2E', 'opacity': 0.6, 'region': 'lid', 'finish': 'matte'},
-            {'color': '#120A12', 'opacity': 0.55, 'region': 'outer_v', 'finish': 'matte'},
-            {'color': '#2B1B2E', 'opacity': 0.5, 'region': 'lower_lid', 'finish': 'matte'},
-          ],
-          'liner': {'color': '#000000', 'opacity': 1.0, 'thickness': 0.7, 'wing': 0.6},
-          'lashes': {'opacity': 0.9, 'length': 0.7, 'volume': 0.8},
-          'brows': {'color': '#1E1418', 'opacity': 0.6},
+          'liner': {'color': '#2A1C16', 'opacity': 0.6, 'thickness': 0.25, 'wing': 0.2},
+          'lashes': {'opacity': 0.8, 'length': 0.65, 'volume': 0.6},
+          'brows': {'color': '#4A3428', 'opacity': 0.35},
         },
         'skin': {
-          'contour': {'color': '#6E5A5A', 'opacity': 0.3},
-        },
-      },
-    ),
-    _PresetDefinition(
-      id: 'golden_glam',
-      keywords: ['glam', 'dorado', 'gold', 'golden', 'dourado', 'dore', 'brillo', 'glitter', 'brilho', 'paillettes', 'fiesta', 'party', 'festa', 'fete', 'shimmer'],
-      json: {
-        'schema': kMakeupRecipeSchemaV2,
-        'name': 'Glam dorado',
-        'lips': {'color': '#A4544A', 'opacity': 0.75, 'finish': 'gloss', 'gloss': 0.6, 'lumaFollow': 0.85},
-        'cheeks': {'color': '#D9826B', 'opacity': 0.3, 'spread': 0.6, 'placement': 'high'},
-        'eyes': {
-          'shadow': [
-            {'color': '#C9A15A', 'opacity': 0.5, 'region': 'lid', 'finish': 'shimmer', 'sparkleColor': '#F2C760'},
-            {'color': '#6B4423', 'opacity': 0.45, 'region': 'crease', 'finish': 'matte'},
-            {'color': '#F1D9A6', 'opacity': 0.4, 'region': 'inner_corner', 'finish': 'shimmer', 'sparkleColor': '#F7DC8C'},
-            {'color': '#6B4423', 'opacity': 0.35, 'region': 'lower_lid', 'finish': 'matte'},
-          ],
-          'liner': {'color': '#2A1A12', 'opacity': 0.85, 'thickness': 0.4, 'wing': 0.3},
-          'lashes': {'opacity': 0.85, 'length': 0.6, 'volume': 0.7},
-          'brows': {'color': '#4E3526', 'opacity': 0.45},
-        },
-        'skin': {
-          'highlight': {'color': '#F6E3C2', 'opacity': 0.35},
+          'contour': {'color': '#8A5E4A', 'opacity': 0.15},
+          'highlight': {'color': '#EBC9A4', 'opacity': 0.22},
         },
         'effects': [
-          {'type': 'glitter', 'intensity': 0.3, 'region': 'eyes', 'sparkleColor': '#F2C760'},
+          {'type': 'sheen', 'intensity': 0.3, 'region': 'cheeks_nose'},
+          {'type': 'freckles', 'intensity': 0.25, 'region': 'cheeks_nose'},
         ],
       },
     ),
     _PresetDefinition(
-      id: 'coral_gradient',
-      keywords: ['degrade', 'degradado', 'gradient', 'ombre', 'coreano', 'korean', 'coreen', 'k-beauty', 'coral', 'corail', 'dos tonos', 'two tone', 'blur'],
+      id: 'day_rose_gold',
+      category: 'Day',
+      keywords: ['rose gold', 'oro rosa', 'ouro rosa', 'or rose', 'rosa', 'pink', 'rose', 'romantico', 'romantic', 'romantique', 'fresco', 'fresh', 'frais', 'primavera', 'spring', 'printemps', 'taupe'],
       json: {
         'schema': kMakeupRecipeSchemaV2,
-        'name': 'Degradé coral',
-        'lips': {
-          'color': '#E07A62',
-          'opacity': 0.7,
-          'finish': 'satin',
-          'gloss': 0.35,
-          'lumaFollow': 0.7,
-          'gradient': {'color': '#C2263F', 'spread': 0.75},
-        },
-        'cheeks': {'color': '#F29A85', 'opacity': 0.3, 'spread': 0.7, 'placement': 'apple'},
+        'name': 'Rose gold',
+        'lips': {'color': '#B5716A', 'opacity': 0.5, 'finish': 'satin', 'gloss': 0.3, 'lumaFollow': 0.95},
+        'cheeks': {'color': '#D88C80', 'opacity': 0.28, 'spread': 0.7, 'placement': 'apple'},
         'eyes': {
           'shadow': [
-            {'color': '#E3A58F', 'opacity': 0.3, 'region': 'lid', 'finish': 'satin'},
+            {'color': '#C9928A', 'opacity': 0.45, 'region': 'lid', 'finish': 'shimmer', 'sparkleColor': '#F4C9B8'},
+            {'color': '#9C7466', 'opacity': 0.38, 'region': 'crease', 'finish': 'matte'},
+            {'color': '#7A5248', 'opacity': 0.3, 'region': 'outer_v', 'finish': 'matte'},
+            {'color': '#EBC3B0', 'opacity': 0.45, 'region': 'inner_corner', 'finish': 'shimmer', 'sparkleColor': '#FBE0CF'},
           ],
-          'lashes': {'opacity': 0.6, 'length': 0.5, 'volume': 0.4},
-          'brows': {'color': '#5E4637', 'opacity': 0.3},
+          'liner': {'color': '#3A2620', 'opacity': 0.45, 'thickness': 0.2, 'wing': 0.1},
+          'lashes': {'opacity': 0.75, 'length': 0.6, 'volume': 0.55},
+          'brows': {'color': '#5A4034', 'opacity': 0.35},
+        },
+        'skin': {
+          'highlight': {'color': '#EEC9B2', 'opacity': 0.2},
         },
       },
     ),
     _PresetDefinition(
-      id: 'fresh_pink',
-      keywords: ['rosa', 'pink', 'rose', 'fresco', 'fresh', 'frais', 'romantico', 'romantic', 'romantique', 'primavera', 'spring', 'printemps', 'chicle', 'gloss', 'brillante', 'glossy'],
+      id: 'day_soft_brown',
+      category: 'Day',
+      keywords: ['marron', 'brown', 'marrom', 'brun', 'cafe', 'chocolate', 'tierra', 'earth', 'terre', 'mate', 'matte', 'difuminado', 'blended'],
       json: {
         'schema': kMakeupRecipeSchemaV2,
-        'name': 'Rosado fresco',
-        'lips': {'color': '#D9607E', 'opacity': 0.7, 'finish': 'gloss', 'gloss': 0.7, 'lumaFollow': 0.8},
-        'cheeks': {'color': '#F08A9B', 'opacity': 0.32, 'spread': 0.75, 'placement': 'apple'},
+        'name': 'Marrón suave',
+        'lips': {'color': '#B07468', 'opacity': 0.5, 'finish': 'satin', 'gloss': 0.25, 'lumaFollow': 0.95},
+        'cheeks': {'color': '#C98673', 'opacity': 0.2, 'spread': 0.7, 'placement': 'apple'},
         'eyes': {
           'shadow': [
-            {'color': '#D9A0A8', 'opacity': 0.3, 'region': 'lid', 'finish': 'satin'},
+            {'color': '#B98A72', 'opacity': 0.35, 'region': 'lid', 'finish': 'satin'},
+            {'color': '#8A5A48', 'opacity': 0.5, 'region': 'crease', 'finish': 'matte'},
+            {'color': '#5A3428', 'opacity': 0.45, 'region': 'outer_v', 'finish': 'matte'},
+            {'color': '#7F4C3E', 'opacity': 0.35, 'region': 'lower_lid', 'finish': 'matte'},
           ],
-          'lashes': {'opacity': 0.6, 'length': 0.5, 'volume': 0.4},
-          'brows': {'color': '#6B5446', 'opacity': 0.3},
+          'liner': {'color': '#2E1E18', 'opacity': 0.55, 'thickness': 0.3, 'wing': 0.25},
+          'lashes': {'opacity': 0.85, 'length': 0.65, 'volume': 0.6},
+          'brows': {'color': '#4E3628', 'opacity': 0.4},
+        },
+      },
+    ),
+    // ── Noche de fiesta ──
+    _PresetDefinition(
+      id: 'night_smoky_grey',
+      category: 'Night',
+      keywords: ['noche', 'night', 'noite', 'nuit', 'smoky', 'ahumado', 'esfumado', 'fume', 'gris', 'grey', 'gray', 'cinza', 'casamiento', 'boda', 'wedding', 'casamento', 'mariage', 'elegante', 'elegant'],
+      json: {
+        'schema': kMakeupRecipeSchemaV2,
+        'name': 'Smoky gris',
+        'lips': {'color': '#C07C78', 'opacity': 0.55, 'finish': 'satin', 'gloss': 0.3, 'lumaFollow': 0.95},
+        'cheeks': {'color': '#C9806A', 'opacity': 0.28, 'spread': 0.7, 'placement': 'high'},
+        'eyes': {
+          'shadow': [
+            {'color': '#433A3C', 'opacity': 0.6, 'region': 'lid', 'finish': 'shimmer', 'sparkleColor': '#B8B0B4'},
+            {'color': '#5E4A46', 'opacity': 0.45, 'region': 'crease', 'finish': 'matte'},
+            {'color': '#2A2224', 'opacity': 0.55, 'region': 'outer_v', 'finish': 'matte'},
+            {'color': '#3E3436', 'opacity': 0.45, 'region': 'lower_lid', 'finish': 'matte'},
+          ],
+          'liner': {'color': '#141012', 'opacity': 0.85, 'thickness': 0.45, 'wing': 0.35},
+          'lashes': {'opacity': 0.9, 'length': 0.75, 'volume': 0.75},
+          'brows': {'color': '#5A4232', 'opacity': 0.4},
+        },
+        'skin': {
+          'contour': {'color': '#7E5A4C', 'opacity': 0.25},
+          'highlight': {'color': '#EBC9A8', 'opacity': 0.22},
+        },
+      },
+    ),
+    _PresetDefinition(
+      id: 'night_golden_bronze',
+      category: 'Night',
+      keywords: ['dorado', 'gold', 'golden', 'dourado', 'dore', 'bronce', 'bronze', 'fiesta', 'party', 'festa', 'fete', 'glam', 'brillo', 'glitter', 'brilho', 'paillettes', 'shimmer', 'metalico', 'metallic'],
+      json: {
+        'schema': kMakeupRecipeSchemaV2,
+        'name': 'Dorado bronce',
+        'lips': {'color': '#B27068', 'opacity': 0.5, 'finish': 'satin', 'gloss': 0.25, 'lumaFollow': 0.95},
+        'cheeks': {'color': '#C47A62', 'opacity': 0.22, 'spread': 0.7, 'placement': 'high'},
+        'eyes': {
+          'shadow': [
+            {'color': '#C2924E', 'opacity': 0.55, 'region': 'lid', 'finish': 'shimmer', 'sparkleColor': '#F6D27A'},
+            {'color': '#7A4A2A', 'opacity': 0.45, 'region': 'crease', 'finish': 'matte'},
+            {'color': '#3A2216', 'opacity': 0.55, 'region': 'outer_v', 'finish': 'matte'},
+            {'color': '#5A3422', 'opacity': 0.4, 'region': 'lower_lid', 'finish': 'matte'},
+          ],
+          'liner': {'color': '#1E140E', 'opacity': 0.75, 'thickness': 0.35, 'wing': 0.3},
+          'lashes': {'opacity': 0.9, 'length': 0.75, 'volume': 0.75},
+          'brows': {'color': '#4A3226', 'opacity': 0.4},
+        },
+        'skin': {
+          'highlight': {'color': '#EDC99A', 'opacity': 0.22},
         },
         'effects': [
-          {'type': 'sheen', 'intensity': 0.25, 'region': 'cheeks_nose'},
+          {'type': 'glitter', 'intensity': 0.25, 'region': 'eyes', 'sparkleColor': '#F2C760'},
         ],
+      },
+    ),
+    // ── Cóctel ──
+    _PresetDefinition(
+      id: 'cocktail_copper',
+      category: 'Cocktail',
+      keywords: ['coctel', 'cocktail', 'coquetel', 'cobre', 'copper', 'cuivre', 'durazno', 'peach', 'pessego', 'peche', 'gloss', 'glossy', 'brillante', 'jugoso', 'juicy', 'iluminado'],
+      json: {
+        'schema': kMakeupRecipeSchemaV2,
+        'name': 'Cobre glossy',
+        'lips': {'color': '#B9665C', 'opacity': 0.6, 'finish': 'gloss', 'gloss': 0.75, 'lumaFollow': 0.85},
+        'cheeks': {'color': '#C8705A', 'opacity': 0.3, 'spread': 0.7, 'placement': 'high'},
+        'eyes': {
+          'shadow': [
+            {'color': '#C98A6E', 'opacity': 0.55, 'region': 'lid', 'finish': 'shimmer', 'sparkleColor': '#F7C9A6'},
+            {'color': '#8E5040', 'opacity': 0.4, 'region': 'crease', 'finish': 'matte'},
+            {'color': '#F0CDB4', 'opacity': 0.45, 'region': 'inner_corner', 'finish': 'shimmer', 'sparkleColor': '#FFE6CC'},
+            {'color': '#7A4436', 'opacity': 0.3, 'region': 'lower_lid', 'finish': 'matte'},
+          ],
+          'liner': {'color': '#2A1A14', 'opacity': 0.6, 'thickness': 0.25, 'wing': 0.3},
+          'lashes': {'opacity': 0.9, 'length': 0.75, 'volume': 0.75},
+          'brows': {'color': '#3E2A20', 'opacity': 0.45},
+        },
+        'skin': {
+          'highlight': {'color': '#EEC39E', 'opacity': 0.26},
+        },
+        'effects': [
+          {'type': 'sheen', 'intensity': 0.35, 'region': 'cheeks_nose'},
+          {'type': 'glitter', 'intensity': 0.2, 'region': 'eyes', 'sparkleColor': '#F7C9A6'},
+        ],
+      },
+    ),
+    _PresetDefinition(
+      id: 'cocktail_champagne_smoky',
+      category: 'Cocktail',
+      keywords: ['champagne smoky', 'plateado', 'silver', 'prata', 'argent', 'delineado', 'eyeliner', 'liner', 'alado', 'winged', 'cat eye', 'gatuno', 'gala', 'sofisticado', 'sophisticated'],
+      json: {
+        'schema': kMakeupRecipeSchemaV2,
+        'name': 'Champagne smoky',
+        'lips': {'color': '#A57F7A', 'opacity': 0.5, 'finish': 'satin', 'gloss': 0.25, 'lumaFollow': 0.95},
+        'cheeks': {'color': '#B87A66', 'opacity': 0.2, 'spread': 0.7, 'placement': 'high'},
+        'eyes': {
+          'shadow': [
+            {'color': '#C9B09A', 'opacity': 0.4, 'region': 'lid', 'finish': 'shimmer', 'sparkleColor': '#F4EADF'},
+            {'color': '#6A4A3C', 'opacity': 0.45, 'region': 'crease', 'finish': 'matte'},
+            {'color': '#1E1614', 'opacity': 0.6, 'region': 'outer_v', 'finish': 'matte'},
+            {'color': '#3A2A24', 'opacity': 0.4, 'region': 'lower_lid', 'finish': 'matte'},
+          ],
+          'liner': {'color': '#0E0A0A', 'opacity': 0.9, 'thickness': 0.45, 'wing': 0.6},
+          'lashes': {'opacity': 0.9, 'length': 0.75, 'volume': 0.7},
+          'brows': {'color': '#3A281E', 'opacity': 0.5},
+        },
+        'skin': {
+          'contour': {'color': '#7A5848', 'opacity': 0.25},
+        },
+      },
+    ),
+    _PresetDefinition(
+      id: 'cocktail_mocha',
+      category: 'Cocktail',
+      keywords: ['mocha', 'moka', 'malva', 'mauve', 'terracota', 'terracotta', 'canela', 'cinnamon', 'cannelle', 'vino', 'wine', 'vinho', 'cereza', 'berry'],
+      json: {
+        'schema': kMakeupRecipeSchemaV2,
+        'name': 'Mocha',
+        'lips': {'color': '#8E4440', 'opacity': 0.7, 'finish': 'gloss', 'gloss': 0.7, 'lumaFollow': 0.9},
+        'cheeks': {'color': '#C26A52', 'opacity': 0.3, 'spread': 0.7, 'placement': 'apple'},
+        'eyes': {
+          'shadow': [
+            {'color': '#A8664A', 'opacity': 0.5, 'region': 'lid', 'finish': 'shimmer', 'sparkleColor': '#F0B88A'},
+            {'color': '#6E3A2A', 'opacity': 0.45, 'region': 'crease', 'finish': 'matte'},
+            {'color': '#3E2018', 'opacity': 0.5, 'region': 'outer_v', 'finish': 'matte'},
+            {'color': '#E8C098', 'opacity': 0.4, 'region': 'inner_corner', 'finish': 'shimmer', 'sparkleColor': '#FBDDB0'},
+          ],
+          'liner': {'color': '#140C0A', 'opacity': 0.9, 'thickness': 0.4, 'wing': 0.6},
+          'lashes': {'opacity': 0.9, 'length': 0.75, 'volume': 0.75},
+          'brows': {'color': '#2A1C16', 'opacity': 0.5},
+        },
+        'skin': {
+          'highlight': {'color': '#EBC09A', 'opacity': 0.25},
+        },
+        'effects': [
+          {'type': 'sheen', 'intensity': 0.3, 'region': 'cheeks_nose'},
+        ],
+      },
+    ),
+    // ── Gótico ──
+    _PresetDefinition(
+      id: 'gothic_vampire',
+      category: 'Gothic',
+      keywords: ['gotico', 'gothic', 'goth', 'gotique', 'vampiro', 'vampire', 'vampira', 'rojo', 'red', 'vermelho', 'rouge', 'cereza', 'cherry', 'sangre', 'blood', 'halloween'],
+      json: {
+        'schema': kMakeupRecipeSchemaV2,
+        'name': 'Gótico vampiro',
+        'lips': {'color': '#5A121E', 'opacity': 0.9, 'finish': 'gloss', 'gloss': 0.55, 'lumaFollow': 0.95},
+        'eyes': {
+          'shadow': [
+            {'color': '#5A0F1C', 'opacity': 0.62, 'region': 'lid', 'finish': 'satin'},
+            {'color': '#3A0810', 'opacity': 0.55, 'region': 'crease', 'finish': 'matte'},
+            {'color': '#1A080C', 'opacity': 0.6, 'region': 'outer_v', 'finish': 'matte'},
+            {'color': '#4E0E1A', 'opacity': 0.55, 'region': 'lower_lid', 'finish': 'matte'},
+          ],
+          'liner': {'color': '#050304', 'opacity': 1.0, 'thickness': 0.5, 'wing': 0.7},
+          'lashes': {'opacity': 0.95, 'length': 0.8, 'volume': 0.85},
+          'brows': {'color': '#1E1614', 'opacity': 0.6},
+        },
+        'skin': {
+          'contour': {'color': '#6E5048', 'opacity': 0.25},
+        },
+      },
+    ),
+    _PresetDefinition(
+      id: 'gothic_plum',
+      category: 'Gothic',
+      keywords: ['ciruela', 'plum', 'ameixa', 'prune', 'bordo', 'burgundy', 'bordeaux', 'borgonha', 'violeta', 'purple', 'roxo', 'violet', 'oscuro', 'dark', 'escuro', 'sombre', 'grunge'],
+      json: {
+        'schema': kMakeupRecipeSchemaV2,
+        'name': 'Gótico ciruela',
+        'lips': {'color': '#4E1222', 'opacity': 0.9, 'finish': 'matte', 'gloss': 0.05, 'lumaFollow': 1.0},
+        'eyes': {
+          'shadow': [
+            {'color': '#521C32', 'opacity': 0.58, 'region': 'lid', 'finish': 'shimmer', 'sparkleColor': '#C87AA0'},
+            {'color': '#3A1A28', 'opacity': 0.5, 'region': 'crease', 'finish': 'matte'},
+            {'color': '#160A10', 'opacity': 0.6, 'region': 'outer_v', 'finish': 'matte'},
+            {'color': '#4A1A2E', 'opacity': 0.5, 'region': 'lower_lid', 'finish': 'shimmer', 'sparkleColor': '#B86A90'},
+          ],
+          'liner': {'color': '#0A0608', 'opacity': 0.9, 'thickness': 0.4, 'wing': 0.55},
+          'lashes': {'opacity': 0.9, 'length': 0.75, 'volume': 0.75},
+          'brows': {'color': '#2A1E1A', 'opacity': 0.55},
+        },
+        'skin': {
+          'contour': {'color': '#6A5050', 'opacity': 0.25},
+          'highlight': {'color': '#E6CDBE', 'opacity': 0.18},
+        },
+      },
+    ),
+    _PresetDefinition(
+      id: 'gothic_black',
+      category: 'Gothic',
+      keywords: ['negro', 'black', 'preto', 'noir', 'smoky negro', 'black smoky', 'emo', 'punk', 'rock', 'dramatico', 'dramatic', 'intenso', 'intense'],
+      json: {
+        'schema': kMakeupRecipeSchemaV2,
+        'name': 'Gótico negro',
+        'lips': {'color': '#1C1618', 'opacity': 0.92, 'finish': 'matte', 'gloss': 0.05, 'lumaFollow': 1.0},
+        'eyes': {
+          'shadow': [
+            {'color': '#121012', 'opacity': 0.85, 'region': 'lid', 'finish': 'satin'},
+            {'color': '#1A1618', 'opacity': 0.7, 'region': 'crease', 'finish': 'matte'},
+            {'color': '#080606', 'opacity': 0.9, 'region': 'outer_v', 'finish': 'matte'},
+            {'color': '#100C0E', 'opacity': 0.78, 'region': 'lower_lid', 'finish': 'matte'},
+          ],
+          'liner': {'color': '#000000', 'opacity': 1.0, 'thickness': 0.6, 'wing': 0.5},
+          'lashes': {'opacity': 1.0, 'length': 0.8, 'volume': 0.9},
+          'brows': {'color': '#1A1416', 'opacity': 0.65},
+        },
+        'skin': {
+          'contour': {'color': '#5E4E4E', 'opacity': 0.3},
+          'highlight': {'color': '#E6CDBE', 'opacity': 0.18},
+        },
       },
     ),
   ];
 }
 
 final class _PresetDefinition {
-  const _PresetDefinition({required this.id, required this.keywords, required this.json});
+  const _PresetDefinition({required this.id, required this.category, required this.keywords, required this.json});
 
   final String id;
+  final String category;
   final List<String> keywords;
   final Map<String, Object?> json;
 }

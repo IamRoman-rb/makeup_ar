@@ -10,18 +10,22 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:ar_makeup_app/features/ar/domain/recipe_presets.dart';
-import 'package:ar_makeup_app/features/studio/domain/studio_look.dart';
 
 const seedPath = 'server/seed/presets.json';
 
 /// Nombres traducidos; el español sale de la receta.
 const Map<String, Map<String, String>> translations = {
-  'natural': {'en': 'Natural', 'pt': 'Natural', 'fr': 'Naturel'},
-  'classic_red': {'en': 'Classic red', 'pt': 'Vermelho clássico', 'fr': 'Rouge classique'},
-  'gothic': {'en': 'Gothic', 'pt': 'Gótico', 'fr': 'Gothique'},
-  'golden_glam': {'en': 'Golden glam', 'pt': 'Glam dourado', 'fr': 'Glam doré'},
-  'coral_gradient': {'en': 'Coral gradient', 'pt': 'Degradê coral', 'fr': 'Dégradé corail'},
-  'fresh_pink': {'en': 'Fresh pink', 'pt': 'Rosa fresco', 'fr': 'Rose frais'},
+  'day_champagne': {'en': 'Champagne glow', 'pt': 'Champagne glow', 'fr': 'Champagne lumineux'},
+  'day_rose_gold': {'en': 'Rose gold', 'pt': 'Ouro rosé', 'fr': 'Or rose'},
+  'day_soft_brown': {'en': 'Soft brown', 'pt': 'Marrom suave', 'fr': 'Brun doux'},
+  'night_smoky_grey': {'en': 'Grey smoky', 'pt': 'Esfumado cinza', 'fr': 'Smoky gris'},
+  'night_golden_bronze': {'en': 'Golden bronze', 'pt': 'Bronze dourado', 'fr': 'Bronze doré'},
+  'cocktail_copper': {'en': 'Glossy copper', 'pt': 'Cobre glossy', 'fr': 'Cuivre brillant'},
+  'cocktail_champagne_smoky': {'en': 'Champagne smoky', 'pt': 'Champagne esfumado', 'fr': 'Smoky champagne'},
+  'cocktail_mocha': {'en': 'Mocha', 'pt': 'Mocha', 'fr': 'Moka'},
+  'gothic_vampire': {'en': 'Gothic vampire', 'pt': 'Gótico vampiro', 'fr': 'Gothique vampire'},
+  'gothic_plum': {'en': 'Gothic plum', 'pt': 'Gótico ameixa', 'fr': 'Gothique prune'},
+  'gothic_black': {'en': 'Gothic black', 'pt': 'Gótico preto', 'fr': 'Gothique noir'},
 };
 
 String buildSeed() {
@@ -30,7 +34,7 @@ String buildSeed() {
       {
         'id': 'preset-${preset.id}',
         'name': {'es': preset.recipe.name, ...?translations[preset.id]},
-        'category': LookCategory.of(preset.recipe).wireName,
+        'category': preset.category,
         'vipOnly': false,
         'recipe': preset.recipe.toJson(),
         // La app arma la portada desde la receta.

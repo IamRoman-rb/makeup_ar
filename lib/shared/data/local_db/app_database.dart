@@ -15,18 +15,24 @@ part 'app_database.g.dart';
 /// Se llama una sola vez, al crear la base (primera apertura en el teléfono).
 typedef DatabaseSeed = Future<void> Function(AppDatabase db);
 
+/// Pone el catálogo de presets al día (CatalogSeed.syncPresets): la llama la
+/// migración cuando cambian los presets de la app.
+typedef DatabasePresetSync = Future<void> Function(AppDatabase db);
+
 /// Base local SQLite (drift). La abre AppServices al arrancar; los tests usan
 /// `AppDatabase(NativeDatabase.memory())`.
 @DriftDatabase(tables: [Users, Sessions, Looks, LookDrafts, SavedLooks, AiLooks])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase(super.executor, {this._seed});
+  AppDatabase(super.executor, {this._seed, this._presetSync});
 
   /// Archivo `makeup_ar.sqlite` en la carpeta de la app, cifrado con
   /// [keyHex] ([DatabaseCipher]) y abierto en un isolate de fondo
   /// (drift_flutter): las consultas no bloquean la UI.
-  factory AppDatabase.open({required String keyHex, DatabaseSeed? seed}) => AppDatabase(
+  factory AppDatabase.open({required String keyHex, DatabaseSeed? seed, DatabasePresetSync? presetSync}) =>
+      AppDatabase(
         driftDatabase(name: fileName, native: DriftNativeOptions(setup: DatabaseCipher.setup(keyHex))),
         seed: seed,
+        presetSync: presetSync,
       );
 
   /// Nombre del archivo, sin `.sqlite`.
@@ -37,9 +43,10 @@ class AppDatabase extends _$AppDatabase {
       File(p.join((await getApplicationDocumentsDirectory()).path, '$fileName.sqlite'));
 
   final DatabaseSeed? _seed;
+  final DatabasePresetSync? _presetSync;
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -53,6 +60,12 @@ class AppDatabase extends _$AppDatabase {
             // v2: DNI de la cuenta, único.
             await m.addColumn(users, users.dni);
             await m.createIndex(usersDni);
+          }
+          if (from < 3) {
+            // v3: solo datos. Los filtros por ocasión reemplazan a los 6
+            // presets viejos (docs/ar_engine/LOCAL_DB.md).
+            final presetSync = _presetSync;
+            if (presetSync != null) await presetSync(this);
           }
         },
         beforeOpen: (details) async {

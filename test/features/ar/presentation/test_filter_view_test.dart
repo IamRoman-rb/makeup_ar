@@ -152,27 +152,27 @@ void main() {
     final renderer = FakeRenderer();
     await tester.pumpWidget(mirrorApp(renderer, mirrorOnly: false));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Rojo clásico'));
+    await tester.tap(find.text('Rose gold'));
     await tester.pumpAndSettle();
-    expect(renderer.recipes.last?.lips?.color.toHex(), '#B3122D');
+    expect(renderer.recipes.last?.lips?.color.toHex(), '#B5716A');
 
     await tester.pumpWidget(mirrorApp(renderer, mirrorOnly: true));
     await tester.pumpAndSettle();
     expect(renderer.tracking.last, isFalse);
     expect(renderer.recipes.last, isNull);
-    expect(find.text('Rojo clásico'), findsNothing);
+    expect(find.text('Rose gold'), findsNothing);
 
     await tester.pumpWidget(mirrorApp(renderer, mirrorOnly: false));
     await tester.pumpAndSettle();
     expect(renderer.tracking.last, isTrue);
-    expect(renderer.recipes.last?.lips?.color.toHex(), '#B3122D');
+    expect(renderer.recipes.last?.lips?.color.toHex(), '#B5716A');
     expect(renderer.starts, 1, reason: 'alternar no reabre la cámara');
     expect(renderer.stops, 0);
   });
 
   testWidgets('controls: intensity muestra solo el slider, sin otros filtros ni zonas', (tester) async {
     final renderer = FakeRenderer();
-    final red = RecipePresets.byId('classic_red').recipe;
+    final red = RecipePresets.byId('gothic_vampire').recipe;
     final look = TestFilterOption(id: 'look-1', label: 'Mi look', recipe: red);
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
@@ -186,7 +186,7 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    expect(renderer.recipes.last?.lips?.color.toHex(), '#B3122D');
+    expect(renderer.recipes.last?.lips?.color.toHex(), '#5A121E');
     expect(find.byType(Slider), findsOneWidget);
     expect(find.text('Comparar'), findsOneWidget);
     expect(find.text('Mi look'), findsNothing);
@@ -231,8 +231,8 @@ void main() {
     expect(options.first.color, isNull);
     expect(options.length, RecipePresets.all.length + 1);
     expect(options.skip(1).every((o) => o.color != null), isTrue);
-    final red = options.firstWhere((o) => o.id == 'classic_red');
-    expect(red.color?.toHex(), '#B3122D');
+    final red = options.firstWhere((o) => o.id == 'gothic_vampire');
+    expect(red.color?.toHex(), '#5A121E');
   });
 
   testWidgets('inicia el renderer y manda el primer preset completo', (tester) async {
@@ -262,9 +262,9 @@ void main() {
     await tester.pumpWidget(app(renderer));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Rojo clásico'));
+    await tester.tap(find.text('Rose gold'));
     await tester.pumpAndSettle();
-    expect(renderer.recipes.last?.lips?.color.toHex(), '#B3122D');
+    expect(renderer.recipes.last?.lips?.color.toHex(), '#B5716A');
     expect(renderer.recipes.last?.eyes?.liner, isNotNull);
 
     await tester.tap(find.text('Ojos'));
@@ -283,14 +283,14 @@ void main() {
     final slider = tester.widget<Slider>(find.byType(Slider));
     slider.onChanged?.call(0.5);
     await tester.pumpAndSettle();
-    expect(renderer.recipes.last?.lips?.opacity, closeTo(0.85 * 0.5, 1e-9));
+    expect(renderer.recipes.last?.lips?.opacity, closeTo(0.5 * 0.5, 1e-9));
 
     final gesture = await tester.startGesture(tester.getCenter(find.text('Comparar')));
     await tester.pumpAndSettle();
     expect(renderer.recipes.last, isNull);
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(renderer.recipes.last?.lips?.opacity, closeTo(0.425, 1e-9));
+    expect(renderer.recipes.last?.lips?.opacity, closeTo(0.25, 1e-9));
 
     await tester.tap(find.text('Sin filtro'));
     await tester.pumpAndSettle();
@@ -311,7 +311,7 @@ void main() {
             body: TestFilterView(
               labels: labels,
               renderer: renderer,
-              options: [TestFilterOption(id: 'red', label: 'Rojo', recipe: RecipePresets.byId('classic_red').recipe)],
+              options: [TestFilterOption(id: 'red', label: 'Rojo', recipe: RecipePresets.byId('gothic_vampire').recipe)],
               controls: TestFilterControls.intensity,
               bottomAction: action,
               coveredBottom: covered,
@@ -344,7 +344,7 @@ void main() {
       expect(renderer.recipes.last, isNull);
       await gesture.cancel();
       await tester.pumpAndSettle();
-      expect(renderer.recipes.last?.lips?.color.toHex(), '#B3122D');
+      expect(renderer.recipes.last?.lips?.color.toHex(), '#5A121E');
     });
 
     testWidgets('la acción de quien monta la vista va en la misma fila, sin taparse', (tester) async {
@@ -423,9 +423,9 @@ void main() {
     ));
     await tester.pumpAndSettle();
     // La lista de looks se construye a demanda: hay que desplazarla.
-    // Se fija el Scrollable una vez: al desplazar, "Natural" sale de pantalla.
+    // Se fija el Scrollable una vez: al desplazar, "Champagne glow" sale de pantalla.
     final looks = tester.widget<Scrollable>(
-      find.ancestor(of: find.text('Natural'), matching: find.byType(Scrollable)).first,
+      find.ancestor(of: find.text('Champagne glow'), matching: find.byType(Scrollable)).first,
     );
     await tester.scrollUntilVisible(find.text('Prueba'), 200, scrollable: find.byWidget(looks));
     await tester.pumpAndSettle();
@@ -474,7 +474,7 @@ void main() {
 
   testWidgets('opciones propias: la edición en vivo se manda y la elección se conserva', (tester) async {
     final renderer = FakeRenderer();
-    final red = RecipePresets.byId('classic_red').recipe;
+    final red = RecipePresets.byId('gothic_vampire').recipe;
     final selected = <String>[];
     Widget view(List<TestFilterOption> options) => MaterialApp(
           home: Scaffold(
@@ -492,7 +492,7 @@ void main() {
     await tester.pumpWidget(view([a, b]));
     await tester.pumpAndSettle();
     expect(renderer.recipes.last?.name, 'B');  // initialOptionId
-    expect(find.text('Rojo clásico'), findsNothing);  // sin presets
+    expect(find.text('Rose gold'), findsNothing);  // sin presets
 
     // La opción elegida cambió de receta (edición): se vuelve a mandar.
     final edited = TestFilterOption(id: 'b', label: 'B2', recipe: MakeupRecipe(name: 'B2', lips: red.lips));

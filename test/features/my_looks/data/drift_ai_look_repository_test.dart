@@ -21,7 +21,7 @@ void main() {
   late DriftAiLookRepository ana;
   var tick = 0;
 
-  final red = RecipePresets.byId('classic_red').recipe;
+  final red = RecipePresets.byId('gothic_vampire').recipe;
 
   setUp(() async {
     tick = 0;
@@ -35,9 +35,9 @@ void main() {
 
   test('guardar y ver, del más nuevo al más viejo', () async {
     expect(await ana.save(red), isNull);
-    expect(await ana.save(RecipePresets.byId('natural').recipe, source: AiLookSource.remix), isNull);
+    expect(await ana.save(RecipePresets.byId('day_champagne').recipe, source: AiLookSource.remix), isNull);
     final looks = await ana.watch().first;
-    expect(looks.map((l) => l.recipe.name), ['Natural', red.name]);
+    expect(looks.map((l) => l.recipe.name), ['Champagne glow', red.name]);
     expect(looks.last.createdAt, DateTime.fromMillisecondsSinceEpoch(1));
     final rows = await db.select(db.aiLooks).get();
     expect(rows.map((r) => r.source).toSet(), {'prompt', 'remix'});

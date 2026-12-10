@@ -11,9 +11,18 @@ import '../../ar/domain/recipe_validator.dart';
 
 /// Categoría del catálogo (valor guardado en `looks.category`).
 enum LookCategory {
+  // Por región: looks de IA y los viejos del catálogo (LookCategory.of).
   lips('Lips'),
   eyes('Eyes'),
-  complexion('Complexion');
+  complexion('Complexion'),
+  // Por ocasión: los filtros del catálogo (RecipePresets).
+  day('Day'),
+  night('Night'),
+  cocktail('Cocktail'),
+  gothic('Gothic');
+
+  /// Las que muestra el catálogo como filtro, en orden.
+  static const List<LookCategory> occasions = [day, night, cocktail, gothic];
 
   const LookCategory(this.wireName);
 

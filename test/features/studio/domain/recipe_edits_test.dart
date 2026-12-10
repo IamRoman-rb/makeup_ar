@@ -5,7 +5,7 @@ import 'package:ar_makeup_app/features/studio/domain/recipe_edits.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final red = RecipePresets.byId('classic_red').recipe;
+  final red = RecipePresets.byId('day_champagne').recipe;
   final valid = const RecipeValidator();
 
   test('lista las capas presentes con su valor', () {
@@ -13,7 +13,7 @@ void main() {
     expect(layers, contains(RecipeLayer.lips));
     expect(layers, contains(RecipeLayer.eyeLiner));
     final lips = RecipeEdits.valueOf(red, RecipeLayer.lips);
-    expect(lips?.color?.toHex(), '#B3122D');
+    expect(lips?.color?.toHex(), '#BF7F78');
     expect(lips?.amount, red.lips?.opacity);
     expect(RecipeEdits.valueOf(red, RecipeLayer.lipLiner), isNull);
   });
@@ -30,7 +30,7 @@ void main() {
     // Fuera de rango se recorta.
     expect(RecipeEdits.withAmount(red, RecipeLayer.lips, 3).lips?.opacity, 1.0);
     // La base usa coverage.
-    final natural = RecipePresets.byId('natural').recipe;
+    final natural = RecipePresets.byId('day_champagne').recipe;
     if (RecipeEdits.valueOf(natural, RecipeLayer.foundation) != null) {
       expect(RecipeEdits.withAmount(natural, RecipeLayer.foundation, 0.2).skin?.foundation?.coverage, 0.2);
     }

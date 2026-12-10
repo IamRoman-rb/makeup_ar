@@ -47,7 +47,7 @@ void main() {
     final options = calls.firstWhere((c) => c.method == 'setRenderOptions').arguments as Map<Object?, Object?>;
     expect(options, {'showLandmarks': false, 'region': TintRegion.makeup.index, 'lightAdaptation': true});
 
-    final glam = RecipePresets.all.firstWhere((p) => p.id == 'golden_glam').recipe;
+    final glam = RecipePresets.byId('night_golden_bronze').recipe;
     await renderer.applyRecipe(glam);
     final sent = (calls.last.arguments as Map<Object?, Object?>)['recipe'];
     expect(sent, glam.toJson());

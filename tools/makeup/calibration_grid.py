@@ -327,11 +327,11 @@ def main() -> int:
     k = engine_constants()
     looks = presets()
     # Columna de prueba: ningún preset usa el delineado de labios.
-    red = next(r for r in looks if r["name"] == "Rojo clásico")
-    looks.append({**red, "name": "Rojo + delineado (prueba)",
+    red = next(r for r in looks if r["name"] == "Gótico vampiro")
+    looks.append({**red, "name": "Vampiro + delineado (prueba)",
                   "lips": {**red["lips"], "liner": {"color": "#6E0A1A", "opacity": 0.8}}})
-    natural = next(r for r in looks if r["name"] == "Natural")
-    looks.append({**natural, "name": "Natural + corrector (prueba)", "_concealer_per_tone": 0.6})
+    natural = next(r for r in looks if r["name"] == "Champagne glow")
+    looks.append({**natural, "name": "Champagne + corrector (prueba)", "_concealer_per_tone": 0.6})
     maps = Maps()
     columns = 1 + len(looks)
     width = columns * CELL_W + (columns + 1) * GAP
