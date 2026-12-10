@@ -2159,6 +2159,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Speech recognition needs a connection.'**
   String get coachMicNetwork;
+
+  /// Look del catálogo que pide VIP. Solo informa: sin links ni precios (anti-steering).
+  ///
+  /// In en, this message translates to:
+  /// **'This look is part of VIP.'**
+  String get lookVipOnly;
+
+  /// No description provided for @lookVipBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'VIP'**
+  String get lookVipBadge;
 }
 
 class _AppLocalizationsDelegate

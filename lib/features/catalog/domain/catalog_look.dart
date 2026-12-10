@@ -98,10 +98,26 @@ final class CatalogLook {
     this.image,
     this.steps = const [],
     this.recipe,
+    this.names = const {},
+    this.vipOnly = false,
   });
 
   final String id;
+
+  /// Nombre en español (o el único que tenga).
   final String name;
+
+  /// Nombre por idioma, si vino del servidor; vacío: solo [name].
+  final LocalizedText names;
+
+  /// Probar el look o ver su tutorial pide VIP (AppUser.canSeePremiumAt).
+  final bool vipOnly;
+
+  /// Nombre en [languageCode]; si no está, [name].
+  String nameFor(String languageCode) {
+    final localized = localizedText(names, languageCode);
+    return localized.isEmpty ? name : localized;
+  }
 
   /// LookCategory.wireName (la ocasión: 'Day', 'Night', 'Cocktail', 'Gothic'); texto libre en
   /// looks viejos.

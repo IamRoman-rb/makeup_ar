@@ -7,6 +7,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import '../../../helpers/old_schema.dart';
+
 LooksCompanion _look(String id, {String category = 'Lips'}) =>
     LooksCompanion.insert(id: id, name: id, category: category, createdAt: 1, updatedAt: 1);
 
@@ -42,7 +44,7 @@ void main() {
         .into(old.savedLooks)
         .insert(SavedLooksCompanion.insert(userId: 'ana', lookId: 'tutorial-de-admin', createdAt: 1, updatedAt: 1));
     await old.close();
-    sqlite3.open(file.path)
+    dropV5Schema(sqlite3.open(file.path))
       ..execute('PRAGMA user_version = 2')
       ..close();
 
@@ -57,6 +59,6 @@ void main() {
     // Lo guardado que apuntaba a un preset viejo se va; lo demás queda.
     final saved = await db.select(db.savedLooks).get();
     expect(saved.map((s) => s.lookId), ['tutorial-de-admin']);
-    expect((await db.customSelect('PRAGMA user_version').getSingle()).data.values.single, 4);
+    expect((await db.customSelect('PRAGMA user_version').getSingle()).data.values.single, 5);
   });
 }

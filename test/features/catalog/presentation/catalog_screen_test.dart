@@ -8,6 +8,7 @@ import 'package:ar_makeup_app/features/catalog/presentation/catalog_screen.dart'
 import 'package:ar_makeup_app/l10n/app_localizations.dart';
 import 'package:ar_makeup_app/shared/data/local_db/app_database.dart';
 import '../../../helpers/memory_database.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -83,6 +84,53 @@ void main() {
     await tester.pump();
     expect(find.text(target), findsOneWidget);
     expect(find.text(RecipePresets.all.first.recipe.name), findsNothing);
+    await close(tester);
+  });
+
+  Future<void> markVip(WidgetTester tester, String lookId) => tester.runAsync(() async {
+        await (db.update(db.looks)..where((l) => l.id.equals(lookId))).write(const LooksCompanion(vipOnly: Value(true)));
+      });
+
+  testWidgets('look VIP sin VIP: candado y solo un aviso, sin abrir la cámara ni llevar a pagar', (tester) async {
+    await signUp(tester, 'admin@mail.com'); // la primera cuenta es admin
+    await signUp(tester, 'bea@mail.com');
+    expect(auth.currentUser?.canSeePremiumAt(DateTime.now()), isFalse);
+    await markVip(tester, CatalogSeed.idFor(RecipePresets.all.first.id));
+    await open(tester);
+
+    expect(find.byKey(const ValueKey('look-vip-locked')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('look-vip-locked')));
+    await tester.pump();
+    expect(find.text('Este look es parte del VIP.'), findsOneWidget);
+    expect(find.byType(CatalogScreen), findsOneWidget);
+    expect(find.textContaining('http'), findsNothing);
+    expect(find.byType(TextButton), findsNothing, reason: 'el aviso no tiene acción');
+    await close(tester);
+  });
+
+  testWidgets('look VIP con VIP (o admin): marca sin candado', (tester) async {
+    await signUp(tester, 'admin@mail.com');
+    await markVip(tester, CatalogSeed.idFor(RecipePresets.all.first.id));
+    await open(tester);
+    expect(find.byKey(const ValueKey('look-vip')), findsOneWidget);
+    expect(find.byKey(const ValueKey('look-vip-locked')), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('el nombre se muestra en el idioma de la app si vino del servidor', (tester) async {
+    await signUp(tester, 'ana@mail.com');
+    await tester.runAsync(() async {
+      await (db.update(db.looks)..where((l) => l.id.equals(CatalogSeed.idFor(RecipePresets.all.first.id))))
+          .write(const LooksCompanion(nameI18n: Value('{"es":"Champán","en":"Champagne glow EN"}')));
+    });
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const CatalogScreen(),
+    ));
+    await settle(tester);
+    expect(find.text('Champagne glow EN'), findsOneWidget);
     await close(tester);
   });
 }

@@ -6,6 +6,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import '../../../helpers/old_schema.dart';
+
 void main() {
   test('una base v1 (sin DNI) pasa a v2 sin perder cuentas y con el DNI único', () async {
     final dir = Directory.systemTemp.createTempSync('makeup_db_v1');
@@ -25,7 +27,7 @@ void main() {
           updatedAt: 1,
         ));
     await v2.close();
-    sqlite3.open(file.path)
+    dropV5Schema(sqlite3.open(file.path))
       ..execute('DROP INDEX users_dni')
       ..execute('ALTER TABLE users DROP COLUMN dni')
       ..execute('PRAGMA user_version = 1')
@@ -65,6 +67,6 @@ void main() {
         ));
     final version = await db.customSelect('PRAGMA user_version').getSingle();
     // Sigue de largo hasta la versión actual (v3 solo cambia datos).
-    expect(version.data.values.single, 4);
+    expect(version.data.values.single, 5);
   });
 }

@@ -109,7 +109,8 @@ class _SavedLooksScreenState extends State<SavedLooksScreen> {
                 itemCount: filteredLooks.length,
                 itemBuilder: (context, index) {
                   final look = filteredLooks[index];
-                  final name = look.name.isEmpty ? l10n.unknownLook : look.name; // <-- Traducido
+                  final localizedName = look.nameFor(Localizations.localeOf(context).languageCode);
+                  final name = localizedName.isEmpty ? l10n.unknownLook : localizedName;
                   final category = look.category; // (Esto viene de DB, se mantiene intacto)
                   final image = look.image ?? '';
 

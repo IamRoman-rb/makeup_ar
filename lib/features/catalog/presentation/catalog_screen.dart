@@ -104,10 +104,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
       for (final category in internalCategories.skip(1)) lookCategoryLabel(l10n, category),
     ];
 
+    final language = Localizations.localeOf(context).languageCode;
+
     return StreamBuilder<AppUser?>(
       stream: _userStream,
       initialData: user,
       builder: (context, userSnapshot) {
+        // El VIP puede cambiar con la app abierta (lo trae refreshVip).
+        final viewer = userSnapshot.data ?? user;
         return Scaffold(
       body: SafeArea(
         // Lista perezosa: solo se construyen (y decodifican sus portadas) las
@@ -214,7 +218,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           // LÓGICA DE DOBLE FILTRADO
                           final filteredLooks = allLooks.where((look) {
                             // 1. Validar barra de búsqueda
-                            final name = look.name.toLowerCase();
+                            final name = look.nameFor(language).toLowerCase();
                             final matchesSearch = name.contains(_searchQuery);
 
                             // 2. Validar categoría (Usa la categoría interna en inglés)
@@ -246,7 +250,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
                             itemCount: filteredLooks.length,
                             itemBuilder: (context, index) {
                               final look = filteredLooks[index];
-                              final name = look.name.isEmpty ? l10n.unknownLook : look.name;
+                              final localizedName = look.nameFor(language);
+                              final name = localizedName.isEmpty ? l10n.unknownLook : localizedName;
+                              // Sin VIP, un look VIP solo avisa: la app no lleva a pagar.
+                              final locked = look.vipOnly && !viewer.canSeePremiumAt(DateTime.now());
                               final category = look.category;
                               final image = look.image;
 
@@ -256,7 +263,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               return Semantics(
                                 button: true,
                                 child: GestureDetector(
-                                onTap: () => _openLook(context, look.id, recipe),
+                                onTap: locked
+                                    ? () => ScaffoldMessenger.of(context)
+                                      ..hideCurrentSnackBar()
+                                      ..showSnackBar(SnackBar(content: Text(l10n.lookVipOnly)))
+                                    : () => _openLook(context, look.id, recipe),
                                 child: Container(
                                   margin: const EdgeInsets.only(bottom: 30),
                                   child: Column(
@@ -270,6 +281,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                               child: LookCover(imageUrl: image, recipe: recipe),
                                             ),
                                           ),
+                                          if (look.vipOnly)
+                                            Positioned(top: 9, left: 9, child: _VipBadge(locked: locked)),
                                           Positioned(
                                             top: 9,
                                             right: 9,
@@ -313,6 +326,36 @@ class _CatalogScreenState extends State<CatalogScreen> {
       bottomNavigationBar: const SharedBottomNav(currentIndex: 0),
     );
       },
+    );
+  }
+}
+
+/// Marca de un look VIP sobre la portada; con candado si la persona no tiene
+/// el VIP. Solo informa: no lleva a ningún lado.
+class _VipBadge extends StatelessWidget {
+  const _VipBadge({required this.locked});
+
+  final bool locked;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Semantics(
+      label: locked ? l10n.lookVipOnly : l10n.lookVipBadge,
+      excludeSemantics: true,
+      child: Container(
+        key: ValueKey(locked ? 'look-vip-locked' : 'look-vip'),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(color: context.colors.surface.withValues(alpha: 0.92), borderRadius: BorderRadius.circular(14)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(locked ? Icons.lock_outline : Icons.workspace_premium, size: 16, color: context.colors.goldText),
+            const SizedBox(width: 4),
+            Text(l10n.lookVipBadge, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold, color: context.colors.goldText)),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -1450,6 +1450,43 @@ class $LooksTable extends Looks with TableInfo<$LooksTable, LookRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _remoteVersionMeta = const VerificationMeta(
+    'remoteVersion',
+  );
+  @override
+  late final GeneratedColumn<int> remoteVersion = GeneratedColumn<int>(
+    'remote_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _vipOnlyMeta = const VerificationMeta(
+    'vipOnly',
+  );
+  @override
+  late final GeneratedColumn<bool> vipOnly = GeneratedColumn<bool>(
+    'vip_only',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("vip_only" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _nameI18nMeta = const VerificationMeta(
+    'nameI18n',
+  );
+  @override
+  late final GeneratedColumn<String> nameI18n = GeneratedColumn<String>(
+    'name_i18n',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     updatedAt,
@@ -1468,6 +1505,9 @@ class $LooksTable extends Looks with TableInfo<$LooksTable, LookRow> {
     videoUrl,
     createdBy,
     createdAt,
+    remoteVersion,
+    vipOnly,
+    nameI18n,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1587,6 +1627,27 @@ class $LooksTable extends Looks with TableInfo<$LooksTable, LookRow> {
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('remote_version')) {
+      context.handle(
+        _remoteVersionMeta,
+        remoteVersion.isAcceptableOrUnknown(
+          data['remote_version']!,
+          _remoteVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vip_only')) {
+      context.handle(
+        _vipOnlyMeta,
+        vipOnly.isAcceptableOrUnknown(data['vip_only']!, _vipOnlyMeta),
+      );
+    }
+    if (data.containsKey('name_i18n')) {
+      context.handle(
+        _nameI18nMeta,
+        nameI18n.isAcceptableOrUnknown(data['name_i18n']!, _nameI18nMeta),
+      );
+    }
     return context;
   }
 
@@ -1660,6 +1721,18 @@ class $LooksTable extends Looks with TableInfo<$LooksTable, LookRow> {
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
       )!,
+      remoteVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remote_version'],
+      ),
+      vipOnly: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}vip_only'],
+      )!,
+      nameI18n: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_i18n'],
+      ),
     );
   }
 
@@ -1694,10 +1767,23 @@ class LookRow extends DataClass implements Insertable<LookRow> {
   /// Origen de la receta en JSON ({type, prompt?, model?}).
   final String? source;
 
-  /// Video del tutorial (contenido VIP).
+  /// Video del tutorial: sin uso desde 2026-12-10 (los tutoriales ya no
+  /// tienen video). Queda para no cambiar el esquema.
   final String? videoUrl;
   final String? createdBy;
   final int createdAt;
+
+  /// Versión del catálogo del servidor en la que cambió el look; null en los
+  /// looks que nunca vinieron del servidor (docs/ar_engine/CATALOG_API.md
+  /// §7). Desde v5.
+  final int? remoteVersion;
+
+  /// Probar el look o ver su tutorial pide VIP. Desde v5.
+  final bool vipOnly;
+
+  /// Nombre por idioma en JSON ({es, en, pt, fr}); null: solo [name], que
+  /// queda en español. Desde v5.
+  final String? nameI18n;
   const LookRow({
     required this.updatedAt,
     this.deletedAt,
@@ -1715,6 +1801,9 @@ class LookRow extends DataClass implements Insertable<LookRow> {
     this.videoUrl,
     this.createdBy,
     required this.createdAt,
+    this.remoteVersion,
+    required this.vipOnly,
+    this.nameI18n,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1753,6 +1842,13 @@ class LookRow extends DataClass implements Insertable<LookRow> {
       map['created_by'] = Variable<String>(createdBy);
     }
     map['created_at'] = Variable<int>(createdAt);
+    if (!nullToAbsent || remoteVersion != null) {
+      map['remote_version'] = Variable<int>(remoteVersion);
+    }
+    map['vip_only'] = Variable<bool>(vipOnly);
+    if (!nullToAbsent || nameI18n != null) {
+      map['name_i18n'] = Variable<String>(nameI18n);
+    }
     return map;
   }
 
@@ -1792,6 +1888,13 @@ class LookRow extends DataClass implements Insertable<LookRow> {
           ? const Value.absent()
           : Value(createdBy),
       createdAt: Value(createdAt),
+      remoteVersion: remoteVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteVersion),
+      vipOnly: Value(vipOnly),
+      nameI18n: nameI18n == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nameI18n),
     );
   }
 
@@ -1817,6 +1920,9 @@ class LookRow extends DataClass implements Insertable<LookRow> {
       videoUrl: serializer.fromJson<String?>(json['videoUrl']),
       createdBy: serializer.fromJson<String?>(json['createdBy']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
+      remoteVersion: serializer.fromJson<int?>(json['remoteVersion']),
+      vipOnly: serializer.fromJson<bool>(json['vipOnly']),
+      nameI18n: serializer.fromJson<String?>(json['nameI18n']),
     );
   }
   @override
@@ -1839,6 +1945,9 @@ class LookRow extends DataClass implements Insertable<LookRow> {
       'videoUrl': serializer.toJson<String?>(videoUrl),
       'createdBy': serializer.toJson<String?>(createdBy),
       'createdAt': serializer.toJson<int>(createdAt),
+      'remoteVersion': serializer.toJson<int?>(remoteVersion),
+      'vipOnly': serializer.toJson<bool>(vipOnly),
+      'nameI18n': serializer.toJson<String?>(nameI18n),
     };
   }
 
@@ -1859,6 +1968,9 @@ class LookRow extends DataClass implements Insertable<LookRow> {
     Value<String?> videoUrl = const Value.absent(),
     Value<String?> createdBy = const Value.absent(),
     int? createdAt,
+    Value<int?> remoteVersion = const Value.absent(),
+    bool? vipOnly,
+    Value<String?> nameI18n = const Value.absent(),
   }) => LookRow(
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -1876,6 +1988,11 @@ class LookRow extends DataClass implements Insertable<LookRow> {
     videoUrl: videoUrl.present ? videoUrl.value : this.videoUrl,
     createdBy: createdBy.present ? createdBy.value : this.createdBy,
     createdAt: createdAt ?? this.createdAt,
+    remoteVersion: remoteVersion.present
+        ? remoteVersion.value
+        : this.remoteVersion,
+    vipOnly: vipOnly ?? this.vipOnly,
+    nameI18n: nameI18n.present ? nameI18n.value : this.nameI18n,
   );
   LookRow copyWithCompanion(LooksCompanion data) {
     return LookRow(
@@ -1897,6 +2014,11 @@ class LookRow extends DataClass implements Insertable<LookRow> {
       videoUrl: data.videoUrl.present ? data.videoUrl.value : this.videoUrl,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      remoteVersion: data.remoteVersion.present
+          ? data.remoteVersion.value
+          : this.remoteVersion,
+      vipOnly: data.vipOnly.present ? data.vipOnly.value : this.vipOnly,
+      nameI18n: data.nameI18n.present ? data.nameI18n.value : this.nameI18n,
     );
   }
 
@@ -1918,7 +2040,10 @@ class LookRow extends DataClass implements Insertable<LookRow> {
           ..write('source: $source, ')
           ..write('videoUrl: $videoUrl, ')
           ..write('createdBy: $createdBy, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('remoteVersion: $remoteVersion, ')
+          ..write('vipOnly: $vipOnly, ')
+          ..write('nameI18n: $nameI18n')
           ..write(')'))
         .toString();
   }
@@ -1941,6 +2066,9 @@ class LookRow extends DataClass implements Insertable<LookRow> {
     videoUrl,
     createdBy,
     createdAt,
+    remoteVersion,
+    vipOnly,
+    nameI18n,
   );
   @override
   bool operator ==(Object other) =>
@@ -1961,7 +2089,10 @@ class LookRow extends DataClass implements Insertable<LookRow> {
           other.source == this.source &&
           other.videoUrl == this.videoUrl &&
           other.createdBy == this.createdBy &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.remoteVersion == this.remoteVersion &&
+          other.vipOnly == this.vipOnly &&
+          other.nameI18n == this.nameI18n);
 }
 
 class LooksCompanion extends UpdateCompanion<LookRow> {
@@ -1981,6 +2112,9 @@ class LooksCompanion extends UpdateCompanion<LookRow> {
   final Value<String?> videoUrl;
   final Value<String?> createdBy;
   final Value<int> createdAt;
+  final Value<int?> remoteVersion;
+  final Value<bool> vipOnly;
+  final Value<String?> nameI18n;
   final Value<int> rowid;
   const LooksCompanion({
     this.updatedAt = const Value.absent(),
@@ -1999,6 +2133,9 @@ class LooksCompanion extends UpdateCompanion<LookRow> {
     this.videoUrl = const Value.absent(),
     this.createdBy = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
+    this.vipOnly = const Value.absent(),
+    this.nameI18n = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LooksCompanion.insert({
@@ -2018,6 +2155,9 @@ class LooksCompanion extends UpdateCompanion<LookRow> {
     this.videoUrl = const Value.absent(),
     this.createdBy = const Value.absent(),
     required int createdAt,
+    this.remoteVersion = const Value.absent(),
+    this.vipOnly = const Value.absent(),
+    this.nameI18n = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : updatedAt = Value(updatedAt),
        id = Value(id),
@@ -2041,6 +2181,9 @@ class LooksCompanion extends UpdateCompanion<LookRow> {
     Expression<String>? videoUrl,
     Expression<String>? createdBy,
     Expression<int>? createdAt,
+    Expression<int>? remoteVersion,
+    Expression<bool>? vipOnly,
+    Expression<String>? nameI18n,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2060,6 +2203,9 @@ class LooksCompanion extends UpdateCompanion<LookRow> {
       if (videoUrl != null) 'video_url': videoUrl,
       if (createdBy != null) 'created_by': createdBy,
       if (createdAt != null) 'created_at': createdAt,
+      if (remoteVersion != null) 'remote_version': remoteVersion,
+      if (vipOnly != null) 'vip_only': vipOnly,
+      if (nameI18n != null) 'name_i18n': nameI18n,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2081,6 +2227,9 @@ class LooksCompanion extends UpdateCompanion<LookRow> {
     Value<String?>? videoUrl,
     Value<String?>? createdBy,
     Value<int>? createdAt,
+    Value<int?>? remoteVersion,
+    Value<bool>? vipOnly,
+    Value<String?>? nameI18n,
     Value<int>? rowid,
   }) {
     return LooksCompanion(
@@ -2100,6 +2249,9 @@ class LooksCompanion extends UpdateCompanion<LookRow> {
       videoUrl: videoUrl ?? this.videoUrl,
       createdBy: createdBy ?? this.createdBy,
       createdAt: createdAt ?? this.createdAt,
+      remoteVersion: remoteVersion ?? this.remoteVersion,
+      vipOnly: vipOnly ?? this.vipOnly,
+      nameI18n: nameI18n ?? this.nameI18n,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2155,6 +2307,15 @@ class LooksCompanion extends UpdateCompanion<LookRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
+    if (remoteVersion.present) {
+      map['remote_version'] = Variable<int>(remoteVersion.value);
+    }
+    if (vipOnly.present) {
+      map['vip_only'] = Variable<bool>(vipOnly.value);
+    }
+    if (nameI18n.present) {
+      map['name_i18n'] = Variable<String>(nameI18n.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2180,6 +2341,9 @@ class LooksCompanion extends UpdateCompanion<LookRow> {
           ..write('videoUrl: $videoUrl, ')
           ..write('createdBy: $createdBy, ')
           ..write('createdAt: $createdAt, ')
+          ..write('remoteVersion: $remoteVersion, ')
+          ..write('vipOnly: $vipOnly, ')
+          ..write('nameI18n: $nameI18n, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3861,6 +4025,214 @@ class AiLooksCompanion extends UpdateCompanion<AiLookRow> {
   }
 }
 
+class $SyncStateTable extends SyncState
+    with TableInfo<$SyncStateTable, SyncStateRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncStateTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [key, value];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_state';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncStateRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  SyncStateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncStateRow(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      )!,
+    );
+  }
+
+  @override
+  $SyncStateTable createAlias(String alias) {
+    return $SyncStateTable(attachedDatabase, alias);
+  }
+}
+
+class SyncStateRow extends DataClass implements Insertable<SyncStateRow> {
+  final String key;
+  final String value;
+  const SyncStateRow({required this.key, required this.value});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['value'] = Variable<String>(value);
+    return map;
+  }
+
+  SyncStateCompanion toCompanion(bool nullToAbsent) {
+    return SyncStateCompanion(key: Value(key), value: Value(value));
+  }
+
+  factory SyncStateRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncStateRow(
+      key: serializer.fromJson<String>(json['key']),
+      value: serializer.fromJson<String>(json['value']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'value': serializer.toJson<String>(value),
+    };
+  }
+
+  SyncStateRow copyWith({String? key, String? value}) =>
+      SyncStateRow(key: key ?? this.key, value: value ?? this.value);
+  SyncStateRow copyWithCompanion(SyncStateCompanion data) {
+    return SyncStateRow(
+      key: data.key.present ? data.key.value : this.key,
+      value: data.value.present ? data.value.value : this.value,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncStateRow(')
+          ..write('key: $key, ')
+          ..write('value: $value')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, value);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncStateRow &&
+          other.key == this.key &&
+          other.value == this.value);
+}
+
+class SyncStateCompanion extends UpdateCompanion<SyncStateRow> {
+  final Value<String> key;
+  final Value<String> value;
+  final Value<int> rowid;
+  const SyncStateCompanion({
+    this.key = const Value.absent(),
+    this.value = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncStateCompanion.insert({
+    required String key,
+    required String value,
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       value = Value(value);
+  static Insertable<SyncStateRow> custom({
+    Expression<String>? key,
+    Expression<String>? value,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (value != null) 'value': value,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncStateCompanion copyWith({
+    Value<String>? key,
+    Value<String>? value,
+    Value<int>? rowid,
+  }) {
+    return SyncStateCompanion(
+      key: key ?? this.key,
+      value: value ?? this.value,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncStateCompanion(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3870,6 +4242,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LookDraftsTable lookDrafts = $LookDraftsTable(this);
   late final $SavedLooksTable savedLooks = $SavedLooksTable(this);
   late final $AiLooksTable aiLooks = $AiLooksTable(this);
+  late final $SyncStateTable syncState = $SyncStateTable(this);
   late final Index usersDni = Index(
     'users_dni',
     'CREATE UNIQUE INDEX users_dni ON users (dni)',
@@ -3885,6 +4258,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     lookDrafts,
     savedLooks,
     aiLooks,
+    syncState,
     usersDni,
   ];
   @override
@@ -4954,6 +5328,9 @@ typedef $$LooksTableCreateCompanionBuilder =
       Value<String?> videoUrl,
       Value<String?> createdBy,
       required int createdAt,
+      Value<int?> remoteVersion,
+      Value<bool> vipOnly,
+      Value<String?> nameI18n,
       Value<int> rowid,
     });
 typedef $$LooksTableUpdateCompanionBuilder =
@@ -4974,6 +5351,9 @@ typedef $$LooksTableUpdateCompanionBuilder =
       Value<String?> videoUrl,
       Value<String?> createdBy,
       Value<int> createdAt,
+      Value<int?> remoteVersion,
+      Value<bool> vipOnly,
+      Value<String?> nameI18n,
       Value<int> rowid,
     });
 
@@ -5062,6 +5442,21 @@ class $$LooksTableFilterComposer extends Composer<_$AppDatabase, $LooksTable> {
 
   ColumnFilters<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get vipOnly => $composableBuilder(
+    column: $table.vipOnly,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameI18n => $composableBuilder(
+    column: $table.nameI18n,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5154,6 +5549,21 @@ class $$LooksTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get vipOnly => $composableBuilder(
+    column: $table.vipOnly,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameI18n => $composableBuilder(
+    column: $table.nameI18n,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LooksTableAnnotationComposer
@@ -5214,6 +5624,17 @@ class $$LooksTableAnnotationComposer
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get vipOnly =>
+      $composableBuilder(column: $table.vipOnly, builder: (column) => column);
+
+  GeneratedColumn<String> get nameI18n =>
+      $composableBuilder(column: $table.nameI18n, builder: (column) => column);
 }
 
 class $$LooksTableTableManager
@@ -5260,6 +5681,9 @@ class $$LooksTableTableManager
                 Value<String?> videoUrl = const Value.absent(),
                 Value<String?> createdBy = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
+                Value<int?> remoteVersion = const Value.absent(),
+                Value<bool> vipOnly = const Value.absent(),
+                Value<String?> nameI18n = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LooksCompanion(
                 updatedAt: updatedAt,
@@ -5278,6 +5702,9 @@ class $$LooksTableTableManager
                 videoUrl: videoUrl,
                 createdBy: createdBy,
                 createdAt: createdAt,
+                remoteVersion: remoteVersion,
+                vipOnly: vipOnly,
+                nameI18n: nameI18n,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5298,6 +5725,9 @@ class $$LooksTableTableManager
                 Value<String?> videoUrl = const Value.absent(),
                 Value<String?> createdBy = const Value.absent(),
                 required int createdAt,
+                Value<int?> remoteVersion = const Value.absent(),
+                Value<bool> vipOnly = const Value.absent(),
+                Value<String?> nameI18n = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LooksCompanion.insert(
                 updatedAt: updatedAt,
@@ -5316,6 +5746,9 @@ class $$LooksTableTableManager
                 videoUrl: videoUrl,
                 createdBy: createdBy,
                 createdAt: createdAt,
+                remoteVersion: remoteVersion,
+                vipOnly: vipOnly,
+                nameI18n: nameI18n,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -6422,6 +6855,154 @@ typedef $$AiLooksTableProcessedTableManager =
       AiLookRow,
       PrefetchHooks Function({bool userId})
     >;
+typedef $$SyncStateTableCreateCompanionBuilder =
+    SyncStateCompanion Function({
+      required String key,
+      required String value,
+      Value<int> rowid,
+    });
+typedef $$SyncStateTableUpdateCompanionBuilder =
+    SyncStateCompanion Function({
+      Value<String> key,
+      Value<String> value,
+      Value<int> rowid,
+    });
+
+class $$SyncStateTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncStateTable> {
+  $$SyncStateTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncStateTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncStateTable> {
+  $$SyncStateTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncStateTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncStateTable> {
+  $$SyncStateTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+}
+
+class $$SyncStateTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncStateTable,
+          SyncStateRow,
+          $$SyncStateTableFilterComposer,
+          $$SyncStateTableOrderingComposer,
+          $$SyncStateTableAnnotationComposer,
+          $$SyncStateTableCreateCompanionBuilder,
+          $$SyncStateTableUpdateCompanionBuilder,
+          (
+            SyncStateRow,
+            BaseReferences<_$AppDatabase, $SyncStateTable, SyncStateRow>,
+          ),
+          SyncStateRow,
+          PrefetchHooks Function()
+        > {
+  $$SyncStateTableTableManager(_$AppDatabase db, $SyncStateTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncStateTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncStateTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncStateTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String> value = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncStateCompanion(key: key, value: value, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String key,
+                required String value,
+                Value<int> rowid = const Value.absent(),
+              }) => SyncStateCompanion.insert(
+                key: key,
+                value: value,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncStateTable, SyncStateRow>(table),
+                  BaseReferences<_$AppDatabase, $SyncStateTable, SyncStateRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncStateTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncStateTable,
+      SyncStateRow,
+      $$SyncStateTableFilterComposer,
+      $$SyncStateTableOrderingComposer,
+      $$SyncStateTableAnnotationComposer,
+      $$SyncStateTableCreateCompanionBuilder,
+      $$SyncStateTableUpdateCompanionBuilder,
+      (
+        SyncStateRow,
+        BaseReferences<_$AppDatabase, $SyncStateTable, SyncStateRow>,
+      ),
+      SyncStateRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6438,4 +7019,6 @@ class $AppDatabaseManager {
       $$SavedLooksTableTableManager(_db, _db.savedLooks);
   $$AiLooksTableTableManager get aiLooks =>
       $$AiLooksTableTableManager(_db, _db.aiLooks);
+  $$SyncStateTableTableManager get syncState =>
+      $$SyncStateTableTableManager(_db, _db.syncState);
 }

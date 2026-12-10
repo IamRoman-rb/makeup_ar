@@ -98,6 +98,9 @@ final class AiServerClient {
     return _base.replace(path: '$basePath$path', queryParameters: query);
   }
 
+  /// Dirección absoluta de [path] en el servidor (las portadas `/thumbs/...`).
+  Uri resolve(String path) => _uri(path);
+
   Future<Map<String, Object?>> get(String path,
           {Map<String, String>? query, String? bearer, Duration timeout = const Duration(seconds: 15)}) =>
       _send('GET', _uri(path, query), null, bearer, timeout);

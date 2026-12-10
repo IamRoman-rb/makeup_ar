@@ -50,9 +50,13 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
         }
 
         final look = lookSnapshot.data;
-        final lookName = look?.name ?? l10n.stepByStepTitle;
-        final recipe = look?.recipe;
-        final steps = look?.steps ?? const <TutorialStep>[];
+        final lookName = look?.nameFor(Localizations.localeOf(context).languageCode) ?? l10n.stepByStepTitle;
+        // Un look VIP sin VIP: ni tutorial ni espejo con el look, solo el
+        // aviso (la app no lleva a pagar). Llega así desde los guardados.
+        final user = AppServices.auth.currentUser;
+        final locked = look != null && look.vipOnly && !(user?.canSeePremiumAt(DateTime.now()) ?? false);
+        final recipe = locked ? null : look?.recipe;
+        final steps = locked ? const <TutorialStep>[] : look?.steps ?? const <TutorialStep>[];
 
         return Scaffold(
           appBar: AppBar(
@@ -96,9 +100,30 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
               ),
             ],
           ),
-          body: _buildContent(steps),
+          body: locked ? _buildLockedState() : _buildContent(steps),
         );
       },
+    );
+  }
+
+  Widget _buildLockedState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(30.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.lock_outline, color: context.colors.goldText, size: 32),
+            const SizedBox(height: 12),
+            Text(
+              AppLocalizations.of(context)!.lookVipOnly,
+              key: const ValueKey('step-by-step-vip-locked'),
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(color: context.colors.muted, fontSize: 15),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

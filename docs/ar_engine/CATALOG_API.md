@@ -1,6 +1,6 @@
 # API del catálogo de filtros
 
-Estado (2026-12-09): implementada en `server/` (rama `feat/donweb-deploy`), con tests. La app **todavía no la consume**: eso es la Fase 2 (§6).
+Estado (2026-12-10): la sirve el servidor de la web (`https://glamur.site`, en dev `http://127.0.0.1:8790`; `server/` queda como legado) y **la app la consume** (Fase 2, §7, rama `feat/catalogo-servidor`). Las portadas de los presets están en `https://glamur.site/thumbs/preset-<id>.webp`.
 
 ## 1. Qué es
 
@@ -165,37 +165,40 @@ npm run catalog:seed                         # CATALOG_DB_PATH o data/catalog.sq
   sudo -u makeup node /opt/makeup-ai/current/lib/src/seed.js --db /opt/makeup-ai/data/catalog.sqlite
   ```
 
-## 7. Fase 2: la app consume el catálogo (propuesta, para revisar juntos)
+## 7. Fase 2: la app consume el catálogo (implementada 2026-12-10)
 
-Toca el esquema de la base local (drift), así que **no está implementada**: hay que decidirla antes.
-
-**Tabla.** Se reusa `looks`, que ya tiene `id`, `name`, `category`, `image`, `steps`, `sort_order`, `recipe`, `recipe_schema`, `min_engine`, `source`, `video_url`, `created_by`, `created_at` y las columnas de sincronización (`updated_at`, `dirty`). Se suman:
-- `remote_version INTEGER NULL`: la versión del servidor; con `NULL`, el look es solo local.
+**Tabla (base v5).** Se reusa `looks` y se suman:
+- `remote_version INTEGER NULL`: la versión del servidor en la que cambió; con `NULL`, el look nunca vino del servidor.
 - `vip_only INTEGER NOT NULL DEFAULT 0`.
-- `name_i18n TEXT NULL`: el JSON de `name`. La columna `name` queda con el nombre en el idioma actual, para buscar.
-- `deleted INTEGER NOT NULL DEFAULT 0`: para no mostrarlo sin perder los "guardados" que lo apuntan.
+- `name_i18n TEXT NULL`: el JSON de `name`. La columna `name` queda en español (`CatalogLook.nameFor(idioma)` elige; sin el idioma, español).
+- Borrar usa la lápida que ya existía (`deleted_at`), así los "guardados" que lo apuntan no se pierden.
 
-Además, una tabla `sync_state(key, value)` guarda `catalog_version`.
+Además, la tabla `sync_state(key, value)` guarda `catalog_version`.
 
-**Migración.** `schemaVersion` sube una versión (hoy la base está en v3) con `addColumn` y la tabla nueva, sin borrar datos. Hace falta `dart run build_runner build` y un test de la migración, con la base vieja más la nueva.
+**Migración.** v4 → v5 con `addColumn` y `createTable`, sin borrar datos (`migration_v5_test.dart`). Los tests de migraciones viejas bajan antes al esquema v4 (`test/helpers/old_schema.dart`).
+
+**Código.** `ServerCatalogApi` (`GET /v1/catalog?since=`, público, sin token) y `DriftCatalogSync` (aplica los cambios en una transacción), en `lib/features/catalog/data/`; contrato en `domain/catalog_sync.dart`. `AppServices.syncCatalog()` (línea `CATALOG` en logcat).
 
 **Cuándo sincronizar:**
 - Al arrancar, después de `AppServices.ready`, en segundo plano y sin bloquear el splash.
-- Al abrir el catálogo, si pasaron más de 10 minutos.
-- Con `If-None-Match`/`since` el costo es mínimo.
+- Al volver la app a primer plano, si pasaron más de 10 minutos.
+- Un solo pedido a la vez. Con `since` el costo es mínimo (no se usa `If-None-Match`).
 - Sin red, sigue lo que hay.
 - Nunca por frame ni en la cámara.
+- Sin `AI_SERVER_URL`, no sincroniza: quedan los presets sembrados.
 
 **Combinación con los presets locales:**
 - La app sigue sembrando los presets en una base nueva (`CatalogSeed`), así funciona sin red desde el primer arranque.
-- Los ids coinciden (`preset-<id>`): el servidor gana por id. Se actualiza la fila y se pone `remote_version`.
-- Un id en `deleted[]` se marca `deleted = 1`. Si es un preset, deja de mostrarse igual.
-- Cada receta que llega se valida con `RecipeValidator`. Si no valida o pide un motor más nuevo (`min_engine`), se ignora y se queda la versión anterior.
-- `since` mayor que la versión del servidor (base restaurada): el servidor devuelve todo y la app marca como borrado lo que no vino, salvo los presets sin `remote_version`.
+- Los ids coinciden (`preset-<id>`): el servidor gana por id (nombre, categoría, receta, VIP) y la fila queda con `remote_version`. Un preset **conserva** su portada empaquetada (sin red), su paso a paso (`PresetTutorials`) y su lugar.
+- Un look nuevo del servidor va después de los presets, por fecha. Su portada es `thumbnailUrl` (`/thumbs/...` se resuelve contra `AI_SERVER_URL`; solo `/thumbs/` o `https://`). No trae tutorial: el paso a paso dice que no hay pasos.
+- Un id en `deleted[]` queda con lápida (`deleted_at`). Si es un preset, deja de mostrarse igual. Si vuelve en `items`, revive.
+- Cada receta que llega se valida (`lookRecipe`: `RecipeValidator` y `minEngine`, campo opcional del ítem). Si no valida o pide un motor más nuevo, se ignora y queda la versión anterior.
+- Versión del servidor menor que la guardada (otra base o un backup): el servidor devuelve todo y la app marca como borrado lo que vino del servidor y no está; los presets sin `remote_version` quedan.
 
-**VIP.** `vipOnly` se muestra con candado. Probar el look o ver su tutorial pide VIP (`canSeePremiumAt`; los tutoriales ya no tienen video).
+**VIP (anti-steering).** `vipOnly` se marca en la portada (`look-vip`); sin VIP, con candado (`look-vip-locked`). Tocarlo solo avisa "Este look es parte del VIP." y el tutorial muestra lo mismo (llega desde los guardados). Sin links, botones ni precios. Admins y VIP lo usan normal (`canSeePremiumAt`).
 
-**Pendiente de decidir:**
-- el orden del catálogo (¿`sortOrder` en el servidor?);
-- los tutoriales (pasos por idioma, `PresetTutorials`), que hoy no están en la API;
-- si el admin necesita una pantalla web o le alcanza con `curl`.
+**Probado contra producción (2026-12-10):** `https://glamur.site`, versión 11, los 11 presets aplicados, nombres en francés, la segunda pasada no cambia nada.
+
+**Pendiente:**
+- el orden del catálogo para looks nuevos (hoy, por fecha; ¿`sortOrder` en el servidor?);
+- los tutoriales de looks que no son presets (la API no los tiene).

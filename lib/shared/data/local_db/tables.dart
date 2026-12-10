@@ -105,8 +105,31 @@ class Looks extends Table with SyncColumns {
   TextColumn get createdBy => text().nullable()();
   IntColumn get createdAt => integer()();
 
+  /// Versión del catálogo del servidor en la que cambió el look; null en los
+  /// looks que nunca vinieron del servidor (docs/ar_engine/CATALOG_API.md
+  /// §7). Desde v5.
+  IntColumn get remoteVersion => integer().nullable()();
+
+  /// Probar el look o ver su tutorial pide VIP. Desde v5.
+  BoolColumn get vipOnly => boolean().withDefault(const Constant(false))();
+
+  /// Nombre por idioma en JSON ({es, en, pt, fr}); null: solo [name], que
+  /// queda en español. Desde v5.
+  TextColumn get nameI18n => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
+}
+
+/// Estado de la sincronización con el servidor, por clave (por ejemplo
+/// `catalog_version`). Desde v5.
+@DataClassName('SyncStateRow')
+class SyncState extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
 }
 
 /// Borradores del Studio (solo admins).

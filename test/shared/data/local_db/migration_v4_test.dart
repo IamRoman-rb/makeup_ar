@@ -10,6 +10,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
+import '../../../helpers/old_schema.dart';
+
 void main() {
   test('una base v3 (presets sin tutorial) pasa a v4 con el paso a paso', () async {
     final dir = Directory.systemTemp.createTempSync('makeup_db_v3');
@@ -38,7 +40,7 @@ void main() {
         .into(old.savedLooks)
         .insert(SavedLooksCompanion.insert(userId: 'ana', lookId: id, createdAt: 1, updatedAt: 1));
     await old.close();
-    sqlite3.open(file.path)
+    dropV5Schema(sqlite3.open(file.path))
       ..execute('PRAGMA user_version = 3')
       ..close();
 
@@ -51,7 +53,7 @@ void main() {
     final look = await DriftCatalogRepository(db).look(id);
     expect(look?.steps.first.titleFor('en'), isNotEmpty);
     expect((await db.select(db.savedLooks).get()).map((s) => s.lookId), [id], reason: 'los guardados quedan');
-    expect((await db.customSelect('PRAGMA user_version').getSingle()).data.values.single, 4);
+    expect((await db.customSelect('PRAGMA user_version').getSingle()).data.values.single, 5);
   });
 
   test('syncPresets es idempotente y reescribe los presets con el contenido de la app', () async {

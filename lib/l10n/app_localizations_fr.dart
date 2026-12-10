@@ -1195,4 +1195,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get coachMicNetwork =>
       'La reconnaissance vocale a besoin d’une connexion.';
+
+  @override
+  String get lookVipOnly => 'Ce look fait partie du VIP.';
+
+  @override
+  String get lookVipBadge => 'VIP';
 }

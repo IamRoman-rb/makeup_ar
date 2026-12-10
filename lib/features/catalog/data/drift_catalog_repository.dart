@@ -90,7 +90,18 @@ final class DriftCatalogRepository implements ICatalogRepository {
       ),
       steps: steps is List ? [for (final raw in steps) ?TutorialStep.fromJson(raw)] : const [],
       recipe: lookRecipe({'recipe': decodeJsonColumn(row.recipe), 'minEngine': row.minEngine}),
+      names: _names(row.nameI18n),
+      vipOnly: row.vipOnly,
     );
+  }
+
+  static LocalizedText _names(String? json) {
+    final raw = decodeJsonColumn(json);
+    if (raw is! Map) return const {};
+    return {
+      for (final entry in raw.entries)
+        if (entry.key is String && entry.value is String) entry.key as String: entry.value as String,
+    };
   }
 }
 

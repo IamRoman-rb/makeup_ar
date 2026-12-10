@@ -659,5 +659,8 @@
     "coachMicDenied": "No microphone permission: type your question.",
     "coachMicNoMatch": "I didn't catch that. Try again.",
     "coachMicUnavailable": "Speech recognition isn't available on this phone: type your question.",
-    "coachMicNetwork": "Speech recognition needs a connection."
+    "coachMicNetwork": "Speech recognition needs a connection.",
+  "lookVipOnly": "This look is part of VIP.",
+  "lookVipBadge": "VIP",
+  "@lookVipOnly": {"description": "Look del catálogo que pide VIP. Solo informa: sin links ni precios (anti-steering)."}
 }

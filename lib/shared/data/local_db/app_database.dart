@@ -21,7 +21,7 @@ typedef DatabasePresetSync = Future<void> Function(AppDatabase db);
 
 /// Base local SQLite (drift). La abre AppServices al arrancar; los tests usan
 /// `AppDatabase(NativeDatabase.memory())`.
-@DriftDatabase(tables: [Users, Sessions, Looks, LookDrafts, SavedLooks, AiLooks])
+@DriftDatabase(tables: [Users, Sessions, Looks, LookDrafts, SavedLooks, AiLooks, SyncState])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor, {this._seed, this._presetSync});
 
@@ -46,7 +46,7 @@ class AppDatabase extends _$AppDatabase {
   final DatabasePresetSync? _presetSync;
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -60,6 +60,14 @@ class AppDatabase extends _$AppDatabase {
             // v2: DNI de la cuenta, único.
             await m.addColumn(users, users.dni);
             await m.createIndex(usersDni);
+          }
+          if (from < 5) {
+            // v5: catálogo del servidor (docs/ar_engine/CATALOG_API.md §7).
+            // Antes que presetSync: ese select lee todas las columnas de looks.
+            await m.addColumn(looks, looks.remoteVersion);
+            await m.addColumn(looks, looks.vipOnly);
+            await m.addColumn(looks, looks.nameI18n);
+            await m.createTable(syncState);
           }
           if (from < 4) {
             // v3 y v4: solo datos (docs/ar_engine/LOCAL_DB.md). v3: los

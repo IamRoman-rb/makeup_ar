@@ -17,7 +17,10 @@ import 'package:ar_makeup_app/features/auth/domain/app_user.dart';
 import 'package:ar_makeup_app/features/auth/domain/auth_server.dart';
 import 'package:ar_makeup_app/features/catalog/data/catalog_seed.dart';
 import 'package:ar_makeup_app/features/catalog/data/drift_catalog_repository.dart';
+import 'package:ar_makeup_app/features/catalog/data/drift_catalog_sync.dart';
+import 'package:ar_makeup_app/features/catalog/data/server_catalog_api.dart';
 import 'package:ar_makeup_app/features/catalog/domain/catalog_look.dart';
+import 'package:ar_makeup_app/features/catalog/domain/catalog_sync.dart';
 import 'package:ar_makeup_app/features/my_looks/data/drift_ai_look_repository.dart';
 import 'package:ar_makeup_app/features/my_looks/domain/ai_look.dart';
 import 'package:ar_makeup_app/features/coach/data/server_coach_assistant.dart';
@@ -39,6 +42,7 @@ abstract final class AppServices {
   static AppDatabase? _database;
   static IAuthRepository? _auth;
   static ICatalogRepository? _catalog;
+  static ICatalogSync? _catalogSync;
   static ISavedLooksRepository? _savedLooks;
   static ProfilePhotoStore? _photos;
 
@@ -92,6 +96,7 @@ abstract final class AppServices {
         _database = null;
         _auth = null;
         _catalog = null;
+        _catalogSync = null;
         _savedLooks = null;
         await database.close().catchError((Object _) {});
         // La clave guardada no la abre (se perdió la del Keystore): se aparta
@@ -110,6 +115,8 @@ abstract final class AppServices {
     await themeLoaded;
     await lockLoaded;
     if (user != null) unawaited(refreshVip(user.id));
+    // En segundo plano: el splash no lo espera y sin red sigue lo que hay.
+    unawaited(syncCatalog());
   }
 
   static Future<String> _databaseKey(File file) async {
@@ -168,6 +175,42 @@ abstract final class AppServices {
   static IAuthRepository get auth => _auth ?? (throw StateError('AppServices.ready todavía no terminó'));
 
   static ICatalogRepository get catalog => _catalog ??= DriftCatalogRepository(database);
+
+  /// Catálogo del servidor; null sin servidor (quedan los presets locales).
+  static ICatalogSync? get catalogSync {
+    final server = _aiServer;
+    if (server == null) return null;
+    return _catalogSync ??= DriftCatalogSync(database, ServerCatalogApi(server));
+  }
+
+  /// Trae el catálogo del servidor a la base (docs/ar_engine/CATALOG_API.md
+  /// §7): al arrancar y al volver a primer plano si pasaron más de
+  /// [catalogSyncEvery]. Un solo pedido a la vez; sin red o si el servidor
+  /// falla, queda lo que hay. Nunca en la cámara ni por frame.
+  static Future<void> syncCatalog() {
+    final running = _catalogSyncing;
+    if (running != null) return running;
+    final sync = catalogSync;
+    if (sync == null) return Future<void>.value();
+    _lastCatalogSync = DateTime.now();
+    return _catalogSyncing = () async {
+      try {
+        final report = await sync.sync();
+        debugPrint('CATALOG version=${report.version} applied=${report.applied} '
+            'rejected=${report.rejected} deleted=${report.deleted} reset=${report.fullReset}');
+      } on CatalogRemoteException catch (e) {
+        debugPrint('CATALOG sin cambios (${e.error.name})');
+      } catch (e) {
+        debugPrint('CATALOG error: $e');
+      } finally {
+        _catalogSyncing = null;
+      }
+    }();
+  }
+
+  static const Duration catalogSyncEvery = Duration(minutes: 10);
+  static Future<void>? _catalogSyncing;
+  static DateTime? _lastCatalogSync;
 
   static ISavedLooksRepository get savedLooks => _savedLooks ??= DriftSavedLooksRepository(database);
 
@@ -230,12 +273,18 @@ abstract final class AppServices {
   static const Duration vipRefreshEvery = Duration(minutes: 10);
   static DateTime? _lastVipRefresh;
 
-  /// La app volvió a primer plano: refresca el VIP si hace rato que no.
+  /// La app volvió a primer plano: refresca el VIP y el catálogo si hace
+  /// rato que no.
   static Future<void> onResumed() async {
+    final now = DateTime.now();
+    final lastCatalog = _lastCatalogSync;
+    final catalog = _database != null && (lastCatalog == null || now.difference(lastCatalog) >= catalogSyncEvery)
+        ? syncCatalog()
+        : Future<void>.value();
     final user = _auth?.currentUser;
     final last = _lastVipRefresh;
-    if (user == null || (last != null && DateTime.now().difference(last) < vipRefreshEvery)) return;
-    await refreshVip(user.id);
+    if (user != null && (last == null || now.difference(last) >= vipRefreshEvery)) await refreshVip(user.id);
+    await catalog;
   }
 
   /// Tests: base en memoria y repositorios a medida, sin [ready].
@@ -252,6 +301,9 @@ abstract final class AppServices {
     _database = database;
     _auth = auth;
     _catalog = catalog;
+    _catalogSync = null;
+    _catalogSyncing = null;
+    _lastCatalogSync = null;
     _savedLooks = savedLooks;
     _photos = photos;
     // Sin servidor salvo que el test lo pida.

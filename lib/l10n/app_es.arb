@@ -404,5 +404,7 @@
     "coachMicDenied": "Sin permiso del micrófono: escribí la pregunta.",
     "coachMicNoMatch": "No te escuché bien. Probá de nuevo.",
     "coachMicUnavailable": "El reconocimiento de voz no está disponible en este teléfono: escribí la pregunta.",
-    "coachMicNetwork": "El reconocimiento de voz necesita conexión."
+    "coachMicNetwork": "El reconocimiento de voz necesita conexión.",
+  "lookVipOnly": "Este look es parte del VIP.",
+  "lookVipBadge": "VIP"
 }

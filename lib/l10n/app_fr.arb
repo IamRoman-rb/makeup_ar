@@ -357,5 +357,7 @@
     "coachMicDenied": "Pas d’autorisation du micro : écrivez la question.",
     "coachMicNoMatch": "Je n'ai pas bien entendu. Réessayez.",
     "coachMicUnavailable": "La reconnaissance vocale n'est pas disponible sur ce téléphone : écrivez la question.",
-    "coachMicNetwork": "La reconnaissance vocale a besoin d’une connexion."
+    "coachMicNetwork": "La reconnaissance vocale a besoin d’une connexion.",
+  "lookVipOnly": "Ce look fait partie du VIP.",
+  "lookVipBadge": "VIP"
 }
