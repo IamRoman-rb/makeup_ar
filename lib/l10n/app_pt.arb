@@ -47,7 +47,7 @@
     "changePasswordDesc": "Digite sua senha atual e escolha uma nova.",
     "dangerZone": "Zona de Perigo",
     "deleteAccount": "Excluir Conta",
-    "deleteAccountDesc": "São apagados deste telefone sua conta, seu perfil, sua foto, seus looks salvos e Meus looks. Não é possível desfazer. Se você tem VIP, excluir a conta não cancela a assinatura: cancele-a na loja.",
+    "deleteAccountDesc": "São apagados deste telefone sua conta, seu perfil, sua foto, seus looks salvos e Meus looks. Não é possível desfazer. Se você tem VIP, ele se perde com a conta.",
     "deleteMyAccountBtn": "Excluir Minha Conta",
     "selectLanguageTitle": "Idioma / Language",
     "selectLanguageDesc": "Selecione seu idioma preferido para o aplicativo.",
@@ -100,7 +100,6 @@
     "errorWithDetails": "Erro: {details}",
     "catalogLoadError": "Erro ao carregar os looks: {details}",
     "stepsEmpty": "Ainda não há passos para este look.",
-    "becomeVip": "Seja VIP",
     "profileLoadError": "Erro ao carregar o perfil: {details}",
     "profileNoData": "Não encontramos os dados do seu perfil.",
     "profilePreferences": "Preferências: {list}",
@@ -118,15 +117,6 @@
     "prefMinimalist": "Minimalista",
     "prefBold": "Ousado",
     "prefSkincare": "Foco em skincare",
-    "vipUnavailable": "O VIP não está disponível nesta versão.",
-    "vipLoadError": "Não foi possível carregar os planos VIP.\n{details}",
-    "vipPurchased": "Pronto, você é VIP! 🎉 Ativa em alguns segundos.",
-    "vipPurchaseError": "Não foi possível concluir a compra: {details}",
-    "vipRestored": "Encontramos sua assinatura VIP! 🎉 Ativa em alguns segundos.",
-    "vipNothingToRestore": "Não encontramos compras para restaurar.",
-    "vipRestore": "Restaurar compras",
-    "vipNoPlans": "Ainda não há nenhum plano VIP configurado.",
-    "vipHeadline": "Desbloqueie o guia de maquiagem com IA: pergunte por texto ou voz enquanto se maquia",
     "signupPhotoFailed": "Sua conta foi criada, mas não conseguimos salvar a foto. Você pode adicioná-la depois pelo seu perfil.",
     "startupError": "Não foi possível iniciar o app. Verifique sua conexão.",
     "commonRetry": "Tentar de novo",
@@ -247,13 +237,6 @@
             }
         }
     },
-    "manageSubscription": "Gerenciar ou cancelar a assinatura",
-    "manageSubscriptionAndroid": "Abra o Google Play > seu perfil > Pagamentos e assinaturas > Assinaturas, escolha este app e toque em Cancelar assinatura.",
-    "manageSubscriptionIos": "Abra Ajustes > seu nome > Assinaturas, escolha este app e toque em Cancelar Assinatura.",
-    "manageSubscriptionNote": "Excluir a conta ou desinstalar o app não cancela a assinatura.",
-    "manageSubscriptionLink": "Link da loja",
-    "copyLink": "Copiar link",
-    "linkCopied": "Link copiado.",
     "signupAcceptLegal": "Li e aceito a política de privacidade e os termos e condições.",
     "signupMustAccept": "Para criar a conta você precisa aceitar a política de privacidade e os termos.",
     "signupUnderMinimumAge": "Para criar uma conta você precisa ter pelo menos {age} anos.",
@@ -271,93 +254,6 @@
     "removePhoto": "Remover foto",
     "deleteAccountPartial": "Sua conta foi excluída, mas não foi possível remover a foto de perfil. Desinstalar o app a apaga.",
     "deleteAccountError": "Não foi possível excluir a conta. Nada foi alterado; tente de novo.",
-    "vipPricePerPeriod": "{price} a cada {period}",
-    "@vipPricePerPeriod": {
-        "description": "Precio de un plan con renovación.",
-        "placeholders": {
-            "price": {
-                "type": "String"
-            },
-            "period": {
-                "type": "String"
-            }
-        }
-    },
-    "vipOneTime": "{price}, pagamento único",
-    "@vipOneTime": {
-        "description": "Precio de un pago único.",
-        "placeholders": {
-            "price": {
-                "type": "String"
-            }
-        }
-    },
-    "vipFreeTrial": "Teste grátis: {duration}",
-    "@vipFreeTrial": {
-        "description": "Prueba gratuita informada por la tienda.",
-        "placeholders": {
-            "duration": {
-                "type": "String"
-            }
-        }
-    },
-    "vipIntroOffer": "Preço promocional: {price} por {duration}",
-    "@vipIntroOffer": {
-        "description": "Precio de introducción informado por la tienda.",
-        "placeholders": {
-            "price": {
-                "type": "String"
-            },
-            "duration": {
-                "type": "String"
-            }
-        }
-    },
-    "vipAutoRenewNotice": "As assinaturas são renovadas automaticamente ao fim de cada período, pelo preço indicado, até você cancelá-las em {store}. A cobrança é feita na sua conta {store} ao confirmar a compra. Cancele antes da renovação para não ser cobrado pelo período seguinte. Excluir a conta ou o app não cancela a assinatura.",
-    "@vipAutoRenewNotice": {
-        "description": "Aviso de renovación automática; store es Google Play o App Store.",
-        "placeholders": {
-            "store": {
-                "type": "String"
-            }
-        }
-    },
-    "vipPeriodDays": "{count, plural, =1{dia} other{{count} dias}}",
-    "@vipPeriodDays": {
-        "description": "Duración en días.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
-    "vipPeriodWeeks": "{count, plural, =1{semana} other{{count} semanas}}",
-    "@vipPeriodWeeks": {
-        "description": "Duración en semanas.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
-    "vipPeriodMonths": "{count, plural, =1{mês} other{{count} meses}}",
-    "@vipPeriodMonths": {
-        "description": "Duración en meses.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
-    "vipPeriodYears": "{count, plural, =1{ano} other{{count} anos}}",
-    "@vipPeriodYears": {
-        "description": "Duración en años.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "cameraRationaleTitle": "Acesso à câmera",
     "cameraRationaleBody": "A câmera mostra ao vivo a maquiagem virtual e o guia de maquiagem. As imagens são processadas neste telefone: não são gravadas nem enviadas.",
     "cameraRationaleContinue": "Continuar",
@@ -437,6 +333,7 @@
     "coachAskLeft": "Restam {count} perguntas hoje",
     "coachAskQuota": "Você já usou as perguntas de hoje. O guia continua com suas indicações.",
     "coachAskNeedVip": "Perguntar à IA faz parte do VIP.",
+    "vipActiveUntil": "VIP ativo até {date}",
     "coachAskOffline": "Sem conexão com a IA. O guia continua com suas indicações.",
     "coachAskUnavailable": "A IA não está disponível agora. Tente daqui a pouco.",
     "coachAskRefused": "A IA não conseguiu responder isso. Tente perguntar de outra forma.",

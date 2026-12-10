@@ -15,7 +15,7 @@ Desde noviembre de 2026 la app no usa Firebase: cuentas, catálogo, guardados, b
 | Storage `profile_pictures/` | archivo en la carpeta de documentos de la app (`ProfilePhotoStore`) |
 | Callable `generateRecipe` (LLM) | `LocalRecipeGenerator`: sin IA, el preset más parecido (`PromptFallback`) |
 | `is_admin` puesto desde la consola | la primera cuenta creada en el dispositivo es admin, **solo en debug/profile o con `--dart-define=LOCAL_ADMIN=true`** (`LocalAdminPolicy`); en un build de tienda nadie es admin |
-| Webhook de RevenueCat → `premium_until` | el SDK informa el vencimiento (`VipService.purchase/restore/activeUntil`) y se guarda en `users.premium_until` |
+| Webhook de RevenueCat → `premium_until` | desde 2026-12-10 el VIP se paga fuera de la app y lo informa el servidor (`AppServices.refreshVip`); se guarda en `users.premium_until`. RevenueCat ya no se usa |
 | App Check | no aplica (no hay backend) |
 
 `functions/`, `firestore.rules`, `firestore-tests/` y `firebase.json` siguen en el repo como referencia para el servidor: la validación del esquema, la cuota, los prompts del LLM y el webhook de RevenueCat se portan de ahí.
@@ -86,7 +86,7 @@ Cómo verificar en el teléfono que el archivo está cifrado: `adb exec-out run-
 
 - **Seguridad de las cuentas locales:** no es seguridad real (la base está en el teléfono). El hash evita la contraseña en claro en la base o en un backup. `PasswordHasher.defaultIterations = 20000`: medir el login en el E20 y bajar si pasa de ~300 ms; las iteraciones se guardan por usuario y un login con iteraciones viejas rehace el hash.
 - **Sin "olvidé mi contraseña":** sin servidor no hay mail. Hay "Cambiar contraseña" (pide la actual).
-- **VIP:** sin webhook, el vencimiento lo informa el SDK de RevenueCat en el teléfono. Se refresca al arrancar y después del login (`AppServices.refreshVip`), sin bloquear.
+- **VIP:** se paga fuera de la app; el vencimiento lo informa el servidor. Se refresca al arrancar y después del login (`AppServices.refreshVip`), sin bloquear. Sin red queda el último valor guardado.
 - **Admin:** la primera cuenta del dispositivo, solo en builds internos (`LocalAdminPolicy`: debug, profile o `LOCAL_ADMIN=true`). Ve el Studio, el editor del catálogo y los videos. En release la columna `is_admin` se ignora al leer: una base creada con un build interno no da privilegios en uno de tienda (antes, cualquier usuario de la tienda veía los videos VIP gratis).
 - **Foto de perfil:** se re-codifica a PNG de 512 px como máximo, sin metadatos (`ProfilePhotoStore.sanitize`); el avatar se decodifica con `ResizeImage` (resuelve el pendiente de memoria de la revisión perf-auditor para el avatar).
 - **Catálogo:** los looks y tutoriales que estaban en Firestore no se migraron; la base nueva arranca con los presets.
@@ -108,7 +108,6 @@ Cómo verificar en el teléfono que el archivo está cifrado: `adb exec-out run-
 - `watchLooks` decodifica JSON y valida la receta de todas las filas en el hilo de UI en cada cambio de cualquier look, y una vez por pantalla que escucha (catálogo y guardados). Posible arreglo: memoizar por `id` + `updated_at` y compartir un solo stream.
 - ~~Avatar sin `ResizeImage` y `pickImage` sin `maxWidth`~~: ya estaba resuelto (registro, perfil y edición decodifican al tamaño del círculo; `pickImage` a 1024).
 - ~~Catálogo~~ (2026-12-03): lista perezosa (`CustomScrollView` + `SliverList`), los guardados en un `ValueNotifier` (un corazón reconstruye solo los corazones) y portadas de red con `cacheWidth` al ancho en pantalla (`coverDecodeWidth`). Falta medir en el E20: memoria con el catálogo abierto (`dumpsys meminfo`) contra main anterior.
-- Arranque: `VipService.configure` espera a la base; son independientes y podrían ir en paralelo. Medir `db` y `revenuecat`.
 - PBKDF2: medir el login (20000 iteraciones).
 - SQLite sin WAL: solo si las escrituras se notan.
 

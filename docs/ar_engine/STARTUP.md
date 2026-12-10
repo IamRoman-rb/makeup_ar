@@ -15,7 +15,6 @@ Desde 2026-11 no hay Firebase (docs/ar_engine/LOCAL_DB.md). La sección "Medici�
 1. **Android `onCreate`:** arranca el motor de Flutter y registra los plugins.
 2. **`runApp`** con el splash, y en paralelo `AppServices.ready` (`lib/app_services.dart`):
    - abre la base SQLite en un isolate de fondo y lee la sesión guardada (en la primera apertura, además crea el esquema y siembra el catálogo);
-   - `VipService.configure` (RevenueCat);
    - con sesión, refresca el VIP sin esperar (red).
 3. **Primer frame:** el splash.
 4. **Splash:** espera a `AppServices.ready`, con un mínimo de 800 ms, y una transición de 0,8 s al catálogo o al login.
@@ -28,7 +27,6 @@ Desde 2026-11 no hay Firebase (docs/ar_engine/LOCAL_DB.md). La sección "Medici�
 |---|---|
 | `main` | Inicio de `main()` (0). |
 | `db` | Base abierta y sesión leída. |
-| `revenuecat` | `VipService.configure` terminado. |
 | `first_frame` | Primer frame rasterizado: el splash ya se ve. |
 | `splash_done_catalog` / `splash_done_login` | El splash termina y navega. |
 
@@ -94,7 +92,7 @@ Después venían 800 ms de transición. En total, unos 4,5 s hasta el catálogo,
 - catálogo alrededor de 1,6 s después de `main()` (800 ms de splash más 800 de transición);
 - RevenueCat sigue sin medir: hay que repetir con la key.
 
-**Pendiente:** repetir el protocolo (5 arranques en frío, con la key de RevenueCat) y anotar los números acá.
+**Pendiente:** repetir el protocolo (5 arranques en frío) y anotar los números acá. Desde 2026-12-10 no hay RevenueCat ni etapa `revenuecat`: las mediciones de arriba que la nombran son históricas.
 
 ## Revisión perf-auditor (2026-10-16)
 

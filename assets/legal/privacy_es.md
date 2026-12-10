@@ -25,7 +25,7 @@ Tu cuenta, tu perfil, tus looks guardados y tu foto de perfil se guardan solo en
 
 ## Terceros que reciben datos
 
-- Compras VIP: los pagos los procesa Google Play o la App Store; la app no ve los datos de tu tarjeta. Para saber si tenés VIP usamos RevenueCat, Inc., que recibe un identificador aleatorio de tu cuenta (no tu email ni tu nombre), los datos de la compra y datos técnicos del dispositivo. [REVISAR: transferencia internacional de datos (art. 12 Ley 25.326) y contrato con el proveedor.]
+- VIP: la app no procesa pagos ni ve datos de tarjetas. Para saber si tenés VIP, la app le pregunta a nuestro servidor con el identificador de tu cuenta.
 - IA: las preguntas a la guía las procesa Anthropic, PBC (Claude), a través de nuestro servidor. Anthropic recibe el texto y el contexto descritos arriba, nunca imágenes ni tu email o nombre. [REVISAR: Anthropic como encargado del tratamiento, transferencia internacional (art. 12 Ley 25.326), plazos de retención de Anthropic y contrato.] Nuestro servidor está en [COMPLETAR: proveedor y país del servidor].
 - Tipografías: la app descarga sus fuentes de los servidores de Google Fonts la primera vez que las usa. Google recibe la dirección IP y datos técnicos del pedido.
 - Imágenes del catálogo: las portadas de los filtros vienen dentro de la app y no se piden a internet. Si un look tiene una imagen alojada en internet, el servidor que la aloja recibe tu dirección IP al mostrarla.
@@ -40,7 +40,6 @@ Al crear la cuenta aceptás esta política. Podés retirar tu consentimiento en 
 ## Cuánto tiempo se guardan
 
 - En el teléfono: mientras exista tu cuenta. Al borrar la cuenta se borran tu perfil, tu foto, tus looks guardados y "Mis looks". Si desinstalás la app, el sistema borra sus datos.
-- RevenueCat y las tiendas conservan los registros de compras según sus propias políticas. Para pedir que se borren, escribinos a {{privacyEmail}}. [COMPLETAR: plazo y procedimiento acordados con RevenueCat.]
 - Nuestro servidor de IA guarda solo el identificador de tu cuenta y cuántas veces usaste la IA por semana y por día, para aplicar los límites. [COMPLETAR: plazo de borrado de esos contadores.]
 
 ## Tus derechos

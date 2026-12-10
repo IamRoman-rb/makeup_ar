@@ -129,7 +129,7 @@ Con servidor de IA (`AI_SERVER.md`), la barra de la guía suma "Preguntarle a la
 
 - **Qué recibe Claude** (`_stateForAi`): el look (nombre y pasos) y lo medido en ese momento: instrucción y consejo actuales, veredicto por zona, zonas confirmadas y si hay cámara. Nunca imágenes.
 - **La respuesta** se muestra y se dice con la misma voz. Mientras el panel está abierto, la guía no dice sus indicaciones solas, y la voz se calla antes de escuchar.
-- **Cuándo no responde:** sin VIP, se ofrece el paywall; con el tope diario (20) o sin red, se avisa y la guía sigue con sus reglas.
+- **Cuándo no responde:** sin VIP, avisa que es parte del VIP (sin botón ni enlace de compra: el VIP se contrata fuera de la app); con el tope diario (20) o sin red, se avisa y la guía sigue con sus reglas.
 - **Rendimiento:** no cambia el loop de muestras: el estado se arma solo al mandar una pregunta.
 
 ## Límite conocido: resolución del delineado

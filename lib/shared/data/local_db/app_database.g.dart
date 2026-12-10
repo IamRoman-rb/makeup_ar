@@ -519,7 +519,7 @@ class UserRow extends DataClass implements Insertable<UserRow> {
   final String? photoPath;
   final bool isAdmin;
 
-  /// Vencimiento del VIP (entitlement de RevenueCat).
+  /// Vencimiento del VIP (lo informa el servidor).
   final int? premiumUntil;
   final int createdAt;
   const UserRow({

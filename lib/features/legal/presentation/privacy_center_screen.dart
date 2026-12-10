@@ -7,7 +7,6 @@ import '../../auth/domain/app_user.dart';
 import '../../profile/presentation/account_settings_screen.dart';
 import '../../profile/presentation/edit_profile_screen.dart';
 import '../../profile/presentation/profile_labels.dart';
-import '../../vip/presentation/manage_subscription_screen.dart';
 import '../domain/account_data_export.dart';
 import '../domain/legal_document.dart';
 import '../domain/legal_info.dart';
@@ -97,8 +96,6 @@ class PrivacyCenterScreen extends StatelessWidget {
               onTap: () => _open(context, LegalDocumentScreen(kind: LegalDocumentKind.privacy, info: info))),
           _LinkTile(icon: Icons.description_outlined, label: l10n.termsOfService,
               onTap: () => _open(context, LegalDocumentScreen(kind: LegalDocumentKind.terms, info: info))),
-          _LinkTile(icon: Icons.workspace_premium_outlined, label: l10n.manageSubscription,
-              onTap: () => _open(context, const ManageSubscriptionScreen())),
           _LinkTile(icon: Icons.person_remove_outlined, label: l10n.deleteAccount,
               onTap: () => _open(context, const AccountSettingsScreen())),
           _LinkTile(icon: Icons.article_outlined, label: l10n.thirdPartyLicenses,

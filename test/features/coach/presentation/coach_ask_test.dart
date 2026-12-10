@@ -124,7 +124,7 @@ void main() {
     listener = _Listener();
   });
 
-  Future<void> pump(WidgetTester tester, {ICoachAssistant? withAssistant, _Mic? mic, Future<void> Function()? paywall}) async {
+  Future<void> pump(WidgetTester tester, {ICoachAssistant? withAssistant, _Mic? mic}) async {
     await tester.pumpWidget(_app(CoachScreen(
       look: _look(),
       renderer: FakeRenderer(),
@@ -133,7 +133,6 @@ void main() {
       assistant: withAssistant,
       listener: listener,
       micPermission: mic ?? _Mic(MicAccess.granted),
-      onOpenPaywall: paywall,
     )));
     await tester.pumpAndSettle();
   }
@@ -175,18 +174,17 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('sin VIP: aviso y botón del paywall; la pregunta vuelve al campo', (tester) async {
+  testWidgets('sin VIP: solo un aviso, sin botón de compra; la pregunta vuelve al campo', (tester) async {
     assistant.next = const CoachAnswer.failed(CoachAskFailure.notVip);
-    var opened = 0;
-    await pump(tester, withAssistant: assistant, paywall: () async => opened++);
+    await pump(tester, withAssistant: assistant);
     await tester.tap(find.byKey(const ValueKey('coach-ask')));
     await tester.pumpAndSettle();
     await ask(tester, 'hola');
     expect(find.text('Preguntarle a la IA es parte del VIP.'), findsOneWidget);
     expect(find.widgetWithText(TextField, 'hola'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('coach-ask-vip')));
-    await tester.pumpAndSettle();
-    expect(opened, 1);
+    // Políticas de las tiendas: nada que lleve a pagar fuera de la app.
+    expect(find.byKey(const ValueKey('coach-ask-vip')), findsNothing);
+    expect(find.byIcon(Icons.workspace_premium), findsNothing);
     expect(voice.spoken, isEmpty);
     await tester.pumpWidget(const SizedBox());
   });

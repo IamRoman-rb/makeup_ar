@@ -161,7 +161,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deleteAccountDesc =>
-      'Cela efface de ce téléphone votre compte, votre profil, votre photo, vos looks enregistrés et Mes looks. C\'est irréversible. Si vous êtes VIP, supprimer le compte ne résilie pas l\'abonnement : résiliez-le dans la boutique.';
+      'Cela efface de ce téléphone votre compte, votre profil, votre photo, vos looks enregistrés et Mes looks. C\'est irréversible. Si vous êtes VIP, il est perdu avec le compte.';
 
   @override
   String get deleteMyAccountBtn => 'Supprimer Mon Compte';
@@ -335,9 +335,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stepsEmpty => 'Il n\'y a pas encore d\'étapes pour ce look.';
 
   @override
-  String get becomeVip => 'Devenez VIP';
-
-  @override
   String profileLoadError(String details) {
     return 'Impossible de charger le profil : $details';
   }
@@ -392,41 +389,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get prefSkincare => 'Soin de la peau';
-
-  @override
-  String get vipUnavailable =>
-      'Le VIP n\'est pas disponible dans cette version.';
-
-  @override
-  String vipLoadError(String details) {
-    return 'Impossible de charger les offres VIP.\n$details';
-  }
-
-  @override
-  String get vipPurchased =>
-      'C\'est fait, vous êtes VIP ! 🎉 Activation dans quelques secondes.';
-
-  @override
-  String vipPurchaseError(String details) {
-    return 'Impossible de finaliser l\'achat : $details';
-  }
-
-  @override
-  String get vipRestored =>
-      'Abonnement VIP retrouvé ! 🎉 Activation dans quelques secondes.';
-
-  @override
-  String get vipNothingToRestore => 'Aucun achat à restaurer.';
-
-  @override
-  String get vipRestore => 'Restaurer les achats';
-
-  @override
-  String get vipNoPlans => 'Aucune offre VIP n\'est encore configurée.';
-
-  @override
-  String get vipHeadline =>
-      'Débloquez le guide maquillage IA : posez vos questions par écrit ou à voix haute pendant que vous vous maquillez';
 
   @override
   String get signupPhotoFailed =>
@@ -822,30 +784,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get manageSubscription => 'Gérer ou résilier l\'abonnement';
-
-  @override
-  String get manageSubscriptionAndroid =>
-      'Ouvrez Google Play > votre profil > Paiements et abonnements > Abonnements, choisissez cette application et appuyez sur Résilier l\'abonnement.';
-
-  @override
-  String get manageSubscriptionIos =>
-      'Ouvrez Réglages > votre nom > Abonnements, choisissez cette application et touchez Annuler l\'abonnement.';
-
-  @override
-  String get manageSubscriptionNote =>
-      'Supprimer le compte ou désinstaller l\'application ne résilie pas l\'abonnement.';
-
-  @override
-  String get manageSubscriptionLink => 'Lien de la boutique';
-
-  @override
-  String get copyLink => 'Copier le lien';
-
-  @override
-  String get linkCopied => 'Lien copié.';
-
-  @override
   String get signupAcceptLegal =>
       'J\'ai lu et j\'accepte la politique de confidentialité et les conditions générales.';
 
@@ -879,75 +817,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get deleteAccountError =>
       'Le compte n\'a pas pu être supprimé. Rien n\'a été modifié ; réessayez.';
-
-  @override
-  String vipPricePerPeriod(String price, String period) {
-    return '$price par $period';
-  }
-
-  @override
-  String vipOneTime(String price) {
-    return '$price, paiement unique';
-  }
-
-  @override
-  String vipFreeTrial(String duration) {
-    return 'Essai gratuit : $duration';
-  }
-
-  @override
-  String vipIntroOffer(String price, String duration) {
-    return 'Prix de lancement : $price pendant $duration';
-  }
-
-  @override
-  String vipAutoRenewNotice(String store) {
-    return 'Les abonnements se renouvellent automatiquement à la fin de chaque période, au prix indiqué, jusqu\'à leur résiliation dans $store. Le paiement est débité de votre compte $store à la confirmation de l\'achat. Résiliez avant le renouvellement pour ne pas être débité de la période suivante. Supprimer le compte ou l\'application ne résilie pas l\'abonnement.';
-  }
-
-  @override
-  String vipPeriodDays(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count jours',
-      one: 'jour',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String vipPeriodWeeks(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count semaines',
-      one: 'semaine',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String vipPeriodMonths(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count mois',
-      one: 'mois',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String vipPeriodYears(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ans',
-      one: 'an',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get cameraRationaleTitle => 'Accès à la caméra';
@@ -1228,6 +1097,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get coachAskNeedVip => 'Interroger l\'IA fait partie du VIP.';
+
+  @override
+  String vipActiveUntil(String date) {
+    return 'VIP actif jusqu\'au $date';
+  }
 
   @override
   String get coachAskOffline =>

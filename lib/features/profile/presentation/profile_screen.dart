@@ -56,6 +56,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               final photoPath = profile.photoPath;
               final hasPhoto = photoPath != null && photoPath.isNotEmpty;
 
+              final premiumUntil = user.premiumUntil;
+              final vipUntil = premiumUntil != null && user.isPremiumAt(DateTime.now()) ? premiumUntil : null;
+
               final rawPrefs = profile.preferences;
               String descripcion = rawPrefs.isNotEmpty
                   ? l10n.profilePreferences(rawPrefs.map((p) => preferenceLabel(l10n, p)).join(' | '))
@@ -115,6 +118,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 40),
                       child: Text(descripcion, textAlign: TextAlign.center, style: GoogleFonts.inter(fontSize: 14, color: context.colors.muted, height: 1.5)),
                     ),
+                    // VIP solo informativo: se compra fuera de la app y la app no
+                    // lleva a pagar (políticas de Google Play y App Store).
+                    if (vipUntil != null) ...[
+                      const SizedBox(height: 10),
+                      Row(
+                        key: const ValueKey('profile-vip'),
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.workspace_premium, size: 18, color: context.colors.goldText),
+                          const SizedBox(width: 6),
+                          Text(
+                            l10n.vipActiveUntil(MaterialLocalizations.of(context).formatMediumDate(vipUntil.toLocal())),
+                            style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: context.colors.goldText),
+                          ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 25),
 
                     Container(

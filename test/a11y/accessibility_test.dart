@@ -29,8 +29,6 @@ import 'package:ar_makeup_app/features/profile/presentation/language_screen.dart
 import 'package:ar_makeup_app/features/profile/presentation/profile_screen.dart';
 import 'package:ar_makeup_app/features/studio/domain/image_look.dart';
 import 'package:ar_makeup_app/features/studio/domain/oklab.dart';
-import 'package:ar_makeup_app/features/vip/presentation/manage_subscription_screen.dart';
-import 'package:ar_makeup_app/features/vip/presentation/vip_paywall_screen.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart';
 import 'package:ar_makeup_app/shared/data/local_db/app_database.dart';
 import 'package:ar_makeup_app/shared/theme/app_theme.dart';
@@ -129,8 +127,6 @@ void main() {
           kind: LegalDocumentKind.privacy,
           loader: (_) async => '# Política\n\n## Datos\n\nTexto de prueba.\n\n- Un punto',
         ),
-    'suscripción': () => ManageSubscriptionScreen(loadManagementUrl: () async => null, isApple: false),
-    'paywall': () => const VipPaywallScreen(),
     'espejo': () => CameraScreen(renderer: FakeRenderer()),
     'probar look': () => CameraScreen(renderer: FakeRenderer(), initialLook: _look()),
     'guía': () => CoachScreen(look: _look(), renderer: FakeRenderer(), sampler: _NoFaceSampler(), voice: _SilentVoice()),

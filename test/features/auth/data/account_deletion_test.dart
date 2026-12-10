@@ -89,29 +89,19 @@ void main() {
     return id;
   }
 
-  test('borra la base, todas las fotos y desata RevenueCat', () async {
+  test('borra la base y todas las fotos', () async {
     final auth = DriftAuthRepository(db, hasher: const PasswordHasher(iterations: 1));
     await signUp(auth);
-    var loggedOut = false;
-    final result = await AccountDeletion(
-      auth: auth,
-      photos: _FilesOnlyPhotos(root),
-      logOutPurchases: () async => loggedOut = true,
-    ).run();
+    final result = await AccountDeletion(auth: auth, photos: _FilesOnlyPhotos(root)).run();
     expect(result, AccountDeletionResult.deleted);
     expect(await db.select(db.users).get(), isEmpty);
     expect(Directory(p.join(root.path, 'profile_photos')).listSync(), isEmpty);
-    expect(loggedOut, isTrue);
   });
 
   test('si quedan fotos, la cuenta igual se borra y se informa', () async {
     final auth = DriftAuthRepository(db, hasher: const PasswordHasher(iterations: 1));
     await signUp(auth);
-    final result = await AccountDeletion(
-      auth: auth,
-      photos: _FilesOnlyPhotos(root, fail: true),
-      logOutPurchases: () async => false,
-    ).run();
+    final result = await AccountDeletion(auth: auth, photos: _FilesOnlyPhotos(root, fail: true)).run();
     expect(result, AccountDeletionResult.deletedWithLeftovers);
     expect(await db.select(db.users).get(), isEmpty);
   });
@@ -119,21 +109,15 @@ void main() {
   test('si falla la base no se toca nada más', () async {
     final auth = _FailingDelete(db);
     await signUp(auth);
-    var loggedOut = false;
-    final result = await AccountDeletion(
-      auth: auth,
-      photos: _FilesOnlyPhotos(root),
-      logOutPurchases: () async => loggedOut = true,
-    ).run();
+    final result = await AccountDeletion(auth: auth, photos: _FilesOnlyPhotos(root)).run();
     expect(result, AccountDeletionResult.failed);
     expect(await db.select(db.users).get(), hasLength(1));
     expect(Directory(p.join(root.path, 'profile_photos')).listSync(), hasLength(2));
-    expect(loggedOut, isFalse);
   });
 
   test('sin sesión no hace nada', () async {
     final auth = DriftAuthRepository(db, hasher: const PasswordHasher(iterations: 1));
-    final result = await AccountDeletion(auth: auth, photos: _FilesOnlyPhotos(root), logOutPurchases: () async => true).run();
+    final result = await AccountDeletion(auth: auth, photos: _FilesOnlyPhotos(root)).run();
     expect(result, AccountDeletionResult.notSignedIn);
   });
 }

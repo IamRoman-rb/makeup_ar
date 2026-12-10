@@ -59,7 +59,7 @@ void main() {
     expect(find.text('ana@mail.com'), findsOneWidget);
     expect(find.textContaining('BORRADOR'), findsOneWidget);
     expect(find.textContaining('[COMPLETAR: email para ejercer derechos'), findsOneWidget);
-    for (final label in ['Política de privacidad', 'Términos y condiciones', 'Gestionar o cancelar la suscripción', 'Eliminar Cuenta', 'Licencias de terceros']) {
+    for (final label in ['Política de privacidad', 'Términos y condiciones', 'Eliminar Cuenta', 'Licencias de terceros']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
   });

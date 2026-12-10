@@ -26,7 +26,6 @@ class CoachAskSheet extends StatefulWidget {
     required this.onStopSpeaking,
     this.listener,
     this.micPermission,
-    this.onOpenPaywall,
   });
 
   final ICoachAssistant assistant;
@@ -42,7 +41,6 @@ class CoachAskSheet extends StatefulWidget {
   /// Sin [listener] (iOS por ahora) solo se escribe.
   final ICoachListener? listener;
   final ICoachMicPermission? micPermission;
-  final Future<void> Function()? onOpenPaywall;
 
   @override
   State<CoachAskSheet> createState() => _CoachAskSheetState();
@@ -53,7 +51,6 @@ class _CoachAskSheetState extends State<CoachAskSheet> {
   final _scroll = ScrollController();
   bool _sending = false;
   bool _listening = false;
-  bool _needsVip = false;
   String? _notice;
   int? _leftToday;
 
@@ -114,7 +111,6 @@ class _CoachAskSheetState extends State<CoachAskSheet> {
         widget.conversation.removeLast();
         _input.text = question;
         final failure = answer.failure ?? CoachAskFailure.invalid;
-        _needsVip = failure == CoachAskFailure.notVip;
         _notice = _failureText(l10n, failure);
         if (failure == CoachAskFailure.quotaExhausted) _leftToday = 0;
       }
@@ -197,13 +193,6 @@ class _CoachAskSheetState extends State<CoachAskSheet> {
     return granted;
   }
 
-  Future<void> _openPaywall() async {
-    final open = widget.onOpenPaywall;
-    if (open == null) return;
-    await open();
-    if (mounted) setState(() => _needsVip = false);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -259,16 +248,6 @@ class _CoachAskSheetState extends State<CoachAskSheet> {
                   child: Semantics(
                     liveRegion: true,
                     child: Text(notice, key: const ValueKey('coach-ask-notice')),
-                  ),
-                ),
-              if (_needsVip && widget.onOpenPaywall != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: FilledButton.icon(
-                    key: const ValueKey('coach-ask-vip'),
-                    onPressed: _openPaywall,
-                    icon: const Icon(Icons.workspace_premium),
-                    label: Text(l10n.becomeVip),
                   ),
                 ),
               if (left != null)

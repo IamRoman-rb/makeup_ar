@@ -4,7 +4,7 @@
 
 ## 1. Qué se controla solo
 
-`flutter test test/a11y --timeout 60s` abre 20 pantallas en español y en inglés, a 360 dp de ancho (el ancho del E20) y con alto de sobra para revisarlas enteras. Por cada pantalla verifica:
+`flutter test test/a11y --timeout 60s` abre 18 pantallas en español y en inglés, a 360 dp de ancho (el ancho del E20) y con alto de sobra para revisarlas enteras. Por cada pantalla verifica:
 
 | Guía | Qué exige |
 |---|---|
@@ -13,7 +13,7 @@
 | `textContrastGuideline` | contraste WCAG de 4,5:1 para texto chico y 3:1 para texto grande |
 | `takeException() == null` | nada desborda |
 
-Las pantallas son: login, registro, catálogo (como admin), guardados, pasos, perfil, editar perfil, cuenta, idioma, privacidad, documento legal, suscripción, paywall, espejo, probar look, guía (con motor y sin motor), Studio, Mis looks y el editor de looks.
+Las pantallas son: login, registro, catálogo (como admin), guardados, pasos, perfil, editar perfil, cuenta, idioma, privacidad, documento legal, espejo, probar look, guía (con motor y sin motor), Studio, Mis looks y el editor de looks.
 
 **Desbordes y letra grande:** el test usa la fuente de prueba de Flutter, que es mucho más ancha que Inter. Si una fila no desborda con esa fuente, en el teléfono aguanta letra grande del sistema (≈1,5–2×).
 

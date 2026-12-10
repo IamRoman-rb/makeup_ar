@@ -66,7 +66,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
     );
   }
 
-  /// Base, fotos y RevenueCat (AccountDeletion). Si la base falla no se
+  /// Base y fotos (AccountDeletion). Si la base falla no se
   /// borró nada y se avisa; si queda algún archivo, la cuenta igual se borró
   /// y se dice qué quedó.
   Future<void> _performAccountDeletion() async {

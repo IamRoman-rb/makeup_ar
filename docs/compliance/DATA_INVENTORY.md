@@ -30,9 +30,9 @@ Documento técnico, no asesoramiento legal. Describe lo que hace el código hoy;
 | Pregunta a la guía con IA (texto, hasta 500 caracteres) + look + medidas de la guía (palabras y números, sin imágenes) + historial de la conversación | Texto o voz (pasada a texto en el teléfono) | Nuestro servidor → Anthropic (Claude) | **Sí** (servidor propio, Anthropic) | Servidor: no se guarda. Teléfono: solo mientras está abierta la guía | Al salir de la guía | `coach_ask_sheet.dart`, `server_coach_assistant.dart` |
 | Voz (preguntas a la guía) | Micrófono, con permiso pedido al tocarlo | Reconocedor de voz del sistema (`SpeechRecognizer`, `EXTRA_PREFER_OFFLINE`): según el teléfono, en el teléfono o en servidores de Google. A la app solo vuelve el texto | El audio, según el reconocedor del sistema; la app no lo graba ni lo envía | Ninguna en la app | — | `CoachListener.kt` |
 | Contadores de uso de la IA | Servidor | `server/data/quota.sqlite`: id de cuenta, semana/día y cantidad | Vive en el servidor | **Pendiente: definir plazo de borrado** | — | `server/src/quota.ts` |
-| Id de cuenta (UUID v4) | Generado | `users.id`; se manda a **RevenueCat** como `appUserID` y a nuestro servidor de IA | **Sí** (RevenueCat, servidor propio; el servidor lo consulta en RevenueCat) | Según RevenueCat | `Purchases.logOut()` al borrar; borrado en RevenueCat: **pendiente** (§5) | `vip_service.dart` |
-| Compras / estado VIP | Tienda → RevenueCat SDK | `users.premium_until` (caché local) | Sí (tienda, RevenueCat) | Según tienda y RevenueCat | Fila local al borrar la cuenta | `vip_service.dart`, `app_services.dart` |
-| IP y datos técnicos | — | — | Sí: Google Fonts (descarga de fuentes en runtime), hosts de portadas del catálogo cargadas por URL, RevenueCat, tiendas | Según cada tercero | — | `google_fonts`, `look_cover.dart`, `step_by_step_screen.dart` |
+| Id de cuenta (UUID v4) | Generado | `users.id`; se manda a nuestro servidor | **Sí** (servidor propio) | Según el servidor | Al borrar la cuenta | `app_services.dart` |
+| Estado VIP | Servidor (el VIP se contrata fuera de la app; desde 2026-12-10 la app no vende ni cobra) | `users.premium_until` (caché local) | Lo informa el servidor; la app no manda datos de pago | Según el servidor | Fila local al borrar la cuenta | `app_services.dart` (`refreshVip`) |
+| IP y datos técnicos | — | — | Sí: Google Fonts (descarga de fuentes en runtime), hosts de portadas del catálogo cargadas por URL, servidor propio | Según cada tercero | — | `google_fonts`, `look_cover.dart`, `step_by_step_screen.dart` |
 | Logs | `debugPrint` | Logcat/consola **solo en debug y profile** (en release se silencian, `main.dart`); los mensajes de error ya no incluyen el detalle de la excepción | No | — | — | `main.dart` |
 
 **Identificación de personas:** el análisis facial ubica 478 puntos y mide colores para dibujar maquillaje. No genera plantillas biométricas, no compara caras entre sí ni contra una base, y no guarda nada. No se trata, en términos técnicos, de identificación biométrica. Si el tratamiento debe calificarse jurídicamente como "dato biométrico" o "sensible" (Ley 25.326 art. 2) lo decide un abogado; el inventario da la evidencia técnica.
@@ -42,7 +42,7 @@ Documento técnico, no asesoramiento legal. Describe lo que hace el código hoy;
 | Plataforma | Permiso | Uso | Cuándo se pide |
 |---|---|---|---|
 | Android | `CAMERA` | Maquillaje en vivo y Guía | Al abrir la cámara, con explicación previa (`camera_permission_gate.dart`); si se niega no se insiste en la sesión y se ofrece "Permitir cámara"/"Abrir ajustes" |
-| Android | `INTERNET`, `BILLING` y los que agreguen los plugins | Servidor de IA, RevenueCat/Billing, fuentes, imágenes del catálogo | Instalación (no son runtime) |
+| Android | `INTERNET` y los que agreguen los plugins (sin `BILLING` desde que salió `purchases_flutter`) | Servidor, fuentes, imágenes del catálogo | Instalación (no son runtime) |
 | Android | `USE_BIOMETRIC` | Bloqueo de la app con el bloqueo del teléfono | Instalación (no es runtime) |
 | Android | `RECORD_AUDIO` | Preguntar por voz a la guía con IA (solo el texto sale del teléfono) | Al tocar el micrófono, con explicación previa (`coach_ask_sheet.dart`); si se niega, se escribe |
 | Android | Fotos | `image_picker_android 0.8.13+19` abre el selector de documentos del sistema (`useAndroidPhotoPicker` en false): no declara ni pide permiso de almacenamiento (verificado en su manifest) | — |
@@ -59,7 +59,6 @@ Android (Auto Backup, `allowBackup` por defecto) e iCloud pueden incluir la base
 
 | Proveedor | Para qué | Datos | Configuración | Pendiente |
 |---|---|---|---|---|
-| RevenueCat, Inc. | Estado de la suscripción VIP | `appUserID` (UUID aleatorio, sin email ni nombre), recibos, datos técnicos del dispositivo | Key pública por `--dart-define-from-file=env/revenuecat.json` | Contrato/DPA y transferencia internacional (art. 12 Ley 25.326); procedimiento para borrar el `appUserID` (API REST `DELETE /v1/subscribers/{id}` con la secret key, **solo desde un servidor**) |
 | Anthropic, PBC | IA (Claude, modelo `claude-opus-5-5`) para la guía, llamada solo desde nuestro servidor | Texto de la pregunta, look y medidas de la guía (sin imágenes, sin email ni nombre) | Key `ANTHROPIC_API_KEY` solo en `server/.env` | DPA/términos comerciales, retención de Anthropic, transferencia internacional (art. 12 Ley 25.326) |
 | Hosting del servidor de IA (DonWeb, a contratar) | Corre `server/` | Id de cuenta, contadores, texto en tránsito | Cloud Server con HTTPS (`AI_SERVER.md`) | Contrato y ubicación; plazo de borrado de contadores |
 | Google Play Billing / App Store | Cobro | Los que trate cada tienda | Consola de cada tienda | Formularios de Data Safety / App Privacy (§6) |
@@ -68,6 +67,6 @@ Android (Auto Backup, `allowBackup` por defecto) e iCloud pueden incluir la base
 
 ## 6. Para los formularios de las tiendas (borrador, a validar)
 
-- **Google Play – Data Safety:** datos "recopilados" (enviados fuera del teléfono): identificadores de la app/compras (RevenueCat), historial de compras. Datos de la cuenta, fotos y cara: procesados solo en el teléfono (Google no los considera "recopilados" si no salen del dispositivo). Cifrado en tránsito: sí (HTTPS de RevenueCat/tiendas). Borrado: in-app; para datos en RevenueCat, por email al responsable (pendiente de URL pública de solicitud de borrado, que Play exige).
+- **Google Play – Data Safety:** datos "recopilados" (enviados fuera del teléfono): identificador de la cuenta (servidor propio). Sin historial de compras: la app no vende. Datos de la cuenta, fotos y cara: procesados solo en el teléfono (Google no los considera "recopilados" si no salen del dispositivo). Cifrado en tránsito: sí (HTTPS). Borrado: in-app (pendiente la URL pública de solicitud de borrado, que Play exige).
 - **Apple – App Privacy:** "Purchases" e "Identifiers (User ID)" vinculados al usuario, para funcionalidad de la app; sin tracking.
 - La URL pública de la política de privacidad la tiene que publicar el operador (las tiendas no aceptan un texto solo dentro de la app).

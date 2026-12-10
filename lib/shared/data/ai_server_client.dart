@@ -22,7 +22,7 @@ enum AiServerError {
   /// La IA respondió, pero ninguna receta validó (422).
   noValidVariants,
 
-  /// El servidor, Claude o RevenueCat no respondieron (5xx).
+  /// El servidor o Claude no respondieron (5xx).
   unavailable,
 
   /// Sin conexión con el servidor (sin red, timeout).

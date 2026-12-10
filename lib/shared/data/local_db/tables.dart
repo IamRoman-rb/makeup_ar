@@ -51,7 +51,7 @@ class Users extends Table with SyncColumns {
   TextColumn get photoPath => text().nullable()();
   BoolColumn get isAdmin => boolean().withDefault(const Constant(false))();
 
-  /// Vencimiento del VIP (entitlement de RevenueCat).
+  /// Vencimiento del VIP (lo informa el servidor).
   IntColumn get premiumUntil => integer().nullable()();
   IntColumn get createdAt => integer()();
 

@@ -19,7 +19,6 @@ import 'package:ar_makeup_app/features/my_looks/data/drift_ai_look_repository.da
 import 'package:ar_makeup_app/features/my_looks/domain/ai_look.dart';
 import 'package:ar_makeup_app/features/coach/data/server_coach_assistant.dart';
 import 'package:ar_makeup_app/features/coach/domain/coach_assistant.dart';
-import 'package:ar_makeup_app/features/vip/data/vip_service.dart';
 import 'package:ar_makeup_app/shared/data/ai_server_client.dart';
 import 'package:ar_makeup_app/shared/data/local_db/app_database.dart';
 import 'package:ar_makeup_app/shared/data/local_db/database_cipher.dart';
@@ -27,7 +26,7 @@ import 'package:ar_makeup_app/shared/data/local_db/database_key.dart';
 import 'package:ar_makeup_app/shared/theme/theme_controller.dart';
 import 'package:ar_makeup_app/startup_trace.dart';
 
-/// Servicios de la app: la base local, los repositorios y RevenueCat.
+/// Servicios de la app: la base local, los repositorios y el servidor.
 ///
 /// Arrancan después de runApp, en paralelo con el splash (docs/ar_engine/
 /// STARTUP.md). La base se abre en un isolate de fondo (drift_flutter) y la
@@ -105,8 +104,6 @@ abstract final class AppServices {
     StartupTrace.mark('db');
     await themeLoaded;
     await lockLoaded;
-    await VipService.configure();
-    StartupTrace.mark('revenuecat');
     if (user != null) unawaited(refreshVip(user.id));
   }
 
@@ -167,9 +164,8 @@ abstract final class AppServices {
 
   static ProfilePhotoStore get photos => _photos ??= ProfilePhotoStore();
 
-  /// Borrado de la cuenta en la base, las fotos y RevenueCat.
-  static AccountDeletion accountDeletion() =>
-      AccountDeletion(auth: auth, photos: photos, logOutPurchases: VipService.logOutUser);
+  /// Borrado de la cuenta en la base y las fotos.
+  static AccountDeletion accountDeletion() => AccountDeletion(auth: auth, photos: photos);
 
   static String? _currentUserId() => _auth?.currentUser?.id;
 
@@ -184,20 +180,13 @@ abstract final class AppServices {
   /// para la exportación de datos y el borrado de la cuenta.
   static IAiLookRepository aiLooks(String userId) => DriftAiLookRepository(database, userId: userId);
 
-  /// Después de abrir sesión: ata RevenueCat al usuario y trae su VIP.
+  /// Después de abrir sesión: trae su VIP.
   static Future<void> afterSignIn(String userId) => refreshVip(userId);
 
-  /// Trae de RevenueCat el vencimiento del VIP y lo guarda en el usuario.
-  /// Sin red o sin key, no cambia nada.
+  /// El VIP se compra fuera de la app y vive en el servidor; la app solo lo
+  /// lee. Sin servidor o sin red, queda el último valor guardado.
   static Future<void> refreshVip(String userId) async {
-    if (!VipService.isAvailable) return;
-    try {
-      await VipService.loginUser(userId);
-      final until = await VipService.activeUntil();
-      if (auth.currentUser?.id == userId) await auth.setPremiumUntil(until);
-    } catch (e) {
-      debugPrint('VIP sin actualizar (${e.runtimeType})');
-    }
+    // Fase B: GET /v1/account con la sesión del servidor.
   }
 
   /// Tests: base en memoria y repositorios a medida, sin [ready].

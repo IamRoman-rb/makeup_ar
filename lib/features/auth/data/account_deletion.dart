@@ -22,20 +22,13 @@ enum AccountDeletionResult {
 ///    falla, no se borró nada y se puede reintentar.
 /// 2. Las fotos de perfil del usuario (todas, también restos de cambios
 ///    anteriores).
-/// 3. RevenueCat deja de asociar el teléfono con esa cuenta (logOut). Los
-///    registros que RevenueCat ya guardó se borran desde el servidor (API
-///    REST con la secret key): pendiente, docs/compliance/DATA_INVENTORY.md.
 ///
-/// La suscripción de la tienda no se cancela: eso lo hace la persona en la
-/// tienda, y el diálogo de borrado lo avisa.
+/// La app no vende nada: el VIP vigente se pierde con la cuenta.
 final class AccountDeletion {
-  AccountDeletion({required this.auth, required this.photos, required this.logOutPurchases});
+  AccountDeletion({required this.auth, required this.photos});
 
   final IAuthRepository auth;
   final ProfilePhotoStore photos;
-
-  /// true si RevenueCat quedó desatado (o no estaba configurado).
-  final Future<bool> Function() logOutPurchases;
 
   Future<AccountDeletionResult> run() async {
     final user = auth.currentUser;
@@ -54,9 +47,6 @@ final class AccountDeletion {
       debugPrint('Fotos de perfil sin borrar (${e.runtimeType})');
       leftovers = true;
     }
-    // No cambia lo que se ve: el id de RevenueCat es aleatorio y la próxima
-    // cuenta hace logIn con el suyo. Queda en el log para diagnosticar.
-    if (!await logOutPurchases()) debugPrint('RevenueCat sigue con el id de la cuenta borrada');
     return leftovers ? AccountDeletionResult.deletedWithLeftovers : AccountDeletionResult.deleted;
   }
 }

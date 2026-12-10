@@ -61,7 +61,8 @@ final class AppUser {
   /// ([LocalAdminPolicy]).
   final bool isAdmin;
 
-  /// Vencimiento del VIP (entitlement de RevenueCat); null sin VIP.
+  /// Vencimiento del VIP (lo decide el servidor; se compra fuera de la
+  /// app); null sin VIP.
   final DateTime? premiumUntil;
 
   bool isPremiumAt(DateTime now) {
@@ -157,7 +158,7 @@ abstract interface class IAuthRepository {
 
   Future<AuthFailure?> updateProfile(UserProfile profile);
 
-  /// Guarda el vencimiento del VIP que informó RevenueCat.
+  /// Guarda el vencimiento del VIP que informó el servidor.
   Future<void> setPremiumUntil(DateTime? until);
 
   /// Borra la cuenta y sus datos de la base en una transacción (sesión,

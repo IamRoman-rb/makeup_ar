@@ -25,7 +25,7 @@ Sua conta, seu perfil, seus looks salvos e sua foto de perfil ficam guardados s�
 
 ## Terceiros que recebem dados
 
-- Compras VIP: os pagamentos são processados pelo Google Play ou pela App Store; o app não vê os dados do seu cartão. Para saber se você tem VIP usamos a RevenueCat, Inc., que recebe um identificador aleatório da sua conta (não seu e-mail nem seu nome), os dados da compra e dados técnicos do dispositivo. [REVISAR: transferência internacional de dados (art. 12 Lei 25.326) e contrato com o fornecedor.]
+- VIP: o app não processa pagamentos nem vê dados de cartão. Para saber se você tem VIP, o app pergunta ao nosso servidor com o identificador da sua conta.
 - IA: as perguntas ao guia são processadas pela Anthropic, PBC (Claude), por meio do nosso servidor. A Anthropic recebe o texto e o contexto descritos acima, nunca imagens nem seu email ou nome. [REVISAR: Anthropic como operador, transferência internacional (art. 12 Lei 25.326), prazos de retenção da Anthropic e contrato.] Nosso servidor fica em [COMPLETAR: provedor e país do servidor].
 - Fontes: o app baixa suas fontes dos servidores do Google Fonts na primeira vez que as usa. O Google recebe o endereço IP e dados técnicos da solicitação.
 - Imagens do catálogo: as capas dos filtros vêm dentro do app e não são baixadas da internet. Se um look tem uma imagem hospedada na internet, o servidor que a hospeda recebe seu endereço IP ao exibi-la.
@@ -40,7 +40,6 @@ Ao criar a conta você aceita esta política. Você pode retirar seu consentimen
 ## Por quanto tempo são guardados
 
 - No telefone: enquanto sua conta existir. Ao excluir a conta, são apagados seu perfil, sua foto, seus looks salvos e "Meus looks". Se você desinstalar o app, o sistema apaga os dados dele.
-- A RevenueCat e as lojas guardam os registros de compras segundo suas próprias políticas. Para pedir a exclusão, escreva para {{privacyEmail}}. [COMPLETAR: prazo e procedimento acordados com a RevenueCat.]
 - Nosso servidor de IA guarda só o identificador da sua conta e quantas vezes você usou a IA por semana e por dia, para aplicar os limites. [COMPLETAR: prazo de exclusão desses contadores.]
 
 ## Seus direitos

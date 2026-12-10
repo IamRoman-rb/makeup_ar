@@ -9,7 +9,6 @@ import 'package:ar_makeup_app/features/ar/domain/i_makeup_renderer.dart';
 import 'package:ar_makeup_app/features/ar/domain/makeup_recipe.dart';
 import 'package:ar_makeup_app/features/ar/presentation/test_filter_view.dart';
 import 'package:ar_makeup_app/app_services.dart';
-import 'package:ar_makeup_app/features/vip/presentation/vip_paywall_screen.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart';
 
 import '../../studio/domain/image_look.dart';
@@ -47,7 +46,6 @@ class CoachScreen extends StatefulWidget {
     this.assistant,
     this.listener,
     this.micPermission,
-    this.onOpenPaywall,
   });
 
   /// El look a seguir (con receta).
@@ -63,9 +61,6 @@ class CoachScreen extends StatefulWidget {
   final ICoachAssistant? assistant;
   final ICoachListener? listener;
   final ICoachMicPermission? micPermission;
-
-  /// Abre el paywall; por defecto, la pantalla del VIP.
-  final Future<void> Function()? onOpenPaywall;
 
   @override
   State<CoachScreen> createState() => _CoachScreenState();
@@ -420,14 +415,10 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
         micPermission: widget.micPermission ?? (_listener == null ? null : const SystemMicPermission()),
         onReply: (reply) => unawaited(_speak(reply)),
         onStopSpeaking: () => unawaited(_voice.stop()),
-        onOpenPaywall: widget.onOpenPaywall ?? _openPaywall,
       ),
     );
     if (mounted) setState(() => _askOpen = false);
   }
-
-  Future<void> _openPaywall() =>
-      Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const VipPaywallScreen()));
 
   void _setShowTarget(bool value) {
     if (_showTarget != value) setState(() => _showTarget = value);

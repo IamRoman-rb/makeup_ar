@@ -20,12 +20,11 @@ It shows virtual makeup over the camera image, step-by-step guides and tutorials
 
 Only use your own image or that of people who have given you permission (art. 53 Civil and Commercial Code). Do not use the app to ridicule or harm others.
 
-## VIP subscription
+## VIP
 
-- VIP unlocks the AI makeup guide: you ask it by text or voice while you do your makeup, with a daily limit on questions. Before you buy, the app shows the price, the length of each period and, if available, the introductory price or free trial, as reported by the store.
-- Subscriptions renew automatically at the end of each period at the current price unless you cancel before renewal in Google Play or the App Store (on the App Store, at least 24 hours before the end of the period). Deleting your account or uninstalling the app does not cancel the subscription.
-- To cancel: Profile > Privacy and data > Manage subscription, or directly in the store.
-- The store charges the payment. Refunds follow the store's policies. [REVISAR: right of withdrawal (art. 34 Law 24,240), "botón de arrepentimiento" (Res. SCI 424/2020) and "botón de baja" (Res. SC 316/2018) for in-app purchases.]
+- VIP unlocks the AI makeup guide: you ask it by text or voice while you do your makeup, with a daily limit on questions.
+- The app does not sell or charge for VIP: it only recognizes whether your account has it and until when. Price, length, renewal, cancellation and refunds are the ones you accepted when you got it. [REVISAR: right of withdrawal (art. 34 Law 24,240), "botón de arrepentimiento" (Res. SCI 424/2020) and "botón de baja" (Res. SC 316/2018) in the purchase channel.]
+- If you delete your account, any active VIP is lost with it.
 - [COMPLETAR: content included in VIP at launch.]
 
 ## Content and licences

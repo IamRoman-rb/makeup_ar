@@ -10,17 +10,16 @@ Contrasta el código con normas argentinas y políticas de las tiendas. **No es 
 
 | Norma | Qué toca en esta app | Control técnico | Estado |
 |---|---|---|---|
-| Ley 25.326 y Decreto 1558/2001 (datos personales) | Cuentas locales, perfil, foto; id enviado a RevenueCat | Información al titular (art. 6): política in-app + aceptación en el registro. Minimización (art. 4): sin campo "Edad" duplicado, foto achicada sin EXIF. Acceso (art. 14): "Copiar mis datos". Rectificación (art. 16): Editar perfil, Quitar foto. Supresión (art. 16): borrado completo. Seguridad (art. 9): hash de contraseñas, almacenamiento privado, logs silenciados en release | Implementado en código; textos en **borrador** |
+| Ley 25.326 y Decreto 1558/2001 (datos personales) | Cuentas locales, perfil, foto | Información al titular (art. 6): política in-app + aceptación en el registro. Minimización (art. 4): sin campo "Edad" duplicado, foto achicada sin EXIF. Acceso (art. 14): "Copiar mis datos". Rectificación (art. 16): Editar perfil, Quitar foto. Supresión (art. 16): borrado completo. Seguridad (art. 9): hash de contraseñas, almacenamiento privado, logs silenciados en release | Implementado en código; textos en **borrador** |
 | Ley 25.326 art. 2 (datos sensibles) | Tono de piel (¿origen étnico?) | Campo opcional y editable; se declara en la política con `[REVISAR]` | **Decisión legal** |
-| Ley 25.326 art. 12 (transferencia internacional) | RevenueCat, Inc. | Solo se manda un UUID aleatorio, sin email ni nombre | **Pendiente legal/contractual** |
 | Ley 25.326 art. 21 / normativa AAIP (registro de bases) | Base de usuarios | Leyenda de la AAIP incluida en la política, marcada `[REVISAR]` | **Pendiente del operador** (¿inscripción? la base está en los teléfonos, no en el operador: lo define el abogado) |
 | Código Civil y Comercial arts. 52–53 (imagen) | Cámara, fotos de referencia | Nada se graba ni se comparte; aviso de usar fotos propias o con permiso (Studio, términos) | Implementado |
 | CCyC art. 26 y Ley 26.061 (menores) | Registro abierto a cualquier edad | `LEGAL_MINIMUM_AGE` aplicado en el registro; sin valor no bloquea | **Bloqueo**: el operador define la edad con un abogado |
 | Ley 25.326 arts. 2, 5 y 7 (dato biométrico); RGPD art. 9 si hay usuarios en la UE | Control de edad por cámara (`docs/ar_engine/AGE_GUARD.md`) | **No se usa desde 2026-12-09** (bloqueaba a 1 de cada 3 adultos): se sacó del registro y de la cámara; la edad sale de la fecha de nacimiento. El dominio y el plugin quedan apagados | Si se retoma, volver a esta fila (consentimiento, sin apelación con documento, sesgo por grupo) |
-| Ley 24.240 art. 4 (información) y art. 10 | Paywall VIP | Precio con período, prueba gratis / precio de introducción, renovación automática, cómo cancelar, enlaces a términos/privacidad | Implementado |
-| Ley 24.240 art. 34; Res. SCI 424/2020 (botón de arrepentimiento); Res. SC 316/2018 (botón de baja) | Suscripción por tienda | "Gestionar o cancelar suscripción" en Perfil > Privacidad y datos y en el paywall | Implementado parcialmente; **aplicabilidad a compras in-app: decisión legal** |
+| Ley 24.240 art. 4 (información) y art. 10 | VIP | Desde 2026-12-10 la app no vende el VIP (se contrata fuera de la app): no hay paywall ni precios. La información de la contratación la da el canal donde se contrata | Fuera de la app |
+| Ley 24.240 art. 34; Res. SCI 424/2020 (botón de arrepentimiento); Res. SC 316/2018 (botón de baja) | Contratación del VIP | La app no vende: aplican en el canal de contratación | Fuera de la app |
 | Ley 24.240 art. 37 (cláusulas abusivas) | Términos | Sin cláusulas de exoneración redactadas; sección marcada `[REVISAR]` | **Pendiente legal** |
-| DNU 274/2019 (lealtad comercial, publicidad) | Promesa del VIP | Desde 2026-12-10 los tutoriales no tienen video: el VIP promete solo la guía con IA (paywall y términos en 4 idiomas), que sí funciona con el servidor | Resuelto en el texto; la guía necesita el servidor desplegado (H3) |
+| DNU 274/2019 (lealtad comercial, publicidad) | Promesa del VIP | Desde 2026-12-10 los tutoriales no tienen video: el VIP promete solo la guía con IA (términos en 4 idiomas), que sí funciona con el servidor | Resuelto en el texto; la guía necesita el servidor desplegado (H3) |
 | Ley 11.723 y licencias | Modelos MediaPipe, fuentes, ícono, contenido | Apache 2.0 de MediaPipe visible en "Licencias de terceros"; inventario en `THIRD_PARTY_LICENSES.md` | Parcial: ícono y contenido sin origen documentado |
 | Requisitos tributarios/comerciales | Cobro | Lo cobra la tienda; datos fiscales del operador no están en el repo | **Operador** |
 
@@ -33,7 +32,7 @@ Contrasta el código con normas argentinas y políticas de las tiendas. **No es 
 | Google Play: Data Safety | Borrador en `DATA_INVENTORY.md` §6 | Pendiente de cargar en la consola |
 | Google Play: target API, firma, applicationId | Release exige `android/key.properties` y bloquea `com.example.*` | Corte implementado; **ID y keystore del operador** |
 | Apple 5.1.1(v): borrado de cuenta in-app | Implementado | — |
-| Apple 3.1.2: suscripciones (título, duración, precio, enlaces) | Implementado en el paywall; **falta el enlace a la EULA en App Store Connect** | Parcial |
+| Apple 3.1.2 / 3.1.3 y Google Play (pagos): la app no vende contenido digital ni lleva a pagar fuera (anti-steering) | Sin paywall, sin precios ni enlaces de compra; solo reconoce el VIP | **Revisar las políticas vigentes antes de publicar** |
 | Apple 5.1.1 / privacy manifest (`PrivacyInfo.xcprivacy`) | No existe (hace falta Xcode) | **Pendiente** (`IOS.md`) |
 | Apple 2.1: completitud | VIP sin contenido | **Bloqueo** (H3) |
 
@@ -53,10 +52,10 @@ Severidad: Alta = impide publicar o expone a usuarios; Media = incumplimiento pr
 | # | Sev. | Hallazgo | Evidencia | Estado | Cambio |
 |---|---|---|---|---|---|
 | H1 | Alta | La primera cuenta de cada teléfono era admin → Studio, editor y videos VIP gratis para cualquiera | `drift_auth_repository.dart` (`isFirst`), `app_user.dart` (`canSeePremiumAt`) | **Corregido** | `LocalAdminPolicy`: admin local solo en debug/profile o `--dart-define=LOCAL_ADMIN=true`; se aplica al crear y al leer (una base de un build interno no da privilegios en uno de tienda). Tests en `drift_auth_repository_test.dart` |
-| H2 | Alta | Paywall sin período, renovación, oferta ni cómo cancelar | `vip_paywall_screen.dart` | **Corregido** | `SubscriptionTerms`, `subscription_texts.dart`, aviso de renovación, enlaces, `ManageSubscriptionScreen`. Tests en `test/features/vip/` |
+| H2 | Alta | Paywall sin período, renovación, oferta ni cómo cancelar | `vip_paywall_screen.dart` | **Ya no aplica** | Desde 2026-12-10 no hay paywall: el VIP se contrata fuera de la app |
 | H3 | Alta | VIP no desbloquea nada en una instalación nueva | `catalog_seed.dart` sin `video_url` | **Parcial** | Sin videos (2026-12-10): el VIP es la guía con IA. Sigue bloqueando si se publica sin el servidor (`AI_SERVER_URL`) desplegado |
 | H4 | Alta | Sin política, términos ni aceptación | — | **Parcial** | Borradores en 4 idiomas (`assets/legal/`), `LegalInfo` por `--dart-define`, casilla obligatoria, banner BORRADOR. Faltan datos del responsable y revisión legal |
-| H5 | Media | Borrado incompleto (borradores, `created_by`, fotos viejas, RevenueCat) y errores confusos | `deleteAccount`, `account_settings_screen.dart` | **Corregido en lo alcanzable** | Transacción + `AccountDeletion` (fotos, `logOut`), mensajes por resultado, aviso de que no cancela la suscripción. Borrado en RevenueCat: pendiente de servidor |
+| H5 | Media | Borrado incompleto (borradores, `created_by`, fotos viejas) y errores confusos | `deleteAccount`, `account_settings_screen.dart` | **Corregido** | Transacción + `AccountDeletion` (fotos), mensajes por resultado. RevenueCat ya no se usa |
 | H6 | Media | Foto de perfil con EXIF/GPS y a resolución completa; temporales del selector; sin "Quitar foto" | `profile_photo_store.dart` (copiaba el archivo) | **Corregido** | Re-codificación PNG ≤ 512 px, `discardPickedFile`, "Quitar foto", `ResizeImage` en avatares. Tests en `profile_photo_store_test.dart` |
 | H7 | Media | Android: el motor nunca pedía el permiso de cámara (fallaba y caía al respaldo; la Guía quedaba "no disponible") | `EngineSession.kt` (SecurityException) | **Corregido** | `camera_permission_gate.dart` integrado en `TestFilterView`. Tests en `camera_permission_gate_test.dart`. **Probar en el E20** |
 | H8 | Media | Permisos de micrófono sin uso; falta descripción de fotos en iOS | `AndroidManifest.xml`, `Info.plist` | **Corregido** | — |

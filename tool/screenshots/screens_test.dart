@@ -28,7 +28,6 @@ import 'package:ar_makeup_app/features/profile/presentation/edit_profile_screen.
 import 'package:ar_makeup_app/features/profile/presentation/profile_screen.dart';
 import 'package:ar_makeup_app/features/studio/domain/image_look.dart';
 import 'package:ar_makeup_app/features/studio/domain/oklab.dart';
-import 'package:ar_makeup_app/features/vip/presentation/vip_paywall_screen.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart';
 import 'package:ar_makeup_app/shared/data/local_db/app_database.dart';
 import 'package:ar_makeup_app/shared/theme/app_theme.dart';
@@ -126,7 +125,6 @@ void main() {
     'perfil': () => const ProfileScreen(),
     'editar_perfil': () => const EditProfileScreen(),
     'ajustes': () => const AccountSettingsScreen(),
-    'vip': () => const VipPaywallScreen(),
     'espejo': () => CameraScreen(renderer: FakeRenderer()),
     'probar_look': () => CameraScreen(renderer: FakeRenderer(), initialLook: _look()),
     'guia': () => CoachScreen(look: _look(), renderer: FakeRenderer(), sampler: _BareFaceSampler(), voice: _SilentVoice()),

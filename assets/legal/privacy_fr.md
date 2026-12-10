@@ -25,7 +25,7 @@ Votre compte, votre profil, vos looks enregistrés et votre photo de profil sont
 
 ## Tiers qui reçoivent des données
 
-- Achats VIP : les paiements sont traités par Google Play ou l'App Store ; l'application ne voit pas votre carte. Pour savoir si vous êtes VIP, nous utilisons RevenueCat, Inc., qui reçoit un identifiant aléatoire de votre compte (ni votre e-mail ni votre nom), les données d'achat et des données techniques de l'appareil. [REVISAR: transfert international de données (art. 12 loi 25.326) et contrat avec le fournisseur.]
+- VIP : l'application ne traite aucun paiement et ne voit aucune donnée de carte. Pour savoir si vous êtes VIP, l'application interroge notre serveur avec l'identifiant de votre compte.
 - IA : les questions au guide sont traitées par Anthropic, PBC (Claude), via notre serveur. Anthropic reçoit le texte et le contexte décrits ci-dessus, jamais d'images ni votre email ou votre nom. [À REVOIR : Anthropic comme sous-traitant, transfert international (art. 12 Loi 25.326), durées de conservation d'Anthropic et contrat.] Notre serveur se trouve chez [À COMPLÉTER : hébergeur et pays du serveur].
 - Polices : l'application télécharge ses polices depuis les serveurs de Google Fonts la première fois qu'elle les utilise. Google reçoit votre adresse IP et des données techniques de la requête.
 - Images du catalogue : les couvertures des filtres sont incluses dans l'application et ne sont pas téléchargées. Si un look a une image hébergée en ligne, le serveur qui l'héberge reçoit votre adresse IP lors de l'affichage.
@@ -40,7 +40,6 @@ En créant un compte, vous acceptez cette politique. Vous pouvez retirer votre c
 ## Durée de conservation
 
 - Sur le téléphone : tant que votre compte existe. La suppression du compte efface votre profil, votre photo, vos looks enregistrés et « Mes looks ». Si vous désinstallez l'application, le système efface ses données.
-- RevenueCat et les boutiques conservent les historiques d'achat selon leurs propres politiques. Pour en demander la suppression, écrivez à {{privacyEmail}}. [COMPLETAR: délai et procédure convenus avec RevenueCat.]
 - Notre serveur IA conserve seulement l'identifiant de votre compte et le nombre d'utilisations de l'IA par semaine et par jour, pour appliquer les limites. [À COMPLÉTER : délai de suppression de ces compteurs.]
 
 ## Vos droits

@@ -44,13 +44,23 @@ void main() {
       });
     }
 
-    test('la política describe lo que hace el código: local, sin analítica y con RevenueCat y Google Fonts', () {
+    test('la política describe lo que hace el código: local, sin analítica, sin RevenueCat y con Google Fonts', () {
       final es = File(LegalDocuments.assetPath(LegalDocumentKind.privacy, 'es')).readAsStringSync();
       expect(es, contains('solo en este teléfono'));
-      expect(es, contains('RevenueCat'));
+      expect(es, isNot(contains('RevenueCat')));
       expect(es, contains('Google Fonts'));
       expect(es, contains('no se usan para reconocer'));
       expect(es, contains('[REVISAR:'));
     });
+
+    // La app no vende el VIP (políticas de las tiendas): los términos no
+    // hablan de compras dentro de la app ni de cómo pagar.
+    for (final language in LegalDocuments.languages) {
+      test('términos ($language) sin RevenueCat ni compras en la app', () {
+        final terms = File(LegalDocuments.assetPath(LegalDocumentKind.terms, language)).readAsStringSync();
+        expect(terms, isNot(contains('RevenueCat')));
+        expect(terms.toLowerCase(), isNot(contains('http')));
+      });
+    }
   });
 }

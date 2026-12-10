@@ -18,7 +18,6 @@ Leídas del archivo `LICENSE` de cada paquete en la caché local.
 | local_auth (bloqueo con el bloqueo del teléfono; trae androidx.biometric, Apache 2.0) | 3.0.2 | BSD-3-Clause |
 | path / path_provider | 1.9.1 / 2.1.6 | BSD-3-Clause |
 | permission_handler | 11.4.0 | MIT |
-| purchases_flutter (RevenueCat) | 10.12.0 | MIT |
 | sqlite3 / sqlite3_flutter_libs | 3.5.2 / 0.6.0+eol | MIT (SQLite: dominio público) |
 | flutter_launcher_icons (solo desarrollo) | 0.14.4 | MIT |
 
@@ -40,7 +39,6 @@ Quitada en esta rama: `no_screenshot` (sin uso).
 | Malla canónica MediaPipe face geometry | Apache 2.0 | `packages/makeup_engine/third_party/mediapipe_face_geometry/` | Sí (misma entrada) |
 | Estimador de edad (`age_estimator.tflite`, opcional; todavía no está en el repo) entrenado con **FairFace** (Kärkkäinen y Joo, 2021) | Datos: CC BY 4.0 (exige atribución). Pesos: propios | `tools/model/age/`; el modelo va en `packages/makeup_engine/android/src/main/assets/makeup_engine/models/` | Sí, solo si la app trae el modelo (`main.dart`, `EngineAgeEstimator.isAvailable`) |
 | LiteRT (`com.google.ai.edge.litert`) | Apache 2.0 | Gradle del plugin | No automáticamente: las licencias de dependencias Android no las junta Flutter. Agregar con el plugin de licencias de Google o a mano si el abogado lo pide |
-| SDK nativo de RevenueCat (purchases-android / purchases-ios) | MIT | Transitivo de `purchases_flutter` | Ídem |
 
 ## Contenido
 

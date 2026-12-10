@@ -19,7 +19,7 @@ void main() {
   StartupTrace.start();
   final binding = WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(_thirdPartyLicenses);
-  // La base local y RevenueCat arrancan en paralelo con el splash, que los
+  // La base local y la sesión arrancan en paralelo con el splash, que las
   // espera (AppServices.ready) antes de navegar: el primer frame no espera a
   // la base (docs/ar_engine/STARTUP.md).
   runApp(const ARMakeupApp());

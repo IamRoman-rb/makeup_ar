@@ -47,7 +47,7 @@
     "changePasswordDesc": "Enter your current password and choose a new one.",
     "dangerZone": "Danger Zone",
     "deleteAccount": "Delete Account",
-    "deleteAccountDesc": "This deletes from this phone your account, profile, photo, saved looks and My looks. It cannot be undone. If you have VIP, deleting the account does not cancel the subscription: cancel it in the store.",
+    "deleteAccountDesc": "This deletes from this phone your account, profile, photo, saved looks and My looks. It cannot be undone. If you have VIP, it is lost with the account.",
     "deleteMyAccountBtn": "Delete My Account",
     "selectLanguageTitle": "Language / Idioma",
     "selectLanguageDesc": "Select your preferred language for the application.",
@@ -127,7 +127,6 @@
         }
     },
     "stepsEmpty": "There are no steps for this look yet.",
-    "becomeVip": "Go VIP",
     "profileLoadError": "Couldn't load your profile: {details}",
     "@profileLoadError": {
         "placeholders": {
@@ -159,29 +158,6 @@
     "prefMinimalist": "Minimalist",
     "prefBold": "Bold",
     "prefSkincare": "Skincare focus",
-    "vipUnavailable": "VIP isn't available in this version.",
-    "vipLoadError": "Couldn't load the VIP plans.\n{details}",
-    "@vipLoadError": {
-        "placeholders": {
-            "details": {
-                "type": "String"
-            }
-        }
-    },
-    "vipPurchased": "Done, you're VIP! 🎉 It activates in a few seconds.",
-    "vipPurchaseError": "Couldn't complete the purchase: {details}",
-    "@vipPurchaseError": {
-        "placeholders": {
-            "details": {
-                "type": "String"
-            }
-        }
-    },
-    "vipRestored": "We found your VIP subscription! 🎉 It activates in a few seconds.",
-    "vipNothingToRestore": "No purchases to restore.",
-    "vipRestore": "Restore purchases",
-    "vipNoPlans": "No VIP plan is set up yet.",
-    "vipHeadline": "Unlock the AI makeup guide: ask it by text or voice while you do your makeup",
     "signupPhotoFailed": "Your account was created, but we couldn't save the photo. You can add it later from your profile.",
     "startupError": "Couldn't start the app. Check your connection.",
     "commonRetry": "Retry",
@@ -336,16 +312,40 @@
     "coachStepConcealer": "Concealer: cover dark circles and blemishes with a shade equal to or slightly lighter than your foundation, and blend the edges.",
     "coachStepSetting": "Setting: apply translucent powder on the T-zone or mist setting spray about 20 cm from your face.",
     "coachStepBrows": "Brows: fill in the gaps with the swatch color {amount}, using short strokes in the direction of the hairs, then brush them.",
-    "@coachStepBrows": {"placeholders": {"amount": {"type": "String"}}},
+    "@coachStepBrows": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
     "coachStepLashes": "Mascara: {coats}, from the roots to the tips.",
-    "@coachStepLashes": {"placeholders": {"coats": {"type": "String"}}},
+    "@coachStepLashes": {
+        "placeholders": {
+            "coats": {
+                "type": "String"
+            }
+        }
+    },
     "coachLashCoatsOne": "one coat",
     "coachLashCoatsTwo": "two coats",
     "coachLashCoatsMany": "two or three coats, combing between them",
     "coachStepContour": "Contour: apply the swatch color {amount} under the cheekbone, on the temples, along the jawline and on the sides of the nose, then blend.",
-    "@coachStepContour": {"placeholders": {"amount": {"type": "String"}}},
+    "@coachStepContour": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
     "coachStepHighlight": "Highlighter: apply the swatch color {amount} on top of the cheekbone, the bridge of the nose, the cupid’s bow, the center of the forehead and the chin.",
-    "@coachStepHighlight": {"placeholders": {"amount": {"type": "String"}}},
+    "@coachStepHighlight": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
     "coachManualDone": "Done",
     "coachSkipZone": "Skip",
     "coachSkipZoneHint": "Skip to the next step without checking this one",
@@ -429,34 +429,6 @@
             }
         }
     },
-    "manageSubscription": "Manage or cancel subscription",
-    "@manageSubscription": {
-        "description": "Gestionar o cancelar el VIP."
-    },
-    "manageSubscriptionAndroid": "Open Google Play > your profile > Payments & subscriptions > Subscriptions, choose this app and tap Cancel subscription.",
-    "@manageSubscriptionAndroid": {
-        "description": "Pasos para cancelar en Google Play."
-    },
-    "manageSubscriptionIos": "Open Settings > your name > Subscriptions, choose this app and tap Cancel Subscription.",
-    "@manageSubscriptionIos": {
-        "description": "Pasos para cancelar en el iPhone."
-    },
-    "manageSubscriptionNote": "Deleting your account or uninstalling the app does not cancel the subscription.",
-    "@manageSubscriptionNote": {
-        "description": "Aviso: borrar la cuenta no cancela."
-    },
-    "manageSubscriptionLink": "Store link",
-    "@manageSubscriptionLink": {
-        "description": "Título del enlace de la tienda."
-    },
-    "copyLink": "Copy link",
-    "@copyLink": {
-        "description": "Botón copiar enlace."
-    },
-    "linkCopied": "Link copied.",
-    "@linkCopied": {
-        "description": "Aviso al copiar un enlace."
-    },
     "signupAcceptLegal": "I have read and accept the privacy policy and the terms and conditions.",
     "@signupAcceptLegal": {
         "description": "Casilla de aceptación en el registro."
@@ -497,93 +469,6 @@
     "deleteAccountError": "The account could not be deleted. Nothing was changed; please try again.",
     "@deleteAccountError": {
         "description": "No se pudo borrar la cuenta."
-    },
-    "vipPricePerPeriod": "{price} every {period}",
-    "@vipPricePerPeriod": {
-        "description": "Precio de un plan con renovación.",
-        "placeholders": {
-            "price": {
-                "type": "String"
-            },
-            "period": {
-                "type": "String"
-            }
-        }
-    },
-    "vipOneTime": "{price}, one-time payment",
-    "@vipOneTime": {
-        "description": "Precio de un pago único.",
-        "placeholders": {
-            "price": {
-                "type": "String"
-            }
-        }
-    },
-    "vipFreeTrial": "Free trial: {duration}",
-    "@vipFreeTrial": {
-        "description": "Prueba gratuita informada por la tienda.",
-        "placeholders": {
-            "duration": {
-                "type": "String"
-            }
-        }
-    },
-    "vipIntroOffer": "Introductory price: {price} for {duration}",
-    "@vipIntroOffer": {
-        "description": "Precio de introducción informado por la tienda.",
-        "placeholders": {
-            "price": {
-                "type": "String"
-            },
-            "duration": {
-                "type": "String"
-            }
-        }
-    },
-    "vipAutoRenewNotice": "Subscriptions renew automatically at the end of each period at the price shown until you cancel them in {store}. Payment is charged to your {store} account when you confirm the purchase. Cancel before the renewal to avoid being charged for the next period. Deleting your account or the app does not cancel the subscription.",
-    "@vipAutoRenewNotice": {
-        "description": "Aviso de renovación automática; store es Google Play o App Store.",
-        "placeholders": {
-            "store": {
-                "type": "String"
-            }
-        }
-    },
-    "vipPeriodDays": "{count, plural, =1{day} other{{count} days}}",
-    "@vipPeriodDays": {
-        "description": "Duración en días.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
-    "vipPeriodWeeks": "{count, plural, =1{week} other{{count} weeks}}",
-    "@vipPeriodWeeks": {
-        "description": "Duración en semanas.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
-    "vipPeriodMonths": "{count, plural, =1{month} other{{count} months}}",
-    "@vipPeriodMonths": {
-        "description": "Duración en meses.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
-    "vipPeriodYears": "{count, plural, =1{year} other{{count} years}}",
-    "@vipPeriodYears": {
-        "description": "Duración en años.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
     },
     "cameraRationaleTitle": "Camera access",
     "@cameraRationaleTitle": {
@@ -634,11 +519,25 @@
     "themeLight": "Day",
     "themeDark": "Night",
     "appearanceDesc": "Choose day or night mode, or follow the phone.",
-    "@appearance": {"description": "Title of the day/night mode section in Account Settings."},
+    "@appearance": {
+        "description": "Title of the day/night mode section in Account Settings."
+    },
     "coachTooVivid": "{zone}: the color is too intense.",
-    "@coachTooVivid": {"placeholders": {"zone": {"type": "String"}}},
+    "@coachTooVivid": {
+        "placeholders": {
+            "zone": {
+                "type": "String"
+            }
+        }
+    },
     "coachTooMuted": "{zone}: the color looks dull.",
-    "@coachTooMuted": {"placeholders": {"zone": {"type": "String"}}},
+    "@coachTooMuted": {
+        "placeholders": {
+            "zone": {
+                "type": "String"
+            }
+        }
+    },
     "coachTipLipsMore": "Add another thin coat and blot your lips with a tissue.",
     "coachTipLipsLess": "Press a tissue on your lips to remove the excess.",
     "coachTipLipsVivid": "Blot with a tissue and soften the edge with your fingertip.",
@@ -671,9 +570,21 @@
     "coachOutcomePending": "pending",
     "coachBackToLook": "Back to the look",
     "coachHeavierLeft": "{zone}: heavier on the left side.",
-    "@coachHeavierLeft": {"placeholders": {"zone": {"type": "String"}}},
+    "@coachHeavierLeft": {
+        "placeholders": {
+            "zone": {
+                "type": "String"
+            }
+        }
+    },
     "coachHeavierRight": "{zone}: heavier on the right side.",
-    "@coachHeavierRight": {"placeholders": {"zone": {"type": "String"}}},
+    "@coachHeavierRight": {
+        "placeholders": {
+            "zone": {
+                "type": "String"
+            }
+        }
+    },
     "coachTipUneven": "Blend that side or add a little to the other until they match.",
     "coachZoneShadowLowerLid": "Lower lid",
     "privacyAgeCheck": "Age check: with your consent, the camera estimates on the phone whether you may be under 18. Neither the image nor the result is stored, so it does not appear among your data.",
@@ -709,6 +620,15 @@
     },
     "coachAskQuota": "You've used today's questions. The guide keeps giving its tips.",
     "coachAskNeedVip": "Asking the AI is part of VIP.",
+    "vipActiveUntil": "VIP active until {date}",
+    "@vipActiveUntil": {
+        "description": "Profile: VIP expiry date (informational only; VIP is not sold in the app).",
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
     "coachAskOffline": "No connection to the AI. The guide keeps giving its tips.",
     "coachAskUnavailable": "The AI isn't available right now. Try again in a while.",
     "coachAskRefused": "The AI couldn't answer that. Try asking another way.",

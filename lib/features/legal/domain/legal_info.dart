@@ -1,8 +1,8 @@
 /// Datos del responsable de la app que aparecen en la política de privacidad,
 /// los términos y el centro de privacidad (docs/compliance/RELEASE_CHECKLIST.md).
 ///
-/// Nada de esto se inventa: lo completa el operador al compilar, igual que las
-/// keys de RevenueCat, con un JSON local:
+/// Nada de esto se inventa: lo completa el operador al compilar, con un JSON
+/// local:
 ///
 ///     flutter build appbundle --dart-define-from-file=env/legal.json
 ///

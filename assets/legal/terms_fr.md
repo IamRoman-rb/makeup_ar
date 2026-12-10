@@ -20,12 +20,11 @@ Elle affiche un maquillage virtuel sur l'image de la caméra, des guides pas à 
 
 N'utilisez que votre image ou celle de personnes qui vous ont donné leur accord (art. 53 du Code civil et commercial). N'utilisez pas l'application pour ridiculiser ou nuire à autrui.
 
-## Abonnement VIP
+## VIP
 
-- Le VIP débloque le guide maquillage IA : vous lui posez vos questions par écrit ou à voix haute pendant que vous vous maquillez, avec une limite quotidienne de questions. Avant l'achat, l'application affiche le prix, la durée de chaque période et, le cas échéant, le prix de lancement ou l'essai gratuit, tels qu'indiqués par la boutique.
-- Les abonnements se renouvellent automatiquement à la fin de chaque période au prix en vigueur, sauf résiliation avant le renouvellement dans Google Play ou l'App Store (sur l'App Store, au moins 24 heures avant la fin de la période). Supprimer le compte ou désinstaller l'application ne résilie pas l'abonnement.
-- Pour résilier : Profil > Confidentialité et données > Gérer l'abonnement, ou directement dans la boutique.
-- Le paiement est encaissé par la boutique. Les remboursements suivent ses politiques. [REVISAR: droit de rétractation (art. 34 loi 24.240), « botón de arrepentimiento » (Rés. SCI 424/2020) et « botón de baja » (Rés. SC 316/2018) pour les achats intégrés.]
+- Le VIP débloque le guide maquillage IA : vous lui posez vos questions par écrit ou à voix haute pendant que vous vous maquillez, avec une limite quotidienne de questions.
+- L'application ne vend ni n'encaisse le VIP : elle reconnaît seulement si votre compte l'a et jusqu'à quand. Le prix, la durée, le renouvellement, la résiliation et les remboursements sont ceux que vous avez acceptés en le souscrivant. [REVISAR: droit de rétractation (art. 34 loi 24.240), « botón de arrepentimiento » (Rés. SCI 424/2020) et « botón de baja » (Rés. SC 316/2018) dans le canal de souscription.]
+- Si vous supprimez votre compte, le VIP en cours est perdu avec lui.
 - [COMPLETAR: contenu inclus dans le VIP au lancement.]
 
 ## Contenu et licences

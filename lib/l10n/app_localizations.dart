@@ -393,7 +393,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountDesc.
   ///
   /// In en, this message translates to:
-  /// **'This deletes from this phone your account, profile, photo, saved looks and My looks. It cannot be undone. If you have VIP, deleting the account does not cancel the subscription: cancel it in the store.'**
+  /// **'This deletes from this phone your account, profile, photo, saved looks and My looks. It cannot be undone. If you have VIP, it is lost with the account.'**
   String get deleteAccountDesc;
 
   /// No description provided for @deleteMyAccountBtn.
@@ -708,12 +708,6 @@ abstract class AppLocalizations {
   /// **'There are no steps for this look yet.'**
   String get stepsEmpty;
 
-  /// No description provided for @becomeVip.
-  ///
-  /// In en, this message translates to:
-  /// **'Go VIP'**
-  String get becomeVip;
-
   /// No description provided for @profileLoadError.
   ///
   /// In en, this message translates to:
@@ -815,60 +809,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skincare focus'**
   String get prefSkincare;
-
-  /// No description provided for @vipUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'VIP isn\'t available in this version.'**
-  String get vipUnavailable;
-
-  /// No description provided for @vipLoadError.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t load the VIP plans.\n{details}'**
-  String vipLoadError(String details);
-
-  /// No description provided for @vipPurchased.
-  ///
-  /// In en, this message translates to:
-  /// **'Done, you\'re VIP! 🎉 It activates in a few seconds.'**
-  String get vipPurchased;
-
-  /// No description provided for @vipPurchaseError.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t complete the purchase: {details}'**
-  String vipPurchaseError(String details);
-
-  /// No description provided for @vipRestored.
-  ///
-  /// In en, this message translates to:
-  /// **'We found your VIP subscription! 🎉 It activates in a few seconds.'**
-  String get vipRestored;
-
-  /// No description provided for @vipNothingToRestore.
-  ///
-  /// In en, this message translates to:
-  /// **'No purchases to restore.'**
-  String get vipNothingToRestore;
-
-  /// No description provided for @vipRestore.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore purchases'**
-  String get vipRestore;
-
-  /// No description provided for @vipNoPlans.
-  ///
-  /// In en, this message translates to:
-  /// **'No VIP plan is set up yet.'**
-  String get vipNoPlans;
-
-  /// No description provided for @vipHeadline.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock the AI makeup guide: ask it by text or voice while you do your makeup'**
-  String get vipHeadline;
 
   /// No description provided for @signupPhotoFailed.
   ///
@@ -1542,48 +1482,6 @@ abstract class AppLocalizations {
   /// **'Here you can see and copy your data; correct it in Edit profile and delete it with Delete account. For other requests write to: {contact}'**
   String privacyRightsBody(String contact);
 
-  /// Gestionar o cancelar el VIP.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage or cancel subscription'**
-  String get manageSubscription;
-
-  /// Pasos para cancelar en Google Play.
-  ///
-  /// In en, this message translates to:
-  /// **'Open Google Play > your profile > Payments & subscriptions > Subscriptions, choose this app and tap Cancel subscription.'**
-  String get manageSubscriptionAndroid;
-
-  /// Pasos para cancelar en el iPhone.
-  ///
-  /// In en, this message translates to:
-  /// **'Open Settings > your name > Subscriptions, choose this app and tap Cancel Subscription.'**
-  String get manageSubscriptionIos;
-
-  /// Aviso: borrar la cuenta no cancela.
-  ///
-  /// In en, this message translates to:
-  /// **'Deleting your account or uninstalling the app does not cancel the subscription.'**
-  String get manageSubscriptionNote;
-
-  /// Título del enlace de la tienda.
-  ///
-  /// In en, this message translates to:
-  /// **'Store link'**
-  String get manageSubscriptionLink;
-
-  /// Botón copiar enlace.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy link'**
-  String get copyLink;
-
-  /// Aviso al copiar un enlace.
-  ///
-  /// In en, this message translates to:
-  /// **'Link copied.'**
-  String get linkCopied;
-
   /// Casilla de aceptación en el registro.
   ///
   /// In en, this message translates to:
@@ -1637,60 +1535,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The account could not be deleted. Nothing was changed; please try again.'**
   String get deleteAccountError;
-
-  /// Precio de un plan con renovación.
-  ///
-  /// In en, this message translates to:
-  /// **'{price} every {period}'**
-  String vipPricePerPeriod(String price, String period);
-
-  /// Precio de un pago único.
-  ///
-  /// In en, this message translates to:
-  /// **'{price}, one-time payment'**
-  String vipOneTime(String price);
-
-  /// Prueba gratuita informada por la tienda.
-  ///
-  /// In en, this message translates to:
-  /// **'Free trial: {duration}'**
-  String vipFreeTrial(String duration);
-
-  /// Precio de introducción informado por la tienda.
-  ///
-  /// In en, this message translates to:
-  /// **'Introductory price: {price} for {duration}'**
-  String vipIntroOffer(String price, String duration);
-
-  /// Aviso de renovación automática; store es Google Play o App Store.
-  ///
-  /// In en, this message translates to:
-  /// **'Subscriptions renew automatically at the end of each period at the price shown until you cancel them in {store}. Payment is charged to your {store} account when you confirm the purchase. Cancel before the renewal to avoid being charged for the next period. Deleting your account or the app does not cancel the subscription.'**
-  String vipAutoRenewNotice(String store);
-
-  /// Duración en días.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{day} other{{count} days}}'**
-  String vipPeriodDays(int count);
-
-  /// Duración en semanas.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{week} other{{count} weeks}}'**
-  String vipPeriodWeeks(int count);
-
-  /// Duración en meses.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{month} other{{count} months}}'**
-  String vipPeriodMonths(int count);
-
-  /// Duración en años.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{year} other{{count} years}}'**
-  String vipPeriodYears(int count);
 
   /// Título de la explicación antes del permiso de cámara.
   ///
@@ -2165,6 +2009,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Asking the AI is part of VIP.'**
   String get coachAskNeedVip;
+
+  /// Profile: VIP expiry date (informational only; VIP is not sold in the app).
+  ///
+  /// In en, this message translates to:
+  /// **'VIP active until {date}'**
+  String vipActiveUntil(String date);
 
   /// No description provided for @coachAskOffline.
   ///

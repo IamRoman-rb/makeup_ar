@@ -20,12 +20,11 @@ Muestra maquillaje virtual sobre la imagen de la cámara, guías paso a paso y t
 
 Usá solo tu imagen o la de personas que te hayan dado permiso (art. 53 del Código Civil y Comercial). No uses la app para ridiculizar ni perjudicar a otras personas.
 
-## Suscripción VIP
+## VIP
 
-- El VIP desbloquea la guía de maquillaje con IA: le preguntás por texto o por voz mientras te maquillás, con un límite diario de preguntas. Antes de comprar, la app muestra el precio, la duración de cada período y, si existe, el precio de introducción o la prueba gratuita, tal como los informa la tienda.
-- Las suscripciones se renuevan automáticamente al final de cada período, al precio vigente, salvo que las canceles antes de la renovación desde Google Play o la App Store (en la App Store, al menos 24 horas antes del final del período). Borrar la cuenta o desinstalar la app no cancela la suscripción.
-- Para cancelar: Perfil > Privacidad y datos > Gestionar suscripción, o directamente en la tienda.
-- El pago lo cobra la tienda. Los reembolsos se gestionan según sus políticas. [REVISAR: derecho de revocación (art. 34 Ley 24.240), botón de arrepentimiento (Res. SCI 424/2020) y botón de baja (Res. SC 316/2018) para compras dentro de la app.]
+- El VIP desbloquea la guía de maquillaje con IA: le preguntás por texto o por voz mientras te maquillás, con un límite diario de preguntas.
+- La app no vende ni cobra el VIP: solo reconoce si tu cuenta lo tiene y hasta cuándo. El precio, la duración, la renovación, la cancelación y los reembolsos son los que aceptaste al contratarlo. [REVISAR: derecho de revocación (art. 34 Ley 24.240), botón de arrepentimiento (Res. SCI 424/2020) y botón de baja (Res. SC 316/2018) en el canal de contratación.]
+- Si borrás la cuenta, el VIP vigente se pierde con ella.
 - [COMPLETAR: contenido incluido en el VIP al momento del lanzamiento.]
 
 ## Contenido y licencias
