@@ -9,9 +9,17 @@ Para que alguien pruebe la app en su iPhone sin pagar Apple Developer (USD 99 po
 
 Para mandarla por link (TestFlight) hace falta la cuenta paga.
 
-## 1. Compilar el .ipa en Codemagic (una vez por versión)
+## 1. Compilar el .ipa
 
-El código iOS nunca se compiló (ver `IOS.md`). Es probable que el primer build falle: copiá el error del paso que falló y pasámelo.
+### Con GitHub Actions (el camino que se usa)
+
+`.github/workflows/ios_unsigned.yml` compila en una Mac de GitHub (gratis: el repo es público) en cada push que toca iOS, y a mano con *Run workflow* cuando el archivo esté en `main`. Tarda unos 10 minutos. El `.ipa` queda en los artefactos del run:
+
+`gh run download <id> -n Glamur_sin_firma -D build/ios_ipa`
+
+Datos legales: secreto `LEGAL_JSON_B64` del repo (mismo valor que abajo); sin él, BORRADOR.
+
+### Con Codemagic (alternativa)
 
 1. Entrá a https://codemagic.io con la cuenta de GitHub y agregá el repo `makeup_ar`.
 2. En *Environment variables*, creá el grupo `makeup_ios` con la variable secreta `LEGAL_JSON_B64`. El valor se saca en PowerShell con:
