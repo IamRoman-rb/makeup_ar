@@ -18,6 +18,8 @@ Pod::Spec.new do |s|
   s.source           = { :path => '.' }
   s.platform         = :ios, '15.0'
   s.swift_version    = '5.0'
+  # TensorFlowLiteC es un binario estático: con use_frameworks! el pod tiene que ser estático.
+  s.static_framework = true
 
   s.source_files        = 'Classes/**/*.{swift,h,cpp}'
   s.public_header_files = 'Classes/engine_c_api.h'
