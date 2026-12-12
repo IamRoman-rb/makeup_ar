@@ -32,7 +32,7 @@ Android no cambia de comportamiento: compila igual y pasan los tests de host, Ko
 
 **Orientación:** la cámara entrega el buffer vertical y sin espejo. La matriz de textura invierte v, como la de `SurfaceTexture`, así el recorte del tracker y la malla quedan iguales que en Android. El espejo lo hace `displayMatrix` (rotación 0). El núcleo dibuja con la fila 0 abajo, como GL, y el blit invertido la deja arriba para Flutter: Dart no cambia.
 
-**Modelos:** los mismos `.tflite` de Android. Una *script phase* del podspec los copia al bundle del pod al compilar, sin duplicarlos en el repo.
+**Modelos:** los mismos `.tflite` de Android, en el bundle de recursos `makeup_engine_models` del podspec (sin duplicarlos en el repo). El pod es `static_framework` por TensorFlowLiteC, así que una copia al framework del pod no llegaría al `.app`.
 
 **Lo que no está en iOS:** `runBenchmark` (el benchmark de modelos es del E20) responde `unsupported`.
 

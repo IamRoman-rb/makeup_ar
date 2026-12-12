@@ -41,21 +41,10 @@ Pod::Spec.new do |s|
   }
 
   # Los modelos son los mismos .tflite de Android (Apache 2.0, ver
-  # third_party/mediapipe_face_landmarker): se copian al bundle del pod al
-  # compilar, sin duplicarlos en el repo.
-  s.script_phase = {
-    :name => 'Copiar modelos de MediaPipe',
-    :execution_position => :before_compile,
-    :input_files => [
-      '${PODS_TARGET_SRCROOT}/../android/src/main/assets/makeup_engine/models/face_detector.tflite',
-      '${PODS_TARGET_SRCROOT}/../android/src/main/assets/makeup_engine/models/face_landmarks_detector.tflite',
-    ],
-    :output_files => [
-      '${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/face_detector.tflite',
-      '${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/face_landmarks_detector.tflite',
-    ],
-    :script => 'set -e
-mkdir -p "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}"
-cp "${PODS_TARGET_SRCROOT}/../android/src/main/assets/makeup_engine/models/"*.tflite "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/"',
+  # third_party/mediapipe_face_landmarker), sin duplicarlos en el repo. Van en
+  # un bundle de recursos: con static_framework el código queda en el binario
+  # de la app y una copia al framework del pod no llegaría al .app.
+  s.resource_bundles = {
+    'makeup_engine_models' => ['../android/src/main/assets/makeup_engine/models/*.tflite'],
   }
 end

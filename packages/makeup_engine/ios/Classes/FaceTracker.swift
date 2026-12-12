@@ -10,9 +10,20 @@ final class ModelRunner {
   let backend: String
   private let interpreter: Interpreter
 
+  /// Bundle de recursos del podspec (makeup_engine_models.bundle); si no está,
+  /// el del código (pod dinámico o modelos copiados a mano).
+  private static let modelsBundle: Bundle = {
+    let code = Bundle(for: ModelRunner.self)
+    if let url = code.url(forResource: "makeup_engine_models", withExtension: "bundle"),
+       let bundle = Bundle(url: url) {
+      return bundle
+    }
+    return code
+  }()
+
   /// [preferGpu]: Metal y, si falla, CPU con [threads] hilos.
   init(name: String, threads: Int, preferGpu: Bool) throws {
-    guard let path = Bundle(for: ModelRunner.self).path(forResource: name, ofType: "tflite") else {
+    guard let path = ModelRunner.modelsBundle.path(forResource: name, ofType: "tflite") else {
       throw EngineError(code: "models_missing", message: "falta \(name).tflite en el bundle del plugin")
     }
     var options = Interpreter.Options()
