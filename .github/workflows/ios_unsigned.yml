@@ -1,0 +1,56 @@
+# Build de iOS sin firma en una Mac de GitHub Actions (gratis: el repo es público).
+# Sale un .ipa sin firma para instalar con Sideloadly (docs/ar_engine/IOS_PRUEBA_SIN_CUENTA.md).
+# Secreto opcional LEGAL_JSON_B64: env/legal.json en base64; sin él, textos legales en BORRADOR.
+name: iOS sin firma
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.9
+          channel: stable
+          cache: true
+
+      - name: Datos legales
+        env:
+          LEGAL_JSON_B64: ${{ secrets.LEGAL_JSON_B64 }}
+        run: |
+          if [ -n "$LEGAL_JSON_B64" ]; then
+            echo "$LEGAL_JSON_B64" | base64 --decode > env/legal.json
+          else
+            cp env/legal.example.json env/legal.json
+          fi
+
+      - name: Dependencias
+        run: |
+          flutter pub get
+          cd ios && pod install --repo-update
+
+      - name: Compilar sin firma
+        run: |
+          flutter build ios --release --no-codesign \
+            --dart-define-from-file=env/legal.json \
+            --dart-define=AI_SERVER_URL=https://glamur.site 2>&1 | tee build_ios.log
+
+      - name: Errores de compilación
+        if: failure()
+        run: grep -E "error:|Error \(Xcode\)" build_ios.log | sort -u | head -100 || true
+
+      - name: Empaquetar .ipa
+        run: |
+          mkdir -p build/ipa_unsigned/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa_unsigned/Payload/
+          cd build/ipa_unsigned && zip -qry Glamur_sin_firma.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Glamur_sin_firma
+          path: build/ipa_unsigned/Glamur_sin_firma.ipa
