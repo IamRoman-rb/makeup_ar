@@ -5,6 +5,15 @@ name: iOS sin firma
 
 on:
   workflow_dispatch:
+  # workflow_dispatch solo anda cuando el archivo está en main: mientras tanto,
+  # compila en cada push que toque iOS.
+  push:
+    paths:
+      - 'ios/**'
+      - 'packages/makeup_engine/ios/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/ios_unsigned.yml'
 
 jobs:
   build:
