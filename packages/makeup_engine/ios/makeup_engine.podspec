@@ -8,6 +8,17 @@
 # (deprecado por Apple pero soportado), así el núcleo y los shaders son los
 # mismos. Inferencia: TensorFlowLiteSwift (LiteRT, Apache 2.0) con Metal.
 #
+require 'fileutils'
+
+# Los modelos son los mismos .tflite de Android (Apache 2.0, ver
+# third_party/mediapipe_face_landmarker). CocoaPods no toma recursos fuera de
+# la carpeta del pod: se copian a Models/ (en .gitignore) cada vez que
+# `pod install` evalúa este podspec, así no se duplican en el repo.
+models_src = File.expand_path('../android/src/main/assets/makeup_engine/models', __dir__)
+models_dst = File.expand_path('Models', __dir__)
+FileUtils.mkdir_p(models_dst)
+Dir.glob(File.join(models_src, '*.tflite')).each { |f| FileUtils.cp(f, models_dst) }
+
 Pod::Spec.new do |s|
   s.name             = 'makeup_engine'
   s.version          = '0.1.0'
@@ -40,11 +51,9 @@ Pod::Spec.new do |s|
     'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386',
   }
 
-  # Los modelos son los mismos .tflite de Android (Apache 2.0, ver
-  # third_party/mediapipe_face_landmarker), sin duplicarlos en el repo. Van en
-  # un bundle de recursos: con static_framework el código queda en el binario
-  # de la app y una copia al framework del pod no llegaría al .app.
+  # Bundle de recursos: con static_framework el código queda en el binario de
+  # la app y una copia al framework del pod no llegaría al .app.
   s.resource_bundles = {
-    'makeup_engine_models' => ['../android/src/main/assets/makeup_engine/models/*.tflite'],
+    'makeup_engine_models' => ['Models/*.tflite'],
   }
 end
