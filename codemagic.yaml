@@ -1,0 +1,45 @@
+# Build de iOS sin firmar en Codemagic (Mac en la nube, plan gratis).
+# Sale un .ipa sin firma: se instala con Sideloadly y un Apple ID gratis
+# (la app vence a los 7 días). Pasos en docs/ar_engine/IOS_PRUEBA_SIN_CUENTA.md.
+#
+# Variables del grupo "makeup_ios" (Codemagic > Environment variables):
+#   LEGAL_JSON_B64  contenido de env/legal.json en base64 (secreta).
+workflows:
+  ios-sin-firma:
+    name: iOS sin firma (Sideloadly)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      groups:
+        - makeup_ios
+    triggering:
+      events: []
+    scripts:
+      - name: Datos legales
+        script: |
+          if [ -n "$LEGAL_JSON_B64" ]; then
+            echo "$LEGAL_JSON_B64" | base64 --decode > env/legal.json
+          else
+            # Sin datos legales: los textos muestran [COMPLETAR] y el banner BORRADOR.
+            cp env/legal.example.json env/legal.json
+          fi
+      - name: Dependencias
+        script: |
+          flutter pub get
+          cd ios && pod install --repo-update
+      - name: Compilar sin firma
+        script: |
+          flutter build ios --release --no-codesign \
+            --dart-define-from-file=env/legal.json \
+            --dart-define=AI_SERVER_URL=https://glamur.site
+      - name: Empaquetar .ipa
+        script: |
+          rm -rf build/ipa_unsigned && mkdir -p build/ipa_unsigned/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa_unsigned/Payload/
+          cd build/ipa_unsigned && zip -qry Glamur_sin_firma.ipa Payload
+    artifacts:
+      - build/ipa_unsigned/*.ipa
+      - /tmp/xcodebuild_logs/*.log
