@@ -52,7 +52,7 @@ python tools/ios/check_ios_cpp.py
 ## Pasos en una Mac (los corrés vos)
 
 1. Xcode 15 o posterior y CocoaPods (`sudo gem install cocoapods`).
-2. En la raíz del repo: `flutter pub get`, después `cd ios && pod install`. Si el `Podfile` no existe, lo crea `flutter build ios`. Hace falta `platform :ios, '13.0'` o más (Firebase ya lo pide).
+2. En la raíz del repo: `flutter pub get`, después `cd ios && pod install`. Si el `Podfile` no existe, lo crea `flutter build ios`. El `Podfile` está versionado con `platform :ios, '15.0'` (mínimo de Flutter 3.47).
 3. Abrí `ios/Runner.xcworkspace`, elegí tu equipo de firma y conectá un iPhone (el simulador no tiene cámara frontal).
 4. `flutter run --profile -t lib/main_tracker.dart -d <iphone>`: el arnés del tracker, con las líneas `TRACK` en la consola de Xcode.
 5. Si algo no compila, mandame el error de Xcode tal cual: el Swift se escribió sin compilador.
