@@ -36,13 +36,18 @@ Se usa Impactor (código abierto, MIT, https://github.com/CLARATION/Impactor). S
 
 1. `winget install --id Apple.iTunes -e` y `winget install --id CLARATION.Impactor.GUI -e`.
 2. Si en *Servicios* no aparece **Apple Mobile Device Service** (la instalación silenciosa de iTunes a veces no lo trae): extraer `iTunes64Setup.exe` con 7-Zip, comprobar que `AppleMobileDeviceSupport64.msi` esté firmado por Apple Inc. e instalarlo con `msiexec /i AppleMobileDeviceSupport64.msi`.
-3. Conectar el dispositivo por cable, desbloquearlo y tocar **Confiar** en esta computadora.
-4. En Impactor: iniciar sesión con un Apple ID (conviene uno creado para esto, no el personal), arrastrar el `.ipa` y elegir instalar en el dispositivo.
-5. En el dispositivo, **después** de instalar (antes no aparecen estas opciones):
+3. Requisito: iOS/iPadOS 15 o posterior (mínimo de Flutter 3.47; el motor además necesita OpenGL ES 3). Con uno más viejo Impactor falla con `DeviceOSVersionTooLow`.
+4. Conectar el dispositivo por cable, desbloquearlo y tocar **Confiar** en esta computadora.
+5. En Impactor: iniciar sesión con un Apple ID (conviene uno creado para esto, no el personal), arrastrar el `.ipa` y elegir instalar en el dispositivo.
+6. En el dispositivo, **después** de instalar (antes no aparecen estas opciones):
    - Tocar el ícono de la app: avisa que el desarrollador no es de confianza.
    - *Ajustes → Privacidad y seguridad → Modo de desarrollador* → activarlo (se reinicia). Solo existe en iOS/iPadOS 16 o posterior.
    - *Ajustes → General → VPN y gestión de dispositivos* → elegir el Apple ID → **Confiar**.
-6. Abrir la app y aceptar el permiso de cámara.
+7. Abrir la app y aceptar el permiso de cámara.
+
+### Error `failed to parse raw pairing file from bytes`
+
+El emparejamiento que guarda el servicio de Apple en Windows (`C:\ProgramData\Apple\Lockdown\<UDID>.plist`) no trae `WiFiMACAddress` y la librería de Impactor lo exige. Arreglo: copiar el archivo y agregarle, antes del último `</dict>`, `<key>WiFiMACAddress</key><string>xx:xx:xx:xx:xx:xx</string>` (la dirección Wi-Fi de *Ajustes → General → Información*; por USB no se usa, sirve cualquiera) y `<key>UDID</key><string><UDID></string>`.
 
 ## Qué contar de vuelta
 
