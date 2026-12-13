@@ -38,8 +38,9 @@ Se usa Impactor (código abierto, MIT, https://github.com/CLARATION/Impactor). S
 2. Si en *Servicios* no aparece **Apple Mobile Device Service** (la instalación silenciosa de iTunes a veces no lo trae): extraer `iTunes64Setup.exe` con 7-Zip, comprobar que `AppleMobileDeviceSupport64.msi` esté firmado por Apple Inc. e instalarlo con `msiexec /i AppleMobileDeviceSupport64.msi`.
 3. Conectar el dispositivo por cable, desbloquearlo y tocar **Confiar** en esta computadora.
 4. En Impactor: iniciar sesión con un Apple ID (conviene uno creado para esto, no el personal), arrastrar el `.ipa` y elegir instalar en el dispositivo.
-5. En el dispositivo:
-   - *Ajustes → Privacidad y seguridad → Modo de desarrollador* → activarlo (se reinicia).
+5. En el dispositivo, **después** de instalar (antes no aparecen estas opciones):
+   - Tocar el ícono de la app: avisa que el desarrollador no es de confianza.
+   - *Ajustes → Privacidad y seguridad → Modo de desarrollador* → activarlo (se reinicia). Solo existe en iOS/iPadOS 16 o posterior.
    - *Ajustes → General → VPN y gestión de dispositivos* → elegir el Apple ID → **Confiar**.
 6. Abrir la app y aceptar el permiso de cámara.
 
