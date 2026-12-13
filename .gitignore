@@ -57,3 +57,11 @@ functions/.env.*
 # Claude Code: preferencias personales y settings locales
 CLAUDE.local.md
 .claude/settings.local.json
+
+# Firma de iOS (TestFlight): viven en ~/glamur_ios_firma y en los secretos de GitHub, nunca en el repo.
+*.p12
+*.p8
+*.mobileprovision
+*.cer
+*.key
+*.csr

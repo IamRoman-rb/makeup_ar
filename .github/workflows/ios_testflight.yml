@@ -1,0 +1,187 @@
+# Build de iOS firmado y subido a TestFlight, en una Mac de GitHub Actions (sin Mac propia).
+# Sirve para mandar la app por link a quien la prueba antes de publicarla.
+# Requisitos (una vez) y cómo invitar a la persona: docs/ar_engine/IOS_TESTFLIGHT.md.
+#
+# Variables del repo (Settings > Secrets and variables > Actions > Variables):
+#   IOS_BUNDLE_ID      bundle id definitivo (el de App Store Connect), p. ej. site.glamur.app
+#   IOS_TEAM_ID        Team ID de Apple Developer (10 caracteres)
+#   IOS_DISPLAY_NAME   nombre bajo el ícono (opcional; por defecto "Glamur")
+# Secretos (los carga tools/ios/testflight_setup.sh secrets, sin mostrarlos):
+#   IOS_DIST_CERT_P12_B64, IOS_DIST_CERT_PASSWORD   certificado Apple Distribution (.p12)
+#   IOS_PROFILE_B64                                 perfil App Store (.mobileprovision)
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_B64       clave de API de App Store Connect
+#   LEGAL_JSON_B64 (opcional)                        env/legal.json; sin él, textos en BORRADOR
+name: iOS TestFlight
+
+on:
+  workflow_dispatch:
+  # workflow_dispatch solo anda con el archivo en main; mientras tanto, se dispara
+  # empujando un tag: git tag testflight-1 && git push origin testflight-1
+  push:
+    tags:
+      - 'testflight-*'
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    runs-on: macos-15
+    timeout-minutes: 75
+    env:
+      IOS_BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID }}
+      IOS_TEAM_ID: ${{ vars.IOS_TEAM_ID }}
+      IOS_DISPLAY_NAME: ${{ vars.IOS_DISPLAY_NAME || 'Glamur' }}
+      # Número de build creciente: App Store Connect rechaza uno repetido.
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprobar configuración
+        env:
+          P12: ${{ secrets.IOS_DIST_CERT_P12_B64 }}
+          P12_PASS: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+          PROFILE: ${{ secrets.IOS_PROFILE_B64 }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8_B64 }}
+        run: |
+          missing=""
+          for n in IOS_BUNDLE_ID IOS_TEAM_ID P12 P12_PASS PROFILE KEY_ID ISSUER P8; do
+            [ -n "${!n}" ] || missing="$missing $n"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Falta configurar:$missing (ver docs/ar_engine/IOS_TESTFLIGHT.md)"
+            exit 1
+          fi
+          case "$IOS_BUNDLE_ID" in
+            com.example.*) echo "::error::IOS_BUNDLE_ID no puede ser com.example.*"; exit 1 ;;
+          esac
+
+      # App Store Connect exige el SDK de iOS 26 (Xcode 26) desde abril de 2026.
+      - name: Elegir Xcode 26
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XCODE" ]; then
+            echo "::error::La imagen no trae Xcode 26"; ls -d /Applications/Xcode*.app; exit 1
+          fi
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.9
+          channel: stable
+          cache: true
+
+      - name: Datos legales
+        env:
+          LEGAL_JSON_B64: ${{ secrets.LEGAL_JSON_B64 }}
+        run: |
+          if [ -n "$LEGAL_JSON_B64" ]; then
+            echo "$LEGAL_JSON_B64" | base64 --decode > env/legal.json
+          else
+            cp env/legal.example.json env/legal.json
+          fi
+
+      - name: Certificado y perfil
+        env:
+          P12: ${{ secrets.IOS_DIST_CERT_P12_B64 }}
+          P12_PASS: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+          PROFILE: ${{ secrets.IOS_PROFILE_B64 }}
+        run: |
+          KEYCHAIN="$RUNNER_TEMP/firma.keychain-db"
+          KC_PASS=$(openssl rand -hex 16)
+          echo "$P12" | base64 --decode > "$RUNNER_TEMP/dist.p12"
+          security create-keychain -p "$KC_PASS" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KC_PASS" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/dist.p12" -P "$P12_PASS" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KC_PASS" "$KEYCHAIN" > /dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/dist.p12"
+          echo "KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
+
+          echo "$PROFILE" | base64 --decode > "$RUNNER_TEMP/app.mobileprovision"
+          security cms -D -i "$RUNNER_TEMP/app.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+          UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile.plist")
+          NAME=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profile.plist")
+          APP_ID=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$RUNNER_TEMP/profile.plist")
+          if [ "$APP_ID" != "$IOS_TEAM_ID.$IOS_BUNDLE_ID" ]; then
+            echo "::error::El perfil es de $APP_ID y se esperaba $IOS_TEAM_ID.$IOS_BUNDLE_ID"; exit 1
+          fi
+          if /usr/libexec/PlistBuddy -c 'Print :ProvisionedDevices' "$RUNNER_TEMP/profile.plist" > /dev/null 2>&1; then
+            echo "::error::El perfil no es de App Store (tiene dispositivos): crear uno de tipo App Store Connect"; exit 1
+          fi
+          for d in "$HOME/Library/MobileDevice/Provisioning Profiles" \
+                   "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$d"; cp "$RUNNER_TEMP/app.mobileprovision" "$d/$UUID.mobileprovision"
+          done
+          echo "Perfil: $NAME ($UUID)"
+          echo "PROFILE_NAME=$NAME" >> "$GITHUB_ENV"
+
+      # Firma manual solo en el target Runner: los pods no aceptan perfiles.
+      # El proyecto versionado no cambia (queda com.example.* y firma automática).
+      - name: Bundle id, nombre y firma del target Runner
+        run: |
+          PBX=ios/Runner.xcodeproj/project.pbxproj
+          COUNT=$(grep -c 'PRODUCT_BUNDLE_IDENTIFIER = com.example.arMakeupApp;' "$PBX")
+          [ "$COUNT" = "3" ] || { echo "::error::Se esperaban 3 configuraciones del Runner y hay $COUNT"; exit 1; }
+          sed -i '' "s|PRODUCT_BUNDLE_IDENTIFIER = com.example.arMakeupApp;|PRODUCT_BUNDLE_IDENTIFIER = $IOS_BUNDLE_ID; CODE_SIGN_STYLE = Manual; DEVELOPMENT_TEAM = $IOS_TEAM_ID; \"CODE_SIGN_IDENTITY[sdk=iphoneos*]\" = \"Apple Distribution\"; PROVISIONING_PROFILE_SPECIFIER = \"$PROFILE_NAME\";|" "$PBX"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName $IOS_DISPLAY_NAME" ios/Runner/Info.plist
+
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>teamID</key><string>$IOS_TEAM_ID</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key>
+            <dict><key>$IOS_BUNDLE_ID</key><string>$PROFILE_NAME</string></dict>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          EOF
+          plutil -lint "$RUNNER_TEMP/ExportOptions.plist"
+
+      - name: Dependencias
+        run: |
+          flutter pub get
+          cd ios && (pod install --repo-update || (pod repo update && pod install))
+
+      - name: Compilar y firmar
+        run: |
+          flutter build ipa --release \
+            --build-number="$BUILD_NUMBER" \
+            --export-options-plist="$RUNNER_TEMP/ExportOptions.plist" \
+            --dart-define-from-file=env/legal.json \
+            --dart-define=AI_SERVER_URL=https://glamur.site 2>&1 | tee build_ios.log
+          ls -la build/ios/ipa
+
+      - name: Errores de compilación
+        if: failure()
+        run: grep -E "error:|Error \(Xcode\)|No profile|No signing" build_ios.log | sort -u | head -100 || true
+
+      - name: Subir a TestFlight
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8_B64 }}
+        run: |
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          echo "$P8" | base64 --decode > "$HOME/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8"
+          IPA=$(ls build/ios/ipa/*.ipa | head -1)
+          xcrun altool --upload-app --type ios -f "$IPA" --apiKey "$KEY_ID" --apiIssuer "$ISSUER"
+          echo "Subido el build $BUILD_NUMBER. Aparece en App Store Connect > TestFlight en 5-30 minutos." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Limpiar firma
+        if: always()
+        run: |
+          [ -n "$KEYCHAIN" ] && security delete-keychain "$KEYCHAIN" || true
+          rm -rf "$HOME/.appstoreconnect/private_keys"

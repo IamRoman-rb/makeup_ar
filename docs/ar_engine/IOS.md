@@ -2,6 +2,8 @@
 
 Estado: **código escrito, sin compilar en Xcode ni probar en un iPhone** (se desarrolló desde Windows). El C++ de la rama iOS sí se verifica: compila con el NDK y shims de los headers de Apple. Falta que alguien con una Mac siga los pasos de abajo.
 
+Para que otra persona la pruebe en su iPhone sin Mac: TestFlight desde GitHub Actions, en `IOS_TESTFLIGHT.md` (con cuenta paga) o `IOS_PRUEBA_SIN_CUENTA.md` (sin ella, con cable).
+
 Decisión (2026-10-15): OpenGL ES 3 de EAGL en lugar de Metal. Apple lo marca deprecado desde iOS 12, pero sigue funcionando. Así el núcleo C++, los shaders, el tracker y el compositor son **los mismos** que en Android; con Metal había que reescribir el compositor y los shaders en MSL. Si Apple lo retira, el plan B es ANGLE (GLES sobre Metal), que es una dependencia y hay que consultarla antes.
 
 ## Arquitectura

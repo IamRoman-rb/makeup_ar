@@ -7,7 +7,7 @@ Para que alguien pruebe la app en su iPhone sin pagar Apple Developer (USD 99 po
 - Un Apple ID gratis permite como máximo 3 apps instaladas así al mismo tiempo.
 - La app sale en `release`, con el servidor de producción (`https://glamur.site`).
 
-Para mandarla por link (TestFlight) hace falta la cuenta paga.
+Para mandarla por link (TestFlight) hace falta la cuenta paga: ver `IOS_TESTFLIGHT.md`.
 
 ## 1. Compilar el .ipa
 
