@@ -25,20 +25,23 @@ Datos legales: secreto `LEGAL_JSON_B64` del repo (mismo valor que abajo); sin é
 2. En *Environment variables*, creá el grupo `makeup_ios` con la variable secreta `LEGAL_JSON_B64`. El valor se saca en PowerShell con:
    `[Convert]::ToBase64String([IO.File]::ReadAllBytes("env\legal.json"))`
    Sin esa variable, la app muestra los textos legales en BORRADOR.
-3. *Start new build* → rama con `codemagic.yaml` → workflow **iOS sin firma (Sideloadly)**.
+3. *Start new build* → rama con `codemagic.yaml` → workflow **iOS sin firma (Impactor)**.
 4. Cuando termine, descargá `Glamur_sin_firma.ipa` de los artefactos.
 
 El plan gratis da 500 minutos de Mac M2 por mes. Un build tarda entre 15 y 25 minutos.
 
-## 2. Instalar en el iPhone con Sideloadly (en la PC donde se conecta el iPhone)
+## 2. Instalar en el iPhone o iPad con Impactor (en la PC donde se conecta)
 
-1. Instalá iTunes **desde la web de Apple** (no la versión de la Microsoft Store) y Sideloadly (https://sideloadly.io).
-2. Conectá el iPhone por cable, desbloquealo y tocá **Confiar** en esta computadora.
-3. En Sideloadly, arrastrá el `.ipa`, elegí el iPhone, escribí un Apple ID (conviene uno creado para esto, no el personal) y tocá **Start**. Si pide la contraseña o un código de verificación, ingresalos.
-4. En el iPhone:
-   - *Ajustes → Privacidad y seguridad → Modo de desarrollador* → activarlo (se reinicia el iPhone).
+Se usa Impactor (código abierto, MIT, https://github.com/CLARATION/Impactor). Sideloadly se descartó: el 2026-12-12 su instalador no tenía firma digital y su hash no coincidía con el de winget.
+
+1. `winget install --id Apple.iTunes -e` y `winget install --id CLARATION.Impactor.GUI -e`.
+2. Si en *Servicios* no aparece **Apple Mobile Device Service** (la instalación silenciosa de iTunes a veces no lo trae): extraer `iTunes64Setup.exe` con 7-Zip, comprobar que `AppleMobileDeviceSupport64.msi` esté firmado por Apple Inc. e instalarlo con `msiexec /i AppleMobileDeviceSupport64.msi`.
+3. Conectar el dispositivo por cable, desbloquearlo y tocar **Confiar** en esta computadora.
+4. En Impactor: iniciar sesión con un Apple ID (conviene uno creado para esto, no el personal), arrastrar el `.ipa` y elegir instalar en el dispositivo.
+5. En el dispositivo:
+   - *Ajustes → Privacidad y seguridad → Modo de desarrollador* → activarlo (se reinicia).
    - *Ajustes → General → VPN y gestión de dispositivos* → elegir el Apple ID → **Confiar**.
-5. Abrí la app y aceptá el permiso de cámara.
+6. Abrir la app y aceptar el permiso de cámara.
 
 ## Qué contar de vuelta
 

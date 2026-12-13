@@ -1,5 +1,5 @@
 # Build de iOS sin firma en una Mac de GitHub Actions (gratis: el repo es público).
-# Sale un .ipa sin firma para instalar con Sideloadly (docs/ar_engine/IOS_PRUEBA_SIN_CUENTA.md).
+# Sale un .ipa sin firma para instalar con Impactor (docs/ar_engine/IOS_PRUEBA_SIN_CUENTA.md).
 # Secreto opcional LEGAL_JSON_B64: env/legal.json en base64; sin él, textos legales en BORRADOR.
 name: iOS sin firma
 
