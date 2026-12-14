@@ -79,7 +79,7 @@ jobs:
       - name: Correr la simulación
         run: |
           set -o pipefail
-          flutter drive -d "${{ steps.sim.outputs.udid }}" \
+          perl -e 'alarm shift; exec @ARGV' 1800 flutter drive -d "${{ steps.sim.outputs.udid }}" \
             --driver=test_driver/integration_test.dart \
             --target=integration_test/app_on_simulator_test.dart \
             --dart-define-from-file=env/legal.json 2>&1 | tee drive.log
@@ -151,8 +151,8 @@ jobs:
           ram-size: 3072M
           disable-animations: true
           script: |
-            flutter drive -d emulator-5554 --driver=test_driver/integration_test.dart --target=integration_test/app_on_simulator_test.dart --dart-define-from-file=env/legal.json 2>&1 | tee drive_android.log
-            adb logcat -d | grep -E "makeup|STARTUP|SIMSTEP|SIMFACE" > logcat_android.txt || true
+            timeout 1500 flutter drive -d emulator-5554 --driver=test_driver/integration_test.dart --target=integration_test/app_on_simulator_test.dart --dart-define-from-file=env/legal.json 2>&1 | tee drive_android.log
+            adb logcat -d | grep -E "makeup|STARTUP|SIM|APP_LOCK" > logcat_android.txt || true
 
       - uses: actions/upload-artifact@v4
         if: always()

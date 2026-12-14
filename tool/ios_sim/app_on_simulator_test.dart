@@ -15,12 +15,15 @@ import 'dart:io' show Platform;
 import 'dart:ui' as ui;
 
 import 'package:ar_makeup_app/app_services.dart';
+import 'package:ar_makeup_app/features/app_lock/data/file_app_lock_store.dart';
+import 'package:ar_makeup_app/features/app_lock/data/local_auth_authenticator.dart';
 import 'package:ar_makeup_app/features/auth/domain/app_user.dart';
 import 'package:ar_makeup_app/main.dart' as app;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:local_auth/local_auth.dart';
 import 'package:makeup_engine/makeup_engine.dart';
 
 const _covers = [
@@ -214,7 +217,42 @@ void main() {
     }
   });
 
+  testWidgets('bloqueo de la app: local_auth en un equipo sin código', (tester) async {
+    // En la corrida anterior la app quedó en "App locked" con el botón
+    // apagado: authenticate() no volvía. Se mide cada llamada con timeout.
+    final auth = LocalAuthentication();
+    Future<String> probe(Future<Object?> Function() call) async {
+      final watch = Stopwatch()..start();
+      try {
+        final value = await call().timeout(const Duration(seconds: 15));
+        return '$value (${watch.elapsedMilliseconds} ms)';
+      } on TimeoutException {
+        return 'TIMEOUT 15 s';
+      } on LocalAuthException catch (e) {
+        return 'LocalAuthException ${e.code.name}: ${e.description} (${watch.elapsedMilliseconds} ms)';
+      } on Object catch (e) {
+        return 'error $e';
+      }
+    }
+
+    final lock = <String, String>{
+      'isDeviceSupported': await probe(auth.isDeviceSupported),
+      'canCheckBiometrics': await probe(() => auth.canCheckBiometrics),
+      'getAvailableBiometrics': await probe(auth.getAvailableBiometrics),
+      'authenticate(local_auth)': await probe(
+        () => auth.authenticate(localizedReason: 'Simulación', persistAcrossBackgrounding: true),
+      ),
+      'LocalAuthAuthenticator.authenticate': await probe(() => LocalAuthAuthenticator().authenticate('Simulación')),
+    };
+    report['appLock'] = lock;
+    lock.forEach((k, v) => debugPrint('SIMLOCK $k = $v'));
+    step('bloqueo: authenticate vuelve sin código', !(lock['LocalAuthAuthenticator.authenticate'] ?? '').startsWith('TIMEOUT'),
+        lock['LocalAuthAuthenticator.authenticate']);
+  });
+
   testWidgets('recorrido de la app', (tester) async {
+    // Bloqueo apagado para poder recorrer (su prueba es la de arriba).
+    await FileAppLockStore().write(false);
     // Cuenta local (sin AI_SERVER_URL): se crea antes y se cierra la sesión
     // para pasar por el login como una persona.
     await AppServices.ready;
