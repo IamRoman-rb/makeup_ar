@@ -11,6 +11,7 @@
 //    capturas.
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show Platform;
 import 'dart:ui' as ui;
 
 import 'package:ar_makeup_app/app_services.dart';
@@ -49,8 +50,14 @@ void main() {
     debugPrint('SIMSTEP $name ok=$ok ${detail ?? ''}');
   }
 
+  var surfaceConverted = false;
   Future<void> shot(String name) async {
     try {
+      // Android necesita pasar la superficie a imagen una vez.
+      if (Platform.isAndroid && !surfaceConverted) {
+        await binding.convertFlutterSurfaceToImage();
+        surfaceConverted = true;
+      }
       await binding.takeScreenshot(name);
     } on Object catch (e) {
       step('screenshot $name', false, e);
@@ -107,8 +114,53 @@ void main() {
       }
     }
     report['photos'] = photos;
-    step('analyzeFaceImage portadas', photos.every((p) => p['error'] == null),
-        '${photos.where((p) => p['status'] == 'ok').length}/${photos.length} ok');
+    // Las portadas son fotos de producto: lo correcto es noFace.
+    step('analyzeFaceImage portadas (producto, sin cara)', photos.every((p) => p['error'] == null),
+        '${photos.where((p) => p['status'] == 'noFace').length}/${photos.length} noFace');
+
+    // Cara real: portrait.jpg de los assets de prueba de MediaPipe, que el
+    // workflow baja a assets/covers/_sim_face.jpg solo en el runner. Entera y
+    // recortada a la cara; 3 corridas cada una (la primera carga modelos).
+    try {
+      final jpg = (await rootBundle.load('assets/covers/_sim_face.jpg')).buffer.asUint8List();
+      final inputs = {'face_full': jpg, 'face_crop': await _crop(jpg, const ui.Rect.fromLTWH(230, 0, 360, 420))};
+      final faces = <Map<String, Object?>>[];
+      for (final entry in inputs.entries) {
+        final runs = <int>[];
+        FaceImageAnalysis? last;
+        for (var i = 0; i < 3; i++) {
+          final watch = Stopwatch()..start();
+          last = await engine.analyzeFaceImage(entry.value);
+          runs.add(watch.elapsedMilliseconds);
+        }
+        final a = last;
+        if (a == null) continue;
+        faces.add({
+          'image': entry.key,
+          'ms': runs,
+          'status': a.status.name,
+          'eyeDistancePx': _round(a.eyeDistancePx),
+          'yaw': _round(a.yawRatio),
+          'lips': _region(a.lips),
+          'skin': _region(a.skin),
+          'cheeks': _region(a.cheeks),
+          'liner': _region(a.liner),
+          'brows': _region(a.brows),
+          'contour': _region(a.contour),
+          'highlight': _region(a.highlight),
+          'eyeRegions': [for (final r in a.eyeRegions) _region(r)],
+          'linerExtent': _round(a.linerExtent),
+          'wingExtent': _round(a.wingExtent),
+          'lipsSplit': a.lipsSplit,
+        });
+        debugPrint('SIMFACE ${entry.key} ms=$runs status=${a.status.name} eye=${a.eyeDistancePx} yaw=${a.yawRatio}');
+      }
+      report['faces'] = faces;
+      step('analyzeFaceImage cara real', faces.any((f) => f['status'] == 'ok'),
+          faces.map((f) => '${f['image']}=${f['status']}').join(' '));
+    } on Object catch (e) {
+      step('analyzeFaceImage cara real', false, e);
+    }
 
     // Misma imagen que el emulador de Android en F4_PLAN.md: rojo, marrón y
     // rosa (50/35/15) sobre blanco. Referencia: #B41332 51% #794633 34%
@@ -192,6 +244,11 @@ void main() {
     await tester.enterText(fields.at(1), _password);
     await tester.pump();
     await shot('03_login_completo');
+    // El teclado tapa el botón: se cierra y se lleva el botón a la vista.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settleFor(tester, const Duration(seconds: 1));
+    await tester.ensureVisible(find.byType(ElevatedButton).first);
+    await tester.pump();
     await tester.tap(find.byType(ElevatedButton).first);
     final atCatalog = await pumpUntil(tester, () => byTypeName('LookCover').evaluate().isNotEmpty, seconds: 30);
     step('login → catálogo', atCatalog);
@@ -250,12 +307,12 @@ void main() {
     }
 
     report['steps'] = steps;
-    binding.reportData = {'report': jsonDecode(jsonEncode(report, toEncodable: (o) => o.toString()))};
+    binding.reportData = {...?binding.reportData, 'report': jsonDecode(jsonEncode(report, toEncodable: (o) => o.toString()))};
   });
 
   tearDownAll(() {
     report['steps'] = steps;
-    binding.reportData = {'report': jsonDecode(jsonEncode(report, toEncodable: (o) => o.toString()))};
+    binding.reportData = {...?binding.reportData, 'report': jsonDecode(jsonEncode(report, toEncodable: (o) => o.toString()))};
   });
 }
 
@@ -277,6 +334,20 @@ Future<Uint8List> _toPng(Uint8List encoded) async {
   frame.image.dispose();
   codec.dispose();
   if (data == null) throw StateError('no se pudo pasar a PNG');
+  return data.buffer.asUint8List();
+}
+
+Future<Uint8List> _crop(Uint8List encoded, ui.Rect rect) async {
+  final codec = await ui.instantiateImageCodec(encoded);
+  final frame = await codec.getNextFrame();
+  final recorder = ui.PictureRecorder();
+  ui.Canvas(recorder).drawImageRect(frame.image, rect, ui.Rect.fromLTWH(0, 0, rect.width, rect.height), ui.Paint());
+  final image = await recorder.endRecording().toImage(rect.width.round(), rect.height.round());
+  final data = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  frame.image.dispose();
+  codec.dispose();
+  if (data == null) throw StateError('sin PNG');
   return data.buffer.asUint8List();
 }
 
