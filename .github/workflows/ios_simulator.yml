@@ -1,0 +1,99 @@
+# Simulación de la app en un simulador de iPhone (Mac de GitHub Actions).
+# Compila para el simulador (debug: Flutter no deja profile/release ahí), corre
+# tool/ios_sim/app_on_simulator_test.dart y sube capturas, reporte JSON, log y
+# muestras de memoria. El simulador no tiene cámara ni la GPU del iPhone:
+# sirve para compilación, arranque, pantallas, motor sin cámara y paridad de
+# números del Studio; no para fps.
+name: iOS simulador
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ci/ios-simulador']
+
+jobs:
+  simulate:
+    runs-on: macos-15
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.9
+          channel: stable
+          cache: true
+
+      - name: Datos legales (plantilla)
+        run: cp env/legal.example.json env/legal.json
+
+      - name: Prueba de integración (solo en el runner)
+        run: |
+          flutter pub add --dev integration_test --sdk=flutter
+          flutter pub add --dev flutter_driver --sdk=flutter
+          mkdir -p integration_test test_driver
+          cp tool/ios_sim/app_on_simulator_test.dart integration_test/
+          cp tool/ios_sim/driver.dart test_driver/integration_test.dart
+          cd ios && (pod install --repo-update || (pod repo update && pod install))
+
+      - name: Simulador
+        id: sim
+        run: |
+          xcrun simctl list runtimes
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)["devices"]
+          c=[(r,x) for r,l in d.items() if "iOS" in r for x in l if x["name"].startswith("iPhone")]
+          c.sort(key=lambda t:(t[0],"SE" in t[1]["name"]))
+          r,x=c[-1]; print(x["udid"]); print(r+" "+x["name"],file=sys.stderr)')
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl privacy "$UDID" grant camera com.example.arMakeupApp || true
+          xcrun simctl privacy "$UDID" grant photos com.example.arMakeupApp || true
+
+      - name: Compilar para el simulador
+        run: |
+          set -o pipefail
+          /usr/bin/time -p flutter build ios --simulator --debug \
+            --dart-define-from-file=env/legal.json 2>&1 | tee build_sim.log
+          du -sh build/ios/iphonesimulator/Runner.app | tee -a build_sim.log
+
+      - name: Memoria del proceso (muestras cada 5 s)
+        run: |
+          (for i in $(seq 1 200); do
+             P=$(pgrep -x Runner | head -1)
+             if [ -n "$P" ]; then echo "$(date +%s) $(ps -o rss= -p $P)"; fi
+             sleep 5
+           done > mem_samples.txt) &
+
+      - name: Correr la simulación
+        run: |
+          set -o pipefail
+          flutter drive -d "${{ steps.sim.outputs.udid }}" \
+            --driver=test_driver/integration_test.dart \
+            --target=integration_test/app_on_simulator_test.dart \
+            --dart-define-from-file=env/legal.json 2>&1 | tee drive.log
+
+      - name: Log del sistema (motor, errores nativos)
+        if: always()
+        run: |
+          xcrun simctl spawn "${{ steps.sim.outputs.udid }}" log show --last 30m --style compact \
+            --predicate 'process == "Runner"' > runner_os_log.txt 2>&1 || true
+          grep -iE "makeup|error|fault|crash" runner_os_log.txt | tail -300 > runner_os_log_filtrado.txt || true
+          ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i runner > crashes.txt || true
+          xcrun simctl io "${{ steps.sim.outputs.udid }}" screenshot final_simulador.png || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulacion_iphone
+          path: |
+            build/sim_shots/
+            build/sim_report.json
+            build_sim.log
+            drive.log
+            mem_samples.txt
+            runner_os_log_filtrado.txt
+            crashes.txt
+            final_simulador.png
