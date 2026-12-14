@@ -13,7 +13,12 @@ on:
 
 jobs:
   simulate:
-    runs-on: macos-15
+    # Dos runners: los arm64 a veces quedan en cola por capacidad.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
@@ -87,7 +92,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: simulacion_iphone
+          name: simulacion_iphone_${{ matrix.runner }}
           path: |
             build/sim_shots/
             build/sim_report.json
