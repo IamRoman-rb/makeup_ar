@@ -21,7 +21,7 @@ import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 /// Si el motor no puede dibujar en este equipo (o `AR_RENDERER=painter`), queda
 /// el espejo de respaldo con `CameraController`, sin maquillaje.
 class CameraScreen extends StatefulWidget {
-  const CameraScreen({super.key, this.initialLook, this.onOpenTutorial, this.onOpenCoach, this.renderer});
+  const CameraScreen({super.key, this.initialLook, this.onOpenTutorial, this.onOpenCoach, this.renderer, this.listCameras});
 
   final TestFilterOption? initialLook;
 
@@ -39,6 +39,10 @@ class CameraScreen extends StatefulWidget {
   /// Inyectable para tests; por defecto, el de `AR_RENDERER`.
   final IMakeupRenderer? renderer;
 
+  /// Cámaras del espejo de respaldo. Inyectable para tests; por defecto,
+  /// `availableCameras` del plugin camera.
+  final Future<List<CameraDescription>> Function()? listCameras;
+
   @override
   State<CameraScreen> createState() => _CameraScreenState();
 }
@@ -48,6 +52,10 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
   bool _fallbackMirror = false;
   CameraController? _cameraController;
   bool _isCameraInitialized = false;
+
+  /// El espejo de respaldo tampoco pudo abrir la cámara (equipo sin cámara,
+  /// como el simulador de iPhone): un aviso en lugar de un spinner eterno.
+  bool _fallbackFailed = false;
 
   /// false mientras la app no está en primer plano: no se usa la cámara.
   bool _inForeground = true;
@@ -106,8 +114,9 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
   }
 
   Future<void> _initializeFallbackCamera() async {
+    if (_fallbackFailed) setState(() => _fallbackFailed = false);
     try {
-      final cameras = await availableCameras();
+      final cameras = await (widget.listCameras ?? availableCameras)();
       final frontCamera = cameras.firstWhere(
         (c) => c.lensDirection == CameraLensDirection.front,
         orElse: () => cameras.first,
@@ -126,6 +135,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
       setState(() => _isCameraInitialized = true);
     } catch (e) {
       debugPrint('Error cámara: $e');
+      if (mounted && _inForeground) setState(() => _fallbackFailed = true);
     }
   }
 
@@ -208,6 +218,18 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
         alignment: Alignment.center,
         transform: Matrix4.rotationY(math.pi),
         child: CameraPreview(controller),
+      );
+    } else if (_fallbackFailed) {
+      body = Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            l10n.cameraNotAvailable,
+            key: const ValueKey('camera-not-available'),
+            textAlign: TextAlign.center,
+            style: TextStyle(color: context.colors.onCamera),
+          ),
+        ),
       );
     } else {
       body = Center(child: CircularProgressIndicator(color: context.colors.gold));

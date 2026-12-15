@@ -210,4 +210,14 @@ void main() {
     expect(find.byType(TestFilterView), findsNothing);
     expect(renderer.starts, 1);
   });
+
+  testWidgets('sin motor ni cámara de respaldo: aviso en lugar de un spinner eterno', (tester) async {
+    // Como en el simulador de iPhone: el motor dice no_front_camera y el
+    // plugin camera no encuentra ninguna cámara.
+    await tester.pumpWidget(_app(CameraScreen(renderer: FakeRenderer(available: false), listCameras: () async => [])));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('camera-not-available')), findsOneWidget);
+    expect(find.text('No se pudo abrir la cámara de este equipo.'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
 }

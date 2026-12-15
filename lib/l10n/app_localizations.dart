@@ -558,6 +558,12 @@ abstract class AppLocalizations {
   /// **'Live makeup isn\'t available on this device. Showing the regular mirror.'**
   String get testFilterUnavailable;
 
+  /// Mirror: neither the engine nor the fallback camera could open the camera (e.g. iOS simulator).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open this device\'s camera.'**
+  String get cameraNotAvailable;
+
   /// No description provided for @testFilterScreenCaptured.
   ///
   /// In en, this message translates to:

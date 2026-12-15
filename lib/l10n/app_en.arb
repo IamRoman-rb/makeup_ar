@@ -75,6 +75,8 @@
     "testFilterZoneCheeks": "Cheeks",
     "testFilterZoneSkin": "Skin",
     "testFilterUnavailable": "Live makeup isn't available on this device. Showing the regular mirror.",
+    "cameraNotAvailable": "Couldn't open this device's camera.",
+    "@cameraNotAvailable": {"description": "Mirror: neither the engine nor the fallback camera could open the camera (e.g. iOS simulator)."},
     "testFilterScreenCaptured": "For privacy, the camera is hidden while the screen is being recorded or mirrored.",
     "testFilterCompare": "Hold to compare",
     "testFilterFinishMatte": "Matte",

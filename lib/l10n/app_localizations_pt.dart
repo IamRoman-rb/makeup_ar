@@ -247,6 +247,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'A maquiagem ao vivo não está disponível neste aparelho. Mostrando o espelho normal.';
 
   @override
+  String get cameraNotAvailable =>
+      'Não foi possível abrir a câmera deste aparelho.';
+
+  @override
   String get testFilterScreenCaptured =>
       'Por privacidade, a câmera fica oculta enquanto a tela é gravada ou espelhada.';
 
