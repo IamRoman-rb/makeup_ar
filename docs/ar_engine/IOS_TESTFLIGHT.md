@@ -16,11 +16,11 @@ Cómo funciona: `.github/workflows/ios_testflight.yml` compila en una Mac de Git
 
 ### 2. Bundle id definitivo
 
-Elegilo ahora: después de publicar no se puede cambiar. Por ejemplo `site.glamur.app`, que coincide con el dominio. Conviene usar el mismo como `applicationId` de Android, que hoy también es `com.example.*`.
+Elegido (2026-12-15): **`site.glamur.app`**, que coincide con el dominio; el mismo es el `applicationId` de Android. Después de publicar no se puede cambiar. `IOS_BUNDLE_ID` tiene que valer eso.
 
 *Certificates, Identifiers & Profiles → Identifiers → + → App IDs → App*, tipo **Explicit**, con ese bundle id. No hace falta activar ninguna capacidad: Face ID y el Keychain no la piden.
 
-El proyecto versionado sigue con `com.example.arMakeupApp`: el workflow lo cambia solo en la Mac del build.
+El proyecto versionado ya tiene `site.glamur.app` con firma automática: el workflow solo le pone la firma manual en la Mac del build.
 
 ### 3. Certificado de distribución (desde Git Bash, en la raíz del repo)
 

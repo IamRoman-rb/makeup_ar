@@ -82,10 +82,10 @@ Línea de GL del overlay (vendor | renderer | versión | GLSL): `____________`
 ### 3.3 Memoria y térmica (sesión de 10 min con tinte al 100%)
 
 ```bash
-adb shell dumpsys meminfo com.example.ar_makeup_app
+adb shell dumpsys meminfo site.glamur.app
 adb shell dumpsys thermalservice
 adb shell dumpsys battery
-adb shell dumpsys gfxinfo com.example.ar_makeup_app framestats
+adb shell dumpsys gfxinfo site.glamur.app framestats
 ```
 
 | Minuto | PSS total (MB) | Temperatura batería (°C) | Estado térmico | Render fps |

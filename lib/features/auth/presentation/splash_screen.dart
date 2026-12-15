@@ -92,7 +92,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               Icon(Icons.auto_awesome, color: context.colors.gold, size: 60),
               const SizedBox(height: 20),
               Text(
-                'GLAMOUR',
+                'GLAMUR',
                 style: GoogleFonts.playfairDisplay(
                   fontSize: 40,
                   fontWeight: FontWeight.bold,

@@ -53,8 +53,8 @@ Arranque en frío, 5 veces, en profile y con el teléfono desbloqueado. `adb` es
 3. En cada repetición:
 
    ```
-   adb shell am force-stop com.example.ar_makeup_app
-   adb shell am start -W -n com.example.ar_makeup_app/.MainActivity
+   adb shell am force-stop site.glamur.app
+   adb shell am start -W -n site.glamur.app/com.example.ar_makeup_app.MainActivity
    ```
 
    `am start -W` imprime `TotalTime`, que es el tiempo hasta el primer frame de Android y se mide desde el proceso, no desde `main()`.

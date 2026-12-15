@@ -237,7 +237,7 @@ abstract class AppLocalizations {
   /// No description provided for @joinSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Join GLAMOUR for a curated cosmetic experience.'**
+  /// **'Join GLAMUR for a curated cosmetic experience.'**
   String get joinSubtitle;
 
   /// No description provided for @fullName.

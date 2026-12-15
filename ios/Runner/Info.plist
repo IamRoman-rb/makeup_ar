@@ -6,8 +6,15 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>es</string>
+		<string>en</string>
+		<string>pt</string>
+		<string>fr</string>
+	</array>
 	<key>CFBundleDisplayName</key>
-	<string>Ar Makeup App</string>
+	<string>Glamur</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +22,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>ar_makeup_app</string>
+	<string>Glamur</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -71,6 +78,6 @@
 	<key>NSCameraUsageDescription</key>
 	<string>La cámara muestra el maquillaje virtual en vivo y la guía de maquillaje. Las imágenes se procesan en el teléfono: no se guardan ni se envían.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Elegís una foto para tu perfil (se guarda solo en este teléfono, sin datos de ubicación) o, en el Studio, una foto de referencia que se analiza en el teléfono y no se guarda.</string>
+	<string>Elegís una foto para tu perfil. Se guarda solo en este teléfono, sin datos de ubicación.</string>
 </dict>
 </plist>

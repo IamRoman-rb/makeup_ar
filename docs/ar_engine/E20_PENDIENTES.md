@@ -31,7 +31,7 @@ Qué probar:
 
 - **Recorrido:** catálogo → filtro → "Ver tutorial"; Espejo de la barra solo cámara; Studio con el panel deslizable.
 - **Arranque:** líneas `STARTUP` de 5 arranques en frío.
-- **Memoria con el catálogo abierto:** `adb shell dumpsys meminfo com.example.ar_makeup_app`.
+- **Memoria con el catálogo abierto:** `adb shell dumpsys meminfo site.glamur.app`.
 
 ## 4. iPhone (cuando haya una Mac)
 
