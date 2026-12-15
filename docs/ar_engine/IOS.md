@@ -59,11 +59,13 @@ python tools/ios/check_ios_cpp.py
 4. `flutter run --profile -t lib/main_tracker.dart -d <iphone>`: el arnés del tracker, con las líneas `TRACK` en la consola de Xcode.
 5. Si algo no compila, mandame el error de Xcode tal cual: el Swift se escribió sin compilador.
 
-### Antes de publicar (docs/compliance/RELEASE_CHECKLIST.md, B9)
+### Antes de publicar (docs/compliance/RELEASE_CHECKLIST.md, B9): hecho el 2026-12-15
 
-- **Podfile:** `permission_handler` compila en iOS solo los permisos habilitados en el Podfile. La app no lo usa en iOS (la cámara la pide `EngineSession.swift`; el pedido en contexto de `camera_permission_gate.dart` corre solo en Android), pero el arnés sí (`main_tracker.dart`, `engine_spike_screen.dart` llaman a `Permission.camera.request()`): sin `'PERMISSION_CAMERA=1'` en `GCC_PREPROCESSOR_DEFINITIONS` (bloque `post_install`) devuelve "denegado" sin mostrar nada.
-- **Privacy manifest:** crear `ios/Runner/PrivacyInfo.xcprivacy` desde Xcode (File > New > App Privacy) y agregarlo al target Runner. Declarar `NSPrivacyTracking = false`, sin dominios de tracking, y los tipos de datos de `DATA_INVENTORY.md` §6 (identificador de usuario y compras, vinculados, sin tracking). Revisar el reporte de privacidad de Xcode (Product > Archive > Generate Privacy Report) para las APIs de motivo obligatorio de los pods.
-- **Textos de permisos:** `Info.plist` tiene `NSCameraUsageDescription` y `NSPhotoLibraryUsageDescription` en español (se quitó la del micrófono, sin uso). Para inglés, portugués y francés agregar `InfoPlist.strings` localizados desde Xcode.
+- **Podfile:** `PERMISSION_CAMERA=1` en el `post_install`. La app no usa `permission_handler` en iOS (la cámara la pide `EngineSession.swift`), pero los arneses sí (`main_tracker.dart`, `engine_spike_screen.dart`).
+- **Privacy manifest:** `ios/Runner/PrivacyInfo.xcprivacy` en el target Runner: sin tracking, los datos de `DATA_INVENTORY.md` §6 y `FileTimestamp` (C617.1, SQLite). Los pods traen el suyo. Pendiente en una Mac: Product > Archive > Generate Privacy Report, para ver que no falte ninguna API de motivo obligatorio.
+- **Textos de permisos:** `InfoPlist.strings` en `es`, `en`, `pt` y `fr` (`knownRegions` y `CFBundleLocalizations`). El texto de fotos ya no menciona el Studio: en la app solo se elige la foto de perfil.
+- **Bundle id:** `site.glamur.app`; nombre bajo el ícono: Glamur.
+- **Bloqueo de la app:** en un iPhone sin diálogo posible (simulador, equipo sin código) `local_auth` no volvía nunca y la app quedaba en "App bloqueada". `LocalAuthAuthenticator` espera hasta 4 s a que la app pase a inactiva (señal de que el sistema mostró Face ID o el código); si no pasa, cancela y deja entrar como "teléfono sin bloqueo", con aviso. Encontrado en la simulación de iPhone (`.github/workflows/ios_simulator.yml`, rama `ci/ios-simulador`).
 
 ## Base local cifrada (pendiente de compilar en una Mac)
 

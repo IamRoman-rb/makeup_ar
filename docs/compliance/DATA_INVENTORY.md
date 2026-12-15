@@ -70,5 +70,5 @@ Android (Auto Backup, `allowBackup` por defecto) e iCloud pueden incluir la base
 ## 6. Para los formularios de las tiendas (borrador, a validar)
 
 - **Google Play – Data Safety:** datos "recopilados" (enviados fuera del teléfono): identificador de la cuenta (servidor propio). Sin historial de compras: la app no vende. Datos de la cuenta, fotos y cara: procesados solo en el teléfono (Google no los considera "recopilados" si no salen del dispositivo). Cifrado en tránsito: sí (HTTPS). Borrado: in-app (pendiente la URL pública de solicitud de borrado, que Play exige).
-- **Apple – App Privacy:** "Purchases" e "Identifiers (User ID)" vinculados al usuario, para funcionalidad de la app; sin tracking.
+- **Apple – App Privacy** (igual que `ios/Runner/PrivacyInfo.xcprivacy`, 2026-12-15): vinculados al usuario, solo para funcionalidad de la app, sin tracking: "Contact Info" (email y nombre), "Identifiers" (User ID), "Purchases" (el VIP que informa el servidor), "User Content › Other" (preguntas a la guía con IA) y "Other Data" (DNI, fecha de nacimiento, tipo y tono de piel). Revisar con el abogado antes de cargar el formulario.
 - La URL pública de la política de privacidad la tiene que publicar el operador (las tiendas no aceptan un texto solo dentro de la app).
