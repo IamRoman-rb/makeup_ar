@@ -67,6 +67,21 @@ python tools/ios/check_ios_cpp.py
 - **Bundle id:** `site.glamur.app`; nombre bajo el ícono: Glamur.
 - **Bloqueo de la app:** en un iPhone sin diálogo posible (simulador, equipo sin código) `local_auth` no volvía nunca y la app quedaba en "App bloqueada". `LocalAuthAuthenticator` espera hasta 4 s a que la app pase a inactiva (señal de que el sistema mostró Face ID o el código); si no pasa, cancela y deja entrar como "teléfono sin bloqueo", con aviso. Encontrado en la simulación de iPhone (`.github/workflows/ios_simulator.yml`, rama `ci/ios-simulador`).
 
+## Simulación en un simulador de iPhone (2026-12-14/15)
+
+`.github/workflows/ios_simulator.yml` (Mac Intel de GitHub Actions; el runner arm64 suele quedar en cola). Build debug: Flutter no deja profile ni release en el simulador. **No mide fps ni el maquillaje en vivo:** el simulador no tiene cámara ni la GPU del iPhone. Eso sigue pendiente para TestFlight (checklist de arriba).
+
+| | iPhone (simulador) | Android (emulador, misma prueba) |
+|---|---|---|
+| Compila | Sí (release: `Runner.app` de 35,2 MB) | Sí |
+| Foto con cara (`portrait.jpg` de MediaPipe) | `ok`, ojos a 116,9 px, yaw 0,003 | Igual: mismos valores de color (L, a, b) al tercer decimal |
+| Portadas del catálogo (fotos de producto) | `noFace` las 11 (correcto) | Igual |
+| Paleta sintética (rojo, marrón, rosa) | `#B41432 52% #784632 36% #C88CA0 12%` | Idéntica |
+| `start()` sin cámara | Error ordenado `no_front_camera` | Igual |
+| Recorrido splash → login → catálogo → filtro → noche | Anda, con el bloqueo prendido | — |
+
+Encontrado y arreglado: el bloqueo de la app se trababa sin diálogo del sistema (arriba) y el Espejo quedaba con un spinner eterno sin cámara. Un intento falló sin datos (`flutter drive` no encontró la VM de Dart, sin error de la app); repetido, pasó.
+
 ## Base local cifrada (pendiente de compilar en una Mac)
 
 `ios/Runner/AppDelegate.swift` registra el canal `makeup/db_key` (clave de 32 bytes en el Keychain, `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`). Se escribió sin Mac. En la primera compilación:

@@ -16,6 +16,9 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    # Simulación de iPhone: usa integration_test, que se agrega solo en el
+    # runner (.github/workflows/ios_simulator.yml).
+    - tool/ios_sim/**
 include: package:flutter_lints/flutter.yaml
 
 linter:
