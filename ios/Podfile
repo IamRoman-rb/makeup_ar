@@ -39,5 +39,16 @@ end
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
+    # permission_handler compila solo los permisos habilitados acá. La app no
+    # lo usa en iOS (la cámara la pide EngineSession.swift), pero los arneses
+    # sí (main_tracker.dart, engine_spike_screen.dart): sin esto, la cámara
+    # da "denegado" sin mostrar el diálogo. IOS.md §Antes de publicar (B9).
+    target.build_configurations.each do |config|
+      # Forma del README de permission_handler.
+      config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= [
+        '$(inherited)',
+        'PERMISSION_CAMERA=1',
+      ]
+    end
   end
 end

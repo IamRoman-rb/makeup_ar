@@ -122,13 +122,13 @@ jobs:
           echo "PROFILE_NAME=$NAME" >> "$GITHUB_ENV"
 
       # Firma manual solo en el target Runner: los pods no aceptan perfiles.
-      # El proyecto versionado no cambia (queda com.example.* y firma automática).
+      # El proyecto versionado queda con firma automática (bundle id site.glamur.app).
       - name: Bundle id, nombre y firma del target Runner
         run: |
           PBX=ios/Runner.xcodeproj/project.pbxproj
-          COUNT=$(grep -c 'PRODUCT_BUNDLE_IDENTIFIER = com.example.arMakeupApp;' "$PBX")
+          COUNT=$(grep -c 'PRODUCT_BUNDLE_IDENTIFIER = site.glamur.app;' "$PBX")
           [ "$COUNT" = "3" ] || { echo "::error::Se esperaban 3 configuraciones del Runner y hay $COUNT"; exit 1; }
-          sed -i '' "s|PRODUCT_BUNDLE_IDENTIFIER = com.example.arMakeupApp;|PRODUCT_BUNDLE_IDENTIFIER = $IOS_BUNDLE_ID; CODE_SIGN_STYLE = Manual; DEVELOPMENT_TEAM = $IOS_TEAM_ID; \"CODE_SIGN_IDENTITY[sdk=iphoneos*]\" = \"Apple Distribution\"; PROVISIONING_PROFILE_SPECIFIER = \"$PROFILE_NAME\";|" "$PBX"
+          sed -i '' "s|PRODUCT_BUNDLE_IDENTIFIER = site.glamur.app;|PRODUCT_BUNDLE_IDENTIFIER = $IOS_BUNDLE_ID; CODE_SIGN_STYLE = Manual; DEVELOPMENT_TEAM = $IOS_TEAM_ID; \"CODE_SIGN_IDENTITY[sdk=iphoneos*]\" = \"Apple Distribution\"; PROVISIONING_PROFILE_SPECIFIER = \"$PROFILE_NAME\";|" "$PBX"
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName $IOS_DISPLAY_NAME" ios/Runner/Info.plist
 
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF

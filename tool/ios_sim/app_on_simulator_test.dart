@@ -15,7 +15,6 @@ import 'dart:io' show Platform;
 import 'dart:ui' as ui;
 
 import 'package:ar_makeup_app/app_services.dart';
-import 'package:ar_makeup_app/features/app_lock/data/file_app_lock_store.dart';
 import 'package:ar_makeup_app/features/app_lock/data/local_auth_authenticator.dart';
 import 'package:ar_makeup_app/features/auth/domain/app_user.dart';
 import 'package:ar_makeup_app/main.dart' as app;
@@ -251,8 +250,8 @@ void main() {
   });
 
   testWidgets('recorrido de la app', (tester) async {
-    // Bloqueo apagado para poder recorrer (su prueba es la de arriba).
-    await FileAppLockStore().write(false);
+    // Con el bloqueo prendido (por defecto): sin código en el simulador, la
+    // app tiene que dejar pasar con aviso en lugar de quedar trabada.
     // Cuenta local (sin AI_SERVER_URL): se crea antes y se cierra la sesión
     // para pasar por el login como una persona.
     await AppServices.ready;

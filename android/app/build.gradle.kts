@@ -16,6 +16,8 @@ val keystoreProperties = Properties().apply {
 val hasReleaseKeystore = keystorePropertiesFile.exists()
 
 android {
+    // namespace: paquete interno de R y de MainActivity; no lo ve nadie. Lo que
+    // identifica la app en Play y en el teléfono es applicationId.
     namespace = "com.example.ar_makeup_app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -26,7 +28,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.ar_makeup_app"
+        // Definitivo (2026-12-15): no se puede cambiar después de publicar.
+        // El mismo que el bundle id de iOS, por el dominio glamur.site.
+        applicationId = "site.glamur.app"
         minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

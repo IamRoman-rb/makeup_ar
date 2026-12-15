@@ -1,0 +1,4 @@
+/* Textos de los permisos de iOS (fr). Mismo contenido que Info.plist. */
+"NSFaceIDUsageDescription" = "Face ID déverrouille l'app et la caméra. L'app ne voit pas votre visage : le système répond seulement oui ou non.";
+"NSCameraUsageDescription" = "La caméra affiche le maquillage virtuel en direct et le guide de maquillage. Les images sont traitées sur le téléphone : elles ne sont ni enregistrées ni envoyées.";
+"NSPhotoLibraryUsageDescription" = "Choisissez une photo pour votre profil. Elle est enregistrée uniquement sur ce téléphone, sans données de localisation.";
