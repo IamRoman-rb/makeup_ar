@@ -27,7 +27,6 @@ Your account and profile are stored on our server, so you can log in from anothe
 
 - VIP: the app does not process payments or see card details. To know whether you have VIP, the app asks our server using your account identifier.
 - AI: questions to the guide are processed by Anthropic, PBC (Claude), through our server. Anthropic receives the text and context described above, never images or your email or name. [REVIEW: Anthropic as data processor, international transfer (art. 12 Law 25.326), Anthropic's retention periods and contract.] Our server is located at [COMPLETE: server provider and country].
-- Fonts: the app downloads its fonts from Google Fonts servers the first time it uses them. Google receives your IP address and technical request data.
 - Catalogue images: the filter covers are bundled with the app and are not downloaded. If a look has an image hosted online, the hosting server receives your IP address when it is shown.
 - System backup: if Android or iCloud backup is enabled, the operating system may include the app's data in your backup, under your Google or Apple account.
 

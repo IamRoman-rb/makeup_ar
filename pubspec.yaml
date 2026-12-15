@@ -92,6 +92,9 @@ flutter:
     - assets/legal/
     # Portadas de los filtros (fotos de banco libres; créditos en CREDITS.md).
     - assets/covers/
+    # Fuentes de la marca (SIL OFL 1.1), empaquetadas: la app no las pide a
+    # Google al arrancar. Las baja y verifica tools/fonts/fetch_google_fonts.py.
+    - assets/google_fonts/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

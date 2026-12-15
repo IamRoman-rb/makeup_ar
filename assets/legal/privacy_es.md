@@ -27,7 +27,6 @@ Tu cuenta y tu perfil se guardan en nuestro servidor, para que puedas entrar des
 
 - VIP: la app no procesa pagos ni ve datos de tarjetas. Para saber si tenés VIP, la app le pregunta a nuestro servidor con el identificador de tu cuenta.
 - IA: las preguntas a la guía las procesa Anthropic, PBC (Claude), a través de nuestro servidor. Anthropic recibe el texto y el contexto descritos arriba, nunca imágenes ni tu email o nombre. [REVISAR: Anthropic como encargado del tratamiento, transferencia internacional (art. 12 Ley 25.326), plazos de retención de Anthropic y contrato.] Nuestro servidor está en [COMPLETAR: proveedor y país del servidor].
-- Tipografías: la app descarga sus fuentes de los servidores de Google Fonts la primera vez que las usa. Google recibe la dirección IP y datos técnicos del pedido.
 - Imágenes del catálogo: las portadas de los filtros vienen dentro de la app y no se piden a internet. Si un look tiene una imagen alojada en internet, el servidor que la aloja recibe tu dirección IP al mostrarla.
 - Copia de seguridad del sistema: si tenés activada la copia de seguridad de Android o de iCloud, el sistema operativo puede incluir los datos de la app en tu copia, bajo tu cuenta de Google o de Apple.
 

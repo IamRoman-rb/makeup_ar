@@ -27,7 +27,6 @@ Votre compte et votre profil sont conservés sur notre serveur, pour que vous pu
 
 - VIP : l'application ne traite aucun paiement et ne voit aucune donnée de carte. Pour savoir si vous êtes VIP, l'application interroge notre serveur avec l'identifiant de votre compte.
 - IA : les questions au guide sont traitées par Anthropic, PBC (Claude), via notre serveur. Anthropic reçoit le texte et le contexte décrits ci-dessus, jamais d'images ni votre email ou votre nom. [À REVOIR : Anthropic comme sous-traitant, transfert international (art. 12 Loi 25.326), durées de conservation d'Anthropic et contrat.] Notre serveur se trouve chez [À COMPLÉTER : hébergeur et pays du serveur].
-- Polices : l'application télécharge ses polices depuis les serveurs de Google Fonts la première fois qu'elle les utilise. Google reçoit votre adresse IP et des données techniques de la requête.
 - Images du catalogue : les couvertures des filtres sont incluses dans l'application et ne sont pas téléchargées. Si un look a une image hébergée en ligne, le serveur qui l'héberge reçoit votre adresse IP lors de l'affichage.
 - Sauvegarde du système : si la sauvegarde Android ou iCloud est activée, le système peut inclure les données de l'application dans votre sauvegarde, sous votre compte Google ou Apple.
 

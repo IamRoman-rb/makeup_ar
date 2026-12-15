@@ -64,7 +64,7 @@ Severidad: Alta = impide publicar o expone a usuarios; Media = incumplimiento pr
 | H11 | Media | `functions/.env.local` sin trackear y sin ignorar (no se leyó su contenido); `android/app/google-services.json` (API key de Firebase, desde `51ccdd7`) versionado aunque Firebase ya no se usa | `git status`, `git log` | **Parcial** | `.gitignore` cubre `functions/.env*`. El resto, en el checklist (no se tocaron archivos protegidos) |
 | H12 | Baja | `debugPrint` con detalles de excepciones en release | varios | **Corregido** | Silenciado en release; mensajes con `runtimeType` y sin `$e` en pantalla en los flujos tocados |
 | H13 | Baja | "Edad" libre además de la fecha; sin edad mínima | `signup_screen.dart` | **Parcial** | Campo quitado, edad calculada, `AgePolicy`. Valor de la edad: operador |
-| H14 | Baja | Google Fonts en runtime | `google_fonts` | **Pendiente (decisión)** | Declarado en la política |
+| H14 | Baja | Google Fonts en runtime | `google_fonts` | **Resuelto (2026-12-15)** | Fuentes empaquetadas (`assets/google_fonts/`), sin pedidos a Google; se sacó la mención de la política |
 | H15 | Baja | Dependencia sin uso (`no_screenshot`); `flutter_launcher_icons` en dependencias | `pubspec.yaml` | **Corregido** | — |
 | H16 | Baja | Accesibilidad: contraste, etiquetas, áreas táctiles y letra grande | pantallas de auth, catálogo y perfil | **Corregido en lo automatizable** | `test/a11y/accessibility_test.dart` (20 pantallas, es/en) y `ACCESSIBILITY.md`. Recorrido con TalkBack en el E20 (y VoiceOver): pendiente |
 | H17 | Info | `firestore.rules` y functions | AUDIT.md §5 | Sin cambios | No se usan; CLAUDE.md exige confirmación para tocarlas |

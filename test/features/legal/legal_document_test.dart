@@ -44,11 +44,15 @@ void main() {
       });
     }
 
-    test('la política describe lo que hace el código: local, sin analítica, sin RevenueCat y con Google Fonts', () {
+    test('la política describe lo que hace el código: local, sin analítica, sin RevenueCat ni Google Fonts', () {
       final es = File(LegalDocuments.assetPath(LegalDocumentKind.privacy, 'es')).readAsStringSync();
       expect(es, contains('solo en este teléfono'));
       expect(es, isNot(contains('RevenueCat')));
-      expect(es, contains('Google Fonts'));
+      // Las fuentes van empaquetadas (main.dart: allowRuntimeFetching = false).
+      for (final language in LegalDocuments.languages) {
+        final policy = File(LegalDocuments.assetPath(LegalDocumentKind.privacy, language)).readAsStringSync();
+        expect(policy, isNot(contains('Google Fonts')), reason: language);
+      }
       expect(es, contains('no se usan para reconocer'));
       expect(es, contains('[REVISAR:'));
     });

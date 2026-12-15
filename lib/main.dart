@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'app_services.dart';
 import 'l10n/app_localizations.dart';
 import 'package:ar_makeup_app/features/age_guard/data/engine_age_estimator.dart';
@@ -17,6 +18,9 @@ void main() {
   // (STARTUP, COACH, TRACK: protocolos de medición del E20).
   if (kReleaseMode) debugPrint = _silentDebugPrint;
   StartupTrace.start();
+  // Las fuentes vienen en assets/google_fonts/: sin pedidos a Google (ni la IP
+  // del teléfono) y sin depender de la red para el primer frame.
+  GoogleFonts.config.allowRuntimeFetching = false;
   final binding = WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(_thirdPartyLicenses);
   // La base local y la sesión arrancan en paralelo con el splash, que las
@@ -38,6 +42,12 @@ void _silentDebugPrint(String? message, {int? wrapWidth}) {}
 Stream<LicenseEntry> _thirdPartyLicenses() async* {
   final apache = await rootBundle.loadString('assets/legal/apache-2.0.txt');
   yield LicenseEntryWithLineBreaks(const ['MediaPipe (Face Landmarker, Face Geometry)'], apache);
+  // Fuentes empaquetadas (google_fonts solo trae su propia licencia).
+  yield LicenseEntryWithLineBreaks(const ['Inter (font)'], await rootBundle.loadString('assets/google_fonts/OFL-Inter.txt'));
+  yield LicenseEntryWithLineBreaks(
+    const ['Playfair Display (font)'],
+    await rootBundle.loadString('assets/google_fonts/OFL-PlayfairDisplay.txt'),
+  );
   if (await EngineAgeEstimator().isAvailable()) {
     yield LicenseEntryWithLineBreaks(const ['FairFace (age estimator training data)'], _fairFaceAttribution);
   }

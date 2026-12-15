@@ -38,6 +38,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../features/ar/presentation/test_filter_view_test.dart' show FakeRenderer;
 import '../helpers/memory_database.dart';
+import '../helpers/no_bundled_fonts.dart';
 
 final class _NoFaceSampler implements ICoachSampler {
   @override
@@ -82,6 +83,7 @@ void main() {
 
   setUp(() {
     GoogleFonts.config.allowRuntimeFetching = false;
+    hideBundledFontsFromGoogleFonts();
     db = memoryDatabaseForWidgets(seed: CatalogSeed.insertPresets);
     auth = DriftAuthRepository(db, hasher: const PasswordHasher(iterations: 1));
     AppServices.useForTesting(database: db, auth: auth);
