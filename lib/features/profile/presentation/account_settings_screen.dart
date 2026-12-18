@@ -6,6 +6,7 @@ import 'package:ar_makeup_app/features/auth/presentation/auth_messages.dart';
 import 'package:ar_makeup_app/features/auth/presentation/login_screen.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart';
 import 'package:ar_makeup_app/shared/theme/app_colors.dart';
+import 'package:ar_makeup_app/shared/platform/app_store_policy.dart';
 
 class AccountSettingsScreen extends StatefulWidget {
   const AccountSettingsScreen({super.key});
@@ -35,11 +36,14 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
 
   Future<void> _deleteAccountConfirmation() async {
     // Con cuentas en el servidor, borrar pide la contraseña (la verifica el
-    // servidor, que además libera el DNI).
+    // servidor).
     final askPassword = AppServices.accountsOnServer;
+    final user = AppServices.auth.currentUser;
+    // VIP vigente: se avisa que deja de funcionar (términos, "VIP").
+    final vipUntil = !isAppStoreIOS && user != null && user.isPremiumAt(DateTime.now()) ? user.premiumUntil : null;
     final confirmed = await showDialog<({String? password})>(
       context: context,
-      builder: (_) => DeleteAccountDialog(askPassword: askPassword),
+      builder: (_) => DeleteAccountDialog(askPassword: askPassword, vipUntil: vipUntil),
     );
     if (confirmed == null) return;
     await _performAccountDeletion(password: confirmed.password);
@@ -306,9 +310,13 @@ class _InfoRow extends StatelessWidget {
 /// Confirmación del borrado de la cuenta. Con [askPassword] (cuentas en el
 /// servidor) pide la contraseña; devuelve null si cancela.
 class DeleteAccountDialog extends StatefulWidget {
-  const DeleteAccountDialog({super.key, required this.askPassword});
+  const DeleteAccountDialog({super.key, required this.askPassword, this.vipUntil});
 
   final bool askPassword;
+
+  /// Vencimiento del VIP vigente; null sin VIP. Sin enlace a la web: la app
+  /// no lleva a pagar ni a gestionar el pago (políticas de las tiendas).
+  final DateTime? vipUntil;
 
   @override
   State<DeleteAccountDialog> createState() => _DeleteAccountDialogState();
@@ -340,6 +348,15 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
               widget.askPassword ? l10n.deleteAccountServerDesc : l10n.deleteAccountDesc,
               style: GoogleFonts.inter(color: colors.muted, height: 1.5),
             ),
+            if (widget.vipUntil case final until?) ...[
+              const SizedBox(height: 12),
+              Text(
+                l10n.deleteAccountVipWarning(
+                    MaterialLocalizations.of(context).formatMediumDate(until)),
+                key: const ValueKey('delete-vip-warning'),
+                style: GoogleFonts.inter(color: colors.ink, fontWeight: FontWeight.w600, height: 1.5),
+              ),
+            ],
             if (widget.askPassword) ...[
               const SizedBox(height: 16),
               TextField(

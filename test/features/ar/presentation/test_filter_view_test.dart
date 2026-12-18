@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:ar_makeup_app/features/app_lock/domain/app_lock.dart';
 import 'package:ar_makeup_app/features/app_lock/presentation/app_lock_controller.dart';
 import 'package:ar_makeup_app/features/app_lock/presentation/app_lock_gate.dart';
@@ -525,113 +523,35 @@ void main() {
   });
 
   group('bloqueo con el bloqueo del teléfono', () {
-    const texts = AppLockTexts(cameraReason: 'abrir cámara', cameraLocked: 'Cámara bloqueada', unlock: 'Desbloquear');
-
-    Future<AppLockController> loaded(FakeAuthenticator auth, {bool? saved}) async {
-      var now = DateTime(2026, 12, 3, 12);
-      final lock = AppLockController(MemoryLockStore(saved), auth, clock: () => now);
-      await lock.load();
-      // La app ya está desbloqueada (la compuerta) hace rato: solo cuenta el
-      // pedido de la cámara.
-      if (lock.locked) {
-        auth.results.insert(0, DeviceAuthResult.success);
-        await lock.unlock('app');
-        auth.calls = 0;
-        auth.reasons.clear();
-      }
-      now = now.add(const Duration(minutes: 1));
-      return lock;
-    }
-
     Widget lockedApp(AppLockController lock, FakeRenderer renderer) => MaterialApp(
           home: Scaffold(
             body: AppLockScope(
               controller: lock,
-              texts: texts,
               child: TestFilterView(labels: labels, renderer: renderer),
             ),
           ),
         );
 
-    testWidgets('pide el desbloqueo antes de abrir la cámara', (tester) async {
+    testWidgets('abrir la cámara no pide la huella ni la cara', (tester) async {
+      var now = DateTime(2026, 12, 3, 12);
       final auth = FakeAuthenticator([DeviceAuthResult.success]);
-      final renderer = FakeRenderer();
-      await tester.pumpWidget(lockedApp(await loaded(auth), renderer));
-      await tester.pumpAndSettle();
-      expect(auth.reasons, ['abrir cámara']);
-      expect(renderer.starts, 1);
-      await tester.pumpWidget(const SizedBox());
-    });
-
-    testWidgets('si cancela la cámara no arranca; el botón reintenta', (tester) async {
-      final auth = FakeAuthenticator([DeviceAuthResult.canceled, DeviceAuthResult.success]);
-      final renderer = FakeRenderer();
-      await tester.pumpWidget(lockedApp(await loaded(auth), renderer));
-      await tester.pumpAndSettle();
-      expect(renderer.starts, 0);
-      expect(find.byKey(const ValueKey('camera-locked')), findsOneWidget);
-
-      await tester.tap(find.text('Desbloquear'));
-      await tester.pumpAndSettle();
-      expect(auth.calls, 2);
-      expect(renderer.starts, 1);
-      expect(find.byKey(const ValueKey('camera-locked')), findsNothing);
-      await tester.pumpWidget(const SizedBox());
-    });
-
-    testWidgets('el diálogo desmonta la cámara: al volver no se pide de nuevo', (tester) async {
-      // Lo que pasaba en el E20: el diálogo del sistema pasa la app a
-      // inactiva, la pantalla desmonta la cámara y la vuelve a montar.
-      final auth = FakeAuthenticator([]);
-      final lock = await loaded(auth);
-      final dialog = Completer<DeviceAuthResult>();
-      auth.next = dialog.future;
-      final renderer = FakeRenderer();
-      await tester.pumpWidget(lockedApp(lock, renderer));
-      await tester.pump();
-      // Diálogo abierto: la pantalla desmonta la cámara; la persona desbloquea.
-      await tester.pumpWidget(const SizedBox());
-      dialog.complete(DeviceAuthResult.success);
-      await tester.pumpAndSettle();
-      await tester.pumpWidget(lockedApp(lock, renderer));
-      await tester.pumpAndSettle();
-      expect(auth.calls, 1);
-      expect(renderer.starts, 1);
-      await tester.pumpWidget(const SizedBox());
-    });
-
-    testWidgets('después de cancelar, volver a montar no reabre el diálogo (se puede volver atrás)', (tester) async {
-      final auth = FakeAuthenticator([DeviceAuthResult.canceled, DeviceAuthResult.success]);
-      final lock = await loaded(auth);
+      final lock = AppLockController(MemoryLockStore(null), auth, clock: () => now);
+      await lock.load();
+      await lock.unlock('app');
+      now = now.add(const Duration(minutes: 1));
       final renderer = FakeRenderer();
       await tester.pumpWidget(lockedApp(lock, renderer));
       await tester.pumpAndSettle();
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(lockedApp(lock, renderer));
-      await tester.pumpAndSettle();
-      expect(auth.calls, 1);
-      expect(find.byKey(const ValueKey('camera-locked')), findsOneWidget);
-
-      await tester.tap(find.text('Desbloquear'));
-      await tester.pumpAndSettle();
-      expect(auth.calls, 2);
+      expect(auth.calls, 1, reason: 'solo el desbloqueo de la app');
       expect(renderer.starts, 1);
+      expect(find.byType(Texture), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('con el ajuste apagado no pide nada', (tester) async {
-      final auth = FakeAuthenticator([]);
-      final renderer = FakeRenderer();
-      await tester.pumpWidget(lockedApp(await loaded(auth, saved: false), renderer));
-      await tester.pumpAndSettle();
-      expect(auth.calls, 0);
-      expect(renderer.starts, 1);
-      await tester.pumpWidget(const SizedBox());
-    });
     testWidgets('si la app se bloquea con la cámara abierta la cierra y al desbloquear vuelve', (tester) async {
       var now = DateTime(2026, 12, 3, 12);
-      // App, cámara y la vuelta después del bloqueo.
-      final auth = FakeAuthenticator(List.filled(3, DeviceAuthResult.success, growable: true));
+      // App y la vuelta después del bloqueo (la cámara no pide).
+      final auth = FakeAuthenticator(List.filled(2, DeviceAuthResult.success, growable: true));
       final lock = AppLockController(MemoryLockStore(null), auth, clock: () => now);
       await lock.load();
       await lock.unlock('r');

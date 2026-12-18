@@ -46,7 +46,8 @@ final class ServerCoachAssistant implements ICoachAssistant {
       final left = json['coachLeftToday'];
       return CoachAnswer.reply(reply.trim(), leftToday: left is int ? left : null);
     } on AiServerException catch (e) {
-      debugPrint('AI_SERVER coach: ${e.error.name}');
+      debugPrint('AI_SERVER coach: ${e.error.name} ${e.code ?? ''}');
+      if (e.code == 'consent_required') return const CoachAnswer.failed(CoachAskFailure.consentRequired);
       return CoachAnswer.failed(failureFor(e.error));
     } on AuthServerException catch (e) {
       // Sin sesión o sin poder refrescarla.

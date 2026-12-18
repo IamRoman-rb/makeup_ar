@@ -48,7 +48,7 @@ void main() {
     final auth = DriftAuthRepository(db, hasher: const PasswordHasher(iterations: 1));
     AppServices.useForTesting(database: db, auth: auth);
     await tester.runAsync(
-      () => auth.signUp(email: 'ana@mail.com', password: 'secreta1234', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4), dni: '30123456')),
+      () => auth.signUp(email: 'ana@mail.com', password: 'secreta1234', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4))),
     );
     tester.view.physicalSize = const Size(1080, 3200);
     tester.view.devicePixelRatio = 2;

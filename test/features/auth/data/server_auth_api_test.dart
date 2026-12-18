@@ -34,13 +34,12 @@ void main() {
     return ServerAuthApi(client, clock: () => now);
   }
 
-  test('registro: manda el id local, el DNI, el perfil y la aceptación; lee cuenta y tokens', () async {
+  test('registro: manda el id local, el perfil sin tono de piel y la aceptación; lee cuenta y tokens', () async {
     final session = await api((_) => const AiHttpResponse(201, {'account': _account, ..._tokens})).register(RegisterRequest(
       id: '7f0c2a52-6a0e-4f5e-9d61-1a2b3c4d5e6f',
       email: ' Ana@Mail.com',
       password: 'secreta1234',
       profile: const UserProfile(name: 'Ana', skinType: 'Dry', skinTone: 'Tan', preferences: ['Natural']),
-      dni: '30123456',
       birthDate: DateTime(1990, 5, 4),
     ));
     final call = calls.single;
@@ -51,9 +50,7 @@ void main() {
       'password': 'secreta1234',
       'name': 'Ana',
       'birthDate': '1990-05-04',
-      'dni': '30123456',
       'skinType': 'Dry',
-      'skinTone': 'Tan',
       'preferences': ['Natural'],
       'acceptTerms': true,
     });
@@ -71,8 +68,8 @@ void main() {
         });
     expect((await a.fetchAccount('ga_1')).email, 'ana@mail.com');
     await a.updateAccount('ga_1', const UserProfile(name: 'Ana', skinTone: 'Tan'));
-    expect((calls.last.method, calls.last.bearer, calls.last.body?['skinTone']), ('PATCH', 'ga_1', 'Tan'));
-    expect(calls.last.body?.containsKey('dni'), isFalse);
+    // El tono de piel es dato sensible: no sale del teléfono.
+    expect((calls.last.method, calls.last.bearer, calls.last.body?.containsKey('skinTone')), ('PATCH', 'ga_1', false));
     expect((await a.changePassword('ga_1', current: 'a', next: 'b')).refreshToken, 'gr_1');
     expect(calls.last.body, {'currentPassword': 'a', 'newPassword': 'b'});
     await a.deleteAccount('ga_1', password: 'secreta1234');
@@ -100,7 +97,6 @@ void main() {
           email: 'ana@mail.com',
           password: 'secreta1234',
           profile: const UserProfile(name: 'Ana'),
-          dni: '30123456',
           birthDate: DateTime(1990),
         ));
 
@@ -112,7 +108,6 @@ void main() {
 
     test('códigos del servidor', () async {
       expect(await errorOf(register, const AiHttpResponse(409, {'error': 'email_taken'})), AuthServerError.emailTaken);
-      expect(await errorOf(register, const AiHttpResponse(409, {'error': 'dni_taken'})), AuthServerError.dniTaken);
       expect(await errorOf(register, const AiHttpResponse(409, {'error': 'conflict'})), AuthServerError.idTaken);
       expect(await errorOf(register, const AiHttpResponse(403, {'error': 'too_young'})), AuthServerError.tooYoung);
       expect(await errorOf(register, const AiHttpResponse(400, {'error': 'invalid_input'})), AuthServerError.invalid);

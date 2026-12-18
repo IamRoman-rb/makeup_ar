@@ -17,6 +17,7 @@ String skinToneLabel(AppLocalizations l10n, String value) => switch (value) {
       'Medium' => l10n.skinToneMedium,
       'Tan' => l10n.skinToneTan,
       'Deep' => l10n.skinToneDeep,
+      '' => l10n.skinToneUnset,
       _ => value,
     };
 

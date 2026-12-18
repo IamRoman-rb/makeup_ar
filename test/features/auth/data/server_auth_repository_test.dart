@@ -16,7 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fake_auth_server.dart';
 
-final _profile = UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4), dni: '30123456');
+final _profile = UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4), skinTone: 'Medium');
 
 void main() {
   late AppDatabase db;
@@ -46,26 +46,25 @@ void main() {
   });
 
   group('registro', () {
-    test('crea la cuenta en el servidor con el DNI, guarda los tokens y el espejo local', () async {
+    test('crea la cuenta en el servidor, guarda los tokens y el espejo local', () async {
       expect(await repo.signUp(email: 'Ana@Mail.com ', password: 'secreta1234', profile: _profile), isNull);
       final user = repo.currentUser;
       expect(user?.email, 'ana@mail.com');
       expect(user?.onServer, isTrue);
       expect(user?.needsIdentity, isFalse);
-      expect(server.accounts[user?.id]?.dni, '30123456');
+      expect(server.accounts[user?.id], isNotNull);
       expect(store.current, isNotNull);
-      // La contraseña vive en el servidor: el espejo no la tiene.
+      // La contraseña vive en el servidor: el espejo no la tiene. Sin DNI; el
+      // tono de piel elegido queda solo en el teléfono.
       final row = await db.select(db.users).getSingle();
-      expect((row.passwordIterations, row.passwordHash, row.dni), (0, '', '30123456'));
+      expect((row.passwordIterations, row.passwordHash, row.dni, row.skinTone), (0, '', null, _profile.skinTone));
     });
 
     test('regla de contraseña del servidor y errores del servidor', () async {
       expect(await repo.signUp(email: 'ana@mail.com', password: 'cortita1', profile: _profile), AuthFailure.weakPassword);
       expect(await repo.signUp(email: 'ana@mail.com', password: 'sololetrasaaaa', profile: _profile), AuthFailure.weakPassword);
-      server.seed(id: 'otra-0001', email: 'ana@mail.com', password: 'otra123456', dni: '29000111');
+      server.seed(id: 'otra-0001', email: 'ana@mail.com', password: 'otra123456');
       expect(await repo.signUp(email: 'ana@mail.com', password: 'secreta1234', profile: _profile), AuthFailure.emailInUse);
-      server.seed(id: 'otra-0002', email: 'bea@mail.com', password: 'otra123456', dni: '30123456');
-      expect(await repo.signUp(email: 'cami@mail.com', password: 'secreta1234', profile: _profile), AuthFailure.dniTaken);
       server.failAll = AuthServerError.offline;
       expect(await repo.signUp(email: 'dani@mail.com', password: 'secreta1234', profile: _profile), AuthFailure.offline);
       expect(repo.currentUser, isNull);
@@ -81,9 +80,9 @@ void main() {
       final user = repo.currentUser;
       expect(user?.id, 'web-0001');
       expect(user?.premiumUntil?.millisecondsSinceEpoch, until.millisecondsSinceEpoch);
-      // Sin el DNI en el espejo, igual no pide completar la identidad.
-      expect(user?.profile.dni, isNull);
       expect(user?.needsIdentity, isFalse);
+      // El servidor no tiene el tono de piel: en un teléfono nuevo queda sin definir.
+      expect(user?.profile.skinTone, SkinTone.unset);
     });
 
     test('contraseña mala; sin red no entra (la sesión necesita al servidor)', () async {
@@ -130,11 +129,20 @@ void main() {
       return id;
     }
 
+    test('el registro manda la versión de términos y privacidad que aceptó', () async {
+      expect(
+        await repo.signUp(email: 'ana@mail.com', password: 'secreta1234', profile: _profile, policyVersion: 'v1.0 - 2026-12-15'),
+        isNull,
+      );
+      expect(server.lastRegisterPolicyVersion, 'v1.0 - 2026-12-15');
+    });
+
     test('contraseña que ya cumple: migra sola al entrar, con el mismo id', () async {
       final id = await localAccount();
       expect(await repo.signIn(email: 'ana@mail.com', password: 'secreta1234'), isNull);
       expect(repo.currentUser?.id, id);
-      expect(server.accounts[id]?.dni, '30123456');
+      expect(server.accounts[id], isNotNull);
+      expect(server.lastRegisterPolicyVersion, isNull, reason: 'la migración no inventa una aceptación: la pide el aviso');
       expect(store.current, isNotNull);
       // Ya no hay contraseña local: la próxima vez entra por el servidor.
       expect((await db.select(db.users).getSingle()).passwordIterations, 0);
@@ -154,26 +162,23 @@ void main() {
       expect(server.accounts[id]?.password, 'nueva12345');
     });
 
-    test('cuenta de antes del DNI: pide DNI y fecha', () async {
-      // Cuenta de antes del DNI: el registro local ya lo pide, así que se
-      // borra a mano.
+    test('cuenta local sin fecha de nacimiento: la pide antes de migrar', () async {
       final id = await localAccount();
-      await (db.update(db.users)..where((u) => u.id.equals(id)))
-          .write(const UsersCompanion(dni: Value(null), birthDate: Value(null)));
+      await (db.update(db.users)..where((u) => u.id.equals(id))).write(const UsersCompanion(birthDate: Value(null)));
       expect(await repo.signIn(email: 'ana@mail.com', password: 'secreta1234'), AuthFailure.migrationRequired);
       final needs = await repo.needsFor(email: 'ana@mail.com', password: 'secreta1234');
       expect((needs?.newPassword, needs?.identity), (false, true));
-      expect(await repo.migrate(email: 'ana@mail.com', password: 'secreta1234'), AuthFailure.invalidDni);
+      expect(await repo.migrate(email: 'ana@mail.com', password: 'secreta1234'), AuthFailure.missingBirthDate);
       expect(
-        await repo.migrate(email: 'ana@mail.com', password: 'secreta1234', dni: '30.999.888', birthDate: DateTime(1991, 2, 3)),
+        await repo.migrate(email: 'ana@mail.com', password: 'secreta1234', birthDate: DateTime(1991, 2, 3)),
         isNull,
       );
-      expect(repo.currentUser?.profile.dni, '30999888');
+      expect(repo.currentUser?.profile.birthDate, DateTime(1991, 2, 3));
     });
 
     test('el email ya es de otra cuenta del servidor: contraseña incorrecta', () async {
       await localAccount();
-      server.seed(id: 'web-0001', email: 'ana@mail.com', password: 'otra123456', dni: '29000111');
+      server.seed(id: 'web-0001', email: 'ana@mail.com', password: 'otra123456');
       expect(await repo.signIn(email: 'ana@mail.com', password: 'secreta1234'), AuthFailure.wrongCredentials);
       expect(repo.currentUser, isNull);
     });
@@ -206,13 +211,16 @@ void main() {
       expect(repo.currentUser?.isPremiumAt(DateTime.now()), isTrue);
     });
 
-    test('perfil: se guarda en el teléfono y se sube al servidor', () async {
+    test('perfil: se guarda en el teléfono y se sube al servidor, salvo el tono de piel', () async {
       expect(await repo.signUp(email: 'ana@mail.com', password: 'secreta1234', profile: _profile), isNull);
       final id = repo.currentUser?.id ?? '';
       const edited = UserProfile(name: 'Ana María', skinType: 'Dry', skinTone: 'Tan', preferences: ['Natural']);
       expect(await repo.updateProfile(edited), isNull);
       expect(repo.currentUser?.profile.name, 'Ana María');
-      expect((server.accounts[id]?.account.name, server.accounts[id]?.account.skinTone), ('Ana María', 'Tan'));
+      expect(server.accounts[id]?.account.name, 'Ana María');
+      // Al traer la cuenta del servidor no se pierde el tono local.
+      await repo.syncAccount();
+      expect(repo.currentUser?.profile.skinTone, 'Tan');
     });
 
     test('cambiar la contraseña: la verifica el servidor y entrega tokens nuevos', () async {

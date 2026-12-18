@@ -17,9 +17,8 @@ mixin SyncColumns on Table {
 
 /// Cuentas locales. Sin lápida: borrar la cuenta borra los datos personales.
 @DataClassName('UserRow')
-/// El DNI no se repite en el teléfono (en el servidor tampoco: ver
-/// docs/ar_engine/AI_SERVER.md §Identidad). Índice aparte porque SQLite no
-/// agrega UNIQUE con ALTER TABLE (migración a la versión 2).
+/// `dni` e `users_dni` quedan de la versión 2 sin uso: desde la 6 la app no
+/// pide el DNI y la migración lo borra (docs/ar_engine/LOCAL_DB.md).
 @TableIndex(name: 'users_dni', columns: {#dni}, unique: true)
 class Users extends Table with SyncColumns {
   TextColumn get id => text()();
@@ -38,11 +37,11 @@ class Users extends Table with SyncColumns {
   TextColumn get birthDate => text().nullable()();
   IntColumn get age => integer().withDefault(const Constant(0))();
 
-  /// DNI, solo dígitos (7 u 8). Nulo en las cuentas creadas antes de la
-  /// versión 2: al entrar se pide completarlo. La base entera está cifrada.
+  /// Sin uso desde la versión 6 (siempre nulo).
   TextColumn get dni => text().nullable()();
   TextColumn get skinType => text().withDefault(const Constant('Combined'))();
-  TextColumn get skinTone => text().withDefault(const Constant('Light'))();
+  /// Opcional ('' = sin elegir). Dato sensible: solo en el teléfono.
+  TextColumn get skinTone => text().withDefault(const Constant(''))();
 
   /// Lista JSON de gustos ('Natural', 'Glamour'...).
   TextColumn get preferences => text().withDefault(const Constant('[]'))();

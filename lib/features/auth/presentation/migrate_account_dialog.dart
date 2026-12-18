@@ -4,16 +4,15 @@ import 'package:intl/intl.dart';
 
 import 'package:ar_makeup_app/features/auth/domain/app_user.dart';
 import 'package:ar_makeup_app/features/auth/domain/auth_server.dart';
-import 'package:ar_makeup_app/features/auth/domain/dni.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart';
 import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 /// Lo que la persona completó para pasar su cuenta local al servidor.
-typedef MigrationInput = ({String? newPassword, String? dni, DateTime? birthDate});
+typedef MigrationInput = ({String? newPassword, DateTime? birthDate});
 
 /// Pide lo que le falta a una cuenta local para pasar al servidor
-/// ([MigrationNeeds]): una contraseña que cumpla la regla nueva y, en cuentas
-/// de antes del DNI, el DNI y la fecha de nacimiento. null si cancela.
+/// ([MigrationNeeds]): una contraseña que cumpla la regla nueva y, si falta,
+/// la fecha de nacimiento. null si cancela.
 class MigrateAccountDialog extends StatefulWidget {
   const MigrateAccountDialog({super.key, required this.needs});
 
@@ -25,7 +24,6 @@ class MigrateAccountDialog extends StatefulWidget {
 
 class _MigrateAccountDialogState extends State<MigrateAccountDialog> {
   final _password = TextEditingController();
-  final _dni = TextEditingController();
   DateTime? _birthDate;
   bool _obscure = true;
   String? _error;
@@ -33,7 +31,6 @@ class _MigrateAccountDialogState extends State<MigrateAccountDialog> {
   @override
   void dispose() {
     _password.dispose();
-    _dni.dispose();
     super.dispose();
   }
 
@@ -54,11 +51,6 @@ class _MigrateAccountDialogState extends State<MigrateAccountDialog> {
       setState(() => _error = l10n.authErrorWeakPassword(AuthRules.minPasswordLength));
       return;
     }
-    final dni = needs.identity ? Dni.tryParse(_dni.text) : null;
-    if (needs.identity && dni == null) {
-      setState(() => _error = l10n.authErrorInvalidDni);
-      return;
-    }
     final birthDate = _birthDate;
     if (needs.identity && birthDate == null) {
       setState(() => _error = l10n.authErrorMissingBirthDate);
@@ -66,7 +58,6 @@ class _MigrateAccountDialogState extends State<MigrateAccountDialog> {
     }
     Navigator.pop<MigrationInput>(context, (
       newPassword: needs.newPassword ? password : null,
-      dni: dni?.digits,
       birthDate: needs.identity ? birthDate : null,
     ));
   }
@@ -104,13 +95,6 @@ class _MigrateAccountDialogState extends State<MigrateAccountDialog> {
             ],
             if (needs.identity) ...[
               const SizedBox(height: 16),
-              TextField(
-                key: const ValueKey('migrate-dni'),
-                controller: _dni,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: l10n.dniLabel, hintText: '12.345.678'),
-              ),
-              const SizedBox(height: 12),
               InkWell(
                 key: const ValueKey('migrate-birth-date'),
                 onTap: _pickDate,

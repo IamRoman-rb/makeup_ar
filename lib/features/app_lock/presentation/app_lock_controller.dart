@@ -7,8 +7,9 @@ import '../domain/app_lock.dart';
 /// Estado del bloqueo de la app. Hasta [load] está apagado y desbloqueado
 /// (los tests y los arneses no lo cargan: no bloquea nada).
 ///
-/// Un solo pedido al sistema por vez: si la compuerta y la cámara piden a la
-/// vez, comparten el mismo diálogo.
+/// Un solo pedido al sistema por vez: si la compuerta y un dato sensible
+/// piden a la vez, comparten el mismo diálogo. La cámara no pide nada: el
+/// espejo abre directo (solo se cierra si la app se bloquea).
 final class AppLockController extends ChangeNotifier {
   AppLockController(
     this._store,
@@ -59,7 +60,6 @@ final class AppLockController extends ChangeNotifier {
   void _lock() {
     if (_locked) return;
     _locked = true;
-    _cameraGranted = false;
     _lockCount++;
   }
 
@@ -81,8 +81,8 @@ final class AppLockController extends ChangeNotifier {
       _session.beginAuthentication();
       final request = _authenticator.authenticate(reason).catchError((Object _) => DeviceAuthResult.error);
       _inFlight = request;
-      // En una microtarea: la cámara lo pide desde initState, en pleno build,
-      // y el scope no puede marcar dependientes en ese momento.
+      // En una microtarea: si se pide en pleno build, el scope no puede
+      // marcar dependientes en ese momento.
       scheduleMicrotask(notifyListeners);
       try {
         result = await request;
@@ -93,8 +93,6 @@ final class AppLockController extends ChangeNotifier {
     }
     switch (result) {
       case DeviceAuthResult.success:
-        _lastSuccessAt = _clock();
-        _lastCameraCancelAt = null;
         return true;
       case DeviceAuthResult.notConfigured:
       case DeviceAuthResult.unavailable:
@@ -118,7 +116,7 @@ final class AppLockController extends ChangeNotifier {
     return ok;
   }
 
-  /// Antes de mostrar un dato sensible (el DNI completo): pide el bloqueo
+  /// Antes de mostrar un dato sensible (por ejemplo, exportar los datos): pide el bloqueo
   /// del teléfono aunque el bloqueo de la app esté apagado. Un teléfono sin
   /// bloqueo configurado no puede pedir nada y deja pasar.
   Future<bool> confirmSensitive(String reason) async {
@@ -126,51 +124,6 @@ final class AppLockController extends ChangeNotifier {
     notifyListeners();
     return ok;
   }
-
-  DateTime? _lastSuccessAt;
-  DateTime? _lastCameraCancelAt;
-
-  /// La cámara se desbloqueó y no se cerró por decisión de la persona. Si la
-  /// pantalla la desmonta por el ciclo de vida (barra de notificaciones,
-  /// diálogo del sistema) y la vuelve a montar, no se pide de nuevo. Se pierde
-  /// al cerrar la cámara con la app en primer plano (volver atrás) o cuando la
-  /// app se bloquea.
-  bool _cameraGranted = false;
-
-  /// La vista de cámara se desmontó. [appInForeground]: la app estaba en
-  /// primer plano (la persona salió de la cámara); si no, fue el ciclo de vida.
-  void cameraClosed({required bool appInForeground}) {
-    if (appInForeground) _cameraGranted = false;
-  }
-
-  /// Antes de abrir la cámara: pide cada vez que se abre, aunque la app esté
-  /// desbloqueada, salvo dentro de [AppLockPolicy.cameraReuse]:
-  /// - un desbloqueo recién hecho vale (la cámara se vuelve a montar al
-  ///   cerrarse el diálogo del sistema);
-  /// - después de cancelar no se reabre solo (si no, no se puede volver
-  ///   atrás); [userInitiated] (el botón "Desbloquear") pide igual.
-  Future<bool> unlockForCamera(String reason, {bool userInitiated = false}) async {
-    if (!_enabled) return true;
-    if (_cameraGranted && !_locked) return true;
-    if (_inFlight == null) {
-      final now = _clock();
-      if (_within(_lastSuccessAt, now)) {
-        _cameraGranted = true;
-        return true;
-      }
-      if (!userInitiated && _within(_lastCameraCancelAt, now)) return false;
-    }
-    final ok = await _authenticate(reason);
-    if (ok) {
-      _cameraGranted = true;
-    } else {
-      _lastCameraCancelAt = _clock();
-    }
-    notifyListeners();
-    return ok;
-  }
-
-  bool _within(DateTime? at, DateTime now) => at != null && now.difference(at) < _policy.cameraReuse;
 
   /// Prender no pide nada; apagar pide el desbloqueo. Devuelve si cambió.
   Future<bool> setEnabled(bool value, {required String reason}) async {

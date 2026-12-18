@@ -24,7 +24,7 @@ void main() {
     await tester.pumpWidget(_host(const MigrateAccountDialog(needs: MigrationNeeds(newPassword: true, identity: false)), (r) => result = r));
     await tester.tap(find.text('abrir'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('migrate-dni')), findsNothing);
+    expect(find.byKey(const ValueKey('migrate-birth-date')), findsNothing);
     await tester.enterText(find.byKey(const ValueKey('migrate-password')), 'corta1');
     await tester.tap(find.byKey(const ValueKey('migrate-submit')));
     await tester.pumpAndSettle();
@@ -32,18 +32,36 @@ void main() {
     await tester.enterText(find.byKey(const ValueKey('migrate-password')), 'nueva12345');
     await tester.tap(find.byKey(const ValueKey('migrate-submit')));
     await tester.pumpAndSettle();
-    expect(result, (newPassword: 'nueva12345', dni: null, birthDate: null));
+    expect(result, (newPassword: 'nueva12345', birthDate: null));
   });
 
-  testWidgets('migración sin DNI: lo pide', (tester) async {
+  testWidgets('migración sin fecha de nacimiento: la pide (y no pide DNI)', (tester) async {
     await tester.pumpWidget(_host(const MigrateAccountDialog(needs: MigrationNeeds(newPassword: false, identity: true)), (_) {}));
     await tester.tap(find.text('abrir'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('migrate-password')), findsNothing);
-    await tester.enterText(find.byKey(const ValueKey('migrate-dni')), '123');
+    expect(find.text('DNI'), findsNothing);
+    expect(find.byKey(const ValueKey('migrate-birth-date')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('migrate-submit')));
     await tester.pumpAndSettle();
-    expect(find.text('El DNI tiene que tener 7 u 8 números.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('migrate-error')), findsOneWidget);
+  });
+
+  testWidgets('borrar una cuenta con VIP vigente avisa que deja de funcionar, sin enlaces', (tester) async {
+    await tester.pumpWidget(_host(DeleteAccountDialog(askPassword: true, vipUntil: DateTime(2027, 3, 1)), (_) {}));
+    await tester.tap(find.text('abrir'));
+    await tester.pumpAndSettle();
+    final warning = find.byKey(const ValueKey('delete-vip-warning'));
+    expect(warning, findsOneWidget);
+    expect(tester.widget<Text>(warning).data, contains('dalo de baja donde lo contrataste'));
+    expect(tester.widget<Text>(warning).data, isNot(contains('http')));
+  });
+
+  testWidgets('borrar una cuenta sin VIP no muestra el aviso', (tester) async {
+    await tester.pumpWidget(_host(const DeleteAccountDialog(askPassword: true), (_) {}));
+    await tester.tap(find.text('abrir'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('delete-vip-warning')), findsNothing);
   });
 
   testWidgets('borrar con cuentas en el servidor: sin contraseña no se puede confirmar', (tester) async {

@@ -210,6 +210,108 @@ abstract class AppLocalizations {
   /// **'Forgot Password?'**
   String get forgotPassword;
 
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your account email and we\'ll send you a code to create a new password. You can also do it on the Glamur website.'**
+  String get forgotPasswordIntro;
+
+  /// No description provided for @forgotPasswordSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send me the code'**
+  String get forgotPasswordSendCode;
+
+  /// No description provided for @forgotPasswordCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If {email} has an account, we sent a 6-digit code. Check your spam folder too.'**
+  String forgotPasswordCodeSent(String email);
+
+  /// No description provided for @forgotPasswordCode.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get forgotPasswordCode;
+
+  /// No description provided for @forgotPasswordNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get forgotPasswordNewPassword;
+
+  /// No description provided for @forgotPasswordConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the new password'**
+  String get forgotPasswordConfirm;
+
+  /// No description provided for @forgotPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords don\'t match.'**
+  String get forgotPasswordMismatch;
+
+  /// No description provided for @forgotPasswordChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get forgotPasswordChange;
+
+  /// No description provided for @forgotPasswordResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send me another code'**
+  String get forgotPasswordResend;
+
+  /// No description provided for @forgotPasswordResent.
+  ///
+  /// In en, this message translates to:
+  /// **'If more than a minute has passed, we sent a new code (the previous one stops working).'**
+  String get forgotPasswordResent;
+
+  /// No description provided for @forgotPasswordOtherEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another email'**
+  String get forgotPasswordOtherEmail;
+
+  /// No description provided for @forgotPasswordInvalidCode.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is wrong or has expired. Ask for a new one.'**
+  String get forgotPasswordInvalidCode;
+
+  /// No description provided for @forgotPasswordMalformedCode.
+  ///
+  /// In en, this message translates to:
+  /// **'The code has 6 digits.'**
+  String get forgotPasswordMalformedCode;
+
+  /// No description provided for @forgotPasswordUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset isn\'t available right now. Try again later or contact support.'**
+  String get forgotPasswordUnavailable;
+
+  /// No description provided for @forgotPasswordNoServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts in this version live only on the phone: there is no server that can send you the code.'**
+  String get forgotPasswordNoServer;
+
+  /// No description provided for @forgotPasswordDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done: your password changed. We signed you out on other devices.'**
+  String get forgotPasswordDone;
+
   /// No description provided for @logIn.
   ///
   /// In en, this message translates to:
@@ -1320,36 +1422,6 @@ abstract class AppLocalizations {
   /// **'Wrong email or password.'**
   String get authErrorWrongCredentials;
 
-  /// No description provided for @dniLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'ID number (DNI)'**
-  String get dniLabel;
-
-  /// No description provided for @authErrorInvalidDni.
-  ///
-  /// In en, this message translates to:
-  /// **'The DNI must have 7 or 8 digits.'**
-  String get authErrorInvalidDni;
-
-  /// No description provided for @authErrorDniTaken.
-  ///
-  /// In en, this message translates to:
-  /// **'That DNI is already registered to another account.'**
-  String get authErrorDniTaken;
-
-  /// No description provided for @authErrorIdentityOffline.
-  ///
-  /// In en, this message translates to:
-  /// **'You need an internet connection to check your DNI.'**
-  String get authErrorIdentityOffline;
-
-  /// No description provided for @authErrorIdentityUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'We couldn\'t check your DNI. Please try again later.'**
-  String get authErrorIdentityUnavailable;
-
   /// No description provided for @authErrorMissingBirthDate.
   ///
   /// In en, this message translates to:
@@ -1425,7 +1497,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountServerDesc.
   ///
   /// In en, this message translates to:
-  /// **'This deletes your account and profile from our server (your DNI is released) and, from this phone, your photo, saved looks and My looks. It cannot be undone. If you have VIP, it is lost with the account.'**
+  /// **'This deletes your account and profile from our server and, from this phone, your photo, saved looks and My looks. It cannot be undone.'**
   String get deleteAccountServerDesc;
 
   /// No description provided for @deleteAccountPasswordHint.
@@ -1455,7 +1527,7 @@ abstract class AppLocalizations {
   /// No description provided for @completeIdentityBody.
   ///
   /// In en, this message translates to:
-  /// **'To keep using the app we need your DNI and your date of birth. The DNI prevents duplicate accounts: it\'s stored encrypted on this phone and can\'t be changed later.'**
+  /// **'To keep using the app we need your date of birth: we use it to check the minimum age.'**
   String get completeIdentityBody;
 
   /// No description provided for @completeIdentitySave.
@@ -1469,18 +1541,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign out'**
   String get completeIdentitySignOut;
-
-  /// No description provided for @dniShow.
-  ///
-  /// In en, this message translates to:
-  /// **'Show DNI'**
-  String get dniShow;
-
-  /// No description provided for @dniHide.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide DNI'**
-  String get dniHide;
 
   /// No description provided for @currentPassword.
   ///
@@ -1517,6 +1577,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Terms and conditions'**
   String get termsOfService;
+
+  /// No description provided for @policyUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We updated the terms and the privacy policy'**
+  String get policyUpdateTitle;
+
+  /// No description provided for @policyUpdateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'To keep using Glamur, read the changes and accept version {version}. We record which version you accepted and when.'**
+  String policyUpdateBody(String version);
+
+  /// No description provided for @policyUpdateAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve read and accept'**
+  String get policyUpdateAccept;
+
+  /// No description provided for @policyUpdateError.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t save your acceptance. Check your connection and try again.'**
+  String get policyUpdateError;
 
   /// Enlace a las licencias de terceros.
   ///
@@ -1577,12 +1661,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Here you can see and copy your data; correct it in Edit profile and delete it with Delete account. For other requests write to: {contact}'**
   String privacyRightsBody(String contact);
-
-  /// Casilla de aceptación en el registro.
-  ///
-  /// In en, this message translates to:
-  /// **'I have read and accept the privacy policy and the terms and conditions.'**
-  String get signupAcceptLegal;
 
   /// Error: falta aceptar.
   ///
@@ -1980,18 +2058,6 @@ abstract class AppLocalizations {
   /// **'Unlock to open the app'**
   String get appLockReason;
 
-  /// No description provided for @appLockCameraReason.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock to open the camera'**
-  String get appLockCameraReason;
-
-  /// No description provided for @appLockCameraLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'The camera is locked. Unlock with your phone\'s screen lock to use it.'**
-  String get appLockCameraLocked;
-
   /// No description provided for @appLockNotConfigured.
   ///
   /// In en, this message translates to:
@@ -2007,7 +2073,7 @@ abstract class AppLocalizations {
   /// No description provided for @appLockSettingDesc.
   ///
   /// In en, this message translates to:
-  /// **'Asks for your fingerprint, face, pattern or PIN when you open the app, when you come back after 30 seconds and when you open the camera. The app never sees that data: the phone only answers yes or no.'**
+  /// **'Asks for your fingerprint, face, pattern or PIN when you open the app and when you come back after 30 seconds. The app never sees that data: the phone only answers yes or no.'**
   String get appLockSettingDesc;
 
   /// No description provided for @appLockDisableReason.
@@ -2177,6 +2243,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'VIP'**
   String get lookVipBadge;
+
+  /// No description provided for @signupAcceptTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'I accept the terms and conditions.'**
+  String get signupAcceptTerms;
+
+  /// No description provided for @signupAcceptPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'I accept the privacy policy.'**
+  String get signupAcceptPrivacy;
+
+  /// No description provided for @skinToneOptionalNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. It\'s stored only on this phone and never sent to our server. Tap it again to clear it.'**
+  String get skinToneOptionalNotice;
+
+  /// No description provided for @skinToneUnset.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get skinToneUnset;
+
+  /// Aviso al borrar una cuenta con VIP vigente. Sin enlace a la web (políticas de las tiendas).
+  ///
+  /// In en, this message translates to:
+  /// **'You have VIP until {date}. If you delete the account, VIP stops working. If it renews automatically, cancel it where you bought it so you\'re not charged again. Deleting the account doesn\'t affect your right to withdraw.'**
+  String deleteAccountVipWarning(String date);
+
+  /// No description provided for @aiConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before using Guide me'**
+  String get aiConsentTitle;
+
+  /// No description provided for @aiConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Guide me answers with the Claude AI, by Anthropic, PBC, which is in the United States. Argentina\'s data protection authority (AAIP) doesn\'t consider the United States to have an adequate level of protection.\n\nWhen you ask, we send Anthropic the text of your question, the look\'s name and steps and what the guide measured (for example, \"lips need more color\"). We never send images, your email, your name or your skin tone. Anthropic uses them only to answer us, not to train its models.\n\nIt\'s optional: if you don\'t accept, the app works the same, without Guide me. You can withdraw it anytime in Profile > Privacy and data.'**
+  String get aiConsentBody;
+
+  /// No description provided for @aiConsentCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree that my questions to Guide me are sent to Anthropic, in the United States.'**
+  String get aiConsentCheckbox;
+
+  /// No description provided for @aiConsentAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get aiConsentAccept;
+
+  /// No description provided for @aiConsentDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get aiConsentDecline;
+
+  /// No description provided for @aiConsentError.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t check your consent. Check your connection and try again.'**
+  String get aiConsentError;
+
+  /// No description provided for @aiConsentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'To use Guide me you need to agree that your questions are sent to Anthropic. Close and open the question again.'**
+  String get aiConsentRequired;
+
+  /// No description provided for @privacyAiConsentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Guide me: send my questions to Anthropic (US)'**
+  String get privacyAiConsentLabel;
+
+  /// No description provided for @privacyAiConsentDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'If you turn it off, we stop sending your questions and Guide me is turned off.'**
+  String get privacyAiConsentDesc;
+
+  /// No description provided for @privacyAiConsentWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Done: you withdrew your consent. We no longer send your questions to Anthropic.'**
+  String get privacyAiConsentWithdrawn;
 }
 
 class _AppLocalizationsDelegate

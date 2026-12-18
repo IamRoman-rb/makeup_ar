@@ -240,9 +240,6 @@ class _TestFilterViewState extends State<TestFilterView> {
   /// respaldo volvería a pedir el permiso que la persona acaba de negar).
   CameraAccess? _cameraDenied;
 
-  /// La persona canceló el desbloqueo pedido antes de abrir la cámara
-  /// (feature app_lock): la cámara no arranca hasta que desbloquee.
-  bool _cameraLocked = false;
   bool _starting = false;
   Timer? _statsTimer;
   bool _statsInFlight = false;
@@ -267,10 +264,10 @@ class _TestFilterViewState extends State<TestFilterView> {
     unawaited(_start());
   }
 
-  /// Bloqueo de la app (feature app_lock). Si la app se bloquea con la cámara
-  /// abierta (volvió después de 30 s), la cámara se cierra: no queda
-  /// capturando detrás de la pantalla de bloqueo. Al desbloquear la app
-  /// vuelve sola, sin pedir de nuevo (se acaba de desbloquear).
+  /// Bloqueo de la app (feature app_lock). Abrir la cámara no pide nada; si
+  /// la app se bloquea con la cámara abierta (volvió después de 30 s), la
+  /// cámara se cierra: no queda capturando detrás de la pantalla de bloqueo.
+  /// Al desbloquear la app vuelve sola.
   AppLockController? _appLock;
   bool _suspendedByLock = false;
 
@@ -325,7 +322,6 @@ class _TestFilterViewState extends State<TestFilterView> {
   @override
   void dispose() {
     _appLock?.removeListener(_onAppLockChanged);
-    _appLock?.cameraClosed(appInForeground: WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed);
     _statsTimer?.cancel();
     _stats.dispose();
     if (_rendererUsed) unawaited(_rendererInstance.stop());
@@ -350,29 +346,10 @@ class _TestFilterViewState extends State<TestFilterView> {
     unawaited(_start(userInitiated: true));
   }
 
-  /// Reintento del desbloqueo desde la vista de cámara bloqueada.
-  void _retryUnlock() {
-    if (_starting) return;
-    setState(() => _cameraLocked = false);
-    unawaited(_start(userInitiated: true));
-  }
-
   Future<void> _start({bool userInitiated = false}) async {
     if (_starting) return;
     _starting = true;
     try {
-      // Cada vez que se abre la cámara se pide el bloqueo del teléfono. Sin
-      // scope (tests, arneses) no hay compuerta.
-      final lock = AppLockScope.maybeOf(context);
-      if (lock != null && lock.controller.enabled) {
-        final ok = await lock.controller.unlockForCamera(lock.texts.cameraReason, userInitiated: userInitiated);
-        if (!mounted) return;
-        if (!ok) {
-          setState(() => _cameraLocked = true);
-          return;
-        }
-      }
-      if (!mounted) return;
       final permission = _cameraPermission;
       if (permission != null) {
         CameraAccess access;
@@ -508,14 +485,6 @@ class _TestFilterViewState extends State<TestFilterView> {
     final surface = _surface;
     // Cerrada por el bloqueo de la app (la tapa la compuerta): sin spinner.
     if (_suspendedByLock) return ColoredBox(color: context.colors.cameraBackdrop);
-    if (_cameraLocked) {
-      final texts = AppLockScope.maybeOf(context)?.texts;
-      return CameraLockedView(
-        message: texts?.cameraLocked ?? widget.labels.unavailable,
-        unlockLabel: texts?.unlock ?? widget.labels.unavailable,
-        onUnlock: _retryUnlock,
-      );
-    }
     final denied = _cameraDenied;
     if (denied != null) {
       return CameraDeniedView(
@@ -886,45 +855,5 @@ String trackerLabel(MakeupRendererStats stats) {
       final ms = stats.landmarkMs;
       return 'Tracker: ${hz == null ? '—' : hz.toStringAsFixed(0)} Hz · '
           '${ms == null ? '—' : ms.toStringAsFixed(0)} ms';
-  }
-}
-
-/// La cámara espera el desbloqueo del teléfono (la persona canceló el
-/// diálogo del sistema).
-class CameraLockedView extends StatelessWidget {
-  const CameraLockedView({super.key, required this.message, required this.unlockLabel, required this.onUnlock});
-
-  final String message;
-  final String unlockLabel;
-  final VoidCallback onUnlock;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return ColoredBox(
-      color: colors.cameraBackdrop,
-      child: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.lock_outline, size: 48, color: colors.onCamera),
-                const SizedBox(height: 16),
-                Text(message, key: const ValueKey('camera-locked'), textAlign: TextAlign.center, style: TextStyle(color: colors.onCamera)),
-                const SizedBox(height: 24),
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(backgroundColor: colors.gold, foregroundColor: colors.onGold),
-                  onPressed: onUnlock,
-                  icon: const Icon(Icons.fingerprint),
-                  label: Text(unlockLabel),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

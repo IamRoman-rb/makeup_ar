@@ -72,9 +72,14 @@ El Swift del ajuste y de la guía se escribió sin compilador: ver el checklist 
 
 - Al abrir la app pide la huella, el patrón o el PIN (diálogo del sistema). Cancelar deja la pantalla "App bloqueada" con "Desbloquear".
 - Salir menos de 30 s y volver: no pide. Más de 30 s: pide. El diálogo del PIN/patrón no debe pedirse dos veces seguidas.
-- Abrir Espejo, un filtro, la Guía o el Studio: pide de nuevo. Cancelar deja "La cámara está bloqueada" y el botón reintenta.
+- Abrir Espejo, un filtro, la Guía o el Studio: **no** pide nada (desde 2026-12-10). Si la app se bloquea con la cámara abierta (volver después de 30 s), la cámara se cierra y vuelve sola al desbloquear.
 - Configuración de la cuenta → apagar el interruptor pide el desbloqueo; prenderlo no.
 - Que siga andando todo lo del motor con `FlutterFragmentActivity` (cámara, FLAG_SECURE: capturas en negro) y que el arranque en frío no empeore (`STARTUP`).
+
+## Recuperar la contraseña y volver del tutorial (2026-12-10)
+
+- **Olvidé mi contraseña** (con `AI_SERVER_URL`): login → "¿Olvidaste tu contraseña?" → email → llega el mail con 6 números (revisar spam) → código + contraseña nueva → entra solo. La sesión en otro teléfono o en la web se cierra. Probar también un código equivocado y "Mandarme otro código". En dev sin SMTP el código aparece en la consola del servidor.
+- **Volver del tutorial:** catálogo → un filtro → "Ver tutorial" → flecha, atrás del sistema o "Finalizar": vuelve al espejo con ese filtro puesto (no al catálogo). Atrás desde el espejo sí vuelve al catálogo. Mirar que la cámara vuelva sin trabarse en el E20 (se cierra al abrir el tutorial y se abre de nuevo).
 
 ## Filtros por ocasión (2026-12-10; recipe_presets.dart, LOCAL_DB.md v3)
 

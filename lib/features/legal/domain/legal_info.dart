@@ -39,6 +39,7 @@ final class LegalInfo {
     this.supportContact = '',
     this.jurisdiction = '',
     this.effectiveDate = '',
+    this.policyVersion = '',
     this.minimumAge = 0,
     this.reviewedByCounsel = false,
   });
@@ -52,6 +53,7 @@ final class LegalInfo {
         supportContact = const String.fromEnvironment('LEGAL_SUPPORT_CONTACT'),
         jurisdiction = const String.fromEnvironment('LEGAL_JURISDICTION'),
         effectiveDate = const String.fromEnvironment('LEGAL_EFFECTIVE_DATE'),
+        policyVersion = const String.fromEnvironment('LEGAL_POLICY_VERSION'),
         minimumAge = const int.fromEnvironment('LEGAL_MINIMUM_AGE'),
         reviewedByCounsel = const bool.fromEnvironment('LEGAL_REVIEWED');
 
@@ -77,6 +79,11 @@ final class LegalInfo {
   /// Fecha de vigencia de los textos.
   final String effectiveDate;
 
+  /// Versión de los términos y la política (p. ej. "v1.0 - 2026-12-15"). Es
+  /// lo que queda registrado en el servidor al aceptar; cambiarla hace que la
+  /// app pida aceptar de nuevo a quien aceptó otra (PolicyUpdateDialog).
+  final String policyVersion;
+
   /// Edad mínima para crear una cuenta; 0 = todavía no la definió el operador.
   final int minimumAge;
 
@@ -95,6 +102,7 @@ final class LegalInfo {
         LegalField('supportContact', 'canal de soporte y reclamos', supportContact),
         LegalField('jurisdiction', 'ley aplicable y jurisdicción (definir con un abogado)', jurisdiction),
         LegalField('effectiveDate', 'fecha de vigencia', effectiveDate),
+        LegalField('policyVersion', 'versión de los textos (p. ej. v1.0 - 2026-12-15)', policyVersion),
         LegalField('minimumAge', 'edad mínima (decisión del operador con un abogado)',
             minimumAge > 0 ? '$minimumAge' : ''),
       ];

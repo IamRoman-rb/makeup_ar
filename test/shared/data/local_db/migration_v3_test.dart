@@ -59,6 +59,6 @@ void main() {
     // Lo guardado que apuntaba a un preset viejo se va; lo demás queda.
     final saved = await db.select(db.savedLooks).get();
     expect(saved.map((s) => s.lookId), ['tutorial-de-admin']);
-    expect((await db.customSelect('PRAGMA user_version').getSingle()).data.values.single, 5);
+    expect((await db.customSelect('PRAGMA user_version').getSingle()).data.values.single, 6);
   });
 }

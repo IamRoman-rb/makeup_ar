@@ -5,14 +5,14 @@ import 'package:flutter/foundation.dart';
 import '../../../shared/data/local_db/ids.dart';
 import '../domain/app_user.dart';
 import '../domain/auth_server.dart';
-import '../domain/dni.dart';
 import 'drift_auth_repository.dart';
 import 'server_session.dart';
 
 /// Cuentas en el servidor (la web de Glamur), con la base local como espejo
 /// para trabajar sin red y para el resto de la app (guardados, Mis looks).
 ///
-/// - La contraseña, el DNI y el VIP los decide el servidor.
+/// - La contraseña y el VIP los decide el servidor. El tono de piel queda solo
+///   en el teléfono (dato sensible: docs/compliance/DATA_INVENTORY.md).
 /// - Iniciar sesión necesita red; una sesión abierta sigue sin red (los
 ///   tokens se guardan en el Keystore/Keychain y se refrescan solos).
 /// - Una cuenta local de antes del servidor se migra al iniciar sesión, con
@@ -60,29 +60,38 @@ final class ServerAuthRepository implements IAuthRepository, IAccountMigration {
   }
 
   @override
-  Future<AuthFailure?> signUp({required String email, required String password, required UserProfile profile}) async {
+  Future<AuthFailure?> signUp({
+    required String email,
+    required String password,
+    required UserProfile profile,
+    String? policyVersion,
+  }) async {
     if (!AuthRules.isValidEmail(email)) return AuthFailure.invalidEmail;
     if (!AuthRules.isStrongEnough(password)) return AuthFailure.weakPassword;
-    final raw = profile.dni;
-    final dni = raw == null ? null : Dni.tryParse(raw);
-    if (dni == null) return AuthFailure.invalidDni;
     final birthDate = profile.birthDate;
     if (birthDate == null) return AuthFailure.missingBirthDate;
     // Una cuenta local de antes del servidor con ese email: que entre con
     // ella (se migra) en lugar de crear otra.
-    final conflict = await _local.localConflict(email: email, dni: dni.digits);
+    final conflict = await _local.localConflict(email: email);
     if (conflict != null) return conflict;
     return _register(
-      RegisterRequest(id: newId(), email: email, password: password, profile: profile, dni: dni.digits, birthDate: birthDate),
+      RegisterRequest(
+        id: newId(),
+        email: email,
+        password: password,
+        profile: profile,
+        birthDate: birthDate,
+        policyVersion: policyVersion,
+      ),
       emailTaken: AuthFailure.emailInUse,
     );
   }
 
   @override
-  Future<AuthFailure?> completeIdentity({required String dni, required DateTime birthDate}) =>
+  Future<AuthFailure?> completeIdentity({required DateTime birthDate}) =>
       // Las cuentas del servidor nunca la necesitan (AppUser.onServer); queda
       // por la interfaz.
-      _local.completeIdentity(dni: dni, birthDate: birthDate);
+      _local.completeIdentity(birthDate: birthDate);
 
   @override
   Future<AuthFailure?> signIn({required String email, required String password}) async {
@@ -112,19 +121,15 @@ final class ServerAuthRepository implements IAuthRepository, IAccountMigration {
     required String email,
     required String password,
     String? newPassword,
-    String? dni,
     DateTime? birthDate,
   }) async {
     final user = await _local.verifyLocalCredentials(email: email, password: password);
     if (user == null) return AuthFailure.wrongCredentials;
     final serverPassword = newPassword ?? password;
     if (!AuthRules.isStrongEnough(serverPassword)) return AuthFailure.weakPassword;
-    final existingDni = user.profile.dni;
-    final parsedDni = existingDni != null ? Dni.tryParse(existingDni) : (dni == null ? null : Dni.tryParse(dni));
-    if (parsedDni == null) return AuthFailure.invalidDni;
     final birth = user.profile.birthDate ?? birthDate;
     if (birth == null) return AuthFailure.missingBirthDate;
-    final conflict = await _local.localConflict(email: user.email, dni: parsedDni.digits, exceptId: user.id);
+    final conflict = await _local.localConflict(email: user.email, exceptId: user.id);
     if (conflict != null) return conflict;
     return _register(
       RegisterRequest(
@@ -132,7 +137,6 @@ final class ServerAuthRepository implements IAuthRepository, IAccountMigration {
         email: user.email,
         password: serverPassword,
         profile: user.profile,
-        dni: parsedDni.digits,
         birthDate: birth,
       ),
       // Ya hay una cuenta del servidor con ese email (o ese id): la contraseña
@@ -151,13 +155,13 @@ final class ServerAuthRepository implements IAuthRepository, IAccountMigration {
         _ => failureFor(e.error),
       };
     }
-    await _open(session, dni: request.dni);
+    await _open(session, skinTone: request.profile.skinTone);
     return null;
   }
 
-  Future<void> _open(AuthSession session, {String? dni}) async {
+  Future<void> _open(AuthSession session, {String? skinTone}) async {
     await _session.start(session.tokens);
-    await _local.mirrorServerAccount(session.account, dni: dni);
+    await _local.mirrorServerAccount(session.account, skinTone: skinTone);
     _sessionWasReset = false;
   }
 
@@ -243,11 +247,14 @@ final class ServerAuthRepository implements IAuthRepository, IAccountMigration {
         AuthServerError.invalidCredentials || AuthServerError.idTaken => AuthFailure.wrongCredentials,
         AuthServerError.sessionExpired => AuthFailure.sessionExpired,
         AuthServerError.emailTaken => AuthFailure.emailInUse,
-        AuthServerError.dniTaken => AuthFailure.dniTaken,
         AuthServerError.tooYoung => AuthFailure.tooYoung,
         AuthServerError.rateLimited => AuthFailure.rateLimited,
         AuthServerError.offline => AuthFailure.offline,
-        AuthServerError.invalid || AuthServerError.unavailable || AuthServerError.unknown => AuthFailure.unavailable,
+        AuthServerError.invalid ||
+        AuthServerError.invalidCode ||
+        AuthServerError.unavailable ||
+        AuthServerError.unknown =>
+          AuthFailure.unavailable,
       };
 
   @visibleForTesting

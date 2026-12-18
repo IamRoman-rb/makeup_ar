@@ -1,14 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  Privacy manifest de la app (Runner). Los pods y plugins traen el suyo.
-  Tiene que coincidir con el formulario App Privacy de App Store Connect y con
-  docs/compliance/DATA_INVENTORY.md §6. Datos que salen del teléfono (todos al
-  servidor propio, vinculados a la cuenta, solo para que la app funcione, sin
-  tracking): email, nombre, id de cuenta, DNI y fecha de nacimiento (el
-  servidor guarda del DNI solo un HMAC), tipo y tono de piel, el VIP que
-  informa el servidor y las preguntas a la guía con IA (texto y medidas,
-  nunca imágenes). La cámara y las fotos se procesan en el teléfono.
+  Privacy manifest for Runner. Keep declarations aligned with App Store Connect.
+  The app no longer requests DNI. Skin tone is optional and stays on-device.
+  Camera frames and profile photos are processed on-device.
 -->
 <plist version="1.0">
 <dict>
@@ -94,7 +89,7 @@
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
 		<dict>
-			<!-- SQLite (base local cifrada) consulta la fecha de sus propios archivos. -->
+			<!-- SQLite local encrypted database reads its own file timestamps. -->
 			<key>NSPrivacyAccessedAPIType</key>
 			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
 			<key>NSPrivacyAccessedAPITypeReasons</key>

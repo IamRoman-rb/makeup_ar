@@ -155,7 +155,7 @@ class $UsersTable extends Users with TableInfo<$UsersTable, UserRow> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('Light'),
+    defaultValue: const Constant(''),
   );
   static const VerificationMeta _preferencesMeta = const VerificationMeta(
     'preferences',
@@ -506,10 +506,11 @@ class UserRow extends DataClass implements Insertable<UserRow> {
   final String? birthDate;
   final int age;
 
-  /// DNI, solo dígitos (7 u 8). Nulo en las cuentas creadas antes de la
-  /// versión 2: al entrar se pide completarlo. La base entera está cifrada.
+  /// Sin uso desde la versión 6 (siempre nulo).
   final String? dni;
   final String skinType;
+
+  /// Opcional ('' = sin elegir). Dato sensible: solo en el teléfono.
   final String skinTone;
 
   /// Lista JSON de gustos ('Natural', 'Glamour'...).

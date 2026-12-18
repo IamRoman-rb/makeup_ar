@@ -67,6 +67,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forgotPassword => 'Forgot Password?';
 
   @override
+  String get forgotPasswordTitle => 'Reset your password';
+
+  @override
+  String get forgotPasswordIntro =>
+      'Enter your account email and we\'ll send you a code to create a new password. You can also do it on the Glamur website.';
+
+  @override
+  String get forgotPasswordSendCode => 'Send me the code';
+
+  @override
+  String forgotPasswordCodeSent(String email) {
+    return 'If $email has an account, we sent a 6-digit code. Check your spam folder too.';
+  }
+
+  @override
+  String get forgotPasswordCode => '6-digit code';
+
+  @override
+  String get forgotPasswordNewPassword => 'New password';
+
+  @override
+  String get forgotPasswordConfirm => 'Repeat the new password';
+
+  @override
+  String get forgotPasswordMismatch => 'The passwords don\'t match.';
+
+  @override
+  String get forgotPasswordChange => 'Change password';
+
+  @override
+  String get forgotPasswordResend => 'Send me another code';
+
+  @override
+  String get forgotPasswordResent =>
+      'If more than a minute has passed, we sent a new code (the previous one stops working).';
+
+  @override
+  String get forgotPasswordOtherEmail => 'Use another email';
+
+  @override
+  String get forgotPasswordInvalidCode =>
+      'The code is wrong or has expired. Ask for a new one.';
+
+  @override
+  String get forgotPasswordMalformedCode => 'The code has 6 digits.';
+
+  @override
+  String get forgotPasswordUnavailable =>
+      'Password reset isn\'t available right now. Try again later or contact support.';
+
+  @override
+  String get forgotPasswordNoServer =>
+      'Accounts in this version live only on the phone: there is no server that can send you the code.';
+
+  @override
+  String get forgotPasswordDone =>
+      'Done: your password changed. We signed you out on other devices.';
+
+  @override
   String get logIn => 'LOG IN';
 
   @override
@@ -688,24 +747,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authErrorWrongCredentials => 'Wrong email or password.';
 
   @override
-  String get dniLabel => 'ID number (DNI)';
-
-  @override
-  String get authErrorInvalidDni => 'The DNI must have 7 or 8 digits.';
-
-  @override
-  String get authErrorDniTaken =>
-      'That DNI is already registered to another account.';
-
-  @override
-  String get authErrorIdentityOffline =>
-      'You need an internet connection to check your DNI.';
-
-  @override
-  String get authErrorIdentityUnavailable =>
-      'We couldn\'t check your DNI. Please try again later.';
-
-  @override
   String get authErrorMissingBirthDate => 'Your date of birth is missing.';
 
   @override
@@ -750,7 +791,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountServerDesc =>
-      'This deletes your account and profile from our server (your DNI is released) and, from this phone, your photo, saved looks and My looks. It cannot be undone. If you have VIP, it is lost with the account.';
+      'This deletes your account and profile from our server and, from this phone, your photo, saved looks and My looks. It cannot be undone.';
 
   @override
   String get deleteAccountPasswordHint => 'To confirm, enter your password.';
@@ -768,19 +809,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get completeIdentityBody =>
-      'To keep using the app we need your DNI and your date of birth. The DNI prevents duplicate accounts: it\'s stored encrypted on this phone and can\'t be changed later.';
+      'To keep using the app we need your date of birth: we use it to check the minimum age.';
 
   @override
   String get completeIdentitySave => 'Save and continue';
 
   @override
   String get completeIdentitySignOut => 'Sign out';
-
-  @override
-  String get dniShow => 'Show DNI';
-
-  @override
-  String get dniHide => 'Hide DNI';
 
   @override
   String get currentPassword => 'Current password';
@@ -799,6 +834,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsOfService => 'Terms and conditions';
+
+  @override
+  String get policyUpdateTitle => 'We updated the terms and the privacy policy';
+
+  @override
+  String policyUpdateBody(String version) {
+    return 'To keep using Glamur, read the changes and accept version $version. We record which version you accepted and when.';
+  }
+
+  @override
+  String get policyUpdateAccept => 'I\'ve read and accept';
+
+  @override
+  String get policyUpdateError =>
+      'We couldn\'t save your acceptance. Check your connection and try again.';
 
   @override
   String get thirdPartyLicenses => 'Third-party licences';
@@ -833,10 +883,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String privacyRightsBody(String contact) {
     return 'Here you can see and copy your data; correct it in Edit profile and delete it with Delete account. For other requests write to: $contact';
   }
-
-  @override
-  String get signupAcceptLegal =>
-      'I have read and accept the privacy policy and the terms and conditions.';
 
   @override
   String get signupMustAccept =>
@@ -1075,13 +1121,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLockReason => 'Unlock to open the app';
 
   @override
-  String get appLockCameraReason => 'Unlock to open the camera';
-
-  @override
-  String get appLockCameraLocked =>
-      'The camera is locked. Unlock with your phone\'s screen lock to use it.';
-
-  @override
   String get appLockNotConfigured =>
       'Your phone has no screen lock: set one up to protect the app.';
 
@@ -1090,7 +1129,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appLockSettingDesc =>
-      'Asks for your fingerprint, face, pattern or PIN when you open the app, when you come back after 30 seconds and when you open the camera. The app never sees that data: the phone only answers yes or no.';
+      'Asks for your fingerprint, face, pattern or PIN when you open the app and when you come back after 30 seconds. The app never sees that data: the phone only answers yes or no.';
 
   @override
   String get appLockDisableReason => 'Unlock to turn off the lock';
@@ -1186,4 +1225,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lookVipBadge => 'VIP';
+
+  @override
+  String get signupAcceptTerms => 'I accept the terms and conditions.';
+
+  @override
+  String get signupAcceptPrivacy => 'I accept the privacy policy.';
+
+  @override
+  String get skinToneOptionalNotice =>
+      'Optional. It\'s stored only on this phone and never sent to our server. Tap it again to clear it.';
+
+  @override
+  String get skinToneUnset => 'Not set';
+
+  @override
+  String deleteAccountVipWarning(String date) {
+    return 'You have VIP until $date. If you delete the account, VIP stops working. If it renews automatically, cancel it where you bought it so you\'re not charged again. Deleting the account doesn\'t affect your right to withdraw.';
+  }
+
+  @override
+  String get aiConsentTitle => 'Before using Guide me';
+
+  @override
+  String get aiConsentBody =>
+      'Guide me answers with the Claude AI, by Anthropic, PBC, which is in the United States. Argentina\'s data protection authority (AAIP) doesn\'t consider the United States to have an adequate level of protection.\n\nWhen you ask, we send Anthropic the text of your question, the look\'s name and steps and what the guide measured (for example, \"lips need more color\"). We never send images, your email, your name or your skin tone. Anthropic uses them only to answer us, not to train its models.\n\nIt\'s optional: if you don\'t accept, the app works the same, without Guide me. You can withdraw it anytime in Profile > Privacy and data.';
+
+  @override
+  String get aiConsentCheckbox =>
+      'I agree that my questions to Guide me are sent to Anthropic, in the United States.';
+
+  @override
+  String get aiConsentAccept => 'Accept';
+
+  @override
+  String get aiConsentDecline => 'Not now';
+
+  @override
+  String get aiConsentError =>
+      'We couldn\'t check your consent. Check your connection and try again.';
+
+  @override
+  String get aiConsentRequired =>
+      'To use Guide me you need to agree that your questions are sent to Anthropic. Close and open the question again.';
+
+  @override
+  String get privacyAiConsentLabel =>
+      'Guide me: send my questions to Anthropic (US)';
+
+  @override
+  String get privacyAiConsentDesc =>
+      'If you turn it off, we stop sending your questions and Guide me is turned off.';
+
+  @override
+  String get privacyAiConsentWithdrawn =>
+      'Done: you withdrew your consent. We no longer send your questions to Anthropic.';
 }

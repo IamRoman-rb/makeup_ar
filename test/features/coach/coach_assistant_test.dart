@@ -47,6 +47,11 @@ void main() {
           messages: const [CoachChatMessage.user('¿cuánto?')],
         );
 
+    test('sin consentimiento para mandar a Anthropic (403 consent_required): consentRequired', () async {
+      final a = await assistant([const AiHttpResponse(403, {'error': 'consent_required'})]);
+      expect((await ask(a)).failure, CoachAskFailure.consentRequired);
+    });
+
     test('manda look, estado y mensajes con el Bearer (sin userId); devuelve la respuesta y el cupo', () async {
       final a = await assistant([const AiHttpResponse(200, {'reply': ' Un poco más. ', 'coachLeftToday': 19})]);
       final answer = await ask(a);

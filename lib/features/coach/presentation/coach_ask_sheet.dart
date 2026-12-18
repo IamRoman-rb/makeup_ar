@@ -125,6 +125,7 @@ class _CoachAskSheetState extends State<CoachAskSheet> {
         CoachAskFailure.offline => l10n.coachAskOffline,
         CoachAskFailure.unavailable => l10n.coachAskUnavailable,
         CoachAskFailure.refused => l10n.coachAskRefused,
+        CoachAskFailure.consentRequired => l10n.aiConsentRequired,
         CoachAskFailure.unauthenticated || CoachAskFailure.invalid => l10n.coachAskError,
       };
 

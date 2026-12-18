@@ -10,6 +10,7 @@ import '../../profile/presentation/profile_labels.dart';
 import '../domain/account_data_export.dart';
 import '../domain/legal_document.dart';
 import '../domain/legal_info.dart';
+import 'ai_transfer_consent_dialog.dart';
 import 'legal_document_screen.dart';
 import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
@@ -40,6 +41,7 @@ class PrivacyCenterScreen extends StatelessWidget {
     final theme = Theme.of(context).textTheme;
     final ink = context.colors.ink;
     final user = AppServices.auth.currentUser;
+    final aiConsent = AppServices.aiTransferConsent;
     final contact = info.fields.firstWhere((field) => field.key == 'privacyEmail').display;
 
     return Scaffold(
@@ -86,6 +88,10 @@ class PrivacyCenterScreen extends StatelessWidget {
                 ),
               ],
             ),
+          ],
+          if (user != null && aiConsent != null) ...[
+            const SizedBox(height: 16),
+            AiTransferConsentTile(consent: aiConsent),
           ],
           const SizedBox(height: 24),
           Semantics(header: true, child: Text(l10n.privacyRightsTitle, style: theme.titleMedium?.copyWith(color: ink, fontWeight: FontWeight.bold))),

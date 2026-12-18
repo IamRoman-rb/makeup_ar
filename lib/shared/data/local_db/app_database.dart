@@ -46,7 +46,7 @@ class AppDatabase extends _$AppDatabase {
   final DatabasePresetSync? _presetSync;
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -76,6 +76,12 @@ class AppDatabase extends _$AppDatabase {
             // los presets al día desde cualquier versión anterior.
             final presetSync = _presetSync;
             if (presetSync != null) await presetSync(this);
+          }
+          if (from < 6) {
+            // v6: solo datos. La app ya no pide el DNI (Ley 25.326, art. 4:
+            // datos no excesivos): se borra el que hubiera. La columna y el
+            // índice quedan, sin uso, para no rehacer la tabla.
+            await customStatement('UPDATE users SET dni = NULL');
           }
         },
         beforeOpen: (details) async {

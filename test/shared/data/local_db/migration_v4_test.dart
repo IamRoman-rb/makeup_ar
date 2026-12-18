@@ -53,7 +53,7 @@ void main() {
     final look = await DriftCatalogRepository(db).look(id);
     expect(look?.steps.first.titleFor('en'), isNotEmpty);
     expect((await db.select(db.savedLooks).get()).map((s) => s.lookId), [id], reason: 'los guardados quedan');
-    expect((await db.customSelect('PRAGMA user_version').getSingle()).data.values.single, 5);
+    expect((await db.customSelect('PRAGMA user_version').getSingle()).data.values.single, 6);
   });
 
   test('syncPresets es idempotente y reescribe los presets con el contenido de la app', () async {

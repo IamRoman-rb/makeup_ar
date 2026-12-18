@@ -7,6 +7,7 @@ import 'package:ar_makeup_app/app_services.dart';
 import 'package:ar_makeup_app/features/auth/presentation/auth_messages.dart';
 import 'package:ar_makeup_app/features/auth/domain/app_user.dart';
 import 'package:ar_makeup_app/features/auth/presentation/complete_identity_screen.dart';
+import 'package:ar_makeup_app/features/auth/presentation/forgot_password_screen.dart';
 import 'package:ar_makeup_app/features/auth/presentation/migrate_account_dialog.dart';
 import 'package:ar_makeup_app/features/auth/presentation/signup_screen.dart';
 import 'package:ar_makeup_app/shared/theme/app_colors.dart';
@@ -66,7 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
       final user = AppServices.auth.currentUser;
       if (user == null) return;
       unawaited(AppServices.afterSignIn(user.id));
-      // Cuentas de antes del DNI (solo locales): primero lo completan.
+      // Cuentas locales sin fecha de nacimiento: primero la completan.
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => homeFor(user)),
@@ -80,6 +81,18 @@ class _LoginScreenState extends State<LoginScreen> {
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  /// "¿Olvidaste tu contraseña?": si la cambia, entra directo con la nueva.
+  Future<void> _forgotPassword() async {
+    final done = await Navigator.push<PasswordResetDone>(
+      context,
+      MaterialPageRoute(builder: (_) => ForgotPasswordScreen(initialEmail: _emailController.text)),
+    );
+    if (done == null || !mounted) return;
+    _emailController.text = done.email;
+    _passwordController.text = done.password;
+    await _login();
   }
 
   /// Cuenta local de antes del servidor: pide lo que falte y la pasa al
@@ -100,7 +113,6 @@ class _LoginScreenState extends State<LoginScreen> {
       email: email,
       password: password,
       newPassword: input.newPassword,
-      dni: input.dni,
       birthDate: input.birthDate,
     );
   }
@@ -173,12 +185,21 @@ class _LoginScreenState extends State<LoginScreen> {
 
               Align(
                 alignment: Alignment.centerRight,
-                child: Text(
-                  l10n.forgotPassword,
-                  style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.muted),
+                child: TextButton(
+                  key: const ValueKey('login-forgot-password'),
+                  onPressed: _isLoading ? null : _forgotPassword,
+                  style: TextButton.styleFrom(
+                    foregroundColor: context.colors.ink,
+                    minimumSize: const Size(48, 48),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                  ),
+                  child: Text(
+                    l10n.forgotPassword,
+                    style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: context.colors.ink, decoration: TextDecoration.underline),
+                  ),
                 ),
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: 18),
 
               // Login Button
               SizedBox(

@@ -34,14 +34,12 @@ final class FakeAuthServer implements IAuthServer {
     required String id,
     required String email,
     required String password,
-    String dni = '30111222',
     DateTime? premiumUntil,
     String name = 'Ana',
   }) {
     accounts[id] = FakeServerAccount(
       RemoteAccount(id: id, email: email, name: name, birthDate: DateTime(1990, 5, 4), premiumUntil: premiumUntil),
       password,
-      dni,
     );
   }
 
@@ -63,7 +61,6 @@ final class FakeAuthServer implements IAuthServer {
       name: a.account.name,
       birthDate: a.account.birthDate,
       skinType: a.account.skinType,
-      skinTone: a.account.skinTone,
       preferences: a.account.preferences,
       premiumUntil: until,
     );
@@ -94,10 +91,10 @@ final class FakeAuthServer implements IAuthServer {
   @override
   Future<AuthSession> register(RegisterRequest request) async {
     _check('register');
+    lastRegisterPolicyVersion = request.policyVersion;
     final email = AuthRules.normalizeEmail(request.email);
     if (accounts.values.any((a) => a.account.email == email)) throw const AuthServerException(AuthServerError.emailTaken);
     if (accounts.containsKey(request.id)) throw const AuthServerException(AuthServerError.idTaken);
-    if (accounts.values.any((a) => a.dni == request.dni)) throw const AuthServerException(AuthServerError.dniTaken);
     final p = request.profile;
     final account = RemoteAccount(
       id: request.id,
@@ -105,10 +102,9 @@ final class FakeAuthServer implements IAuthServer {
       name: p.name,
       birthDate: request.birthDate,
       skinType: p.skinType,
-      skinTone: p.skinTone,
       preferences: p.preferences,
     );
-    accounts[request.id] = FakeServerAccount(account, request.password, request.dni);
+    accounts[request.id] = FakeServerAccount(account, request.password);
     return AuthSession(account, _issue(request.id));
   }
 
@@ -159,7 +155,6 @@ final class FakeAuthServer implements IAuthServer {
       name: profile.name,
       birthDate: a.account.birthDate,
       skinType: profile.skinType,
-      skinTone: profile.skinTone,
       preferences: profile.preferences,
       premiumUntil: a.account.premiumUntil,
     );
@@ -182,12 +177,42 @@ final class FakeAuthServer implements IAuthServer {
     if (a.password != password) throw const AuthServerException(AuthServerError.invalidCredentials);
     accounts.remove(a.account.id);
   }
+
+  /// policyVersion del último registro (prueba del consentimiento).
+  String? lastRegisterPolicyVersion;
+
+  /// Códigos de recuperación "mandados por mail", por email.
+  final Map<String, String> resetCodes = {};
+
+  /// Idioma pedido en el último "olvidé mi contraseña".
+  String? lastResetLocale;
+
+  @override
+  Future<void> requestPasswordReset({required String email, required String locale}) async {
+    _check('requestPasswordReset');
+    lastResetLocale = locale;
+    final exists = accounts.values.any((a) => a.account.email == email);
+    // Como el servidor: responde igual si la cuenta no existe.
+    if (exists) resetCodes[email] = (123456 + _seq++).toString().padLeft(6, '0').substring(0, 6);
+  }
+
+  @override
+  Future<void> resetPassword({required String email, required String code, required String newPassword}) async {
+    _check('resetPassword');
+    final expected = resetCodes[email];
+    final account = accounts.values.where((a) => a.account.email == email).firstOrNull;
+    if (expected == null || account == null || expected != code) {
+      throw const AuthServerException(AuthServerError.invalidCode);
+    }
+    resetCodes.remove(email);
+    account.password = newPassword;
+    revokeAll();
+  }
 }
 
 final class FakeServerAccount {
-  FakeServerAccount(this.account, this.password, this.dni);
+  FakeServerAccount(this.account, this.password);
 
   RemoteAccount account;
   String password;
-  final String dni;
 }

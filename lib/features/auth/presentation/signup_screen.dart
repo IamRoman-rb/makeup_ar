@@ -6,7 +6,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:ar_makeup_app/app_services.dart';
 import 'package:ar_makeup_app/features/auth/domain/app_user.dart';
-import 'package:ar_makeup_app/features/auth/domain/dni.dart';
 import 'package:ar_makeup_app/features/auth/presentation/auth_messages.dart';
 import 'package:ar_makeup_app/features/catalog/presentation/catalog_screen.dart';
 import 'package:ar_makeup_app/features/legal/domain/legal_document.dart';
@@ -35,22 +34,24 @@ class SignUpScreen extends StatefulWidget {
 class _SignUpScreenState extends State<SignUpScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
-  final _dniController = TextEditingController();
   final _passwordController = TextEditingController();
 
   DateTime? _selectedDate;
   bool _obscurePassword = true;
   bool _isLoading = false;
 
-  /// Aceptó la política de privacidad y los términos (obligatorio).
-  bool _acceptedLegal = false;
+  /// Aceptó los términos y, aparte, la política de privacidad (las dos
+  /// casillas son obligatorias y empiezan sin marcar: Ley 25.326, art. 5).
+  bool _acceptedTerms = false;
+  bool _acceptedPrivacy = false;
 
   // Variables para la foto de perfil
   File? _imageFile;
   final ImagePicker _picker = ImagePicker();
 
   String _selectedSkinType = 'Combined';
-  String _selectedSkinTone = 'Light';
+  /// Opcional: sin elegir hasta que toque uno (dato sensible).
+  String _selectedSkinTone = SkinTone.unset;
   final Set<String> _selectedPreferences = {};
 
   // Valores internos que se guardan en la base (no se traducen: se traducen al mostrarlos)
@@ -67,7 +68,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
-    _dniController.dispose();
     _passwordController.dispose();
     // Foto elegida y nunca guardada (se fue sin registrarse): fuera de la caché.
     final picked = _imageFile;
@@ -105,18 +105,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
     if (_nameController.text.isEmpty ||
         _emailController.text.isEmpty ||
-        _dniController.text.trim().isEmpty ||
         _passwordController.text.isEmpty ||
         _selectedDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.fillRequiredFields)));
       return;
     }
-    final dni = Dni.tryParse(_dniController.text);
-    if (dni == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.authErrorInvalidDni)));
-      return;
-    }
-    if (!_acceptedLegal) {
+    if (!_acceptedTerms || !_acceptedPrivacy) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.signupMustAccept)));
       return;
     }
@@ -139,12 +133,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
         skinType: _selectedSkinType,
         skinTone: _selectedSkinTone,
         preferences: _selectedPreferences.toList(),
-        dni: dni.digits,
       );
       final failure = await auth.signUp(
         email: _emailController.text,
         password: _passwordController.text.trim(),
         profile: profile,
+        // La casilla de aceptación es de esta versión de los textos.
+        policyVersion: widget.legalInfo.policyVersion,
       );
       if (failure != null) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(authFailureText(l10n, failure))));
@@ -247,8 +242,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
             const SizedBox(height: 15),
             _buildTextField(l10n.email, 'jane@example.com', _emailController),
             const SizedBox(height: 15),
-            _buildTextField(l10n.dniLabel, '12.345.678', _dniController, isNumber: true, key: const ValueKey('signup-dni')),
-            const SizedBox(height: 15),
 
             Row(
               children: [
@@ -314,13 +307,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
             // Tono de Piel
             Text(l10n.skinTone, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.muted)),
+            const SizedBox(height: 4),
+            Text(l10n.skinToneOptionalNotice, style: GoogleFonts.inter(fontSize: 12, color: context.colors.muted, height: 1.4)),
             const SizedBox(height: 15),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: skinTones.map((tone) {
-                final isSelected = _selectedSkinTone == tone['name'];
+                final name = tone['name'] as String;
+                final isSelected = _selectedSkinTone == name;
                 return GestureDetector(
-                  onTap: () => setState(() => _selectedSkinTone = tone['name']),
+                  key: ValueKey('signup-tone-$name'),
+                  // Tocar el elegido lo quita: es opcional.
+                  onTap: () => setState(() => _selectedSkinTone = isSelected ? SkinTone.unset : name),
                   child: Column(
                     children: [
                       Container(
@@ -363,24 +361,33 @@ class _SignUpScreenState extends State<SignUpScreen> {
             Text(l10n.signupLocalNotice, style: GoogleFonts.inter(fontSize: 12, color: context.colors.muted, height: 1.4)),
             const SizedBox(height: 8),
             CheckboxListTile(
-              key: const ValueKey('accept-legal'),
+              key: const ValueKey('accept-terms'),
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
               activeColor: context.colors.ink,
-              value: _acceptedLegal,
-              onChanged: (value) => setState(() => _acceptedLegal = value ?? false),
-              title: Text(l10n.signupAcceptLegal, style: GoogleFonts.inter(fontSize: 13, color: context.colors.ink)),
+              value: _acceptedTerms,
+              onChanged: (value) => setState(() => _acceptedTerms = value ?? false),
+              title: Text(l10n.signupAcceptTerms, style: GoogleFonts.inter(fontSize: 13, color: context.colors.ink)),
+            ),
+            CheckboxListTile(
+              key: const ValueKey('accept-privacy'),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              activeColor: context.colors.ink,
+              value: _acceptedPrivacy,
+              onChanged: (value) => setState(() => _acceptedPrivacy = value ?? false),
+              title: Text(l10n.signupAcceptPrivacy, style: GoogleFonts.inter(fontSize: 13, color: context.colors.ink)),
             ),
             Wrap(
               spacing: 8,
               children: [
                 TextButton(
-                  onPressed: () => _openLegal(LegalDocumentKind.privacy),
-                  child: Text(l10n.privacyPolicy),
-                ),
-                TextButton(
                   onPressed: () => _openLegal(LegalDocumentKind.terms),
                   child: Text(l10n.termsOfService),
+                ),
+                TextButton(
+                  onPressed: () => _openLegal(LegalDocumentKind.privacy),
+                  child: Text(l10n.privacyPolicy),
                 ),
               ],
             ),

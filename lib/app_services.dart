@@ -12,9 +12,16 @@ import 'package:ar_makeup_app/features/auth/data/profile_photo_store.dart';
 import 'package:ar_makeup_app/features/auth/data/secure_session_token_store.dart';
 import 'package:ar_makeup_app/features/auth/data/server_auth_api.dart';
 import 'package:ar_makeup_app/features/auth/data/server_auth_repository.dart';
+import 'package:ar_makeup_app/features/auth/data/server_password_reset.dart';
 import 'package:ar_makeup_app/features/auth/data/server_session.dart';
 import 'package:ar_makeup_app/features/auth/domain/app_user.dart';
 import 'package:ar_makeup_app/features/auth/domain/auth_server.dart';
+import 'package:ar_makeup_app/features/auth/domain/password_reset.dart';
+import 'package:ar_makeup_app/features/legal/data/server_ai_transfer_consent.dart';
+import 'package:ar_makeup_app/features/legal/data/server_policy_consent.dart';
+import 'package:ar_makeup_app/features/legal/domain/ai_transfer_consent.dart';
+import 'package:ar_makeup_app/features/legal/domain/legal_info.dart';
+import 'package:ar_makeup_app/features/legal/domain/policy_consent.dart';
 import 'package:ar_makeup_app/features/catalog/data/catalog_seed.dart';
 import 'package:ar_makeup_app/features/catalog/data/drift_catalog_repository.dart';
 import 'package:ar_makeup_app/features/catalog/data/drift_catalog_sync.dart';
@@ -156,7 +163,7 @@ abstract final class AppServices {
     debugPrint('makeup_db: la base local no abre con la clave guardada; quedó apartada y se crea una nueva');
   }
 
-  /// Con servidor, cuentas del servidor (DNI único entre teléfonos, VIP)
+  /// Con servidor, cuentas del servidor (VIP)
   /// con la base como espejo; sin él, cuentas solo locales.
   static IAuthRepository _authRepository(AppDatabase database) {
     final local = DriftAuthRepository(database);
@@ -173,6 +180,18 @@ abstract final class AppServices {
   static AppDatabase get database => _database ?? (throw StateError('AppServices.ready todavía no terminó'));
 
   static IAuthRepository get auth => _auth ?? (throw StateError('AppServices.ready todavía no terminó'));
+
+  static IPasswordReset? _passwordReset;
+
+  /// "Olvidé mi contraseña" (código por mail del servidor de cuentas); null
+  /// sin servidor: las cuentas solo locales no tienen cómo probar que el
+  /// email es de quien lo pide.
+  static IPasswordReset? get passwordReset {
+    final override = _passwordReset;
+    if (override != null) return override;
+    final server = _aiServer;
+    return server == null ? null : ServerPasswordReset(ServerAuthApi(server));
+  }
 
   static ICatalogRepository get catalog => _catalog ??= DriftCatalogRepository(database);
 
@@ -256,8 +275,90 @@ abstract final class AppServices {
   /// para la exportación de datos y el borrado de la cuenta.
   static IAiLookRepository aiLooks(String userId) => DriftAiLookRepository(database, userId: userId);
 
+  static IPolicyConsent? _policyConsent;
+
+  /// Aceptaciones de términos y privacidad en el servidor; null sin servidor
+  /// (las cuentas solo locales no tienen dónde guardar la prueba).
+  static IPolicyConsent? get policyConsent {
+    final existing = _policyConsent;
+    if (existing != null) return existing;
+    final server = _aiServer;
+    final session = _serverSession;
+    if (server == null || session == null) return null;
+    return _policyConsent = ServerPolicyConsent(server, session.authorized);
+  }
+
+  static IAiTransferConsent? _aiTransferConsent;
+
+  /// Consentimiento para mandar las preguntas de Guíame a Anthropic (EE.UU.);
+  /// null sin servidor (sin servidor no hay IA).
+  static IAiTransferConsent? get aiTransferConsent {
+    final existing = _aiTransferConsent;
+    if (existing != null) return existing;
+    final server = _aiServer;
+    final session = _serverSession;
+    if (server == null || session == null) return null;
+    return _aiTransferConsent = ServerAiTransferConsent(server, session.authorized);
+  }
+
+  static String? _aiTransferGrantedFor;
+
+  /// La cuenta con sesión ya dio el consentimiento de Guíame (lo confirmó el
+  /// servidor en esta ejecución): no se vuelve a preguntar al abrir la guía.
+  static bool get aiTransferGranted {
+    final id = _auth?.currentUser?.id;
+    return id != null && id == _aiTransferGrantedFor;
+  }
+
+  static set aiTransferGranted(bool granted) => _aiTransferGrantedFor = granted ? _auth?.currentUser?.id : null;
+
+  /// Datos legales del build (`--dart-define-from-file=env/legal.json`).
+  static LegalInfo legalInfo = const LegalInfo.fromEnvironment();
+
+  /// true: la cuenta aceptó otra versión de términos y privacidad (o
+  /// ninguna) y tiene que aceptar la vigente. El catálogo muestra el aviso
+  /// que no se puede cerrar sin aceptar (PolicyUpdateDialog).
+  static final ValueNotifier<bool> policyUpdatePending = ValueNotifier(false);
+
+  /// Pregunta al servidor qué versión aceptó la cuenta. Sin servidor, sin
+  /// sesión o sin red no cambia nada (se vuelve a mirar en el próximo
+  /// refresco); nunca lanza.
+  static Future<void> checkPolicyConsent() async {
+    final consent = policyConsent;
+    if (consent == null || _auth?.currentUser == null) {
+      policyUpdatePending.value = false;
+      return;
+    }
+    try {
+      final accepted = await consent.accepted();
+      policyUpdatePending.value = PolicyConsentRules.needsAcceptance(current: legalInfo.policyVersion, accepted: accepted);
+    } on Object catch (e) {
+      debugPrint('CONSENT no se pudo consultar: $e');
+    }
+  }
+
+  /// La persona aceptó la versión vigente: queda registrada en el servidor
+  /// con la fecha y hora. null si salió bien.
+  static Future<PolicyConsentFailure?> acceptPolicy() async {
+    final consent = policyConsent;
+    if (consent == null) return PolicyConsentFailure.unavailable;
+    try {
+      await consent.accept(legalInfo.policyVersion);
+      policyUpdatePending.value = false;
+      return null;
+    } on PolicyConsentException catch (e) {
+      return e.failure;
+    } on Object {
+      return PolicyConsentFailure.unavailable;
+    }
+  }
+
   /// Después de abrir sesión: trae su VIP.
-  static Future<void> afterSignIn(String userId) => refreshVip(userId);
+  static Future<void> afterSignIn(String userId) {
+    // Lo pendiente era de la sesión anterior: lo decide el servidor para esta.
+    policyUpdatePending.value = false;
+    return refreshVip(userId);
+  }
 
   /// El VIP se compra fuera de la app y vive en el servidor; la app solo lo
   /// lee (GET /v1/account). Sin servidor o sin red, queda el último valor
@@ -268,6 +369,7 @@ abstract final class AppServices {
     if (auth == null || auth.currentUser?.id != userId) return;
     _lastVipRefresh = DateTime.now();
     await auth.syncAccount();
+    await checkPolicyConsent();
   }
 
   static const Duration vipRefreshEvery = Duration(minutes: 10);
@@ -296,6 +398,10 @@ abstract final class AppServices {
     ISavedLooksRepository? savedLooks,
     ProfilePhotoStore? photos,
     ICoachAssistant? coachAssistant,
+    IPasswordReset? passwordReset,
+    IPolicyConsent? policyConsent,
+    IAiTransferConsent? aiTransferConsent,
+    LegalInfo legalInfo = const LegalInfo(),
   }) {
     _ready = Future<void>.value();
     _database = database;
@@ -310,5 +416,11 @@ abstract final class AppServices {
     _aiServer = null;
     _serverSession = null;
     _coachAssistant = coachAssistant;
+    _passwordReset = passwordReset;
+    _policyConsent = policyConsent;
+    _aiTransferConsent = aiTransferConsent;
+    _aiTransferGrantedFor = null;
+    AppServices.legalInfo = legalInfo;
+    policyUpdatePending.value = false;
   }
 }

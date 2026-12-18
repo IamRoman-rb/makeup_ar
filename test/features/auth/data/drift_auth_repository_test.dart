@@ -7,10 +7,10 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _profile = UserProfile(
-    name: 'Ana', age: 30, skinType: 'Dry', skinTone: 'Tan', preferences: ['Bold'], birthDate: DateTime(1996, 3, 9), dni: '30123456');
+    name: 'Ana', age: 30, skinType: 'Dry', skinTone: 'Tan', preferences: ['Bold'], birthDate: DateTime(1996, 3, 9));
 
 /// Otra persona: otro DNI.
-final _bea = UserProfile(name: 'Bea', birthDate: DateTime(1990, 1, 2), dni: '31222333');
+final _bea = UserProfile(name: 'Bea', birthDate: DateTime(1990, 1, 2));
 
 void main() {
   late AppDatabase db;

@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 
 import 'package:ar_makeup_app/app_services.dart';
 import 'package:ar_makeup_app/features/auth/domain/app_user.dart';
-import 'package:ar_makeup_app/features/auth/domain/dni.dart';
 import 'package:ar_makeup_app/features/auth/presentation/auth_messages.dart';
 import 'package:ar_makeup_app/features/auth/presentation/login_screen.dart';
 import 'package:ar_makeup_app/features/catalog/presentation/catalog_screen.dart';
@@ -13,11 +12,11 @@ import 'package:ar_makeup_app/l10n/app_localizations.dart';
 import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 
 /// Pantalla de entrada para una cuenta con sesión: la que falta completar
-/// (cuentas de antes del DNI) o el catálogo.
+/// (cuentas locales sin fecha de nacimiento) o el catálogo.
 Widget homeFor(AppUser user) => user.needsIdentity ? const CompleteIdentityScreen() : const CatalogScreen();
 
-/// Cuentas creadas antes de pedir DNI (o sin fecha de nacimiento): no entran
-/// hasta completarlos. El DNI, una vez guardado, no se cambia.
+/// Cuentas locales sin fecha de nacimiento: no entran hasta completarla (la
+/// edad mínima sale de ahí).
 class CompleteIdentityScreen extends StatefulWidget {
   const CompleteIdentityScreen({
     super.key,
@@ -33,7 +32,6 @@ class CompleteIdentityScreen extends StatefulWidget {
 }
 
 class _CompleteIdentityScreenState extends State<CompleteIdentityScreen> {
-  final _dniController = TextEditingController();
   DateTime? _birthDate;
   bool _saving = false;
 
@@ -42,14 +40,6 @@ class _CompleteIdentityScreenState extends State<CompleteIdentityScreen> {
     super.initState();
     _birthDate = AppServices.auth.currentUser?.profile.birthDate;
   }
-
-  @override
-  void dispose() {
-    _dniController.dispose();
-    super.dispose();
-  }
-
-  String? get _existingDni => AppServices.auth.currentUser?.profile.dni;
 
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
@@ -67,14 +57,8 @@ class _CompleteIdentityScreenState extends State<CompleteIdentityScreen> {
     final l10n = AppLocalizations.of(context);
     if (l10n == null) return;
     final birthDate = _birthDate;
-    final existing = _existingDni;
-    final dniText = existing ?? _dniController.text;
-    if (birthDate == null || dniText.trim().isEmpty) {
+    if (birthDate == null) {
       _show(l10n.fillRequiredFields);
-      return;
-    }
-    if (existing == null && Dni.tryParse(dniText) == null) {
-      _show(l10n.authErrorInvalidDni);
       return;
     }
     final minimumAge = widget.legalInfo.minimumAge;
@@ -84,7 +68,7 @@ class _CompleteIdentityScreenState extends State<CompleteIdentityScreen> {
     }
     setState(() => _saving = true);
     try {
-      final failure = await AppServices.auth.completeIdentity(dni: dniText, birthDate: birthDate);
+      final failure = await AppServices.auth.completeIdentity(birthDate: birthDate);
       if (!mounted) return;
       if (failure != null) {
         _show(authFailureText(l10n, failure));
@@ -106,9 +90,7 @@ class _CompleteIdentityScreenState extends State<CompleteIdentityScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     if (l10n == null) return const SizedBox.shrink();
-    final existing = _existingDni;
     final birthDate = _birthDate;
-    final existingDni = existing == null ? null : Dni.tryParse(existing);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.completeIdentityTitle), automaticallyImplyLeading: false),
       body: SafeArea(
@@ -117,19 +99,6 @@ class _CompleteIdentityScreenState extends State<CompleteIdentityScreen> {
           children: [
             Text(l10n.completeIdentityBody, style: GoogleFonts.inter(color: context.colors.ink, height: 1.4)),
             const SizedBox(height: 24),
-            if (existingDni != null)
-              InputDecorator(
-                decoration: InputDecoration(labelText: l10n.dniLabel),
-                child: Text(existingDni.masked, style: GoogleFonts.inter(color: context.colors.ink)),
-              )
-            else
-              TextField(
-                key: const ValueKey('complete-dni'),
-                controller: _dniController,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: l10n.dniLabel, hintText: '12.345.678'),
-              ),
-            const SizedBox(height: 16),
             InkWell(
               key: const ValueKey('complete-birth-date'),
               onTap: _pickDate,

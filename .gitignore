@@ -47,6 +47,8 @@ app.*.map.json
 # RevenueCat API keys: van por --dart-define-from-file (env/revenuecat.example.json).
 # revenue_cat_keys.dart es el formato viejo; se ignora por si quedó en alguna PC.
 /env/revenuecat.json
+# Datos legales del responsable: van por --dart-define-from-file (plantilla env/legal.example.json).
+/env/legal.json
 /lib/vip/revenue_cat_keys.dart
 
 # Variables locales de las Functions (emulador/keys): nunca al repo.

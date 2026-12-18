@@ -35,6 +35,10 @@ enum CoachAskFailure {
   /// Sin sesión iniciada.
   unauthenticated,
 
+  /// No dio (o retiró) el consentimiento para mandar las preguntas a
+  /// Anthropic (servidor: 403 consent_required).
+  consentRequired,
+
   /// Pregunta vacía o demasiado larga, o error inesperado.
   invalid,
 }

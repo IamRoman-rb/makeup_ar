@@ -17,6 +17,30 @@
     "emailOrUser": "Email or Username",
     "password": "Password",
     "forgotPassword": "Forgot Password?",
+    "forgotPasswordTitle": "Reset your password",
+    "forgotPasswordIntro": "Enter your account email and we'll send you a code to create a new password. You can also do it on the Glamur website.",
+    "forgotPasswordSendCode": "Send me the code",
+    "forgotPasswordCodeSent": "If {email} has an account, we sent a 6-digit code. Check your spam folder too.",
+    "@forgotPasswordCodeSent": {
+        "placeholders": {
+            "email": {
+                "type": "String"
+            }
+        }
+    },
+    "forgotPasswordCode": "6-digit code",
+    "forgotPasswordNewPassword": "New password",
+    "forgotPasswordConfirm": "Repeat the new password",
+    "forgotPasswordMismatch": "The passwords don't match.",
+    "forgotPasswordChange": "Change password",
+    "forgotPasswordResend": "Send me another code",
+    "forgotPasswordResent": "If more than a minute has passed, we sent a new code (the previous one stops working).",
+    "forgotPasswordOtherEmail": "Use another email",
+    "forgotPasswordInvalidCode": "The code is wrong or has expired. Ask for a new one.",
+    "forgotPasswordMalformedCode": "The code has 6 digits.",
+    "forgotPasswordUnavailable": "Password reset isn't available right now. Try again later or contact support.",
+    "forgotPasswordNoServer": "Accounts in this version live only on the phone: there is no server that can send you the code.",
+    "forgotPasswordDone": "Done: your password changed. We signed you out on other devices.",
     "logIn": "LOG IN",
     "noAccount": "Don't have an account? ",
     "signUp": "Sign Up",
@@ -76,7 +100,9 @@
     "testFilterZoneSkin": "Skin",
     "testFilterUnavailable": "Live makeup isn't available on this device. Showing the regular mirror.",
     "cameraNotAvailable": "Couldn't open this device's camera.",
-    "@cameraNotAvailable": {"description": "Mirror: neither the engine nor the fallback camera could open the camera (e.g. iOS simulator)."},
+    "@cameraNotAvailable": {
+        "description": "Mirror: neither the engine nor the fallback camera could open the camera (e.g. iOS simulator)."
+    },
     "testFilterScreenCaptured": "For privacy, the camera is hidden while the screen is being recorded or mirrored.",
     "testFilterCompare": "Hold to compare",
     "testFilterFinishMatte": "Matte",
@@ -362,11 +388,6 @@
     },
     "authErrorEmailInUse": "There's already an account with that email.",
     "authErrorWrongCredentials": "Wrong email or password.",
-    "dniLabel": "ID number (DNI)",
-    "authErrorInvalidDni": "The DNI must have 7 or 8 digits.",
-    "authErrorDniTaken": "That DNI is already registered to another account.",
-    "authErrorIdentityOffline": "You need an internet connection to check your DNI.",
-    "authErrorIdentityUnavailable": "We couldn't check your DNI. Please try again later.",
     "authErrorMissingBirthDate": "Your date of birth is missing.",
     "authErrorMigrationRequired": "Your account needs to move to our server so you can keep using it.",
     "authErrorTooYoung": "You don't meet the minimum age to create an account.",
@@ -386,16 +407,14 @@
         }
     },
     "migrateSubmit": "Update and log in",
-    "deleteAccountServerDesc": "This deletes your account and profile from our server (your DNI is released) and, from this phone, your photo, saved looks and My looks. It cannot be undone. If you have VIP, it is lost with the account.",
+    "deleteAccountServerDesc": "This deletes your account and profile from our server and, from this phone, your photo, saved looks and My looks. It cannot be undone.",
     "deleteAccountPasswordHint": "To confirm, enter your password.",
     "deleteAccountWrongPassword": "Wrong password. Nothing was deleted.",
     "deleteAccountOffline": "No connection: nothing was deleted. Try again.",
     "completeIdentityTitle": "Complete your details",
-    "completeIdentityBody": "To keep using the app we need your DNI and your date of birth. The DNI prevents duplicate accounts: it's stored encrypted on this phone and can't be changed later.",
+    "completeIdentityBody": "To keep using the app we need your date of birth: we use it to check the minimum age.",
     "completeIdentitySave": "Save and continue",
     "completeIdentitySignOut": "Sign out",
-    "dniShow": "Show DNI",
-    "dniHide": "Hide DNI",
     "currentPassword": "Current password",
     "newPassword": "New password",
     "passwordChanged": "Password changed.",
@@ -405,6 +424,17 @@
         "description": "Título y enlace de la política de privacidad."
     },
     "termsOfService": "Terms and conditions",
+    "policyUpdateTitle": "We updated the terms and the privacy policy",
+    "policyUpdateBody": "To keep using Glamur, read the changes and accept version {version}. We record which version you accepted and when.",
+    "@policyUpdateBody": {
+        "placeholders": {
+            "version": {
+                "type": "String"
+            }
+        }
+    },
+    "policyUpdateAccept": "I've read and accept",
+    "policyUpdateError": "We couldn't save your acceptance. Check your connection and try again.",
     "@termsOfService": {
         "description": "Título y enlace de los términos y condiciones."
     },
@@ -452,10 +482,6 @@
                 "type": "String"
             }
         }
-    },
-    "signupAcceptLegal": "I have read and accept the privacy policy and the terms and conditions.",
-    "@signupAcceptLegal": {
-        "description": "Casilla de aceptación en el registro."
     },
     "signupMustAccept": "To create an account you must accept the privacy policy and the terms.",
     "@signupMustAccept": {
@@ -616,11 +642,9 @@
     "appLockMessage": "Unlock with your phone's fingerprint, face, pattern or PIN to continue.",
     "appLockUnlock": "Unlock",
     "appLockReason": "Unlock to open the app",
-    "appLockCameraReason": "Unlock to open the camera",
-    "appLockCameraLocked": "The camera is locked. Unlock with your phone's screen lock to use it.",
     "appLockNotConfigured": "Your phone has no screen lock: set one up to protect the app.",
     "appLockSetting": "Lock with the phone's screen lock",
-    "appLockSettingDesc": "Asks for your fingerprint, face, pattern or PIN when you open the app, when you come back after 30 seconds and when you open the camera. The app never sees that data: the phone only answers yes or no.",
+    "appLockSettingDesc": "Asks for your fingerprint, face, pattern or PIN when you open the app and when you come back after 30 seconds. The app never sees that data: the phone only answers yes or no.",
     "appLockDisableReason": "Unlock to turn off the lock",
     "aiContinue": "Continue",
     "coachAskTooltip": "Ask the AI",
@@ -662,7 +686,32 @@
     "coachMicNoMatch": "I didn't catch that. Try again.",
     "coachMicUnavailable": "Speech recognition isn't available on this phone: type your question.",
     "coachMicNetwork": "Speech recognition needs a connection.",
-  "lookVipOnly": "This look is part of VIP.",
-  "lookVipBadge": "VIP",
-  "@lookVipOnly": {"description": "Look del catálogo que pide VIP. Solo informa: sin links ni precios (anti-steering)."}
+    "lookVipOnly": "This look is part of VIP.",
+    "lookVipBadge": "VIP",
+    "@lookVipOnly": {
+        "description": "Look del catálogo que pide VIP. Solo informa: sin links ni precios (anti-steering)."
+    },
+    "signupAcceptTerms": "I accept the terms and conditions.",
+    "signupAcceptPrivacy": "I accept the privacy policy.",
+    "skinToneOptionalNotice": "Optional. It's stored only on this phone and never sent to our server. Tap it again to clear it.",
+    "skinToneUnset": "Not set",
+    "deleteAccountVipWarning": "You have VIP until {date}. If you delete the account, VIP stops working. If it renews automatically, cancel it where you bought it so you're not charged again. Deleting the account doesn't affect your right to withdraw.",
+    "aiConsentTitle": "Before using Guide me",
+    "aiConsentBody": "Guide me answers with the Claude AI, by Anthropic, PBC, which is in the United States. Argentina's data protection authority (AAIP) doesn't consider the United States to have an adequate level of protection.\n\nWhen you ask, we send Anthropic the text of your question, the look's name and steps and what the guide measured (for example, \"lips need more color\"). We never send images, your email, your name or your skin tone. Anthropic uses them only to answer us, not to train its models.\n\nIt's optional: if you don't accept, the app works the same, without Guide me. You can withdraw it anytime in Profile > Privacy and data.",
+    "aiConsentCheckbox": "I agree that my questions to Guide me are sent to Anthropic, in the United States.",
+    "aiConsentAccept": "Accept",
+    "aiConsentDecline": "Not now",
+    "aiConsentError": "We couldn't check your consent. Check your connection and try again.",
+    "aiConsentRequired": "To use Guide me you need to agree that your questions are sent to Anthropic. Close and open the question again.",
+    "privacyAiConsentLabel": "Guide me: send my questions to Anthropic (US)",
+    "privacyAiConsentDesc": "If you turn it off, we stop sending your questions and Guide me is turned off.",
+    "privacyAiConsentWithdrawn": "Done: you withdrew your consent. We no longer send your questions to Anthropic.",
+    "@deleteAccountVipWarning": {
+        "description": "Aviso al borrar una cuenta con VIP vigente. Sin enlace a la web (políticas de las tiendas).",
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    }
 }

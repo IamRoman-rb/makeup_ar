@@ -14,6 +14,7 @@ import 'package:ar_makeup_app/features/legal/presentation/privacy_center_screen.
 import 'package:ar_makeup_app/l10n/app_localizations.dart'; // <-- 1. Importación del traductor
 import 'package:ar_makeup_app/features/profile/presentation/profile_labels.dart';
 import 'package:ar_makeup_app/shared/theme/app_colors.dart';
+import 'package:ar_makeup_app/shared/platform/app_store_policy.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -57,7 +58,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               final hasPhoto = photoPath != null && photoPath.isNotEmpty;
 
               final premiumUntil = user.premiumUntil;
-              final vipUntil = premiumUntil != null && user.isPremiumAt(DateTime.now()) ? premiumUntil : null;
+              final vipUntil = !isAppStoreIOS && premiumUntil != null && user.isPremiumAt(DateTime.now()) ? premiumUntil : null;
 
               final rawPrefs = profile.preferences;
               String descripcion = rawPrefs.isNotEmpty

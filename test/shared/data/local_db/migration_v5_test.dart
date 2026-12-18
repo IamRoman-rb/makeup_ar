@@ -47,6 +47,6 @@ void main() {
     final look = await DriftCatalogRepository(db).look(id);
     expect(look?.vipOnly, isFalse);
     expect(look?.names, isEmpty);
-    expect((await db.customSelect('PRAGMA user_version').getSingle()).data.values.single, 5);
+    expect((await db.customSelect('PRAGMA user_version').getSingle()).data.values.single, 6);
   });
 }

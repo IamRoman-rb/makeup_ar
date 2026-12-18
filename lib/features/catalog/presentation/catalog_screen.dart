@@ -4,17 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ar_makeup_app/app_services.dart';
 import 'package:ar_makeup_app/features/auth/domain/app_user.dart';
+import 'package:ar_makeup_app/features/ar/domain/i_makeup_renderer.dart';
 import 'package:ar_makeup_app/features/ar/domain/makeup_recipe.dart';
 import 'package:ar_makeup_app/features/ar/presentation/camera_screen.dart';
 import 'package:ar_makeup_app/features/catalog/domain/catalog_look.dart';
 import 'package:ar_makeup_app/features/coach/presentation/coach_screen.dart';
 import 'package:ar_makeup_app/features/ar/presentation/test_filter_view.dart';
 import 'package:ar_makeup_app/features/catalog/presentation/step_by_step_screen.dart';
+import 'package:ar_makeup_app/features/legal/presentation/policy_update_dialog.dart';
 import 'package:ar_makeup_app/shared/widgets/shared_bottom_nav.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart'; // <-- 1. Importamos el traductor
 import 'package:ar_makeup_app/features/catalog/presentation/catalog_labels.dart';
 import 'package:ar_makeup_app/features/catalog/presentation/look_cover.dart';
 import 'package:ar_makeup_app/shared/theme/app_colors.dart';
+import 'package:ar_makeup_app/shared/platform/app_store_policy.dart';
 import 'package:ar_makeup_app/features/studio/domain/studio_look.dart';
 
 class CatalogScreen extends StatefulWidget {
@@ -56,10 +59,24 @@ class _CatalogScreenState extends State<CatalogScreen> {
       setState(() { _searchQuery = _searchController.text.toLowerCase(); });
     });
     _savedSubscription = _savedStream.listen((ids) => _saved.value = ids);
+    AppServices.policyUpdatePending.addListener(_onPolicyUpdate);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onPolicyUpdate());
+  }
+
+  /// Cambió la versión de términos y privacidad: el catálogo es la pantalla
+  /// de inicio con sesión, así que el aviso para aceptar sale acá.
+  bool _policyDialogOpen = false;
+
+  void _onPolicyUpdate() {
+    if (!mounted || _policyDialogOpen || !AppServices.policyUpdatePending.value) return;
+    _policyDialogOpen = true;
+    showPolicyUpdateDialog(context, info: AppServices.legalInfo, onAccept: AppServices.acceptPolicy)
+        .whenComplete(() => _policyDialogOpen = false);
   }
 
   @override
   void dispose() {
+    AppServices.policyUpdatePending.removeListener(_onPolicyUpdate);
     _savedSubscription?.cancel();
     _saved.dispose();
     _searchController.dispose();
@@ -75,20 +92,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       return;
     }
     final look = TestFilterOption(id: 'look-$lookId', label: recipe.name, recipe: recipe);
-    navigator.push(MaterialPageRoute<void>(
-      builder: (camera) => CameraScreen(
-        initialLook: look,
-        // Reemplaza la cámara: el tutorial no la necesita y en el E20 conviene
-        // liberarla (motor y cámara ocupan memoria).
-        onOpenTutorial: () => Navigator.of(camera).pushReplacement(
-          MaterialPageRoute<void>(builder: (_) => StepByStepScreen(lookId: lookId)),
-        ),
-        // La guía abre su propia sesión de cámara: reemplaza a esta.
-        onOpenCoach: () => Navigator.of(camera).pushReplacement(
-          MaterialPageRoute<void>(builder: (_) => CoachScreen(look: look)),
-        ),
-      ),
-    ));
+    navigator.push(lookCameraRoute(lookId, look));
   }
 
   @override
@@ -253,7 +257,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               final localizedName = look.nameFor(language);
                               final name = localizedName.isEmpty ? l10n.unknownLook : localizedName;
                               // Sin VIP, un look VIP solo avisa: la app no lleva a pagar.
-                              final locked = look.vipOnly && !viewer.canSeePremiumAt(DateTime.now());
+                              final locked = !isAppStoreIOS && look.vipOnly && !viewer.canSeePremiumAt(DateTime.now());
                               final category = look.category;
                               final image = look.image;
 
@@ -281,7 +285,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                               child: LookCover(imageUrl: image, recipe: recipe),
                                             ),
                                           ),
-                                          if (look.vipOnly)
+                                          if (!isAppStoreIOS && look.vipOnly)
                                             Positioned(top: 9, left: 9, child: _VipBadge(locked: locked)),
                                           Positioned(
                                             top: 9,
@@ -404,4 +408,34 @@ class _CardIconButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// El espejo con [look] puesto, abierto desde el catálogo.
+///
+/// "Ver tutorial" reemplaza a la cámara: el tutorial no la necesita y en el
+/// E20 conviene liberarla (motor y cámara ocupan memoria). Por eso, al volver
+/// del tutorial (flecha, atrás del sistema o "Finalizar"), se abre de nuevo
+/// el espejo con el mismo look en lugar de caer en el catálogo.
+///
+/// [renderer]: para tests (uno por cada vez que se abre el espejo).
+Route<void> lookCameraRoute(String lookId, TestFilterOption look, {IMakeupRenderer Function()? renderer}) {
+  final injected = renderer?.call();
+  return MaterialPageRoute<void>(
+    builder: (camera) => CameraScreen(
+      initialLook: look,
+      renderer: injected,
+      onOpenTutorial: () => Navigator.of(camera).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (tutorial) => StepByStepScreen(
+            lookId: lookId,
+            onBack: () => Navigator.of(tutorial).pushReplacement(lookCameraRoute(lookId, look, renderer: renderer)),
+          ),
+        ),
+      ),
+      // La guía abre su propia sesión de cámara: reemplaza a esta.
+      onOpenCoach: isAppStoreIOS ? null : () => Navigator.of(camera).pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => CoachScreen(look: look)),
+      ),
+    ),
+  );
 }

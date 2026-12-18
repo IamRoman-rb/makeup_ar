@@ -10,6 +10,7 @@ import 'package:ar_makeup_app/features/ar/domain/makeup_recipe.dart';
 import 'package:ar_makeup_app/features/ar/presentation/test_filter_view.dart';
 import 'package:ar_makeup_app/app_services.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart';
+import '../../legal/presentation/ai_transfer_consent_dialog.dart';
 
 import '../../studio/domain/image_look.dart';
 import '../data/engine_coach.dart';
@@ -396,10 +397,17 @@ class _CoachScreenState extends State<CoachScreen> with WidgetsBindingObserver {
   Future<void> _openAsk() async {
     final assistant = _assistant;
     if (assistant == null || _askOpen) return;
+    // Primera vez: consentimiento para mandar las preguntas a Anthropic.
+    setState(() => _askOpen = true);
+    final allowed = await ensureAiTransferConsent(context);
+    if (!mounted) return;
+    if (!allowed) {
+      setState(() => _askOpen = false);
+      return;
+    }
     final l10n = AppLocalizations.of(context)!;
     final locale = _locale(context);
     final look = _lookForAi(l10n);
-    setState(() => _askOpen = true);
     unawaited(_voice.stop());
     await showModalBottomSheet<void>(
       context: context,

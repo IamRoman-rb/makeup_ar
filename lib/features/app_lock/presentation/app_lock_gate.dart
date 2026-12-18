@@ -6,42 +6,17 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/theme/app_colors.dart';
 import 'app_lock_controller.dart';
 
-/// Textos que la cámara necesita para su propio bloqueo; los arma la
-/// compuerta con el idioma de la app.
-final class AppLockTexts {
-  const AppLockTexts({required this.cameraReason, required this.cameraLocked, required this.unlock});
-
-  final String cameraReason;
-  final String cameraLocked;
-  final String unlock;
-
-  @override
-  bool operator ==(Object other) =>
-      other is AppLockTexts &&
-      other.cameraReason == cameraReason &&
-      other.cameraLocked == cameraLocked &&
-      other.unlock == unlock;
-
-  @override
-  int get hashCode => Object.hash(cameraReason, cameraLocked, unlock);
-}
-
 /// Da acceso al bloqueo a las pantallas de abajo (la cámara lo busca con
-/// [maybeOf]; sin scope, en tests y arneses, no hay compuerta).
+/// [maybeOf] para cerrarse si la app se bloquea; sin scope, en tests y
+/// arneses, no hay compuerta).
 class AppLockScope extends InheritedNotifier<AppLockController> {
-  const AppLockScope({super.key, required AppLockController controller, required this.texts, required super.child})
+  const AppLockScope({super.key, required AppLockController controller, required super.child})
       : super(notifier: controller);
-
-  final AppLockTexts texts;
 
   AppLockController get controller => notifier!;
 
   /// Sin registrar dependencia: se puede llamar desde initState.
   static AppLockScope? maybeOf(BuildContext context) => context.getInheritedWidgetOfExactType<AppLockScope>();
-
-  @override
-  bool updateShouldNotify(AppLockScope oldWidget) =>
-      super.updateShouldNotify(oldWidget) || texts != oldWidget.texts;
 }
 
 /// Va en el `builder` del MaterialApp: tapa toda la app mientras está
@@ -105,15 +80,9 @@ class _AppLockGateState extends State<AppLockGate> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final texts = AppLockTexts(
-      cameraReason: l10n?.appLockCameraReason ?? 'Unlock to open the camera',
-      cameraLocked: l10n?.appLockCameraLocked ?? 'The camera is locked.',
-      unlock: l10n?.appLockUnlock ?? 'Unlock',
-    );
     final controller = widget.controller;
     return AppLockScope(
       controller: controller,
-      texts: texts,
       child: Stack(
         children: [
           // Debajo sigue montada (la navegación no se pierde), pero sin foco
@@ -127,7 +96,7 @@ class _AppLockGateState extends State<AppLockGate> {
               child: AppLockScreen(
                 title: l10n?.appLockTitle ?? 'App locked',
                 message: l10n?.appLockMessage ?? '',
-                unlockLabel: texts.unlock,
+                unlockLabel: l10n?.appLockUnlock ?? 'Unlock',
                 busy: controller.authenticating,
                 onUnlock: () => unawaited(_unlock()),
               ),

@@ -25,7 +25,7 @@ enum AccountDeletionResult {
 /// App Store 5.1.1(v); política de borrado de cuentas de Google Play):
 ///
 /// 1. La cuenta ([IAuthRepository.deleteAccount]): con servidor, primero
-///    allá (pide la contraseña y libera el DNI); después la base, en una
+///    allá (pide la contraseña); después la base, en una
 ///    transacción. Si algo falla, no se borró nada y se puede reintentar.
 /// 2. Las fotos de perfil del usuario (todas, también restos de cambios
 ///    anteriores).

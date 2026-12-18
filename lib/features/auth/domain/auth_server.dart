@@ -67,7 +67,6 @@ final class RemoteAccount {
     required this.name,
     this.birthDate,
     this.skinType = 'Combined',
-    this.skinTone = 'Light',
     this.preferences = const [],
     this.premiumUntil,
   });
@@ -77,7 +76,6 @@ final class RemoteAccount {
   final String name;
   final DateTime? birthDate;
   final String skinType;
-  final String skinTone;
   final List<String> preferences;
 
   /// Vencimiento del VIP (se compra fuera de la app); null sin VIP.
@@ -94,14 +92,12 @@ final class RemoteAccount {
     final premium = json['premiumUntil'];
     final prefs = json['preferences'];
     final skinType = json['skinType'];
-    final skinTone = json['skinTone'];
     return RemoteAccount(
       id: id,
       email: email,
       name: name,
       birthDate: birth is String ? DateTime.tryParse(birth) : null,
       skinType: skinType is String ? skinType : 'Combined',
-      skinTone: skinTone is String ? skinTone : 'Light',
       preferences: prefs is List ? [for (final p in prefs) if (p is String) p] : const [],
       premiumUntil: premium is String ? DateTime.tryParse(premium) : null,
     );
@@ -123,8 +119,8 @@ final class RegisterRequest {
     required this.email,
     required this.password,
     required this.profile,
-    required this.dni,
     required this.birthDate,
+    this.policyVersion,
   });
 
   /// El id de la cuenta local: se conserva al migrar.
@@ -132,8 +128,12 @@ final class RegisterRequest {
   final String email;
   final String password;
   final UserProfile profile;
-  final String dni;
   final DateTime birthDate;
+
+  /// Versión de términos y privacidad que aceptó en el registro; el servidor
+  /// la guarda con la fecha (prueba del consentimiento). null en la
+  /// migración de cuentas locales: esas aceptan después (PolicyUpdateDialog).
+  final String? policyVersion;
 }
 
 /// Por qué falló un pedido de cuentas.
@@ -144,7 +144,6 @@ enum AuthServerError {
   /// El access/refresh ya no sirve: hay que volver a iniciar sesión.
   sessionExpired,
   emailTaken,
-  dniTaken,
 
   /// Ya existe una cuenta con ese id.
   idTaken,
@@ -157,6 +156,9 @@ enum AuthServerError {
 
   /// Demasiados intentos (429).
   rateLimited,
+
+  /// Código de recuperación equivocado, vencido o usado (400 invalid_code).
+  invalidCode,
   offline,
   unavailable,
   unknown,
@@ -188,8 +190,15 @@ abstract interface class IAuthServer {
   /// Devuelve tokens nuevos: el servidor cierra las otras sesiones.
   Future<SessionTokens> changePassword(String accessToken, {required String current, required String next});
 
-  /// Borra la cuenta (y libera el DNI); pide la contraseña.
+  /// Borra la cuenta; pide la contraseña.
   Future<void> deleteAccount(String accessToken, {required String password});
+
+  /// Manda el código de recuperación por mail si la cuenta existe (responde
+  /// igual si no existe).
+  Future<void> requestPasswordReset({required String email, required String locale});
+
+  /// Cambia la contraseña con el código; el servidor cierra todas las sesiones.
+  Future<void> resetPassword({required String email, required String code, required String newPassword});
 }
 
 /// Qué le falta a una cuenta local para pasar al servidor.
@@ -199,7 +208,7 @@ final class MigrationNeeds {
   /// La contraseña local no cumple la regla del servidor ([AuthRules]).
   final bool newPassword;
 
-  /// Cuenta de antes del DNI o sin fecha de nacimiento.
+  /// Cuenta sin fecha de nacimiento.
   final bool identity;
 }
 
@@ -216,7 +225,6 @@ abstract interface class IAccountMigration {
     required String email,
     required String password,
     String? newPassword,
-    String? dni,
     DateTime? birthDate,
   });
 }

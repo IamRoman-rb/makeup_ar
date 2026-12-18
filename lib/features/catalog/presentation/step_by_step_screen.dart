@@ -9,11 +9,17 @@ import 'package:ar_makeup_app/features/coach/presentation/coach_screen.dart';
 import 'package:ar_makeup_app/features/ar/presentation/test_filter_view.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart';
 import 'package:ar_makeup_app/shared/theme/app_colors.dart';
+import 'package:ar_makeup_app/shared/platform/app_store_policy.dart';
 
 class StepByStepScreen extends StatefulWidget {
   final String lookId;
 
-  const StepByStepScreen({super.key, required this.lookId});
+  /// Volver desde el tutorial (flecha, atrás del sistema y "Finalizar").
+  /// Abierto desde el espejo, el tutorial reemplazó a la cámara: esto la
+  /// vuelve a abrir con el mismo look. null = cerrar esta pantalla.
+  final VoidCallback? onBack;
+
+  const StepByStepScreen({super.key, required this.lookId, this.onBack});
 
   @override
   State<StepByStepScreen> createState() => _StepByStepScreenState();
@@ -32,6 +38,15 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
   void dispose() {
     _pageController.dispose();
     super.dispose();
+  }
+
+  void _goBack() {
+    final onBack = widget.onBack;
+    if (onBack != null) {
+      onBack();
+    } else {
+      Navigator.pop(context);
+    }
   }
 
   @override
@@ -54,18 +69,25 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
         // Un look VIP sin VIP: ni tutorial ni espejo con el look, solo el
         // aviso (la app no lleva a pagar). Llega así desde los guardados.
         final user = AppServices.auth.currentUser;
-        final locked = look != null && look.vipOnly && !(user?.canSeePremiumAt(DateTime.now()) ?? false);
+        final locked = !isAppStoreIOS && look != null && look.vipOnly && !(user?.canSeePremiumAt(DateTime.now()) ?? false);
         final recipe = locked ? null : look?.recipe;
         final steps = locked ? const <TutorialStep>[] : look?.steps ?? const <TutorialStep>[];
 
-        return Scaffold(
+        // Con [StepByStepScreen.onBack], el atrás del sistema también vuelve
+        // al espejo en lugar de cerrar el tutorial.
+        return PopScope(
+          canPop: widget.onBack == null,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _goBack();
+          },
+          child: Scaffold(
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
             leading: IconButton(
               icon: Icon(Icons.arrow_back, color: context.colors.ink),
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              onPressed: () => Navigator.pop(context),
+              onPressed: _goBack,
             ),
             title: Text(
               lookName,
@@ -88,7 +110,7 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
                         // Ya venimos del tutorial: "Ver tutorial" vuelve atrás.
                         onOpenTutorial: look == null ? null : () => Navigator.of(camera).pop(),
                         // La guía reemplaza a la cámara; al salir, vuelve al tutorial.
-                        onOpenCoach: look == null
+                        onOpenCoach: look == null || isAppStoreIOS
                             ? null
                             : () => Navigator.of(camera).pushReplacement(
                                   MaterialPageRoute<void>(builder: (_) => CoachScreen(look: look)),
@@ -101,6 +123,7 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
             ],
           ),
           body: locked ? _buildLockedState() : _buildContent(steps),
+          ),
         );
       },
     );
@@ -263,7 +286,7 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
                     if (_currentPage < steps.length - 1) {
                       _pageController.nextPage(duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
                     } else {
-                      Navigator.pop(context);
+                      _goBack();
                     }
                   },
                   style: ElevatedButton.styleFrom(

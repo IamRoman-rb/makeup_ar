@@ -24,12 +24,11 @@ final class ServerAuthApi implements IAuthServer {
             'password': request.password,
             'name': profile.name,
             'birthDate': formatIsoDate(request.birthDate),
-            'dni': request.dni,
             'skinType': profile.skinType,
-            'skinTone': profile.skinTone,
             'preferences': profile.preferences,
             // Solo se llama después de la casilla de aceptación del registro.
             'acceptTerms': true,
+            if (request.policyVersion case final version? when version.trim().isNotEmpty) 'policyVersion': version.trim(),
           },
           timeout: _timeout,
         ));
@@ -67,7 +66,6 @@ final class ServerAuthApi implements IAuthServer {
           {
             'name': profile.name,
             'skinType': profile.skinType,
-            'skinTone': profile.skinTone,
             'preferences': profile.preferences,
           },
           bearer: accessToken,
@@ -97,6 +95,24 @@ final class ServerAuthApi implements IAuthServer {
     );
   }
 
+  @override
+  Future<void> requestPasswordReset({required String email, required String locale}) async {
+    await _call(() => _client.post(
+          '/v1/auth/password/forgot',
+          {'email': AuthRules.normalizeEmail(email), 'locale': locale},
+          timeout: _timeout,
+        ));
+  }
+
+  @override
+  Future<void> resetPassword({required String email, required String code, required String newPassword}) async {
+    await _call(() => _client.post(
+          '/v1/auth/password/reset',
+          {'email': AuthRules.normalizeEmail(email), 'code': code, 'newPassword': newPassword},
+          timeout: _timeout,
+        ));
+  }
+
   /// Traduce los errores del cliente. [unauthorized]: qué significa un 401
   /// en esa ruta (credenciales en login; sesión vencida en las demás).
   Future<Map<String, Object?>> _call(
@@ -113,8 +129,8 @@ final class ServerAuthApi implements IAuthServer {
   static AuthServerError errorFor(AiServerException e, {AuthServerError unauthorized = AuthServerError.sessionExpired}) =>
       switch ((e.error, e.code)) {
         (_, 'email_taken') => AuthServerError.emailTaken,
-        (_, 'dni_taken') => AuthServerError.dniTaken,
         (_, 'too_young') => AuthServerError.tooYoung,
+        (_, 'invalid_code') => AuthServerError.invalidCode,
         (_, 'locked' || 'rate_limited') => AuthServerError.rateLimited,
         (AiServerError.unauthorized, _) => unauthorized,
         (AiServerError.conflict, _) => AuthServerError.idTaken,

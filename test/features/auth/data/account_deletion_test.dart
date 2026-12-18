@@ -45,12 +45,11 @@ final class _FailingDelete implements IAuthRepository {
   Future<AppUser?> restoreSession() => _inner.restoreSession();
 
   @override
-  Future<AuthFailure?> completeIdentity({required String dni, required DateTime birthDate}) =>
-      _inner.completeIdentity(dni: dni, birthDate: birthDate);
+  Future<AuthFailure?> completeIdentity({required DateTime birthDate}) => _inner.completeIdentity(birthDate: birthDate);
 
   @override
-  Future<AuthFailure?> signUp({required String email, required String password, required UserProfile profile}) =>
-      _inner.signUp(email: email, password: password, profile: profile);
+  Future<AuthFailure?> signUp({required String email, required String password, required UserProfile profile, String? policyVersion}) =>
+      _inner.signUp(email: email, password: password, profile: profile, policyVersion: policyVersion);
 
   @override
   Future<AuthFailure?> signIn({required String email, required String password}) =>
@@ -84,7 +83,7 @@ void main() {
   });
 
   Future<String> signUp(IAuthRepository auth) async {
-    await auth.signUp(email: 'ana@mail.com', password: 'secreta1234', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4), dni: '30123456'));
+    await auth.signUp(email: 'ana@mail.com', password: 'secreta1234', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4)));
     final id = auth.currentUser?.id ?? '';
     final photos = Directory(p.join(root.path, 'profile_photos'))..createSync();
     File(p.join(photos.path, '$id-1.png')).writeAsStringSync('x');

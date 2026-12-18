@@ -9,6 +9,7 @@ const _complete = LegalInfo(
   supportContact: 'soporte@ejemplo.test',
   jurisdiction: 'Ley de prueba',
   effectiveDate: '2026-11-02',
+  policyVersion: 'v1.0 - 2026-11-02',
   minimumAge: 16,
 );
 
@@ -36,6 +37,7 @@ void main() {
         supportContact: 'soporte@ejemplo.test',
         jurisdiction: 'Ley de prueba',
         effectiveDate: '2026-11-02',
+        policyVersion: 'v1.0 - 2026-11-02',
         minimumAge: 16,
         reviewedByCounsel: true,
       );

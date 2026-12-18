@@ -8,6 +8,8 @@ import 'package:ar_makeup_app/features/app_lock/presentation/app_lock_gate.dart'
 import 'package:ar_makeup_app/features/ar/domain/recipe_presets.dart';
 import 'package:ar_makeup_app/features/ar/presentation/camera_screen.dart';
 import 'package:ar_makeup_app/features/ar/presentation/test_filter_view.dart';
+import 'package:ar_makeup_app/features/auth/domain/password_reset.dart';
+import 'package:ar_makeup_app/features/auth/presentation/forgot_password_screen.dart';
 import 'package:ar_makeup_app/features/auth/data/drift_auth_repository.dart';
 import 'package:ar_makeup_app/features/auth/domain/app_user.dart';
 import 'package:ar_makeup_app/features/auth/domain/password_hasher.dart';
@@ -93,6 +95,8 @@ void main() {
   final screens = <String, Widget Function()>{
     'login': () => const LoginScreen(),
     'registro': () => const SignUpScreen(),
+    'recuperar contraseña': () => ForgotPasswordScreen(reset: _SilentReset(), initialEmail: 'ana@mail.com'),
+    'recuperar contraseña sin servidor': () => const ForgotPasswordScreen(),
     'completar datos': () => const CompleteIdentityScreen(),
     'bloqueo de la app': () => Builder(builder: (context) {
           final l10n = AppLocalizations.of(context)!;
@@ -201,7 +205,7 @@ void main() {
         final semantics = tester.ensureSemantics();
 
         await tester.runAsync(
-          () => auth.signUp(email: 'ana@mail.com', password: 'secreta1234', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4), dni: '30123456')),
+          () => auth.signUp(email: 'ana@mail.com', password: 'secreta1234', profile: UserProfile(name: 'Ana', birthDate: DateTime(1990, 5, 4))),
         );
         await tester.pumpWidget(MaterialApp(
           theme: theme,
@@ -245,4 +249,12 @@ final class _SilentListener implements ICoachListener {
 
   @override
   Future<void> cancel() async {}
+}
+
+final class _SilentReset implements IPasswordReset {
+  @override
+  Future<PasswordResetFailure?> requestCode({required String email, required String locale}) async => null;
+
+  @override
+  Future<PasswordResetFailure?> resetPassword({required String email, required String code, required String newPassword}) async => null;
 }

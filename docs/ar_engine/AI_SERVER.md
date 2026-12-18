@@ -86,9 +86,11 @@ Cómo se cuida el cupo:
 - **Sin servidor.** Sin `--dart-define=AI_SERVER_URL` la app no muestra el botón de preguntar y la guía sigue con sus reglas.
 - **Catálogo.** El mismo proceso sirve el catálogo de filtros, con su propia base (`data/catalog.sqlite`) y rutas de admin con token (`CATALOG_API.md`).
 
-## Identidad: DNI único (2026-12-09)
+## Identidad: DNI único (2026-12-09) — **sacado el 2026-12-17**
 
-El registro pide DNI y una persona tiene una sola cuenta. En el teléfono, el índice único de `users.dni` (base cifrada, `LOCAL_DB.md`); entre teléfonos, este servidor (`server/src/identity.ts`).
+> Desde 2026-12-17 la app no pide ni manda el DNI (dato excesivo para evitar cuentas repetidas: Ley 25.326, art. 4; además, cualquiera podía bloquear el registro de otra persona con su número). `dni.dart`, `IIdentityRegistry` y la pantalla del DNI se borraron; la base v6 borra el DNI guardado. En el servidor de la web hay que sacar `/v1/identity/dni`, borrar las huellas y el `DNI_PEPPER` (pedido al agente de la web). Lo de abajo queda como historia.
+
+El registro pedía DNI y una persona tiene una sola cuenta. En el teléfono, el índice único de `users.dni` (base cifrada, `LOCAL_DB.md`); entre teléfonos, este servidor (`server/src/identity.ts`).
 
 - `POST /v1/identity/dni` `{userId, dni}` (dni: solo dígitos, 7 u 8):
   - 200 `{ok, outcome: "claimed" | "already"}` (repetir el pedido es idempotente);
@@ -106,22 +108,54 @@ Con `AI_SERVER_URL`, las cuentas viven en el servidor (`ServerAuthRepository`) y
 
 | Qué | Cómo |
 |---|---|
-| Registro | `POST /v1/auth/register` con el id (UUID) generado en el teléfono, email, contraseña, nombre, fecha, DNI, perfil y `acceptTerms`. El servidor reserva el DNI (HMAC); la app ya no llama a `/v1/identity` |
+| Registro | `POST /v1/auth/register` con el id (UUID) generado en el teléfono, email, contraseña, nombre, fecha, perfil **sin el tono de piel** y `acceptTerms`. Sin DNI (2026-12-17) |
 | Login | `POST /v1/auth/login`. Necesita red; una sesión ya abierta sigue sin red |
 | Tokens | Access de 1 h (`Authorization: Bearer`) y refresh de 30 días que **rota**. Se guardan en `flutter_secure_storage` (Keystore / Keychain), nunca en la base (`SecureSessionTokenStore`) |
 | Refresh | `ServerSession`: refresca si al access le falta menos de un minuto, y ante un 401 refresca una vez y reintenta. **Single-flight**: reusar un refresh viejo revoca la sesión, así que los pedidos concurrentes comparten un solo refresh. Si el servidor lo rechaza, borra los tokens y cierra la sesión local (el login lo explica). Sin red no borra nada |
 | VIP | `GET /v1/account` → `premiumUntil` → `users.premium_until` (`AppServices.refreshVip`: al arrancar, después de entrar y al volver a primer plano si pasaron más de 10 min). La app **no** vende ni lleva a pagar (anti-steering): sin VIP, la guía solo avisa |
 | Guía con IA | `POST /v1/coach/chat` con Bearer, sin `userId` en el cuerpo |
-| Perfil | Se guarda local y se sube con `PATCH /v1/account` (best effort; la sincronización completa es la fase C, `/v1/sync`) |
+| Perfil | Se guarda local y se sube con `PATCH /v1/account` (best effort; la sincronización completa es la fase C, `/v1/sync`). El tono de piel no se sube ni se baja: es dato sensible y queda en el teléfono (`mirrorServerAccount` conserva el local) |
 | Contraseña | Regla del servidor: 10 a 128 caracteres, con letras y números (`AuthRules`). Cambiarla: `POST /v1/account/password`, devuelve tokens nuevos |
-| Borrar la cuenta | `DELETE /v1/account` con la contraseña (libera el DNI) y después la base local. Si el servidor falla, no se borra nada |
+| Olvidé la contraseña | Ver §Recuperar la contraseña |
+| Borrar la cuenta | `DELETE /v1/account` con la contraseña y después la base local. Con VIP vigente, el diálogo avisa que deja de funcionar y que se da de baja donde se contrató (sin enlace). Si el servidor falla, no se borra nada |
 | Cerrar sesión | Borra los tokens y la sesión local; `POST /v1/auth/logout` best effort |
 
-**Migración de cuentas locales** (de antes del servidor), al iniciar sesión: si el servidor da 401 y email y contraseña son de una cuenta local, se registra en el servidor **con el mismo id** y los datos locales. Si la contraseña no cumple la regla nueva, o a la cuenta le falta el DNI o la fecha, el login los pide (`MigrateAccountDialog`). Si el email ya es de otra cuenta del servidor, es "contraseña incorrecta". Una sesión local sin tokens (app actualizada) se cierra una vez al arrancar.
+**Migración de cuentas locales** (de antes del servidor), al iniciar sesión: si el servidor da 401 y email y contraseña son de una cuenta local, se registra en el servidor **con el mismo id** y los datos locales. Si la contraseña no cumple la regla nueva, o a la cuenta le falta la fecha, el login la pide (`MigrateAccountDialog`). Si el email ya es de otra cuenta del servidor, es "contraseña incorrecta". Una sesión local sin tokens (app actualizada) se cierra una vez al arrancar.
 
-El espejo local de una cuenta del servidor no tiene contraseña (`password_iterations = 0`, que el login local nunca acepta) y puede no tener el DNI (login en un teléfono nuevo): `AppUser.onServer` evita pedir la identidad. Sin cambios de esquema.
+El espejo local de una cuenta del servidor no tiene contraseña (`password_iterations = 0`, que el login local nunca acepta) y en un teléfono nuevo no tiene tono de piel (queda sin definir). `AppUser.onServer` evita pedir la identidad.
 
 Tests: `test/features/auth/data/server_{session,auth_api,auth_repository}_test.dart` (servidor falso con refresh que rota en `test/helpers/fake_auth_server.dart`).
+
+## Aceptación de términos y privacidad (2026-12-10)
+
+Prueba de que cada cuenta aceptó los textos: qué versión y cuándo. Vive en el servidor de la web (tabla `consents`, migración v4), porque una copia solo en el teléfono no prueba nada.
+
+- **Versión vigente:** `LEGAL_POLICY_VERSION` en `env/legal.json` (p. ej. `v1.0 - 2026-12-15`; letras, números, espacios y `._:-`, hasta 40). Términos y privacidad van juntos con la misma versión. Sin versión (build de desarrollo) no se registra ni se pide nada.
+- **Registro:** dos casillas sin marcar, una para los términos y otra para la política (Ley 25.326, art. 5); las dos son obligatorias y juntas mandan `policyVersion` en `POST /v1/auth/register` y el servidor la guarda en la misma transacción que crea la cuenta (origen `app`). En la web, la versión la pone el servidor: `web <id del contenido> - <fecha>`, la del texto que estaba sirviendo. La migración de cuentas locales no manda versión: esas aceptan con el aviso.
+- **Cambio de versión:** al arrancar, al entrar y al volver a primer plano (con el refresco de la cuenta), `AppServices.checkPolicyConsent` lee `GET /v1/account/consents`. Si la última aceptada no es la vigente, el catálogo muestra `PolicyUpdateDialog`: no se cierra con atrás ni tocando afuera, deja leer la política y los términos, y "Leí y acepto" hace `POST /v1/account/consents {version}`. Sin red no se muestra (se mira en el próximo refresco); si falla al aceptar, se queda y lo dice.
+- **Historial:** las filas solo se agregan. `GET /v1/account/export` lo trae entero; se borra con la cuenta.
+
+Tests: `test/features/legal/{data/server_policy_consent,presentation/policy_update_dialog}_test.dart`; en la web, `server/test/consents.test.ts`. `PolicyUpdateDialog` también tiene las dos casillas y "Leí y acepto" no se habilita sin las dos.
+
+## Consentimiento de Guíame (2026-12-17)
+
+Las preguntas a Guíame van a Anthropic, en EE.UU., que la AAIP no considera con nivel adecuado: es una transferencia internacional (Ley 25.326, art. 12; Decreto 1558/2001). Base: consentimiento expreso, aparte de los términos y la política, opcional y revocable.
+
+- **Contrato (a implementar en la web):** `GET /v1/account/consents/ai` → `{ai: null}` o `{ai: {status: "granted"|"withdrawn", version, at}}`; `POST {version}` lo da (devuelve lo mismo); `DELETE` lo retira. Historial que solo agrega filas, como `consents`; se borra con la cuenta. `POST /v1/coach/chat` sin consentimiento vigente → **403 `consent_required`** (el servidor es la autoridad, no la app).
+- **App:** `IAiTransferConsent` / `ServerAiTransferConsent` (`lib/features/legal/`). La primera vez que se abre la pregunta en la guía, `ensureAiTransferConsent` lo consulta y, si falta, muestra `AiTransferConsentDialog` (qué se manda, a quién, que es opcional; casilla sin marcar). Una vez confirmado, `AppServices.aiTransferGranted` evita volver a preguntar en esa ejecución. Retiro: interruptor en Perfil > Privacidad y datos. El 403 se muestra como `CoachAskFailure.consentRequired`.
+- **Qué va a Anthropic:** texto de la pregunta, nombre y pasos del look y lo que midió la guía (`_stateForAi`). Nunca imágenes, email, nombre ni tono de piel.
+- Tests: `test/features/legal/ai_transfer_consent_test.dart`, `test/features/coach/coach_assistant_test.dart`.
+
+## Recuperar la contraseña (2026-12-10)
+
+Login → "¿Olvidaste tu contraseña?" (`ForgotPasswordScreen`) o la web (`/cuenta` → "¿Olvidaste tu contraseña?"). Mismo flujo en los dos lados:
+
+1. `POST /v1/auth/password/forgot` `{email, locale}` (web: `/api/web/auth/password/forgot`). Responde `{ok:true}` exista o no la cuenta (no enumera emails) y el mail sale sin esperar. Si existe, manda un código de 6 dígitos en el idioma de la app: vence a los 15 min, 5 intentos, otro pedido antes de 60 s no manda otro mail; el nuevo reemplaza al viejo. El servidor guarda solo el HMAC del código (`password_resets`, migración v2 de la web).
+2. `POST /v1/auth/password/reset` `{email, code, newPassword}`: cambia la contraseña, desbloquea el login y cierra **todas** las sesiones (app y web). La app entra sola con la contraseña nueva. Código malo, vencido o usado: 400 `invalid_code`.
+
+Mails por SMTP con nodemailer (casilla del dominio; `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` en el `.env` de la web). Sin `SMTP_HOST`: en desarrollo el mail se escribe en la consola del servidor; en producción `forgot` responde 503 `mail_disabled` y la app lo explica. El mail no lleva enlaces (el código se escribe a mano): un mail falso con un link no se parece al nuestro.
+
+Sin `AI_SERVER_URL` (cuentas solo locales) no hay recuperación: no hay cómo probar que el email es de quien lo pide; la pantalla lo explica. En la app: dominio `IPasswordReset` (`auth/domain/password_reset.dart`), adaptador `ServerPasswordReset` (valida email, código y contraseña antes de llamar, así un error de tipeo no gasta intentos), `AppServices.passwordReset`. Tests: `test/features/auth/{data/server_password_reset,presentation/forgot_password_screen}_test.dart`; en la web, `server/test/password_reset.test.ts`.
 
 ## 4. Prueba local (esta PC + E20)
 

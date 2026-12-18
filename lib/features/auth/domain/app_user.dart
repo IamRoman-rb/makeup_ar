@@ -10,10 +10,9 @@ final class UserProfile {
     this.birthDate,
     this.age = 0,
     this.skinType = 'Combined',
-    this.skinTone = 'Light',
+    this.skinTone = SkinTone.unset,
     this.preferences = const [],
     this.photoPath,
-    this.dni,
   });
 
   final String name;
@@ -22,15 +21,15 @@ final class UserProfile {
 
   /// Valores internos en inglés ('Combined', 'Light'...): se traducen al mostrar.
   final String skinType;
+
+  /// Opcional: [SkinTone.unset] si no lo eligió. Puede revelar el origen
+  /// étnico (dato sensible, art. 2 de la Ley 25.326): se guarda solo en el
+  /// teléfono y nunca se manda al servidor ni a la IA.
   final String skinTone;
   final List<String> preferences;
 
   /// Foto en la carpeta de documentos de la app; null sin foto.
   final String? photoPath;
-
-  /// DNI, solo dígitos ([Dni.digits]). null en cuentas creadas antes de pedirlo.
-  /// No se cambia con [IAuthRepository.updateProfile]: una vez puesto queda.
-  final String? dni;
 
   UserProfile copyWith({String? photoPath}) => UserProfile(
         name: name,
@@ -40,8 +39,15 @@ final class UserProfile {
         skinTone: skinTone,
         preferences: preferences,
         photoPath: photoPath ?? this.photoPath,
-        dni: dni,
       );
+}
+
+/// Valores del tono de piel. [unset]: no lo eligió (es opcional).
+abstract final class SkinTone {
+  static const String unset = '';
+  static const List<String> values = ['Light', 'Medium', 'Tan', 'Deep'];
+
+  static bool isSet(String tone) => tone != unset;
 }
 
 final class AppUser {
@@ -67,9 +73,8 @@ final class AppUser {
   /// app); null sin VIP.
   final DateTime? premiumUntil;
 
-  /// Cuenta del servidor (con espejo local). El servidor pide el DNI al
-  /// registrarse, así que nunca le falta la identidad aunque el espejo de
-  /// otro teléfono no tenga el número.
+  /// Cuenta del servidor (con espejo local). El servidor pide la fecha de
+  /// nacimiento al registrarse, así que nunca le falta.
   final bool onServer;
 
   AppUser asServerAccount() =>
@@ -84,9 +89,9 @@ final class AppUser {
   /// los tutoriales no tienen video; la guía con IA la habilita el servidor.)
   bool canSeePremiumAt(DateTime now) => isAdmin || isPremiumAt(now);
 
-  /// Cuenta de antes de pedir DNI (o sin fecha de nacimiento): al entrar
-  /// tiene que completarlos ([IAuthRepository.completeIdentity]).
-  bool get needsIdentity => !onServer && (profile.dni == null || profile.birthDate == null);
+  /// Cuenta local sin fecha de nacimiento: al entrar tiene que completarla
+  /// ([IAuthRepository.completeIdentity]).
+  bool get needsIdentity => !onServer && profile.birthDate == null;
 }
 
 /// Quién puede ser admin sin servidor (docs/compliance/LEGAL_MATRIX.md, H1).
@@ -112,18 +117,6 @@ enum AuthFailure {
   /// Email o contraseña incorrectos (no se distingue cuál, a propósito).
   wrongCredentials,
   notSignedIn,
-
-  /// El DNI no tiene 7 u 8 dígitos.
-  invalidDni,
-
-  /// Otra cuenta (en este teléfono o en otro) ya usa ese DNI.
-  dniTaken,
-
-  /// Sin conexión: el DNI se comprueba en el servidor.
-  identityOffline,
-
-  /// El servidor no pudo comprobar el DNI.
-  identityUnavailable,
 
   /// Falta la fecha de nacimiento.
   missingBirthDate,
@@ -191,13 +184,19 @@ abstract interface class IAuthRepository {
   /// Lee la sesión guardada al arrancar.
   Future<AppUser?> restoreSession();
 
-  /// Crea la cuenta y abre sesión. null si salió bien. [UserProfile.dni] es
-  /// obligatorio y se reserva en el servidor antes de crear la cuenta.
-  Future<AuthFailure?> signUp({required String email, required String password, required UserProfile profile});
+  /// Crea la cuenta y abre sesión. null si salió bien. La fecha de
+  /// nacimiento es obligatoria.
+  /// [policyVersion]: la versión de términos y privacidad que aceptó (el
+  /// servidor la registra; las cuentas solo locales no tienen dónde).
+  Future<AuthFailure?> signUp({
+    required String email,
+    required String password,
+    required UserProfile profile,
+    String? policyVersion,
+  });
 
-  /// Para cuentas sin DNI o sin fecha ([AppUser.needsIdentity]): reserva el DNI
-  /// y guarda los dos. Si la cuenta ya tenía DNI, no lo cambia.
-  Future<AuthFailure?> completeIdentity({required String dni, required DateTime birthDate});
+  /// Para cuentas sin fecha de nacimiento ([AppUser.needsIdentity]).
+  Future<AuthFailure?> completeIdentity({required DateTime birthDate});
 
   /// null si salió bien.
   Future<AuthFailure?> signIn({required String email, required String password});
@@ -219,7 +218,7 @@ abstract interface class IAuthRepository {
   /// Borra la cuenta y sus datos de la base en una transacción (sesión,
   /// guardados, Mis looks, borradores del Studio; los looks que publicó
   /// quedan sin autor) y cierra la sesión. Con cuentas en el servidor, antes
-  /// la borra allá (libera el DNI) y pide [password]; si eso falla lanza
+  /// la borra allá y pide [password]; si eso falla lanza
   /// [AuthFailureException] y no borra nada. La foto de perfil es un archivo:
   /// la borra quien llama (ProfilePhotoStore.deleteAllFor).
   Future<void> deleteAccount({String? password});

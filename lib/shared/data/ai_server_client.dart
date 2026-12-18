@@ -19,7 +19,7 @@ enum AiServerError {
   /// El servidor rechazó la entrada (400/413).
   invalidInput,
 
-  /// El recurso ya es de otra cuenta (409; por ejemplo, el DNI).
+  /// El recurso ya es de otra cuenta (409; por ejemplo, el id).
   conflict,
 
   /// La IA no quiso o no pudo responder eso (422 refused).
