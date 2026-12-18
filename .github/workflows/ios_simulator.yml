@@ -8,6 +8,15 @@ name: iOS simulador
 
 on:
   workflow_dispatch:
+    inputs:
+      device_family:
+        description: Simulador de capturas
+        type: choice
+        options:
+          - iPhone
+          - iPad
+        default: iPhone
+        required: true
   push:
     branches: ['ci/ios-simulador']
 
@@ -56,13 +65,20 @@ jobs:
 
       - name: Simulador
         id: sim
+        env:
+          DEVICE_FAMILY: ${{ inputs.device_family || 'iPhone' }}
         run: |
           xcrun simctl list runtimes
           UDID=$(xcrun simctl list devices available -j | python3 -c '
-          import json,sys
+          import json,os,sys
           d=json.load(sys.stdin)["devices"]
-          c=[(r,x) for r,l in d.items() if "iOS" in r for x in l if x["name"].startswith("iPhone")]
+          family=os.environ["DEVICE_FAMILY"]
+          c=[(r,x) for r,l in d.items() if "iOS" in r for x in l if x["name"].startswith(family)]
+          if family == "iPad":
+            large=[(r,x) for r,x in c if "13-inch" in x["name"]]
+            if large: c=large
           c.sort(key=lambda t:(t[0],"SE" in t[1]["name"]))
+          if not c: raise SystemExit("No hay un simulador disponible para "+family)
           r,x=c[-1]; print(x["udid"]); print(r+" "+x["name"],file=sys.stderr)')
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           xcrun simctl boot "$UDID"
@@ -105,7 +121,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: simulacion_iphone_${{ matrix.runner }}
+          name: simulacion_${{ inputs.device_family || 'iPhone' }}_${{ matrix.runner }}
           path: |
             build/sim_shots/
             build/sim_report.json
