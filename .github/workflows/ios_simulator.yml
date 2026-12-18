@@ -79,10 +79,10 @@ jobs:
             if large: c=large
           else:
             # App Store Connect requires the medium Dynamic Island class.
-            # Prefer a Pro simulator; never let the old ordering pick iPhone SE.
-            pro=[(r,x) for r,x in c if any(model in x["name"] for model in
-                 ("iPhone 17 Pro", "iPhone 16 Pro", "iPhone 15 Pro"))]
-            c=pro or [(r,x) for r,x in c if "SE" not in x["name"]]
+            # Exact names exclude the larger Pro Max variants.
+            pro=next((model for model in ("iPhone 17 Pro", "iPhone 16 Pro", "iPhone 15 Pro")
+                      if any(x["name"] == model for _,x in c)), None)
+            c=[(r,x) for r,x in c if x["name"] == pro] if pro else [(r,x) for r,x in c if "SE" not in x["name"]]
           if not c: raise SystemExit("No hay un simulador disponible para "+family)
           c.sort(key=lambda t:(t[0],t[1]["name"]))
           r,x=c[-1]; print(x["udid"]); print(r+" "+x["name"],file=sys.stderr)')
