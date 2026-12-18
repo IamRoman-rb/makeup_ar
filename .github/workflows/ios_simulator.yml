@@ -77,12 +77,20 @@ jobs:
           if family == "iPad":
             large=[(r,x) for r,x in c if "13-inch" in x["name"]]
             if large: c=large
-          c.sort(key=lambda t:(t[0],"SE" in t[1]["name"]))
+          else:
+            # App Store Connect requires the medium Dynamic Island class.
+            # Prefer a Pro simulator; never let the old ordering pick iPhone SE.
+            pro=[(r,x) for r,x in c if any(model in x["name"] for model in
+                 ("iPhone 17 Pro", "iPhone 16 Pro", "iPhone 15 Pro"))]
+            c=pro or [(r,x) for r,x in c if "SE" not in x["name"]]
           if not c: raise SystemExit("No hay un simulador disponible para "+family)
+          c.sort(key=lambda t:(t[0],t[1]["name"]))
           r,x=c[-1]; print(x["udid"]); print(r+" "+x["name"],file=sys.stderr)')
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl spawn "$UDID" defaults write -globalDomain AppleLanguages -array es-MX es-AR es
+          xcrun simctl spawn "$UDID" defaults write -globalDomain AppleLocale es_AR
           xcrun simctl privacy "$UDID" grant camera site.glamur.app || true
           xcrun simctl privacy "$UDID" grant photos site.glamur.app || true
 
@@ -90,7 +98,8 @@ jobs:
         run: |
           set -o pipefail
           /usr/bin/time -p flutter build ios --simulator --debug \
-            --dart-define-from-file=env/legal.json 2>&1 | tee build_sim.log
+            --dart-define-from-file=env/legal.json \
+            --dart-define=APP_LOCK_ENABLED_BY_DEFAULT=false 2>&1 | tee build_sim.log
           du -sh build/ios/iphonesimulator/Runner.app | tee -a build_sim.log
 
       - name: Memoria del proceso (muestras cada 5 s)
@@ -107,7 +116,8 @@ jobs:
           perl -e 'alarm shift; exec @ARGV' 1800 flutter drive -d "${{ steps.sim.outputs.udid }}" \
             --driver=test_driver/integration_test.dart \
             --target=integration_test/app_on_simulator_test.dart \
-            --dart-define-from-file=env/legal.json 2>&1 | tee drive.log
+            --dart-define-from-file=env/legal.json \
+            --dart-define=APP_LOCK_ENABLED_BY_DEFAULT=false 2>&1 | tee drive.log
 
       - name: Log del sistema (motor, errores nativos)
         if: always()

@@ -7,6 +7,8 @@ import 'package:integration_test/integration_test_driver_extended.dart';
 
 Future<void> main() => integrationDriver(
   onScreenshot: (name, bytes, [args]) async {
+    // La captura lleva las credenciales de la cuenta local de prueba.
+    if (name == '03_login_completo') return true;
     final file = File('build/sim_shots/$name.png');
     file.parent.createSync(recursive: true);
     file.writeAsBytesSync(bytes);

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:ar_makeup_app/features/app_lock/data/file_app_lock_store.dart';
 import 'package:ar_makeup_app/features/app_lock/data/local_auth_authenticator.dart';
+import 'package:ar_makeup_app/features/app_lock/domain/app_lock.dart';
 import 'package:ar_makeup_app/features/app_lock/presentation/app_lock_controller.dart';
 import 'package:ar_makeup_app/features/auth/data/account_deletion.dart';
 import 'package:ar_makeup_app/features/auth/data/drift_auth_repository.dart';
@@ -65,7 +66,16 @@ abstract final class AppServices {
 
   /// Bloqueo con el bloqueo del teléfono (feature app_lock). Inerte hasta que
   /// [ready] lo carga: los tests que no pasan por [ready] no bloquean nada.
-  static AppLockController appLock = AppLockController(FileAppLockStore(), LocalAuthAuthenticator());
+  // Mantener el bloqueo activo en todas las compilaciones normales. CI puede
+  // apagarlo explícitamente para capturar el flujo de la app en simuladores,
+  // donde LocalAuthentication no representa a una persona real.
+  static const bool _appLockEnabledByDefault =
+      bool.fromEnvironment('APP_LOCK_ENABLED_BY_DEFAULT', defaultValue: true);
+  static AppLockController appLock = AppLockController(
+    FileAppLockStore(),
+    LocalAuthAuthenticator(),
+    policy: const AppLockPolicy(enabledByDefault: _appLockEnabledByDefault),
+  );
 
   /// Clave de la base local cifrada (Keystore en Android, Keychain en iOS).
   static IDatabaseKeyStore databaseKeys = const PlatformDatabaseKeyStore();
