@@ -258,7 +258,7 @@ void main() {
     final failure = await AppServices.auth.signUp(
       email: _email,
       password: _password,
-      profile: UserProfile(name: 'Simulador', birthDate: DateTime(1995, 5, 5), age: 31, dni: '30123456'),
+      profile: UserProfile(name: 'Simulador', birthDate: DateTime(1995, 5, 5), age: 31),
     );
     step('alta de cuenta local', failure == null, failure);
     await AppServices.auth.signOut();
