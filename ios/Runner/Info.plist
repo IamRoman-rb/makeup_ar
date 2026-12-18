@@ -76,7 +76,7 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Face ID desbloquea la app y la cámara. La app no ve tu cara: el sistema solo responde sí o no.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>La cámara muestra el maquillaje virtual en vivo y la guía de maquillaje. Las imágenes se procesan en el teléfono: no se guardan ni se envían.</string>
+	<string>La cámara muestra el maquillaje virtual en tiempo real. Las imágenes se procesan en el teléfono y no se guardan ni se envían.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Elegís una foto para tu perfil. Se guarda solo en este teléfono, sin datos de ubicación.</string>
 </dict>
