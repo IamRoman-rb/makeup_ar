@@ -20,21 +20,21 @@ Actualizado: 2026-12-18. Este documento resume el estado del repo; no certifica 
    - Implementar en producción el consentimiento de IA (`/v1/account/consents/ai`) y rechazar llamadas a IA sin consentimiento (`403 consent_required`), además de reflejar retiros.
    - Completar y publicar URLs accesibles de privacidad y solicitud de borrado de cuenta. La política tiene que estar también accesible dentro de la app.
 
-2. **Decidir el modelo VIP** — Paola, con revisión de Apple antes de publicación.
-   - Hoy el VIP se contrata fuera de la app y desbloquea funcionalidad digital (Guíame/IA). La regla general de Apple exige In-App Purchase para desbloquear funciones o contenido digital. Revisar elegibilidad para una excepción/programa según storefront y el diseño concreto, o migrar el VIP a StoreKit; no enviar la app a revisión hasta decidirlo.
-   - Si se usa StoreKit, configurar productos, precios, duración, restauración, términos y textos de suscripción en App Store Connect.
+2. **Modelo VIP de la versión iOS 1.0 — decidido**.
+   - Hasta integrar StoreKit, en iOS el catálogo y los tutoriales quedan disponibles sin pago; se ocultan el distintivo/estado VIP y la guía «Guíame» que consulta el servicio VIP. La web y Android conservan su modelo actual.
+   - No mostrar enlaces, precios ni mensajes que dirijan a comprar VIP fuera de la app. Para volver a ofrecer funciones VIP en iOS, implementar compras dentro de la app y ofrecer las mismas prestaciones mediante StoreKit.
 
 3. **Cuenta, firma y registro de la app** — titular de Apple Developer.
-   - Crear/confirmar App ID explícito `site.glamur.app`, aceptar contratos vigentes y crear la ficha de iOS en App Store Connect.
-   - Emitir Apple Distribution certificate, perfil App Store Connect y clave API con rol App Manager; cargar los secretos/variables del workflow mediante la guía `docs/ar_engine/IOS_TESTFLIGHT.md`.
-   - Configurar ficha: nombre disponible, descripción, categoría, palabras clave, soporte, URL de privacidad, clasificación por edad, capturas para dispositivos requeridos, copyright y notas/referencias de revisión; proporcionar cuenta de prueba si el registro requiere login.
+   - App ID `site.glamur.app` y ficha Glamur de iOS ya están creados en App Store Connect.
+   - Falta emitir Apple Distribution certificate, perfil de distribución y clave API de App Store Connect; cargar los secretos del workflow conforme a `docs/ar_engine/IOS_TESTFLIGHT.md`.
+   - La ficha y la declaración de privacidad están cargadas; las credenciales y notas de revisión se actualizaron el 18/12/2026. Faltan capturas válidas de la versión final y asociar una compilación. Verificar clasificación por edad, categoría, disponibilidad y contrato antes del envío.
    - Declarar App Privacy según el flujo real del cliente, servidor, hosting y Anthropic; revisar y completar el privacy report de los pods.
    - Responder la declaración de cifrado/exportación (usa HTTPS y cifrado de la base local).
 
 4. **Build y validación en dispositivos Apple** — requiere GitHub Actions con Mac y testers con iPhone.
    - Verificar que el runner seleccionado tenga Xcode 26+ y SDK iOS 26; Apple exige ese SDK para subidas desde 28/04/2026.
-   - Ejecutar el workflow firmado y resolver errores de CocoaPods/Swift/firma. El proyecto indica que Swift aún no se compiló con Xcode.
-   - Instalar desde TestFlight en un iPhone real: registro/login, cámara frontal, seguimiento AR, Face ID/bloqueo, base cifrada, Guíame/consentimiento, borrar cuenta y rendimiento/estabilidad.
+   - Los workflows de simulador y build iOS sin firma están corriendo sobre la rama `codex/appstore-prep-2026-12`; usar sus resultados para corregir errores antes de producir la compilación firmada.
+   - Instalar desde TestFlight en un iPhone real: registro/login, cámara frontal y seguimiento AR, Face ID/bloqueo, base cifrada, baja de cuenta y estabilidad. «Guíame» no forma parte de la versión iOS 1.0.
    - Revisar el Privacy Report de Xcode y corregir APIs declaradas por dependencias si faltan.
 
 5. **Envío final** — titular de App Store Connect.
