@@ -1,6 +1,16 @@
-﻿# Glamur iOS — pendientes para App Store
+# Glamur iOS — pendientes para App Store
 
-Actualizado: 2026-12-18. Este documento resume el estado del repo; no certifica cumplimiento legal ni aprobación de Apple.
+Actualizado: 2026-12-20. Este documento resume el estado del repo; no certifica cumplimiento legal ni aprobación de Apple.
+
+## Estado al 2026-12-20: enviada a revisión
+
+- Versión 1.0 (build 3, commit `9d8100f`, tag `testflight-3`, `LEGAL_REVIEWED=true`) enviada a App Review el 20/12/2026; publicación **manual** después de la aprobación.
+- Disponible solo en **Argentina** (sin China ni UE: no hacen falta los certificados de China ni el estado de comerciante del DSA mientras no se amplíe).
+- Categorías: Estilo de vida / Foto y vídeo. Derechos de contenido: sí, con derechos (portadas de Pexels). Clasificación por edad: respuestas «ninguno» (4+) con reemplazo manual a **16+** por la edad mínima de los términos.
+- Exportación (build 3): algoritmos estándar además de los del sistema (AES de la base local), no se distribuye en Francia.
+- Capturas en español con la UI real en modo iOS: `flutter test tool/screenshots/store_shots_test.dart --dart-define=SHOTS_DIR=<carpeta>` (iPhone 1206×2622 e iPad 2064×2752). Las del simulador estaban en inglés y mostraban el bloqueo y un error.
+- Descripción de la tienda sin Guíame ni VIP (no están en iOS 1.0).
+- Pendiente: probar el build 3 en un iPhone real por TestFlight antes de tocar «Publicar»; aviso ITMS-90725 (desde abril de 2027 hace falta Xcode 27 / SDK iOS 27 para subir).
 
 ## Ya preparado en el repo
 
