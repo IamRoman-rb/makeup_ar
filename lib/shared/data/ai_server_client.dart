@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data' show BytesBuilder;
 
 /// Por qué falló un pedido al servidor (docs/ar_engine/AI_SERVER.md).
 enum AiServerError {
@@ -86,9 +87,22 @@ final class AiServerClient {
   static AiServerClient? fromEnvironment() {
     if (_url.isEmpty) return null;
     final uri = Uri.tryParse(_url);
-    if (uri == null || !uri.hasScheme || uri.host.isEmpty) return null;
+    if (uri == null || !isAllowedBaseUrl(uri)) return null;
     return AiServerClient(uri);
   }
+
+  /// Solo HTTPS: el token de la sesión y la contraseña viajan en estos pedidos.
+  /// HTTP se acepta únicamente contra el propio teléfono (desarrollo con
+  /// `adb reverse`), nunca contra otro host.
+  static bool isAllowedBaseUrl(Uri uri) {
+    if (uri.host.isEmpty || uri.userInfo.isNotEmpty) return false;
+    if (uri.scheme == 'https') return true;
+    const loopback = {'127.0.0.1', 'localhost', '::1'};
+    return uri.scheme == 'http' && loopback.contains(uri.host);
+  }
+
+  /// Tope del cuerpo de una respuesta: el catálogo completo pesa decenas de KB.
+  static const int maxResponseBytes = 2 * 1024 * 1024;
 
   final Uri _base;
   final AiHttpTransport _transport;
@@ -171,6 +185,8 @@ final class AiServerClient {
     try {
       return await () async {
         final request = await client.openUrl(method, uri);
+        // Sin redirecciones: el Bearer no tiene que viajar a otra dirección.
+        request.followRedirects = false;
         request.headers.set(HttpHeaders.acceptHeader, 'application/json');
         if (bearer != null) request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $bearer');
         if (body != null) {
@@ -180,7 +196,12 @@ final class AiServerClient {
           request.add(bytes);
         }
         final response = await request.close();
-        final text = await response.transform(utf8.decoder).join();
+        final bytes = BytesBuilder(copy: false);
+        await for (final chunk in response) {
+          bytes.add(chunk);
+          if (bytes.length > maxResponseBytes) throw const HttpException('Respuesta demasiado grande.');
+        }
+        final text = utf8.decode(bytes.takeBytes(), allowMalformed: true);
         Object? json;
         try {
           json = text.isEmpty ? null : jsonDecode(text);

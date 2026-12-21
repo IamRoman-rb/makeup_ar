@@ -82,4 +82,26 @@ void main() {
   test('sin AI_SERVER_URL no hay cliente', () {
     expect(AiServerClient.fromEnvironment(), isNull);
   });
+
+  group('dirección del servidor (pentest 2026-12-20)', () {
+    bool ok(String url) => AiServerClient.isAllowedBaseUrl(Uri.parse(url));
+
+    test('HTTPS se acepta', () {
+      expect(ok('https://glamur.site'), isTrue);
+      expect(ok('https://glamur.site/base/'), isTrue);
+    });
+
+    test('HTTP solo contra el propio teléfono (adb reverse)', () {
+      expect(ok('http://127.0.0.1:8790'), isTrue);
+      expect(ok('http://localhost:8790'), isTrue);
+      expect(ok('http://glamur.site'), isFalse);
+      expect(ok('http://192.168.0.10:8790'), isFalse);
+    });
+
+    test('sin host, con usuario o con otro esquema se rechaza', () {
+      expect(ok('https://user:clave@glamur.site'), isFalse);
+      expect(ok('ftp://glamur.site'), isFalse);
+      expect(ok('glamur.site'), isFalse);
+    });
+  });
 }
