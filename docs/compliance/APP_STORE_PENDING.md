@@ -55,3 +55,27 @@ Actualizado: 2026-12-20. Este documento resume el estado del repo; no certifica 
 
 - `docs/compliance/DATA_INVENTORY.md`, `LEGAL_MATRIX.md`, `RELEASE_CHECKLIST.md` e `IOS_TESTFLIGHT.md` todavía incluyen referencias viejas a DNI, tono de piel enviado al servidor y/o flujos no confirmados. No tratar esas afirmaciones como evidencia de estado de producción hasta verificar servidor y web.
 - Revisar que los formularios de tienda describan los datos del servicio desplegado, no solo el estado del código local.
+
+## 2026-12-21: Apple pidió más información (Guideline 2.1, Information Needed)
+
+Apple no rechazó por un error: pide un **video grabado en un iPhone físico con el iOS más nuevo** y respuestas sobre la app. Hecho:
+
+- Respuestas 2–7 (propósito, acceso, servicios externos, regiones, material de terceros, sin compras) agregadas en inglés a las **Notas** de «Información para el equipo de revisión» (se conservó la cuenta de revisión).
+- Build 4 (`testflight-4`, commit `a725636`): endurecimiento del cliente del servidor (pentest 2026-12-20).
+- Se decidió **mantener el nombre Glamur** («Glamour» es marca de Condé Nast y el nombre está ocupado en la tienda).
+
+Falta (lo tiene que hacer una persona con iPhone):
+
+1. Instalar el build 4 desde TestFlight (Usuarios y acceso → agregarse como tester interno) y probarlo entero.
+2. Grabar la pantalla (Centro de control → Grabar pantalla), en un iPhone con el iOS más nuevo, sin cortes:
+   1. Abrir Glamur desde la pantalla de inicio (el video empieza con la app cerrada).
+   2. «Regístrate»: crear una cuenta nueva de prueba.
+   3. Cerrar sesión e iniciar sesión con esa cuenta.
+   4. Catálogo → elegir un look → «Probar en AR» → aceptar la cámara → mostrar el maquillaje en vivo moviendo la cara; cambiar de look.
+   5. «Guía Paso a Paso» de un look, avanzar algunos pasos.
+   6. Perfil → bloqueo con Face ID (opcional) → Ajustes de la cuenta → **Eliminar Cuenta** → confirmar con la contraseña → la app vuelve al inicio de sesión.
+3. Responder a App Review en App Store Connect adjuntando el video y el texto de abajo, elegir el build 4 y reenviar.
+
+Texto de la respuesta (inglés):
+
+> Hello, thank you for the review. The attached screen recording was captured on a physical iPhone running the latest iOS and shows launch, sign-up, sign-in, the AR makeup try-on, the step-by-step tutorial and account deletion. The answers to items 2–7 are in the App Review Notes (purpose and audience, access with the demo account, external services, regions, third-party material and no In-App Purchases). This version has no user-generated content and no paid content. We also attached a new build (4) with security improvements.
