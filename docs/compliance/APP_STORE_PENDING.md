@@ -79,3 +79,9 @@ Falta (lo tiene que hacer una persona con iPhone):
 Texto de la respuesta (inglés):
 
 > Hello, thank you for the review. The attached screen recording was captured on a physical iPhone running the latest iOS and shows launch, sign-up, sign-in, the AR makeup try-on, the step-by-step tutorial and account deletion. The answers to items 2–7 are in the App Review Notes (purpose and audience, access with the demo account, external services, regions, third-party material and no In-App Purchases). This version has no user-generated content and no paid content. We also attached a new build (4) with security improvements.
+
+### TestFlight externo (2026-12-21)
+
+- Grupo interno «Equipo» (vacío; Apple lo exige antes de habilitar las pruebas externas) y grupo externo «Pruebas» con **enlace público** (máximo 5 testers): `https://testflight.apple.com/join/fNe156Qf`. El enlace funciona recién cuando Apple aprueba la revisión beta.
+- Build 3 enviado a la revisión beta. Información de prueba cargada: descripción, comentarios a `privacidad@glamur.site`, política `https://glamur.site/legal/privacidad`, contacto y notas (cualquiera puede registrarse; no se cargó la cuenta demo).
+- Paola recibió por WhatsApp los pasos y el guion del video. Cuando termine de procesarse el build 4: sumarlo al grupo «Pruebas» y elegirlo en la versión 1.0 antes de reenviar.
