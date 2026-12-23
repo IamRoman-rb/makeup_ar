@@ -84,4 +84,4 @@ Texto de la respuesta (inglés):
 
 - Grupo interno «Equipo» (vacío; Apple lo exige antes de habilitar las pruebas externas) y grupo externo «Pruebas» con **enlace público** (máximo 5 testers): `https://testflight.apple.com/join/fNe156Qf`. El enlace funciona recién cuando Apple aprueba la revisión beta.
 - Build 3 enviado a la revisión beta. Información de prueba cargada: descripción, comentarios a `privacidad@glamur.site`, política `https://glamur.site/legal/privacidad`, contacto y notas (cualquiera puede registrarse; no se cargó la cuenta demo).
-- Paola recibió por WhatsApp los pasos y el guion del video. Cuando termine de procesarse el build 4: sumarlo al grupo «Pruebas» y elegirlo en la versión 1.0 antes de reenviar.
+- Paola recibió por WhatsApp los pasos y el guion del video. 2026-12-23: Apple aprobó la beta (el enlace público acepta testers); el build 4 tiene la exportación respondida igual que el 3, está en «Pruebas» (aprobado) y elegido en la versión 1.0 (guardado, sin reenviar). Falta el video para responder a App Review y reenviar.
