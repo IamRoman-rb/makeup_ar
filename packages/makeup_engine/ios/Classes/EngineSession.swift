@@ -156,7 +156,8 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
     }
     captureSession.beginConfiguration()
     // kMaxPreviewLongSide/ShortSide = 1280×720 (engine_config.h).
-    captureSession.sessionPreset = captureSession.canSetSessionPreset(.hd1280x720) ? .hd1280x720 : .vga640x480
+    let useHd = captureSession.canSetSessionPreset(.hd1280x720)
+    captureSession.sessionPreset = useHd ? .hd1280x720 : .vga640x480
     guard captureSession.canAddInput(input) else {
       captureSession.commitConfiguration()
       completion(.failure(EngineError(code: "camera_unavailable", message: "No se pudo usar la cámara frontal")))
@@ -190,8 +191,11 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
     let fps = Int(config[Int(MAKEUP_CONFIG_TARGET_FPS)])
     setFrameRate(device, fps: fps)
 
-    let dimensions = CMVideoFormatDescriptionGetDimensions(device.activeFormat.formatDescription)
-    let preview = (Int(dimensions.width), Int(dimensions.height))
+    // El tamaño que entrega la salida de video es el del preset, no el de
+    // device.activeFormat: con un preset, iOS puede elegir un formato de
+    // sensor más grande (p. ej. 1920×1080) y escalar los buffers. Con el
+    // formato del sensor, ningún frame coincidía y la cámara quedaba en negro.
+    let preview = useHd ? (1280, 720) : (640, 480)
     // El buffer llega rotado a vertical: lado corto de ancho.
     let outputWidth = min(preview.0, preview.1)
     let outputHeight = max(preview.0, preview.1)
@@ -265,6 +269,8 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
     // Buffers de salida para Flutter (IOSurface, compatibles con GLES).
     let attributes: [String: Any] = [
       kCVPixelBufferOpenGLESCompatibilityKey as String: true,
+      // Flutter en iOS (Impeller) lee la textura externa con Metal.
+      kCVPixelBufferMetalCompatibilityKey as String: true,
       kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any](),
     ]
     for _ in 0..<EngineSession.outputBufferCount {

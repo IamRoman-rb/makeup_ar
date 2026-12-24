@@ -124,6 +124,10 @@ Pendiente de medir (las reglas piden números antes de optimizar): dibujar direc
 
 En iOS la guía con IA es solo por texto: no hay `ICoachListener` (`coachListen` devuelve `unavailable` y el botón del micrófono no aparece). Para sumar voz: `SFSpeechRecognizer` con `requiresOnDeviceRecognition`, `NSMicrophoneUsageDescription` y `NSSpeechRecognitionUsageDescription` en `Info.plist` y la declaración en `PrivacyInfo.xcprivacy`.
 
+## Cámara en negro en un iPhone real (2026-12-24)
+
+Primera prueba en un iPhone físico (TestFlight, build 4): la cámara de "Probar en AR" quedaba en negro, con o sin grabar la pantalla. `EngineSession.configureCamera` dimensionaba los buffers con `device.activeFormat`, pero con un `sessionPreset` iOS puede elegir un formato de sensor más grande y escalar la salida de video: ningún frame coincidía con el tamaño esperado y todos se descartaban. Ahora el tamaño sale del preset (1280×720 o 640×480) y los buffers de salida son además compatibles con Metal (Impeller lee la textura externa con Metal). El simulador no tiene cámara: esto solo se ve en un teléfono.
+
 ## Riesgos conocidos
 
 - **Capturas de pantalla:** iOS no deja bloquearlas (Android sí, con `FLAG_SECURE` mientras la cámara está activa). Lo que se hace: `stats()` informa `UIScreen.main.isCaptured` y `TestFilterView` tapa la cámara mientras la pantalla se graba o se duplica. Una captura suelta solo se puede detectar después de sacada (`userDidTakeScreenshotNotification`); no se usa.
