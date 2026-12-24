@@ -137,6 +137,10 @@ enum TestFilterControls {
 /// [onUnavailable] para que quien la monta vuelva al espejo normal. Bloquea la
 /// pantalla en vertical, la única orientación validada del motor. Quien la
 /// monte tiene que haber liberado antes cualquier otro uso de la cámara.
+/// Solo para tests: prende el tapado de la cámara al grabar sin el define.
+@visibleForTesting
+bool debugHideCameraOnCapture = false;
+
 class TestFilterView extends StatefulWidget {
   const TestFilterView({
     super.key,
@@ -403,10 +407,15 @@ class _TestFilterViewState extends State<TestFilterView> {
     _statsTimer = Timer.periodic(_statsPeriod, (_) => _pollStats());
   }
 
-  /// iOS no deja bloquear las grabaciones de pantalla: la vista consulta si
-  /// se está grabando y tapa la cámara. En Android la sesión ya tiene
-  /// FLAG_SECURE (MakeupEnginePlugin.kt).
-  bool get _watchScreenCapture => defaultTargetPlatform == TargetPlatform.iOS;
+  /// iOS no deja bloquear las grabaciones de pantalla: con
+  /// `--dart-define=HIDE_CAMERA_ON_CAPTURE=true` la vista consulta si se está
+  /// grabando y tapa la cámara. Apagado por defecto desde 2026-12-24: App
+  /// Review pide un video grabado en el iPhone con los filtros a la vista.
+  /// En Android la sesión ya tiene FLAG_SECURE (MakeupEnginePlugin.kt).
+  static const bool hideCameraOnCapture = bool.fromEnvironment('HIDE_CAMERA_ON_CAPTURE');
+
+  bool get _watchScreenCapture =>
+      (hideCameraOnCapture || debugHideCameraOnCapture) && defaultTargetPlatform == TargetPlatform.iOS;
 
   /// Nunca hay más de un pedido de métricas en vuelo: los demás se descartan.
   Future<void> _pollStats() async {
