@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/theme/app_colors.dart';
@@ -126,30 +127,67 @@ class AppLockScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
+    // Pantalla de entrada de la marca, no un aviso de error: con un candado y
+    // "App bloqueada" la prueba en iPhone (2026-12-27) creía que la app
+    // andaba mal.
     return Material(
       key: const ValueKey('app-lock-screen'),
       color: Theme.of(context).colorScheme.surface,
       child: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.lock_outline, size: 56, color: context.colors.goldText),
-                const SizedBox(height: 16),
-                Semantics(header: true, child: Text(title, style: textTheme.headlineSmall, textAlign: TextAlign.center)),
-                const SizedBox(height: 12),
-                Text(message, style: textTheme.bodyLarge, textAlign: TextAlign.center),
-                const SizedBox(height: 32),
-                FilledButton.icon(
-                  key: const ValueKey('app-lock-unlock'),
-                  onPressed: busy ? null : onUnlock,
-                  icon: const Icon(Icons.fingerprint),
-                  label: Text(unlockLabel),
-                ),
-              ],
+            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ExcludeSemantics(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(22),
+                      child: Image.asset('assets/app_icon.jpg', width: 88, height: 88, fit: BoxFit.cover),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  ExcludeSemantics(
+                    child: Text(
+                      'GLAMUR',
+                      style: GoogleFonts.playfairDisplay(
+                        fontSize: 30,
+                        fontWeight: FontWeight.bold,
+                        color: colors.goldText,
+                        letterSpacing: 2.0,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.playfairDisplay(fontSize: 26, fontWeight: FontWeight.bold, color: colors.ink),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.inter(fontSize: 15, height: 1.4, color: colors.muted),
+                  ),
+                  const SizedBox(height: 32),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      key: const ValueKey('app-lock-unlock'),
+                      onPressed: busy ? null : onUnlock,
+                      icon: const Icon(Icons.face_retouching_natural),
+                      label: Text(unlockLabel),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

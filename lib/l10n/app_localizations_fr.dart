@@ -1127,14 +1127,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vérification de l\'âge : avec votre consentement, la caméra estime sur le téléphone si vous pourriez avoir moins de 18 ans. Ni l\'image ni le résultat ne sont conservés : ils n\'apparaissent donc pas parmi vos données.';
 
   @override
-  String get appLockTitle => 'App verrouillée';
+  String get appLockTitle => 'Bon retour';
 
   @override
   String get appLockMessage =>
-      'Déverrouillez avec l\'empreinte, le visage, le schéma ou le code du téléphone pour continuer.';
+      'Pour protéger votre compte, Glamur demande le visage, l\'empreinte ou le code du téléphone à chaque ouverture. Vous pouvez le désactiver dans Profil → Paramètres du Compte.';
 
   @override
-  String get appLockUnlock => 'Déverrouiller';
+  String get appLockUnlock => 'Entrer';
 
   @override
   String get appLockReason => 'Déverrouillez pour ouvrir l\'app';

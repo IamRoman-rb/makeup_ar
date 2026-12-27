@@ -2037,19 +2037,19 @@ abstract class AppLocalizations {
   /// No description provided for @appLockTitle.
   ///
   /// In en, this message translates to:
-  /// **'App locked'**
+  /// **'Welcome back'**
   String get appLockTitle;
 
   /// No description provided for @appLockMessage.
   ///
   /// In en, this message translates to:
-  /// **'Unlock with your phone\'s fingerprint, face, pattern or PIN to continue.'**
+  /// **'To keep your account safe, Glamur asks for your phone\'s face, fingerprint or passcode each time you come in. You can turn this off in Profile → Account Settings.'**
   String get appLockMessage;
 
   /// No description provided for @appLockUnlock.
   ///
   /// In en, this message translates to:
-  /// **'Unlock'**
+  /// **'Continue'**
   String get appLockUnlock;
 
   /// No description provided for @appLockReason.

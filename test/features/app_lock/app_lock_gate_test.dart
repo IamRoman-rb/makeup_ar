@@ -37,7 +37,7 @@ void main() {
     await tester.pumpWidget(app(lock));
     await tester.pumpAndSettle();
     expect(lockScreen, findsOneWidget);
-    expect(find.text('App bloqueada'), findsOneWidget);
+    expect(find.text('Hola de nuevo'), findsOneWidget);
     expect(auth.calls, 1, reason: 'el diálogo se abre solo una vez por bloqueo');
 
     await tester.tap(find.byKey(const ValueKey('app-lock-unlock')));

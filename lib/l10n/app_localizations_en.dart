@@ -1108,14 +1108,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Age check: with your consent, the camera estimates on the phone whether you may be under 18. Neither the image nor the result is stored, so it does not appear among your data.';
 
   @override
-  String get appLockTitle => 'App locked';
+  String get appLockTitle => 'Welcome back';
 
   @override
   String get appLockMessage =>
-      'Unlock with your phone\'s fingerprint, face, pattern or PIN to continue.';
+      'To keep your account safe, Glamur asks for your phone\'s face, fingerprint or passcode each time you come in. You can turn this off in Profile → Account Settings.';
 
   @override
-  String get appLockUnlock => 'Unlock';
+  String get appLockUnlock => 'Continue';
 
   @override
   String get appLockReason => 'Unlock to open the app';

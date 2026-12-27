@@ -1119,14 +1119,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Control de edad: con tu consentimiento, la cámara estima en el teléfono si podrías ser menor de 18 años. No se guardan la imagen ni el resultado, por eso no aparece entre tus datos.';
 
   @override
-  String get appLockTitle => 'App bloqueada';
+  String get appLockTitle => 'Hola de nuevo';
 
   @override
   String get appLockMessage =>
-      'Desbloqueá con la huella, la cara, el patrón o el PIN del teléfono para entrar.';
+      'Para cuidar tu cuenta, Glamur te pide la cara, la huella o el código del teléfono cada vez que entrás. Podés apagarlo en Perfil → Ajustes de la cuenta.';
 
   @override
-  String get appLockUnlock => 'Desbloquear';
+  String get appLockUnlock => 'Entrar';
 
   @override
   String get appLockReason => 'Desbloqueá para entrar a la app';
