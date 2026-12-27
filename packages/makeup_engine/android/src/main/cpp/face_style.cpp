@@ -91,6 +91,8 @@ FaceUniforms resolveFace(const ColorLayer skin[kSkinLayerCount], const CheekStyl
     toLab(*layers[i], out.lab[i]);
   }
   out.lumaFollow[kFaceHighlight] = EngineConfig::kHighlightLumaFollow;
+  out.lumaFollow[kFaceFoundation] = EngineConfig::kFoundationLumaFollow;
+  out.foundationEven = EngineConfig::kFoundationEvenness;
   out.highlightShine = EngineConfig::kHighlightShine;
   const ColorLayer& concealer = skin[static_cast<int>(SkinLayer::kConcealer)];
   out.concealerAmount = amountOf(concealer);

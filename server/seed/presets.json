@@ -15,11 +15,11 @@
         "schema": "makeup-recipe/2",
         "name": "Champagne glow",
         "lips": {
-          "color": "#BF7F78",
-          "opacity": 0.55,
+          "color": "#B86A62",
+          "opacity": 0.65,
           "finish": "satin",
-          "gloss": 0.35,
-          "lumaFollow": 0.95
+          "gloss": 0.18,
+          "lumaFollow": 0.9
         },
         "cheeks": {
           "color": "#C97B62",
@@ -67,6 +67,10 @@
           }
         },
         "skin": {
+          "foundation": {
+            "color": "#D6AE92",
+            "coverage": 0.45
+          },
           "contour": {
             "color": "#8A5E4A",
             "opacity": 0.15
@@ -80,11 +84,6 @@
           {
             "type": "sheen",
             "intensity": 0.3,
-            "region": "cheeks_nose"
-          },
-          {
-            "type": "freckles",
-            "intensity": 0.25,
             "region": "cheeks_nose"
           }
         ]
@@ -105,11 +104,11 @@
         "schema": "makeup-recipe/2",
         "name": "Rose gold",
         "lips": {
-          "color": "#B5716A",
-          "opacity": 0.5,
+          "color": "#BE5F6A",
+          "opacity": 0.65,
           "finish": "satin",
-          "gloss": 0.3,
-          "lumaFollow": 0.95
+          "gloss": 0.18,
+          "lumaFollow": 0.9
         },
         "cheeks": {
           "color": "#D88C80",
@@ -163,6 +162,10 @@
           }
         },
         "skin": {
+          "foundation": {
+            "color": "#D8AE96",
+            "coverage": 0.45
+          },
           "highlight": {
             "color": "#EEC9B2",
             "opacity": 0.2
@@ -185,11 +188,11 @@
         "schema": "makeup-recipe/2",
         "name": "Marrón suave",
         "lips": {
-          "color": "#B07468",
-          "opacity": 0.5,
+          "color": "#94524A",
+          "opacity": 0.65,
           "finish": "satin",
-          "gloss": 0.25,
-          "lumaFollow": 0.95
+          "gloss": 0.18,
+          "lumaFollow": 0.9
         },
         "cheeks": {
           "color": "#C98673",
@@ -239,6 +242,12 @@
             "color": "#4E3628",
             "opacity": 0.4
           }
+        },
+        "skin": {
+          "foundation": {
+            "color": "#CFA486",
+            "coverage": 0.45
+          }
         }
       },
       "thumbnailUrl": "/thumbs/preset-day_soft_brown.webp"
@@ -257,11 +266,11 @@
         "schema": "makeup-recipe/2",
         "name": "Smoky gris",
         "lips": {
-          "color": "#C07C78",
-          "opacity": 0.55,
+          "color": "#9C4A5A",
+          "opacity": 0.65,
           "finish": "satin",
-          "gloss": 0.3,
-          "lumaFollow": 0.95
+          "gloss": 0.18,
+          "lumaFollow": 0.9
         },
         "cheeks": {
           "color": "#C9806A",
@@ -314,6 +323,10 @@
           }
         },
         "skin": {
+          "foundation": {
+            "color": "#D4AA8E",
+            "coverage": 0.55
+          },
           "contour": {
             "color": "#7E5A4C",
             "opacity": 0.25
@@ -340,11 +353,11 @@
         "schema": "makeup-recipe/2",
         "name": "Dorado bronce",
         "lips": {
-          "color": "#B27068",
-          "opacity": 0.5,
+          "color": "#A9503E",
+          "opacity": 0.65,
           "finish": "satin",
-          "gloss": 0.25,
-          "lumaFollow": 0.95
+          "gloss": 0.18,
+          "lumaFollow": 0.9
         },
         "cheeks": {
           "color": "#C47A62",
@@ -397,6 +410,10 @@
           }
         },
         "skin": {
+          "foundation": {
+            "color": "#CFA282",
+            "coverage": 0.55
+          },
           "highlight": {
             "color": "#EDC99A",
             "opacity": 0.22
@@ -427,7 +444,7 @@
         "schema": "makeup-recipe/2",
         "name": "Cobre glossy",
         "lips": {
-          "color": "#B9665C",
+          "color": "#B94E3A",
           "opacity": 0.6,
           "finish": "gloss",
           "gloss": 0.75,
@@ -485,6 +502,10 @@
           }
         },
         "skin": {
+          "foundation": {
+            "color": "#D0A384",
+            "coverage": 0.5
+          },
           "highlight": {
             "color": "#EEC39E",
             "opacity": 0.26
@@ -520,11 +541,11 @@
         "schema": "makeup-recipe/2",
         "name": "Champagne smoky",
         "lips": {
-          "color": "#A57F7A",
-          "opacity": 0.5,
+          "color": "#A0646A",
+          "opacity": 0.65,
           "finish": "satin",
-          "gloss": 0.25,
-          "lumaFollow": 0.95
+          "gloss": 0.18,
+          "lumaFollow": 0.9
         },
         "cheeks": {
           "color": "#B87A66",
@@ -577,6 +598,10 @@
           }
         },
         "skin": {
+          "foundation": {
+            "color": "#D6AC92",
+            "coverage": 0.55
+          },
           "contour": {
             "color": "#7A5848",
             "opacity": 0.25
@@ -599,7 +624,7 @@
         "schema": "makeup-recipe/2",
         "name": "Mocha",
         "lips": {
-          "color": "#8E4440",
+          "color": "#7C3632",
           "opacity": 0.7,
           "finish": "gloss",
           "gloss": 0.7,
@@ -657,6 +682,10 @@
           }
         },
         "skin": {
+          "foundation": {
+            "color": "#CC9E80",
+            "coverage": 0.5
+          },
           "highlight": {
             "color": "#EBC09A",
             "opacity": 0.25

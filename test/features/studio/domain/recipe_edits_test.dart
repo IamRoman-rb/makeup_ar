@@ -13,7 +13,7 @@ void main() {
     expect(layers, contains(RecipeLayer.lips));
     expect(layers, contains(RecipeLayer.eyeLiner));
     final lips = RecipeEdits.valueOf(red, RecipeLayer.lips);
-    expect(lips?.color?.toHex(), '#BF7F78');
+    expect(lips?.color?.toHex(), '#B86A62');
     expect(lips?.amount, red.lips?.opacity);
     expect(RecipeEdits.valueOf(red, RecipeLayer.lipLiner), isNull);
   });

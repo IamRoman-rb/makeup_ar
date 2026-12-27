@@ -196,7 +196,8 @@ def apply_recipe(camera: np.ndarray, maps: Maps, recipe: dict, k: dict[str, floa
     layers = []
     skin = recipe.get("skin", {})
     if "foundation" in skin:
-        layers.append(Layer(color(skin["foundation"]["color"]), maps.skin * skin["foundation"]["coverage"]))
+        layers.append(Layer(color(skin["foundation"]["color"]), maps.skin * skin["foundation"]["coverage"],
+                            luma_follow=k["kFoundationLumaFollow"], even=k["kFoundationEvenness"]))
     if "concealer" in skin:
         layers.append(Layer(color(skin["concealer"]["color"]), maps.concealer * skin["concealer"]["opacity"],
                             shading_lift=k["kConcealerShadingLift"]))

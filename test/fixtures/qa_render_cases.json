@@ -10,11 +10,11 @@
    0.641015
   ],
   "out": [
-   0.822272,
-   0.570655,
-   0.549813
+   0.800605,
+   0.51036,
+   0.484247
   ],
-  "maxShading": 1.235986
+  "maxShading": 1.270264
  },
  {
   "recipe": "Champagne glow",
@@ -32,6 +32,23 @@
    0.624515
   ],
   "maxShading": 1.190576
+ },
+ {
+  "recipe": "Champagne glow",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.873168,
+   0.743124,
+   0.639607
+  ],
+  "maxShading": 1.137109
  },
  {
   "recipe": "Champagne glow",
@@ -146,11 +163,11 @@
    0.545826
   ],
   "out": [
-   0.772054,
-   0.525669,
-   0.505659
+   0.756838,
+   0.472017,
+   0.446963
   ],
-  "maxShading": 1.235986
+  "maxShading": 1.270264
  },
  {
   "recipe": "Champagne glow",
@@ -168,6 +185,23 @@
    0.523839
   ],
   "maxShading": 1.190576
+ },
+ {
+  "recipe": "Champagne glow",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.834103,
+   0.681244,
+   0.568003
+  ],
+  "maxShading": 1.137109
  },
  {
   "recipe": "Champagne glow",
@@ -282,11 +316,11 @@
    0.432725
   ],
   "out": [
-   0.710346,
-   0.470732,
-   0.45184
+   0.702917,
+   0.425068,
+   0.401433
   ],
-  "maxShading": 1.235986
+  "maxShading": 1.270264
  },
  {
   "recipe": "Champagne glow",
@@ -304,6 +338,23 @@
    0.417468
   ],
   "maxShading": 1.190576
+ },
+ {
+  "recipe": "Champagne glow",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.774412,
+   0.609611,
+   0.491444
+  ],
+  "maxShading": 1.137109
  },
  {
   "recipe": "Champagne glow",
@@ -418,11 +469,11 @@
    0.296593
   ],
   "out": [
-   0.63195,
-   0.401557,
-   0.384274
+   0.634164,
+   0.365699,
+   0.344112
   ],
-  "maxShading": 1.235986
+  "maxShading": 1.270264
  },
  {
   "recipe": "Champagne glow",
@@ -440,6 +491,23 @@
    0.312426
   ],
   "maxShading": 1.190576
+ },
+ {
+  "recipe": "Champagne glow",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.68599,
+   0.523619,
+   0.413961
+  ],
+  "maxShading": 1.137109
  },
  {
   "recipe": "Champagne glow",
@@ -554,11 +622,11 @@
    0.157487
   ],
   "out": [
-   0.544161,
-   0.325044,
-   0.309917
+   0.556782,
+   0.299591,
+   0.280743
   ],
-  "maxShading": 1.235986
+  "maxShading": 1.270264
  },
  {
   "recipe": "Champagne glow",
@@ -576,6 +644,23 @@
    0.236141
   ],
   "maxShading": 1.190576
+ },
+ {
+  "recipe": "Champagne glow",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.568448,
+   0.436085,
+   0.354361
+  ],
+  "maxShading": 1.137109
  },
  {
   "recipe": "Champagne glow",
@@ -690,11 +775,11 @@
    0.383733
   ],
   "out": [
-   0.739967,
-   0.468556,
-   0.414766
+   0.73016,
+   0.423065,
+   0.369744
   ],
-  "maxShading": 1.210352
+  "maxShading": 1.243896
  },
  {
   "recipe": "Champagne glow",
@@ -712,6 +797,23 @@
    0.374858
   ],
   "maxShading": 1.16582
+ },
+ {
+  "recipe": "Champagne glow",
+  "tone": 2,
+  "light": "warm",
+  "layer": "foundation",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.808744,
+   0.606618,
+   0.450367
+  ],
+  "maxShading": 1.113525
  },
  {
   "recipe": "Champagne glow",
@@ -826,11 +928,11 @@
    0.469215
   ],
   "out": [
-   0.684273,
-   0.47273,
-   0.479199
+   0.678979,
+   0.426926,
+   0.42472
   ],
-  "maxShading": 1.259717
+  "maxShading": 1.29458
  },
  {
   "recipe": "Champagne glow",
@@ -848,6 +950,23 @@
    0.449151
   ],
   "maxShading": 1.213428
+ },
+ {
+  "recipe": "Champagne glow",
+  "tone": 2,
+  "light": "cool",
+  "layer": "foundation",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.744185,
+   0.612247,
+   0.521918
+  ],
+  "maxShading": 1.158936
  },
  {
   "recipe": "Champagne glow",
@@ -962,11 +1081,11 @@
    0.641015
   ],
   "out": [
-   0.811157,
-   0.550861,
-   0.530428
+   0.818782,
+   0.483773,
+   0.505485
   ],
-  "maxShading": 1.285645
+  "maxShading": 1.24082
  },
  {
   "recipe": "Rose gold",
@@ -982,6 +1101,23 @@
    0.888864,
    0.724531,
    0.639806
+  ],
+  "maxShading": 1.129346
+ },
+ {
+  "recipe": "Rose gold",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.876816,
+   0.74314,
+   0.646725
   ],
   "maxShading": 1.129346
  },
@@ -1098,11 +1234,11 @@
    0.545826
   ],
   "out": [
-   0.756063,
-   0.501822,
-   0.482377
+   0.7744,
+   0.445589,
+   0.467949
   ],
-  "maxShading": 1.285645
+  "maxShading": 1.24082
  },
  {
   "recipe": "Rose gold",
@@ -1118,6 +1254,23 @@
    0.836412,
    0.643926,
    0.546642
+  ],
+  "maxShading": 1.129346
+ },
+ {
+  "recipe": "Rose gold",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.837629,
+   0.681258,
+   0.575081
   ],
   "maxShading": 1.129346
  },
@@ -1234,11 +1387,11 @@
    0.432725
   ],
   "out": [
-   0.688485,
-   0.442107,
-   0.424005
+   0.719683,
+   0.3988,
+   0.422108
   ],
-  "maxShading": 1.285645
+  "maxShading": 1.24082
  },
  {
   "recipe": "Rose gold",
@@ -1254,6 +1407,23 @@
    0.757236,
    0.551435,
    0.447868
+  ],
+  "maxShading": 1.129346
+ },
+ {
+  "recipe": "Rose gold",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.777805,
+   0.609624,
+   0.49845
   ],
   "maxShading": 1.129346
  },
@@ -1370,11 +1540,11 @@
    0.296593
   ],
   "out": [
-   0.602851,
-   0.367218,
-   0.351095
+   0.649846,
+   0.339548,
+   0.36439
   ],
-  "maxShading": 1.285645
+  "maxShading": 1.24082
  },
  {
   "recipe": "Rose gold",
@@ -1390,6 +1560,23 @@
    0.641643,
    0.442043,
    0.349447
+  ],
+  "maxShading": 1.129346
+ },
+ {
+  "recipe": "Rose gold",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.689231,
+   0.523625,
+   0.420785
   ],
   "maxShading": 1.129346
  },
@@ -1506,11 +1693,11 @@
    0.157487
   ],
   "out": [
-   0.507295,
-   0.284844,
-   0.271475
+   0.571135,
+   0.273344,
+   0.300596
   ],
-  "maxShading": 1.285645
+  "maxShading": 1.24082
  },
  {
   "recipe": "Rose gold",
@@ -1526,6 +1713,23 @@
    0.491903,
    0.333796,
    0.27597
+  ],
+  "maxShading": 1.129346
+ },
+ {
+  "recipe": "Rose gold",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.571546,
+   0.436076,
+   0.360782
   ],
   "maxShading": 1.129346
  },
@@ -1642,11 +1846,11 @@
    0.383733
   ],
   "out": [
-   0.718217,
-   0.439815,
-   0.387416
+   0.74715,
+   0.396818,
+   0.389537
   ],
-  "maxShading": 1.258984
+  "maxShading": 1.215039
  },
  {
   "recipe": "Rose gold",
@@ -1662,6 +1866,23 @@
    0.794086,
    0.547996,
    0.405343
+  ],
+  "maxShading": 1.105908
+ },
+ {
+  "recipe": "Rose gold",
+  "tone": 2,
+  "light": "warm",
+  "layer": "foundation",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.812227,
+   0.606625,
+   0.457085
   ],
   "maxShading": 1.105908
  },
@@ -1778,11 +1999,11 @@
    0.469215
   ],
   "out": [
-   0.662327,
-   0.444165,
-   0.451048
+   0.695578,
+   0.400603,
+   0.446064
   ],
-  "maxShading": 1.3104
+  "maxShading": 1.264551
  },
  {
   "recipe": "Rose gold",
@@ -1798,6 +2019,23 @@
    0.724842,
    0.554306,
    0.479518
+  ],
+  "maxShading": 1.151025
+ },
+ {
+  "recipe": "Rose gold",
+  "tone": 2,
+  "light": "cool",
+  "layer": "foundation",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.747502,
+   0.612262,
+   0.529138
   ],
   "maxShading": 1.151025
  },
@@ -1914,11 +2152,11 @@
    0.641015
   ],
   "out": [
-   0.800584,
-   0.556788,
-   0.526467
+   0.713642,
+   0.452393,
+   0.425536
   ],
-  "maxShading": 1.312451
+  "maxShading": 1.490283
  },
  {
   "recipe": "Marrón suave",
@@ -1936,6 +2174,23 @@
    0.644784
   ],
   "maxShading": 1.190576
+ },
+ {
+  "recipe": "Marrón suave",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.860894,
+   0.725128,
+   0.617945
+  ],
+  "maxShading": 1.165234
  },
  {
   "recipe": "Marrón suave",
@@ -2033,11 +2288,11 @@
    0.545826
   ],
   "out": [
-   0.745822,
-   0.507709,
-   0.478483
+   0.671194,
+   0.415261,
+   0.389508
   ],
-  "maxShading": 1.312451
+  "maxShading": 1.490283
  },
  {
   "recipe": "Marrón suave",
@@ -2055,6 +2310,23 @@
    0.541143
   ],
   "maxShading": 1.190576
+ },
+ {
+  "recipe": "Marrón suave",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.821793,
+   0.663554,
+   0.546769
+  ],
+  "maxShading": 1.165234
  },
  {
   "recipe": "Marrón suave",
@@ -2152,11 +2424,11 @@
    0.432725
   ],
   "out": [
-   0.678676,
-   0.447951,
-   0.420196
+   0.618965,
+   0.369879,
+   0.345613
   ],
-  "maxShading": 1.312451
+  "maxShading": 1.490283
  },
  {
   "recipe": "Marrón suave",
@@ -2174,6 +2446,23 @@
    0.431678
   ],
   "maxShading": 1.190576
+ },
+ {
+  "recipe": "Marrón suave",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.762184,
+   0.592332,
+   0.470733
+  ],
+  "maxShading": 1.165234
  },
  {
   "recipe": "Marrón suave",
@@ -2271,11 +2560,11 @@
    0.296593
   ],
   "out": [
-   0.593638,
-   0.373032,
-   0.347399
+   0.552488,
+   0.312641,
+   0.290535
   ],
-  "maxShading": 1.312451
+  "maxShading": 1.490283
  },
  {
   "recipe": "Marrón suave",
@@ -2293,6 +2582,23 @@
    0.323468
   ],
   "maxShading": 1.190576
+ },
+ {
+  "recipe": "Marrón suave",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.674023,
+   0.506945,
+   0.39398
+  ],
+  "maxShading": 1.165234
  },
  {
   "recipe": "Marrón suave",
@@ -2390,11 +2696,11 @@
    0.157487
   ],
   "out": [
-   0.498826,
-   0.290683,
-   0.267905
+   0.477849,
+   0.249111,
+   0.229938
   ],
-  "maxShading": 1.312451
+  "maxShading": 1.490283
  },
  {
   "recipe": "Marrón suave",
@@ -2412,6 +2718,23 @@
    0.244247
   ],
   "maxShading": 1.190576
+ },
+ {
+  "recipe": "Marrón suave",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.557082,
+   0.420243,
+   0.335385
+  ],
+  "maxShading": 1.165234
  },
  {
   "recipe": "Marrón suave",
@@ -2509,11 +2832,11 @@
    0.383733
   ],
   "out": [
-   0.7082,
-   0.445706,
-   0.383775
+   0.643404,
+   0.368131,
+   0.31778
   ],
-  "maxShading": 1.285205
+  "maxShading": 1.459229
  },
  {
   "recipe": "Marrón suave",
@@ -2531,6 +2854,23 @@
    0.388018
   ],
   "maxShading": 1.16582
+ },
+ {
+  "recipe": "Marrón suave",
+  "tone": 2,
+  "light": "warm",
+  "layer": "foundation",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.796051,
+   0.589344,
+   0.430743
+  ],
+  "maxShading": 1.140918
  },
  {
   "recipe": "Marrón suave",
@@ -2628,11 +2968,11 @@
    0.469215
   ],
   "out": [
-   0.652686,
-   0.449982,
-   0.447115
+   0.597496,
+   0.371494,
+   0.366097
   ],
-  "maxShading": 1.3375
+  "maxShading": 1.518848
  },
  {
   "recipe": "Marrón suave",
@@ -2650,6 +2990,23 @@
    0.464187
   ],
   "maxShading": 1.213428
+ },
+ {
+  "recipe": "Marrón suave",
+  "tone": 2,
+  "light": "cool",
+  "layer": "foundation",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.732373,
+   0.594958,
+   0.500399
+  ],
+  "maxShading": 1.1875
  },
  {
   "recipe": "Marrón suave",
@@ -2747,11 +3104,11 @@
    0.641015
   ],
   "out": [
-   0.824835,
-   0.564225,
-   0.549889
+   0.736762,
+   0.432844,
+   0.468287
   ],
-  "maxShading": 1.231299
+  "maxShading": 1.43374
  },
  {
   "recipe": "Smoky gris",
@@ -2769,6 +3126,23 @@
    0.61446
   ],
   "maxShading": 1.190576
+ },
+ {
+  "recipe": "Smoky gris",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.862806,
+   0.723261,
+   0.618526
+  ],
+  "maxShading": 1.14502
  },
  {
   "recipe": "Smoky gris",
@@ -2900,11 +3274,11 @@
    0.545826
   ],
   "out": [
-   0.7745,
-   0.519322,
-   0.50575
+   0.693616,
+   0.395776,
+   0.431599
   ],
-  "maxShading": 1.231299
+  "maxShading": 1.43374
  },
  {
   "recipe": "Smoky gris",
@@ -2922,6 +3296,23 @@
    0.521817
   ],
   "maxShading": 1.190576
+ },
+ {
+  "recipe": "Smoky gris",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.830742,
+   0.672818,
+   0.560199
+  ],
+  "maxShading": 1.14502
  },
  {
   "recipe": "Smoky gris",
@@ -3053,11 +3444,11 @@
    0.432725
   ],
   "out": [
-   0.71264,
-   0.464489,
-   0.451952
+   0.640483,
+   0.350429,
+   0.386867
   ],
-  "maxShading": 1.231299
+  "maxShading": 1.43374
  },
  {
   "recipe": "Smoky gris",
@@ -3075,6 +3466,23 @@
    0.423687
   ],
   "maxShading": 1.190576
+ },
+ {
+  "recipe": "Smoky gris",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.781809,
+   0.614225,
+   0.497578
+  ],
+  "maxShading": 1.14502
  },
  {
   "recipe": "Smoky gris",
@@ -3206,11 +3614,11 @@
    0.296593
   ],
   "out": [
-   0.634034,
-   0.395442,
-   0.384418
+   0.572774,
+   0.293121,
+   0.33069
   ],
-  "maxShading": 1.231299
+  "maxShading": 1.43374
  },
  {
   "recipe": "Smoky gris",
@@ -3228,6 +3636,23 @@
    0.326283
   ],
   "maxShading": 1.190576
+ },
+ {
+  "recipe": "Smoky gris",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.709066,
+   0.543469,
+   0.433755
+  ],
+  "maxShading": 1.14502
  },
  {
   "recipe": "Smoky gris",
@@ -3359,11 +3784,11 @@
    0.157487
   ],
   "out": [
-   0.545983,
-   0.319062,
-   0.310108
+   0.496621,
+   0.229222,
+   0.26884
   ],
-  "maxShading": 1.231299
+  "maxShading": 1.43374
  },
  {
   "recipe": "Smoky gris",
@@ -3381,6 +3806,23 @@
    0.254614
   ],
   "maxShading": 1.190576
+ },
+ {
+  "recipe": "Smoky gris",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.611547,
+   0.470765,
+   0.384107
+  ],
+  "maxShading": 1.14502
  },
  {
   "recipe": "Smoky gris",
@@ -3512,11 +3954,11 @@
    0.383733
   ],
   "out": [
-   0.742272,
-   0.462297,
-   0.414926
+   0.665338,
+   0.348768,
+   0.357071
   ],
-  "maxShading": 1.205664
+  "maxShading": 1.404004
  },
  {
   "recipe": "Smoky gris",
@@ -3534,6 +3976,23 @@
    0.38227
   ],
   "maxShading": 1.16582
+ },
+ {
+  "recipe": "Smoky gris",
+  "tone": 2,
+  "light": "warm",
+  "layer": "foundation",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.814221,
+   0.611416,
+   0.458468
+  ],
+  "maxShading": 1.121143
  },
  {
   "recipe": "Smoky gris",
@@ -3665,11 +4124,11 @@
    0.469215
   ],
   "out": [
-   0.686565,
-   0.466493,
-   0.479277
+   0.618683,
+   0.351928,
+   0.408828
   ],
-  "maxShading": 1.254883
+  "maxShading": 1.461279
  },
  {
   "recipe": "Smoky gris",
@@ -3687,6 +4146,23 @@
    0.454482
   ],
   "maxShading": 1.213428
+ },
+ {
+  "recipe": "Smoky gris",
+  "tone": 2,
+  "light": "cool",
+  "layer": "foundation",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.753279,
+   0.616755,
+   0.526497
+  ],
+  "maxShading": 1.166846
  },
  {
   "recipe": "Smoky gris",
@@ -3818,11 +4294,11 @@
    0.641015
   ],
   "out": [
-   0.80518,
-   0.548902,
-   0.526468
+   0.769778,
+   0.449045,
+   0.395635
   ],
-  "maxShading": 1.301611
+  "maxShading": 1.352002
  },
  {
   "recipe": "Dorado bronce",
@@ -3840,6 +4316,23 @@
    0.624294
   ],
   "maxShading": 1.212842
+ },
+ {
+  "recipe": "Dorado bronce",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.852149,
+   0.705746,
+   0.592246
+  ],
+  "maxShading": 1.165234
  },
  {
   "recipe": "Dorado bronce",
@@ -3954,11 +4447,11 @@
    0.545826
   ],
   "out": [
-   0.750219,
-   0.499929,
-   0.478507
+   0.726049,
+   0.411447,
+   0.359771
   ],
-  "maxShading": 1.301611
+  "maxShading": 1.352002
  },
  {
   "recipe": "Dorado bronce",
@@ -3976,6 +4469,23 @@
    0.523699
   ],
   "maxShading": 1.212842
+ },
+ {
+  "recipe": "Dorado bronce",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.820022,
+   0.655518,
+   0.534249
+  ],
+  "maxShading": 1.165234
  },
  {
   "recipe": "Dorado bronce",
@@ -4090,11 +4600,11 @@
    0.432725
   ],
   "out": [
-   0.682814,
-   0.4403,
-   0.420253
+   0.672165,
+   0.365395,
+   0.316028
   ],
-  "maxShading": 1.301611
+  "maxShading": 1.352002
  },
  {
   "recipe": "Dorado bronce",
@@ -4112,6 +4622,23 @@
    0.417419
   ],
   "maxShading": 1.212842
+ },
+ {
+  "recipe": "Dorado bronce",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.771116,
+   0.597227,
+   0.472056
+  ],
+  "maxShading": 1.165234
  },
  {
   "recipe": "Dorado bronce",
@@ -4226,11 +4753,11 @@
    0.296593
   ],
   "out": [
-   0.597414,
-   0.365536,
-   0.347506
+   0.603442,
+   0.307091,
+   0.261003
   ],
-  "maxShading": 1.301611
+  "maxShading": 1.352002
  },
  {
   "recipe": "Dorado bronce",
@@ -4248,6 +4775,23 @@
    0.312451
   ],
   "maxShading": 1.212842
+ },
+ {
+  "recipe": "Dorado bronce",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.698532,
+   0.526933,
+   0.408902
+  ],
+  "maxShading": 1.165234
  },
  {
   "recipe": "Dorado bronce",
@@ -4362,11 +4906,11 @@
    0.157487
   ],
   "out": [
-   0.502148,
-   0.283328,
-   0.268088
+   0.526059,
+   0.241896,
+   0.200102
   ],
-  "maxShading": 1.301611
+  "maxShading": 1.352002
  },
  {
   "recipe": "Dorado bronce",
@@ -4384,6 +4928,23 @@
    0.236131
   ],
   "maxShading": 1.212842
+ },
+ {
+  "recipe": "Dorado bronce",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.601432,
+   0.454892,
+   0.360291
+  ],
+  "maxShading": 1.165234
  },
  {
   "recipe": "Dorado bronce",
@@ -4498,11 +5059,11 @@
    0.383733
   ],
   "out": [
-   0.712375,
-   0.438025,
-   0.383893
+   0.697943,
+   0.363229,
+   0.289297
   ],
-  "maxShading": 1.274512
+  "maxShading": 1.324023
  },
  {
   "recipe": "Dorado bronce",
@@ -4520,6 +5081,23 @@
    0.374866
   ],
   "maxShading": 1.187646
+ },
+ {
+  "recipe": "Dorado bronce",
+  "tone": 2,
+  "light": "warm",
+  "layer": "foundation",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.803127,
+   0.594419,
+   0.43425
+  ],
+  "maxShading": 1.140918
  },
  {
   "recipe": "Dorado bronce",
@@ -4634,11 +5212,11 @@
    0.469215
   ],
   "out": [
-   0.656803,
-   0.442346,
-   0.447128
+   0.64954,
+   0.367356,
+   0.335606
   ],
-  "maxShading": 1.326514
+  "maxShading": 1.37793
  },
  {
   "recipe": "Dorado bronce",
@@ -4656,6 +5234,23 @@
    0.449066
   ],
   "maxShading": 1.235986
+ },
+ {
+  "recipe": "Dorado bronce",
+  "tone": 2,
+  "light": "cool",
+  "layer": "foundation",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.742945,
+   0.59975,
+   0.500013
+  ],
+  "maxShading": 1.1875
  },
  {
   "recipe": "Dorado bronce",
@@ -4770,9 +5365,9 @@
    0.641015
   ],
   "out": [
-   0.819485,
-   0.518878,
-   0.488335
+   0.82882,
+   0.470167,
+   0.413997
   ],
   "maxShading": 1.265283
  },
@@ -4792,6 +5387,23 @@
    0.588956
   ],
   "maxShading": 1.194971
+ },
+ {
+  "recipe": "Cobre glossy",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.858569,
+   0.715652,
+   0.605493
+  ],
+  "maxShading": 1.161133
  },
  {
   "recipe": "Cobre glossy",
@@ -4906,9 +5518,9 @@
    0.545826
   ],
   "out": [
-   0.7675,
-   0.473426,
-   0.444238
+   0.77604,
+   0.425034,
+   0.371078
   ],
   "maxShading": 1.265283
  },
@@ -4928,6 +5540,23 @@
    0.499427
   ],
   "maxShading": 1.194971
+ },
+ {
+  "recipe": "Cobre glossy",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.822892,
+   0.659741,
+   0.540905
+  ],
+  "maxShading": 1.161133
  },
  {
   "recipe": "Cobre glossy",
@@ -5042,9 +5671,9 @@
    0.432725
   ],
   "out": [
-   0.703606,
-   0.417963,
-   0.390613
+   0.711105,
+   0.369858,
+   0.318888
   ],
   "maxShading": 1.265283
  },
@@ -5064,6 +5693,23 @@
    0.404581
   ],
   "maxShading": 1.194971
+ },
+ {
+  "recipe": "Cobre glossy",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.768564,
+   0.594965,
+   0.471773
+  ],
+  "maxShading": 1.161133
  },
  {
   "recipe": "Cobre glossy",
@@ -5178,9 +5824,9 @@
    0.296593
   ],
   "out": [
-   0.622407,
-   0.348163,
-   0.323509
+   0.628463,
+   0.300121,
+   0.253497
   ],
   "maxShading": 1.265283
  },
@@ -5200,6 +5846,23 @@
    0.310581
   ],
   "maxShading": 1.194971
+ },
+ {
+  "recipe": "Cobre glossy",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.68809,
+   0.517082,
+   0.40178
+  ],
+  "maxShading": 1.161133
  },
  {
   "recipe": "Cobre glossy",
@@ -5314,9 +5977,9 @@
    0.157487
   ],
   "out": [
-   0.531429,
-   0.270905,
-   0.249982
+   0.535677,
+   0.222038,
+   0.18134
   ],
   "maxShading": 1.265283
  },
@@ -5336,6 +5999,23 @@
    0.24205
   ],
   "maxShading": 1.194971
+ },
+ {
+  "recipe": "Cobre glossy",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.580906,
+   0.437638,
+   0.348127
+  ],
+  "maxShading": 1.161133
  },
  {
   "recipe": "Cobre glossy",
@@ -5450,9 +6130,9 @@
    0.383733
   ],
   "out": [
-   0.731778,
-   0.415833,
-   0.35831
+   0.738757,
+   0.367331,
+   0.29058
   ],
   "maxShading": 1.238916
  },
@@ -5472,6 +6152,23 @@
    0.364575
   ],
   "maxShading": 1.170068
+ },
+ {
+  "recipe": "Cobre glossy",
+  "tone": 2,
+  "light": "warm",
+  "layer": "foundation",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.801557,
+   0.592059,
+   0.432843
+  ],
+  "maxShading": 1.136963
  },
  {
   "recipe": "Cobre glossy",
@@ -5586,9 +6283,9 @@
    0.469215
   ],
   "out": [
-   0.678865,
-   0.419913,
-   0.414378
+   0.686857,
+   0.372104,
+   0.33959
   ],
   "maxShading": 1.289453
  },
@@ -5608,6 +6305,23 @@
    0.434279
   ],
   "maxShading": 1.217822
+ },
+ {
+  "recipe": "Cobre glossy",
+  "tone": 2,
+  "light": "cool",
+  "layer": "foundation",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.739528,
+   0.597546,
+   0.500608
+  ],
+  "maxShading": 1.183252
  },
  {
   "recipe": "Cobre glossy",
@@ -5722,11 +6436,11 @@
    0.641015
   ],
   "out": [
-   0.777424,
-   0.578716,
-   0.562669
+   0.739663,
+   0.496046,
+   0.507659
   ],
-  "maxShading": 1.376025
+  "maxShading": 1.407373
  },
  {
   "recipe": "Champagne smoky",
@@ -5744,6 +6458,23 @@
    0.633595
   ],
   "maxShading": 1.270264
+ },
+ {
+  "recipe": "Champagne smoky",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.867139,
+   0.727642,
+   0.627263
+  ],
+  "maxShading": 1.137109
  },
  {
   "recipe": "Champagne smoky",
@@ -5858,11 +6589,11 @@
    0.545826
   ],
   "out": [
-   0.723471,
-   0.529391,
-   0.513977
+   0.697072,
+   0.458261,
+   0.470161
   ],
-  "maxShading": 1.376025
+  "maxShading": 1.407373
  },
  {
   "recipe": "Champagne smoky",
@@ -5880,6 +6611,23 @@
    0.530381
   ],
   "maxShading": 1.270264
+ },
+ {
+  "recipe": "Champagne smoky",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.835045,
+   0.67714,
+   0.568839
+  ],
+  "maxShading": 1.137109
  },
  {
   "recipe": "Champagne smoky",
@@ -5994,11 +6742,11 @@
    0.432725
   ],
   "out": [
-   0.657386,
-   0.469341,
-   0.454776
+   0.644668,
+   0.412058,
+   0.424375
   ],
-  "maxShading": 1.376025
+  "maxShading": 1.407373
  },
  {
   "recipe": "Champagne smoky",
@@ -6016,6 +6764,23 @@
    0.42142
   ],
   "maxShading": 1.270264
+ },
+ {
+  "recipe": "Champagne smoky",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.786055,
+   0.618468,
+   0.506086
+  ],
+  "maxShading": 1.137109
  },
  {
   "recipe": "Champagne smoky",
@@ -6130,11 +6895,11 @@
    0.296593
   ],
   "out": [
-   0.573818,
-   0.394079,
-   0.380742
+   0.57797,
+   0.353764,
+   0.366745
   ],
-  "maxShading": 1.376025
+  "maxShading": 1.407373
  },
  {
   "recipe": "Champagne smoky",
@@ -6152,6 +6917,23 @@
    0.313843
   ],
   "maxShading": 1.270264
+ },
+ {
+  "recipe": "Champagne smoky",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.713216,
+   0.547592,
+   0.442045
+  ],
+  "maxShading": 1.137109
  },
  {
   "recipe": "Champagne smoky",
@@ -6266,11 +7048,11 @@
    0.157487
   ],
   "out": [
-   0.480855,
-   0.311444,
-   0.299763
+   0.503088,
+   0.289089,
+   0.303086
   ],
-  "maxShading": 1.376025
+  "maxShading": 1.407373
  },
  {
   "recipe": "Champagne smoky",
@@ -6288,6 +7070,23 @@
    0.235403
   ],
   "maxShading": 1.270264
+ },
+ {
+  "recipe": "Champagne smoky",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.615538,
+   0.474721,
+   0.392047
+  ],
+  "maxShading": 1.137109
  },
  {
   "recipe": "Champagne smoky",
@@ -6402,11 +7201,11 @@
    0.383733
   ],
   "out": [
-   0.686473,
-   0.467426,
-   0.416784
+   0.670252,
+   0.410457,
+   0.392209
   ],
-  "maxShading": 1.347461
+  "maxShading": 1.378223
  },
  {
   "recipe": "Champagne smoky",
@@ -6424,6 +7223,23 @@
    0.378354
   ],
   "maxShading": 1.243896
+ },
+ {
+  "recipe": "Champagne smoky",
+  "tone": 2,
+  "light": "warm",
+  "layer": "foundation",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.81861,
+   0.615654,
+   0.466551
+  ],
+  "maxShading": 1.113525
  },
  {
   "recipe": "Champagne smoky",
@@ -6538,11 +7354,11 @@
    0.469215
   ],
   "out": [
-   0.631746,
-   0.471103,
-   0.482895
+   0.622182,
+   0.413561,
+   0.448054
   ],
-  "maxShading": 1.402393
+  "maxShading": 1.434326
  },
  {
   "recipe": "Champagne smoky",
@@ -6560,6 +7376,23 @@
    0.45348
   ],
   "maxShading": 1.29458
+ },
+ {
+  "recipe": "Champagne smoky",
+  "tone": 2,
+  "light": "cool",
+  "layer": "foundation",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.7574,
+   0.621001,
+   0.535317
+  ],
+  "maxShading": 1.158936
  },
  {
   "recipe": "Champagne smoky",
@@ -6674,11 +7507,11 @@
    0.641015
   ],
   "out": [
-   0.686945,
-   0.401015,
-   0.382755
+   0.640207,
+   0.364026,
+   0.344393
   ],
-  "maxShading": 1.536133
+  "maxShading": 1.6
  },
  {
   "recipe": "Mocha",
@@ -6696,6 +7529,23 @@
    0.578988
   ],
   "maxShading": 1.221924
+ },
+ {
+  "recipe": "Mocha",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.850745,
+   0.705591,
+   0.597334
+  ],
+  "maxShading": 1.177686
  },
  {
   "recipe": "Mocha",
@@ -6810,11 +7660,11 @@
    0.545826
   ],
   "out": [
-   0.649124,
-   0.368531,
-   0.351423
+   0.602995,
+   0.332223,
+   0.313865
   ],
-  "maxShading": 1.536133
+  "maxShading": 1.6
  },
  {
   "recipe": "Mocha",
@@ -6832,6 +7682,23 @@
    0.489693
   ],
   "maxShading": 1.221924
+ },
+ {
+  "recipe": "Mocha",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.815074,
+   0.64986,
+   0.532966
+  ],
+  "maxShading": 1.177686
  },
  {
   "recipe": "Mocha",
@@ -6946,11 +7813,11 @@
    0.432725
   ],
   "out": [
-   0.602501,
-   0.328726,
-   0.313194
+   0.55715,
+   0.293277,
+   0.276677
   ],
-  "maxShading": 1.536133
+  "maxShading": 1.6
  },
  {
   "recipe": "Mocha",
@@ -6968,6 +7835,23 @@
    0.395122
   ],
   "maxShading": 1.221924
+ },
+ {
+  "recipe": "Mocha",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.760815,
+   0.585317,
+   0.464089
+  ],
+  "maxShading": 1.177686
  },
  {
   "recipe": "Mocha",
@@ -7082,11 +7966,11 @@
    0.296593
   ],
   "out": [
-   0.543002,
-   0.278307,
-   0.265119
+   0.49869,
+   0.243961,
+   0.230011
   ],
-  "maxShading": 1.536133
+  "maxShading": 1.6
  },
  {
   "recipe": "Mocha",
@@ -7104,6 +7988,23 @@
    0.301519
   ],
   "maxShading": 1.221924
+ },
+ {
+  "recipe": "Mocha",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.680507,
+   0.507755,
+   0.394394
+  ],
+  "maxShading": 1.177686
  },
  {
   "recipe": "Mocha",
@@ -7218,11 +8119,11 @@
    0.157487
   ],
   "out": [
-   0.475952,
-   0.221921,
-   0.212039
+   0.432881,
+   0.188734,
+   0.178625
   ],
-  "maxShading": 1.536133
+  "maxShading": 1.6
  },
  {
   "recipe": "Mocha",
@@ -7240,6 +8141,23 @@
    0.233672
   ],
   "maxShading": 1.221924
+ },
+ {
+  "recipe": "Mocha",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.573665,
+   0.428724,
+   0.341039
+  ],
+  "maxShading": 1.177686
  },
  {
   "recipe": "Mocha",
@@ -7354,11 +8272,11 @@
    0.383733
   ],
   "out": [
-   0.625196,
-   0.327139,
-   0.288652
+   0.578238,
+   0.291828,
+   0.254604
   ],
-  "maxShading": 1.504199
+  "maxShading": 1.6
  },
  {
   "recipe": "Mocha",
@@ -7376,6 +8294,23 @@
    0.35561
   ],
   "maxShading": 1.196582
+ },
+ {
+  "recipe": "Mocha",
+  "tone": 2,
+  "light": "warm",
+  "layer": "foundation",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.793525,
+   0.582425,
+   0.425624
+  ],
+  "maxShading": 1.153223
  },
  {
   "recipe": "Mocha",
@@ -7490,11 +8425,11 @@
    0.469215
   ],
   "out": [
-   0.582587,
-   0.330188,
-   0.331227
+   0.538657,
+   0.294599,
+   0.2929
   ],
-  "maxShading": 1.565576
+  "maxShading": 1.6
  },
  {
   "recipe": "Mocha",
@@ -7512,6 +8447,23 @@
    0.424435
   ],
   "maxShading": 1.245361
+ },
+ {
+  "recipe": "Mocha",
+  "tone": 2,
+  "light": "cool",
+  "layer": "foundation",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.73203,
+   0.587879,
+   0.492582
+  ],
+  "maxShading": 1.200244
  },
  {
   "recipe": "Mocha",

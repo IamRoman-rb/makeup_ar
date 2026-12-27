@@ -102,7 +102,7 @@ abstract final class RecipePresets {
       json: {
         'schema': kMakeupRecipeSchemaV2,
         'name': 'Champagne glow',
-        'lips': {'color': '#BF7F78', 'opacity': 0.55, 'finish': 'satin', 'gloss': 0.35, 'lumaFollow': 0.95},
+        'lips': {'color': '#B86A62', 'opacity': 0.65, 'finish': 'satin', 'gloss': 0.18, 'lumaFollow': 0.9},
         'cheeks': {'color': '#C97B62', 'opacity': 0.22, 'spread': 0.75, 'placement': 'high'},
         'eyes': {
           'shadow': [
@@ -115,12 +115,12 @@ abstract final class RecipePresets {
           'brows': {'color': '#4A3428', 'opacity': 0.35},
         },
         'skin': {
+          'foundation': {'color': '#D6AE92', 'coverage': 0.45},
           'contour': {'color': '#8A5E4A', 'opacity': 0.15},
           'highlight': {'color': '#EBC9A4', 'opacity': 0.22},
         },
         'effects': [
           {'type': 'sheen', 'intensity': 0.3, 'region': 'cheeks_nose'},
-          {'type': 'freckles', 'intensity': 0.25, 'region': 'cheeks_nose'},
         ],
       },
     ),
@@ -131,7 +131,7 @@ abstract final class RecipePresets {
       json: {
         'schema': kMakeupRecipeSchemaV2,
         'name': 'Rose gold',
-        'lips': {'color': '#B5716A', 'opacity': 0.5, 'finish': 'satin', 'gloss': 0.3, 'lumaFollow': 0.95},
+        'lips': {'color': '#BE5F6A', 'opacity': 0.65, 'finish': 'satin', 'gloss': 0.18, 'lumaFollow': 0.9},
         'cheeks': {'color': '#D88C80', 'opacity': 0.28, 'spread': 0.7, 'placement': 'apple'},
         'eyes': {
           'shadow': [
@@ -145,6 +145,7 @@ abstract final class RecipePresets {
           'brows': {'color': '#5A4034', 'opacity': 0.35},
         },
         'skin': {
+          'foundation': {'color': '#D8AE96', 'coverage': 0.45},
           'highlight': {'color': '#EEC9B2', 'opacity': 0.2},
         },
       },
@@ -156,8 +157,11 @@ abstract final class RecipePresets {
       json: {
         'schema': kMakeupRecipeSchemaV2,
         'name': 'Marrón suave',
-        'lips': {'color': '#B07468', 'opacity': 0.5, 'finish': 'satin', 'gloss': 0.25, 'lumaFollow': 0.95},
+        'lips': {'color': '#94524A', 'opacity': 0.65, 'finish': 'satin', 'gloss': 0.18, 'lumaFollow': 0.9},
         'cheeks': {'color': '#C98673', 'opacity': 0.2, 'spread': 0.7, 'placement': 'apple'},
+        'skin': {
+          'foundation': {'color': '#CFA486', 'coverage': 0.45},
+        },
         'eyes': {
           'shadow': [
             {'color': '#B98A72', 'opacity': 0.35, 'region': 'lid', 'finish': 'satin'},
@@ -179,7 +183,7 @@ abstract final class RecipePresets {
       json: {
         'schema': kMakeupRecipeSchemaV2,
         'name': 'Smoky gris',
-        'lips': {'color': '#C07C78', 'opacity': 0.55, 'finish': 'satin', 'gloss': 0.3, 'lumaFollow': 0.95},
+        'lips': {'color': '#9C4A5A', 'opacity': 0.65, 'finish': 'satin', 'gloss': 0.18, 'lumaFollow': 0.9},
         'cheeks': {'color': '#C9806A', 'opacity': 0.28, 'spread': 0.7, 'placement': 'high'},
         'eyes': {
           'shadow': [
@@ -193,6 +197,7 @@ abstract final class RecipePresets {
           'brows': {'color': '#5A4232', 'opacity': 0.4},
         },
         'skin': {
+          'foundation': {'color': '#D4AA8E', 'coverage': 0.55},
           'contour': {'color': '#7E5A4C', 'opacity': 0.25},
           'highlight': {'color': '#EBC9A8', 'opacity': 0.22},
         },
@@ -205,7 +210,7 @@ abstract final class RecipePresets {
       json: {
         'schema': kMakeupRecipeSchemaV2,
         'name': 'Dorado bronce',
-        'lips': {'color': '#B27068', 'opacity': 0.5, 'finish': 'satin', 'gloss': 0.25, 'lumaFollow': 0.95},
+        'lips': {'color': '#A9503E', 'opacity': 0.65, 'finish': 'satin', 'gloss': 0.18, 'lumaFollow': 0.9},
         'cheeks': {'color': '#C47A62', 'opacity': 0.22, 'spread': 0.7, 'placement': 'high'},
         'eyes': {
           'shadow': [
@@ -219,6 +224,7 @@ abstract final class RecipePresets {
           'brows': {'color': '#4A3226', 'opacity': 0.4},
         },
         'skin': {
+          'foundation': {'color': '#CFA282', 'coverage': 0.55},
           'highlight': {'color': '#EDC99A', 'opacity': 0.22},
         },
         'effects': [
@@ -234,7 +240,7 @@ abstract final class RecipePresets {
       json: {
         'schema': kMakeupRecipeSchemaV2,
         'name': 'Cobre glossy',
-        'lips': {'color': '#B9665C', 'opacity': 0.6, 'finish': 'gloss', 'gloss': 0.75, 'lumaFollow': 0.85},
+        'lips': {'color': '#B94E3A', 'opacity': 0.6, 'finish': 'gloss', 'gloss': 0.75, 'lumaFollow': 0.85},
         'cheeks': {'color': '#C8705A', 'opacity': 0.3, 'spread': 0.7, 'placement': 'high'},
         'eyes': {
           'shadow': [
@@ -248,6 +254,7 @@ abstract final class RecipePresets {
           'brows': {'color': '#3E2A20', 'opacity': 0.45},
         },
         'skin': {
+          'foundation': {'color': '#D0A384', 'coverage': 0.5},
           'highlight': {'color': '#EEC39E', 'opacity': 0.26},
         },
         'effects': [
@@ -263,7 +270,7 @@ abstract final class RecipePresets {
       json: {
         'schema': kMakeupRecipeSchemaV2,
         'name': 'Champagne smoky',
-        'lips': {'color': '#A57F7A', 'opacity': 0.5, 'finish': 'satin', 'gloss': 0.25, 'lumaFollow': 0.95},
+        'lips': {'color': '#A0646A', 'opacity': 0.65, 'finish': 'satin', 'gloss': 0.18, 'lumaFollow': 0.9},
         'cheeks': {'color': '#B87A66', 'opacity': 0.2, 'spread': 0.7, 'placement': 'high'},
         'eyes': {
           'shadow': [
@@ -277,6 +284,7 @@ abstract final class RecipePresets {
           'brows': {'color': '#3A281E', 'opacity': 0.5},
         },
         'skin': {
+          'foundation': {'color': '#D6AC92', 'coverage': 0.55},
           'contour': {'color': '#7A5848', 'opacity': 0.25},
         },
       },
@@ -288,7 +296,7 @@ abstract final class RecipePresets {
       json: {
         'schema': kMakeupRecipeSchemaV2,
         'name': 'Mocha',
-        'lips': {'color': '#8E4440', 'opacity': 0.7, 'finish': 'gloss', 'gloss': 0.7, 'lumaFollow': 0.9},
+        'lips': {'color': '#7C3632', 'opacity': 0.7, 'finish': 'gloss', 'gloss': 0.7, 'lumaFollow': 0.9},
         'cheeks': {'color': '#C26A52', 'opacity': 0.3, 'spread': 0.7, 'placement': 'apple'},
         'eyes': {
           'shadow': [
@@ -302,6 +310,7 @@ abstract final class RecipePresets {
           'brows': {'color': '#2A1C16', 'opacity': 0.5},
         },
         'skin': {
+          'foundation': {'color': '#CC9E80', 'coverage': 0.5},
           'highlight': {'color': '#EBC09A', 'opacity': 0.25},
         },
         'effects': [

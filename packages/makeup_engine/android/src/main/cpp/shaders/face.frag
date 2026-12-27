@@ -11,6 +11,12 @@
 //           orientación): su color se sombrea con
 //           s_c = mix(s, max(s, 1), a_c · levante), así tapa la ojera (más
 //           oscura que la piel media) sin oscurecer la piel ya iluminada
+//   base: antes de su color empareja el tono. Con d = s - 1,
+//           e = uFoundationEven · a_base · exp(-(d / FOUNDATION_SPOT)²)
+//           s' = 1 + d · (1 - e); L += L_piel · (s' - s); ab escala con L
+//           (croma conservado). Achica pecas, manchas y brillitos; el relieve
+//           grande (sombras de la cara) casi no cambia. Las capas siguientes
+//           usan s' (si no, ab · s grisaba las pecas bajo el rubor).
 //   por capa, en orden (base, corrector, contorno, rubor, iluminador):
 //           L     = mix(L, (color_i · s).L, a_i · lumaFollow_i)
 //           ab    = mix(ab, (color_i · s).ab, a_i)
@@ -42,7 +48,9 @@
 //   uLayerAmount   vec4   intensidad de cada capa × fundido del tracker, [0,1];
 //                         0 = capa apagada.
 //   uLayerLumaFollow vec4 cuánto sigue la L de cada capa a la de su color,
-//                         [0,1] (1 salvo el iluminador).
+//                         [0,1] (1 salvo la base y el iluminador).
+//   uFoundationEven float cuánto empareja la base el tono con cobertura 1,
+//                         [0,1] (engine_config.h: kFoundationEvenness).
 //   uHighlightShine float brillo aditivo máximo del iluminador, [0, ~0,3]
 //                         (lineal).
 //   uEffectAmount  vec3   (EFFECTS) pecas (opacidad [0,1]), glitter (brillo de
@@ -80,6 +88,11 @@ uniform float uHighlightShine;
 uniform highp vec3 uConcealerLab;
 uniform float uConcealerAmount;
 uniform float uConcealerLift;
+uniform float uFoundationEven;
+// Ancho de la gaussiana de la base sobre s - 1: pecas y manchas (±0,3) se
+// emparejan, las sombras del relieve (s ~ 0,6) casi no.
+#define FOUNDATION_SPOT 0.3
+
 #ifdef EFFECTS
 uniform vec3 uEffectAmount;
 uniform vec3 uEffectOnSkin;
@@ -158,6 +171,17 @@ void main() {
   highp vec3 lab = linearToOklab(srgbToLinear(camera));
   // max: la CPU ya la limita a >= 0,1; esto cubre un uniform sin cargar (0).
   highp float shading = clamp(lab.x / max(uSkinLightness, 0.1), 0.0, SHADING_MAX);
+  // El brillo del iluminador mira la luz real, no la emparejada por la base.
+  highp float lightShading = shading;
+  // Base: empareja el tono (ver encabezado). Sin base (a.x 0) no cambia nada.
+  if (uFoundationEven > 0.0 && a.x > 0.0) {
+    highp float d = shading - 1.0;
+    highp float e = uFoundationEven * a.x * exp(-(d * d) / (FOUNDATION_SPOT * FOUNDATION_SPOT));
+    highp float evenShading = 1.0 + d * (1.0 - e);
+    highp float evenL = clamp(lab.x + max(uSkinLightness, 0.1) * (evenShading - shading), 0.0, 1.0);
+    lab = vec3(evenL, lab.yz * (evenL / max(lab.x, 1.0e-3)));
+    shading = evenShading;
+  }
   // highp: con fp16, 1 - a para a < ~2e-4 da 1 y el borde de las máscaras
   // quedaba sin cobertura.
   highp float keep = 1.0;
@@ -184,9 +208,9 @@ void main() {
     float sparkle = step(1.0 - uEffectDensity.x, hash12(gcell + vec2(tick * 17.0, tick * 31.0)));
     shineRgb += (sparkle * effect.y) * uGlitterColor;
   }
-  outLinear *= 1.0 + effect.z * smoothstep(SHEEN_SHADING_LOW, SHEEN_SHADING_HIGH, shading);
+  outLinear *= 1.0 + effect.z * smoothstep(SHEEN_SHADING_LOW, SHEEN_SHADING_HIGH, lightShading);
 #endif
-  shineRgb *= smoothstep(SHINE_SHADING_LOW, SHINE_SHADING_HIGH, shading);
+  shineRgb *= smoothstep(SHINE_SHADING_LOW, SHINE_SHADING_HIGH, lightShading);
   outLinear = min(outLinear + shineRgb, vec3(1.0));
   fragColor = layerOver(linearToSrgb(outLinear), camera, 1.0 - keep);
 }

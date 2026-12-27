@@ -144,6 +144,56 @@ class ConcealerTest(unittest.TestCase):
         self.assertAlmostEqual(self._l(dark, 0.7, alpha=0.0), self._l(dark, 0.0, alpha=0.0), places=6)
 
 
+class FoundationTest(unittest.TestCase):
+    """La base empareja el tono (face.frag): achica pecas y manchas, deja el
+    relieve grande y conserva el croma de cada píxel."""
+
+    skin = np.array([0.72, 0.56, 0.46])
+    even = 0.75  # engine_config.h: kFoundationEvenness
+
+    def _l_even(self, camera, alpha=0.6, even=None):
+        from face_shading import foundation_even
+        lab = srgb_to_oklab(camera)
+        ref = float(srgb_to_oklab(self.skin)[0])
+        shading = np.clip(lab[..., 0] / ref, 0.0, 2.0)
+        out, _ = foundation_even(lab, shading, np.asarray(alpha), self.even if even is None else even, ref)
+        return out
+
+    def test_aclara_la_peca(self):
+        freckle = self.skin * 0.82
+        before = float(srgb_to_oklab(freckle)[0])
+        skin_l = float(srgb_to_oklab(self.skin)[0])
+        after = float(self._l_even(freckle)[0])
+        self.assertGreater(after, before + 0.3 * (skin_l - before))
+        self.assertLess(after, skin_l)
+
+    def test_la_piel_media_no_cambia(self):
+        np.testing.assert_allclose(self._l_even(self.skin), srgb_to_oklab(self.skin), atol=1e-6)
+
+    def test_las_sombras_del_relieve_casi_no_cambian(self):
+        shadow = self.skin * 0.45
+        before = float(srgb_to_oklab(shadow)[0])
+        self.assertAlmostEqual(float(self._l_even(shadow)[0]), before, delta=0.03)
+
+    def test_conserva_el_croma(self):
+        freckle = self.skin * np.array([0.8, 0.76, 0.72])
+        lab = srgb_to_oklab(freckle)
+        out = self._l_even(freckle)
+        np.testing.assert_allclose(out[1:] / out[0], lab[1:] / lab[0], rtol=1e-6)
+
+    def test_sin_base_no_cambia_nada(self):
+        freckle = self.skin * 0.82
+        np.testing.assert_allclose(self._l_even(freckle, alpha=0.0), srgb_to_oklab(freckle), atol=1e-6)
+
+    def test_compose_con_base_empareja_la_peca(self):
+        ref = float(srgb_to_oklab(self.skin)[0])
+        color = srgb_to_oklab(self.skin)
+        freckle = self.skin * 0.82
+        plain, _ = compose(freckle, [Layer(color, 0.6, luma_follow=0.3)], ref)
+        even, _ = compose(freckle, [Layer(color, 0.6, luma_follow=0.3, even=self.even)], ref)
+        self.assertGreater(float(srgb_to_oklab(even)[0]), float(srgb_to_oklab(plain)[0]) + 0.01)
+
+
 class BrowTest(unittest.TestCase):
     """Las cejas solo oscurecen (eyes.frag): rellenan la piel entre los pelos
     y dejan los pelos más oscuros como están."""

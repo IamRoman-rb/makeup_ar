@@ -206,6 +206,14 @@ struct EngineConfig {
   // la piel media con opacidad 1 (0 = copia la sombra, 1 = la tapa entera).
   // Calibrado con tools/makeup/calibration_grid.py; a confirmar en el E20.
   static constexpr float kConcealerShadingLift = 0.7f;
+  // Base (face.frag: FOUNDATION_SPOT): con cobertura 1 achica en esta
+  // fracción las desviaciones chicas del sombreado de la piel (pecas,
+  // manchas, brillitos), así la base se nota al comparar. El relieve grande
+  // casi no cambia. Su color sigue poco la L (como el iluminador): una base
+  // clara no blanquea la cara de una piel oscura. Prueba en iPhone 2026-12-27:
+  // sin esto la base no se veía y las pecas quedaban grises.
+  static constexpr float kFoundationEvenness = 0.75f;
+  static constexpr float kFoundationLumaFollow = 0.1f;
   // Degradé del labial (lips.gradient): spread mínimo con degradé (lips.frag
   // usa smoothstep(1 - spread, 1 - spread · GRADIENT_CORE, profundidad)).
   static constexpr float kLipGradientSpreadMin = 0.05f;

@@ -105,6 +105,8 @@ struct FaceUniforms {
   float concealerLab[3] = {0.0f, 0.0f, 0.0f};
   float concealerAmount = 0.0f;  // 0 = sin corrector
   float concealerLift = 0.0f;    // cuánto del sombreado levanta con a = 1, [0,1]
+  // Base: cuánto empareja el tono con cobertura 1, [0,1] (face.frag).
+  float foundationEven = 0.0f;
   // Efectos de la pasada de cara (variante EFFECTS), por EffectType: pecas
   // (opacidad), glitter (brillo de cada destello), sheen (brillo). onSkin = 1
   // si la región es full_face (piel), 0 si es cheeks_nose (canal A).

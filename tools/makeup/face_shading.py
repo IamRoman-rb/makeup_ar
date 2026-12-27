@@ -59,6 +59,27 @@ class Layer:
     # Cejas (eyes.frag): solo oscurecen. Con un piso, L = min(L_color ·
     # clamp(s, piso, 1), L_actual) y ab del color; None = capa normal.
     darken_floor: float | None = None
+    # Base (face.frag): antes de su color empareja el tono. Las desviaciones
+    # chicas del sombreado (pecas, manchas, brillitos: |s - 1| ~ FOUNDATION_SPOT)
+    # se achican en even · a; las sombras grandes (el relieve de la cara) casi
+    # no cambian. El croma de cada píxel se conserva (ab escala con L). Las
+    # capas de después usan el sombreado ya emparejado.
+    even: float = 0.0
+
+
+# face.frag: FOUNDATION_SPOT. Ancho de la gaussiana sobre s - 1.
+FOUNDATION_SPOT = 0.3
+
+
+def foundation_even(lab: np.ndarray, shading: np.ndarray, a: np.ndarray, even: float, reference_lightness: float):
+    """Empareja el tono bajo la base: (lab, sombreado) nuevos."""
+    d = shading - 1.0
+    e = even * a * np.exp(-(d / FOUNDATION_SPOT) ** 2)
+    even_shading = 1.0 + d * (1.0 - e)
+    ref = max(reference_lightness, LIP_LIGHTNESS_MIN)
+    lightness = np.clip(lab[..., 0] + ref * (even_shading - shading), 0.0, 1.0)
+    ratio = lightness / np.maximum(lab[..., 0], 1e-3)
+    return np.concatenate([lightness[..., None], lab[..., 1:] * ratio[..., None]], axis=-1), even_shading
 
 
 # face.frag: SHINE_SHADING_LOW / SHINE_SHADING_HIGH (mismo criterio que el
@@ -71,10 +92,13 @@ def compose(camera_srgb: np.ndarray, layers: list[Layer], reference_lightness: f
     """Color final sRGB de la pasada sobre la cámara y su cobertura A."""
     lab = to_ok(srgb_to_lin(camera_srgb))
     shading = np.clip(lab[..., 0] / max(reference_lightness, LIP_LIGHTNESS_MIN), 0.0, SHADING_MAX)
+    shading0 = shading  # el brillo del iluminador mira la luz real, no la emparejada
     keep = np.ones(lab.shape[:-1])
     shine = np.zeros(lab.shape[:-1])
     for layer in layers:
         a = np.clip(np.broadcast_to(layer.alpha, keep.shape), 0.0, 1.0)
+        if layer.even > 0.0:
+            lab, shading = foundation_even(lab, shading, a, layer.even, reference_lightness)
         layer_shading = shading + (np.maximum(shading, 1.0) - shading) * a * layer.shading_lift
         lit = layer.target_lab * layer_shading[..., None]
         if layer.darken_floor is not None:
@@ -87,7 +111,7 @@ def compose(camera_srgb: np.ndarray, layers: list[Layer], reference_lightness: f
         shine = shine + (layer.shine - shine) * a
         keep = keep * (1.0 - a)
     out = oklab_to_linear_in_gamut(lab)
-    out = np.minimum(out + (shine * _smoothstep(SHINE_SHADING_LOW, SHINE_SHADING_HIGH, shading))[..., None], 1.0)
+    out = np.minimum(out + (shine * _smoothstep(SHINE_SHADING_LOW, SHINE_SHADING_HIGH, shading0))[..., None], 1.0)
     coverage = 1.0 - keep
     result = lin_to_srgb(out)
     # Sin cobertura el shader no toca el píxel (sale antes): queda la cámara.

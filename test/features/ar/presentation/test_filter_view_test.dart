@@ -171,7 +171,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rose gold'));
     await tester.pumpAndSettle();
-    expect(renderer.recipes.last?.lips?.color.toHex(), '#B5716A');
+    expect(renderer.recipes.last?.lips?.color.toHex(), '#BE5F6A');
 
     await tester.pumpWidget(mirrorApp(renderer, mirrorOnly: true));
     await tester.pumpAndSettle();
@@ -182,7 +182,7 @@ void main() {
     await tester.pumpWidget(mirrorApp(renderer, mirrorOnly: false));
     await tester.pumpAndSettle();
     expect(renderer.tracking.last, isTrue);
-    expect(renderer.recipes.last?.lips?.color.toHex(), '#B5716A');
+    expect(renderer.recipes.last?.lips?.color.toHex(), '#BE5F6A');
     expect(renderer.starts, 1, reason: 'alternar no reabre la cámara');
     expect(renderer.stops, 0);
   });
@@ -281,7 +281,7 @@ void main() {
 
     await tester.tap(find.text('Rose gold'));
     await tester.pumpAndSettle();
-    expect(renderer.recipes.last?.lips?.color.toHex(), '#B5716A');
+    expect(renderer.recipes.last?.lips?.color.toHex(), '#BE5F6A');
     expect(renderer.recipes.last?.eyes?.liner, isNotNull);
 
     await tester.tap(find.text('Ojos'));
@@ -300,14 +300,14 @@ void main() {
     final slider = tester.widget<Slider>(find.byType(Slider));
     slider.onChanged?.call(0.5);
     await tester.pumpAndSettle();
-    expect(renderer.recipes.last?.lips?.opacity, closeTo(0.5 * 0.5, 1e-9));
+    expect(renderer.recipes.last?.lips?.opacity, closeTo(0.65 * 0.5, 1e-9));
 
     final gesture = await tester.startGesture(tester.getCenter(find.text('Comparar')));
     await tester.pumpAndSettle();
     expect(renderer.recipes.last, isNull);
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(renderer.recipes.last?.lips?.opacity, closeTo(0.25, 1e-9));
+    expect(renderer.recipes.last?.lips?.opacity, closeTo(0.65 * 0.5, 1e-9));
 
     await tester.tap(find.text('Sin filtro'));
     await tester.pumpAndSettle();

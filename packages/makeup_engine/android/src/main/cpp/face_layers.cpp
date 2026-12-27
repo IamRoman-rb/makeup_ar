@@ -124,6 +124,7 @@ bool FaceLayers::buildFaceProgram(FaceProgram& out, const char* defines, std::st
   out.concealerLab = glGetUniformLocation(id, "uConcealerLab");
   out.concealerAmount = glGetUniformLocation(id, "uConcealerAmount");
   out.concealerLift = glGetUniformLocation(id, "uConcealerLift");
+  out.foundationEven = glGetUniformLocation(id, "uFoundationEven");
   out.effectAmount = glGetUniformLocation(id, "uEffectAmount");
   out.effectOnSkin = glGetUniformLocation(id, "uEffectOnSkin");
   out.effectDensity = glGetUniformLocation(id, "uEffectDensity");
@@ -319,6 +320,7 @@ void FaceLayers::drawFace(const FaceUniforms& face, const LayerFrame& frame) {
   glUniform3fv(program.concealerLab, 1, face.concealerLab);
   glUniform1f(program.concealerAmount, face.concealerAmount * frame.alpha);
   glUniform1f(program.concealerLift, face.concealerLift);
+  glUniform1f(program.foundationEven, face.foundationEven);
   if (program.effectAmount >= 0) {
     const float a = frame.alpha;
     glUniform3f(program.effectAmount, face.effectAmount[0] * a, face.effectAmount[1] * a, face.effectAmount[2] * a);
