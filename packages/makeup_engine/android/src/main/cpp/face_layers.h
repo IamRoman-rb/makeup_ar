@@ -23,6 +23,11 @@ struct LayerFrame {
   float skinLightness = 0.55f;           // >= kLipsMinLightness
   float alpha = 1.0f;                    // fundido del tracker
   float timeSeconds = 0.0f;              // módulo 1000 (destellos)
+  // Suavizado de piel (SkinSmoothPass): recorte ya suavizado, px de imagen ->
+  // UV del recorte (uv = (p - .xy) · .zw) e intensidad × fundido; 0 = sin.
+  GLuint smoothTexture = 0;
+  float smoothRect[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+  float smoothAmount = 0.0f;
 };
 
 class FaceLayers {
@@ -61,6 +66,8 @@ class FaceLayers {
     GLint concealerLift = -1;
     GLint foundationEven = -1;
     GLint foundationChroma = -1;
+    GLint smoothAmount = -1;
+    GLint smoothRect = -1;
     GLint effectAmount = -1;   // solo EFFECTS
     GLint effectOnSkin = -1;   // solo EFFECTS
     GLint effectDensity = -1;  // solo EFFECTS

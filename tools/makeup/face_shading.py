@@ -40,7 +40,7 @@ from lip_shading import (  # noqa: E402
     to_ok,
 )
 
-__all__ = ["Layer", "compose", "layer_over", "blend", "hex_to_srgb", "srgb_to_oklab", "SHADING_MAX"]
+__all__ = ["Layer", "compose", "skin_smooth", "layer_over", "blend", "hex_to_srgb", "srgb_to_oklab", "SHADING_MAX"]
 
 
 @dataclass(frozen=True)
@@ -91,9 +91,31 @@ SHINE_SHADING_LOW = 0.85
 SHINE_SHADING_HIGH = 1.1
 
 
-def compose(camera_srgb: np.ndarray, layers: list[Layer], reference_lightness: float):
-    """Color final sRGB de la pasada sobre la cámara y su cobertura A."""
+SMOOTH_CHROMA_WEIGHT = 4.0  # face.frag
+
+
+def skin_smooth(lab: np.ndarray, smooth_lab: np.ndarray, amount: np.ndarray | float, spot: float,
+                chroma_weight: float = SMOOTH_CHROMA_WEIGHT) -> np.ndarray:
+    """face.frag (uSmoothAmount): lleva el píxel hacia el blur de la cara donde
+    la diferencia de L es chica (poros, pecas, manchas) y lo deja donde es
+    grande (bordes de ojos, nariz, boca). [amount]: intensidad · piel ·
+    orientación por píxel; [spot]: kSkinSmoothSpot. La compuerta suma el croma
+    (con [chroma_weight]) para no correr el color en bordes de L parecida."""
+    delta = lab - smooth_lab
+    d2 = delta[..., 0] ** 2 + chroma_weight * np.sum(delta[..., 1:] ** 2, axis=-1)
+    w = np.asarray(amount, dtype=float) * np.exp(-d2 / spot ** 2)
+    return lab + (smooth_lab - lab) * w[..., None]
+
+
+def compose(camera_srgb: np.ndarray, layers: list[Layer], reference_lightness: float,
+            smooth_srgb: np.ndarray | None = None, smooth_amount: np.ndarray | float = 0.0,
+            smooth_spot: float = 0.08):
+    """Color final sRGB de la pasada sobre la cámara y su cobertura A. Con
+    [smooth_srgb] (el blur de SkinSmoothPass) y [smooth_amount] > 0, el
+    suavizado de piel va antes de todas las capas."""
     lab = to_ok(srgb_to_lin(camera_srgb))
+    if smooth_srgb is not None and np.any(np.asarray(smooth_amount) > 0.0):
+        lab = skin_smooth(lab, to_ok(srgb_to_lin(smooth_srgb)), smooth_amount, smooth_spot)
     shading = np.clip(lab[..., 0] / max(reference_lightness, LIP_LIGHTNESS_MIN), 0.0, SHADING_MAX)
     shading0 = shading  # el brillo del iluminador mira la luz real, no la emparejada
     keep = np.ones(lab.shape[:-1])

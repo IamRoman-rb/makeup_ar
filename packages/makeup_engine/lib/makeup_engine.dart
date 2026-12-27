@@ -508,7 +508,8 @@ final class MakeupEngine {
   /// lado nativo) y [smoothMesh], la malla subdividida suave en lugar de los
   /// triángulos de los 468 landmarks; [lipEdge], el borde del labial que sigue
   /// al color real del labio, y [lipContour], la segunda pasada que ajusta el
-  /// contorno de los labios al borde real (TRACKER.md §10). Para medir en el E20 y después
+  /// contorno de los labios al borde real (TRACKER.md §10); [skinSmooth], el
+  /// suavizado de piel (solo con base; prendido por defecto). Para medir en el E20 y después
   /// fijar los valores en engine_config.h.
   Future<void> setTrackerTuning({
     required double minCutoff,
@@ -516,6 +517,7 @@ final class MakeupEngine {
     required bool smoothMesh,
     bool lipEdge = false,
     bool lipContour = false,
+    bool skinSmooth = true,
   }) =>
       _channel.invokeMethod<void>('setTrackerTuning', {
         'minCutoff': minCutoff,
@@ -523,6 +525,7 @@ final class MakeupEngine {
         'smoothMesh': smoothMesh,
         'lipEdge': lipEdge,
         'lipContour': lipContour,
+        'skinSmooth': skinSmooth,
       });
 
   /// Leer a ~2 Hz como máximo: es para el overlay y el arnés, no por frame.

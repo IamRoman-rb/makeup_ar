@@ -57,7 +57,7 @@ struct EngineConfig {
   // Malla suave (mesh/subdivision.h, TRACKER.md §9): 4 triángulos por cada
   // uno con stencils butterfly. Apagada hasta validarla en el E20 con el chip
   // del arnés; apagada, los puntos nuevos son el punto medio (misma imagen).
-  static constexpr bool kSmoothMeshDefault = false;
+  static constexpr bool kSmoothMeshDefault = true;
   // Tope del corrimiento del punto suave respecto del medio de su arista, en
   // fracción del largo de la arista. Una curva real muestreada cada 60° se
   // corre ~0,13; más que esto son excesos del esquema donde la malla tiene
@@ -72,7 +72,7 @@ struct EngineConfig {
   // de la normal, paso, tope del ajuste, contraste mínimo de p entre labio y
   // piel y L mínima para usar la croma. Apagada hasta validarla en el E20
   // con el chip "Contorno fino" del arnés.
-  static constexpr bool kLipContourDefault = false;
+  static constexpr bool kLipContourDefault = true;
   static constexpr float kLipContourSearchPx = 3.0f;
   static constexpr float kLipContourStepPx = 0.5f;
   static constexpr float kLipContourMaxShiftPx = 2.0f;
@@ -151,7 +151,7 @@ struct EngineConfig {
   // Borde real del labial (lips.frag: uEdgeRefine, TRACKER.md §10): la
   // máscara sigue al color del labio en ~0,85 mm alrededor del contorno.
   // Apagado hasta validarlo en el E20 con el chip "Borde real" del arnés.
-  static constexpr bool kLipEdgeRefineDefault = false;
+  static constexpr bool kLipEdgeRefineDefault = true;
   static constexpr float kLipEdgeRefineStrength = 1.0f;
 
   // L OKLab del labio si todavía no se midió (valor del informe §5.5).
@@ -219,6 +219,27 @@ struct EngineConfig {
   // del real: el corte del óvalo se veía como una máscara (capturas del
   // iPhone, 2026-12-27). Con 0,4 empareja el tono hacia la base sin cambiarlo.
   static constexpr float kFoundationChromaFollow = 0.4f;
+  // Suavizado de piel (skin_smooth_pass.h, face.frag: uSmoothAmount): solo
+  // con base, y en proporción a su cobertura (no cambia el esquema de las
+  // recetas). Recorte de la cara de kSkinSmoothSize² con blur de sigma ~1,7 px
+  // (~1/70 del ancho de la cara: poros, pecas, manchas chicas); el recuadro es
+  // el de la malla agrandado kSkinSmoothRoiScale. Intensidad con cobertura
+  // de base c: min(1, kSkinSmoothGain · c) (con las bases de los presets,
+  // 0,45-0,55, da ~0,7-0,85). kSkinSmoothSpot: diferencia de L OKLab entre el
+  // píxel y el blur en que el suavizado ya casi no actúa (bordes de ojos,
+  // nariz, boca: se conservan). Interruptor en vivo: Renderer::setSkinSmooth.
+  // En el E20 (2026-12-27) mantiene 28 fps pero sube el P95 de CPU del render
+  // de ~8,5 a ~13 ms (3 render passes chicos más): apagado en Android hasta
+  // abaratarlo; prendido en iOS (TRACKER.md §11).
+#if defined(__ANDROID__)
+  static constexpr bool kSkinSmoothDefault = false;
+#else
+  static constexpr bool kSkinSmoothDefault = true;
+#endif
+  static constexpr int kSkinSmoothSize = 128;
+  static constexpr float kSkinSmoothRoiScale = 1.1f;
+  static constexpr float kSkinSmoothGain = 1.6f;
+  static constexpr float kSkinSmoothSpot = 0.08f;
   // Degradé del labial (lips.gradient): spread mínimo con degradé (lips.frag
   // usa smoothstep(1 - spread, 1 - spread · GRADIENT_CORE, profundidad)).
   static constexpr float kLipGradientSpreadMin = 0.05f;

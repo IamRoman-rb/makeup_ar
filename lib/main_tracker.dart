@@ -30,6 +30,12 @@ import 'features/studio/domain/image_recipe.dart';
 /// chip "Malla suave", en vivo. La línea TRACK suma los valores en uso
 /// (`oneEuro=minCutoff/beta mesh=suave|lineal`) para comparar el jitter.
 ///
+/// `--dart-define=TUNE_CYCLE=true`: sin tocar nada, recorre cada
+/// [_cyclePeriod] las combinaciones de "Malla suave", "Borde real",
+/// "Contorno fino" y "Piel suave" (ninguna, de a una y todas) para medirlas
+/// con las líneas TRACK; cada cambio deja una línea `TUNE`. El look inicial
+/// (Champagne glow) tiene base: el suavizado de piel actúa.
+///
 /// F4: "Foto" mide el maquillaje de una foto de la galería y suma sus 3
 /// variantes como chips (línea `PHOTO ...` en logcat con el tiempo, el estado,
 /// la confianza y el error de ajuste por región); "Paleta" deja los colores de
@@ -54,11 +60,24 @@ class _TrackerHarness extends StatefulWidget {
 
 class _TrackerHarnessState extends State<_TrackerHarness> {
   static const Duration _logPeriod = Duration(seconds: 5);
+  static const bool _tuneCycle = bool.fromEnvironment('TUNE_CYCLE');
+  static const Duration _cyclePeriod = Duration(seconds: 30);
+  // (malla suave, borde real, contorno fino, piel suave).
+  static const List<(bool, bool, bool, bool)> _cycle = [
+    (false, false, false, false),
+    (false, false, false, true),
+    (true, false, false, false),
+    (false, true, false, false),
+    (false, false, true, false),
+    (true, true, true, true),
+  ];
 
   // Fachada sin estado sobre el mismo canal: la vista es la dueña de la sesión.
   final MakeupEngine _engine = MakeupEngine();
   final Stopwatch _clock = Stopwatch()..start();
   Timer? _timer;
+  Timer? _cycleTimer;
+  int _cycleIndex = 0;
   bool _inFlight = false;
   bool? _granted;
   final EngineImageAnalyzer _analyzer = EngineImageAnalyzer();
@@ -73,9 +92,10 @@ class _TrackerHarnessState extends State<_TrackerHarness> {
   bool _tuningOpen = false;
   double? _minCutoff;
   double? _beta;
-  bool _smoothMesh = false;
-  bool _lipEdge = false;
-  bool _lipContour = false;
+  bool _smoothMesh = true;
+  bool _lipEdge = true;
+  bool _lipContour = true;
+  bool _skinSmooth = false; // como kSkinSmoothDefault en Android
 
   @override
   void initState() {
@@ -88,11 +108,35 @@ class _TrackerHarnessState extends State<_TrackerHarness> {
     if (!mounted) return;
     setState(() => _granted = status.isGranted);
     if (status.isGranted) _timer = Timer.periodic(_logPeriod, (_) => _log());
+    if (status.isGranted && _tuneCycle) {
+      unawaited(_applyCycle());
+      _cycleTimer = Timer.periodic(_cyclePeriod, (_) {
+        _cycleIndex = (_cycleIndex + 1) % _cycle.length;
+        unawaited(_applyCycle());
+      });
+    }
+  }
+
+  /// Pone la combinación [_cycleIndex] de [_cycle] (modo TUNE_CYCLE).
+  Future<void> _applyCycle() async {
+    final t = (await _engine.getStats()).tracker;
+    if (!mounted) return;
+    final (mesh, edge, contour, smooth) = _cycle[_cycleIndex];
+    setState(() {
+      _minCutoff ??= t.filterMinCutoff ?? 1.0;
+      _beta ??= t.filterBeta ?? 0.05;
+      _smoothMesh = mesh;
+      _lipEdge = edge;
+      _lipContour = contour;
+      _skinSmooth = smooth;
+    });
+    await _sendTuning();
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _cycleTimer?.cancel();
     super.dispose();
   }
 
@@ -108,7 +152,7 @@ class _TrackerHarnessState extends State<_TrackerHarness> {
           'detP50=${_f(t.detectorP50Ms)} readback=${_f(t.readbackMs)} cropFails=${t.cropFailures} jitter=${_f(t.jitterP50Px, 2)} '
           'presence=${_f(t.presence, 2)} occl=${_f(t.occlusionGate, 2)} yaw=${_f(t.yawDeg)} pitch=${_f(t.pitchDeg)} roll=${_f(t.rollDeg)} '
           'oneEuro=${_f(t.filterMinCutoff, 2)}/${_f(t.filterBeta, 3)} mesh=${_smoothMesh ? 'suave' : 'lineal'} '
-          'borde=${_lipEdge ? 'real' : 'malla'} contour=${_f(t.lipContourPx, 2)} '
+          'borde=${_lipEdge ? 'real' : 'malla'} piel=${_skinSmooth ? 'suave' : 'natural'} contour=${_f(t.lipContourPx, 2)} '
           'runs=${t.landmarkRuns}/${t.detectorRuns} losses=${t.losses} init=${_f(t.initMs, 0)} '
           'backend="${t.backend ?? '-'}" error="${s.error ?? t.error ?? '-'}"');
     } on Exception catch (e) {
@@ -143,9 +187,11 @@ class _TrackerHarnessState extends State<_TrackerHarness> {
       smoothMesh: _smoothMesh,
       lipEdge: _lipEdge,
       lipContour: _lipContour,
+      skinSmooth: _skinSmooth,
     );
     debugPrint('TUNE oneEuro=${_f(minCutoff, 2)}/${_f(beta, 3)} mesh=${_smoothMesh ? 'suave' : 'lineal'} '
-        'borde=${_lipEdge ? 'real' : 'malla'} contorno=${_lipContour ? 'fino' : 'modelo'}');
+        'borde=${_lipEdge ? 'real' : 'malla'} contorno=${_lipContour ? 'fino' : 'modelo'} '
+        'piel=${_skinSmooth ? 'suave' : 'natural'}');
   }
 
   Widget _tuningPanel() {
@@ -200,6 +246,14 @@ class _TrackerHarnessState extends State<_TrackerHarness> {
                 selected: _lipContour,
                 onSelected: (value) {
                   setState(() => _lipContour = value);
+                  unawaited(_sendTuning());
+                },
+              ),
+              FilterChip(
+                label: const Text('Piel suave'),
+                selected: _skinSmooth,
+                onSelected: (value) {
+                  setState(() => _skinSmooth = value);
                   unawaited(_sendTuning());
                 },
               ),

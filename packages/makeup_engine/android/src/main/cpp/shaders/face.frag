@@ -17,6 +17,12 @@
 //           (croma conservado). Achica pecas, manchas y brillitos; el relieve
 //           grande (sombras de la cara) casi no cambia. Las capas siguientes
 //           usan s' (si no, ab · s grisaba las pecas bajo el rubor).
+//   suavizado de piel (antes de todo, solo con base: uSmoothAmount > 0):
+//           d² = ΔL² + SMOOTH_CHROMA_WEIGHT · |Δab|²   (píxel - blur de la cara)
+//           w = uSmoothAmount · piel · orientación · exp(-d² / uSmoothSpot²)
+//           lab = mix(lab, lab_blur, w)
+//           El detalle chico (poros, pecas, manchas) se va hacia el blur; los
+//           bordes grandes (ojos, nariz, boca: |d| >> spot) quedan.
 //   por capa, en orden (base, corrector, contorno, rubor, iluminador):
 //           L     = mix(L, (color_i · s).L, a_i · lumaFollow_i)
 //           ab    = mix(ab, (color_i · s).ab, a_i · croma_i)
@@ -26,9 +32,10 @@
 //   + brillo · iluminado(s), aditivo en lineal
 //   salida: layerOver(color, cámara, 1 - Π(1 - a_i)) (blending premultiplicado)
 //
-// Lecturas de textura por fragmento: 3 (mapa de cara RGBA8 de ~115 KB; mapa
+// Lecturas de textura por fragmento: 4 (mapa de cara RGBA8 de ~115 KB; mapa
 // del corrector R8 de ~29 KB, solo si la receta tiene corrector: rama por
-// uniform; y, solo donde hay alguna capa, la cámara).
+// uniform; y, solo donde hay alguna capa, la cámara y, si hay suavizado, el
+// recorte suavizado RGBA8 de 64 KB).
 // Uniforms:
 //   uCamera        samplerExternalOES  frame de cámara (sRGB), unidad 0.
 //   uFaceMap       sampler2D  mapa de cara RGBA8 (mesh/face_maps.h), unidad 2:
@@ -52,6 +59,13 @@
 //                         [0,1] (1 salvo la base y el iluminador).
 //   uFoundationEven float cuánto empareja la base el tono con cobertura 1,
 //                         [0,1] (engine_config.h: kFoundationEvenness).
+//   uSkinSmooth    sampler2D  recorte suavizado de la cara en OKLab empaquetado
+//                             (r = L, gb = ab·1,25+0,5; RGB10_A2, GL_LINEAR),
+//                             unidad 8 (SkinSmoothPass).
+//   uSmoothAmount  float  intensidad del suavizado × fundido, [0,1]; 0 = sin
+//                         suavizado (no se lee el recorte).
+//   uSmoothSpot    float  diferencia de L en que el suavizado casi no actúa,
+//                         (0, ~0,2] (kSkinSmoothSpot).
 //   uFoundationChroma float cuánto toma la base el croma de su color con
 //                         cobertura 1, [0,1] (kFoundationChromaFollow).
 //   uHighlightShine float brillo aditivo máximo del iluminador, [0, ~0,3]
@@ -93,6 +107,12 @@ uniform float uConcealerAmount;
 uniform float uConcealerLift;
 uniform float uFoundationEven;
 uniform float uFoundationChroma;
+uniform mediump sampler2D uSkinSmooth;
+// Peso del croma en la compuerta del suavizado (tools/makeup: skin_smooth).
+#define SMOOTH_CHROMA_WEIGHT 4.0
+uniform float uSmoothAmount;
+// highp: se eleva al cuadrado y divide diferencias chicas.
+uniform highp float uSmoothSpot;
 // Ancho de la gaussiana de la base sobre s - 1: pecas y manchas (±0,3) se
 // emparejan, las sombras del relieve (s ~ 0,6) casi no.
 #define FOUNDATION_SPOT 0.3
@@ -118,6 +138,7 @@ uniform highp float uTime;
 in highp vec2 vTexCoord;
 in highp vec2 vMapUv;
 in highp vec2 vCheek;
+in highp vec2 vSmoothUv;
 in float vFacing;
 flat in float vSide;
 out vec4 fragColor;
@@ -173,6 +194,20 @@ void main() {
 
   // highp: entrada de oklabToLinearInGamut (ver color.glsl).
   highp vec3 lab = linearToOklab(srgbToLinear(camera));
+  // Suavizado de piel (ver encabezado). Rama por uniform: sin base no se lee
+  // el recorte. map.r ya excluye ojos, cejas y labios.
+  // El recorte ya viene en OKLab (skin_blur.frag, TO_OKLAB). La compuerta
+  // mira también el croma: en un borde de L parecida (labio, pelo, fondo) el
+  // croma distinto frena el suavizado y no se corre el color.
+  if (uSmoothAmount > 0.0 && map.r > 0.0) {
+    vec3 packed = texture(uSkinSmooth, vSmoothUv).rgb;
+    // highp: d² / spot² con diferencias chicas (spot 0,08).
+    highp vec3 smoothLab = vec3(packed.r, (packed.gb - 0.5) * 0.8);
+    highp vec3 delta = lab - smoothLab;
+    highp float d2 = delta.x * delta.x + SMOOTH_CHROMA_WEIGHT * dot(delta.yz, delta.yz);
+    float w = uSmoothAmount * map.r * vFacing * exp(-d2 / (uSmoothSpot * uSmoothSpot));
+    lab = mix(lab, smoothLab, w);
+  }
   // max: la CPU ya la limita a >= 0,1; esto cubre un uniform sin cargar (0).
   highp float shading = clamp(lab.x / max(uSkinLightness, 0.1), 0.0, SHADING_MAX);
   // El brillo del iluminador mira la luz real, no la emparejada por la base.

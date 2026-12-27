@@ -182,7 +182,7 @@ Más puntos detectados no se pueden pedir: FaceMesh-V2 da 478 fijos. Lo que se m
 - **UV:** la de un punto nuevo es el punto medio de la arista. Así los mapas de labios, cara y ojos se curvan con la cara en pantalla en lugar de quebrarse en cada triángulo.
 - **Sin cambios** en shaders ni mapas.
 - **Costo por frame:** ~10 mil multiplicaciones en `uploadMesh` (arreglos fijos, hilo de render), un VBO de 1843 puntos (incluido el iris, al final, para el overlay) y 4 veces más triángulos en cada zona. Las listas se expanden una vez por contexto GL.
-- **Modo apagado:** los puntos nuevos son el punto medio (misma imagen que la malla de 468). Por defecto apagada (`kSmoothMeshDefault`) hasta validarla en el E20 con el chip "Malla suave" del arnés.
+- **Modo apagado:** los puntos nuevos son el punto medio (misma imagen que la malla de 468). Prendida por defecto desde el 2026-12-27 (`kSmoothMeshDefault`, medición en §10).
 
 ### En el E20
 
@@ -193,7 +193,7 @@ Más puntos detectados no se pueden pedir: FaceMesh-V2 da 478 fijos. Lo que se m
 
 ## 10. Precisión: borde real del labial y segunda pasada sobre la boca (2026-10-21)
 
-Son las opciones 3 y 4 de la tabla de precisión. Las dos vienen apagadas y se prenden con chips del arnés ("Ajuste" → "Borde real" y "Contorno fino") para compararlas en el E20.
+Son las opciones 3 y 4 de la tabla de precisión. Se comparan con chips del arnés ("Ajuste" → "Borde real" y "Contorno fino"). Prendidas por defecto desde el 2026-12-27 (medición más abajo).
 
 ### Opción 3: borde real del labial (`lips.frag`, `uEdgeRefine`)
 
@@ -222,6 +222,36 @@ Son las opciones 3 y 4 de la tabla de precisión. Las dos vienen apagadas y se p
 - **Tests:** `test_native/lip_contour_test.cpp` (labio sintético: los puntos corridos 1,5 px vuelven al borde; sin eje o sin luz no hace nada; respeta el tope).
 - **Métrica:** la línea `TRACK` muestra `contour=` (ajuste medio en px del recorte).
 
+### Medición en el E20 y decisión (2026-12-27)
+
+Arnés con `--dart-define=TUNE_CYCLE=true`: recorre solo las combinaciones cada 30 s (línea `TUNE` en cada cambio), con una cara frente al teléfono y Champagne glow. 55 muestras `TRACK`, medianas (la primera muestra de cada combinación no cuenta):
+
+| Malla suave | Borde real | Contorno fino | n | fps | CPU P95 (ms) | frame P95 (ms) |
+|---|---|---|---|---|---|---|
+| no | no | no | 17 | 28,5 | 8,3 | 41,7 |
+| sí | no | no | 4 | 28,6 | 9,7 | 42,4 |
+| no | sí | no | 5 | 28,4 | 8,0 | 41,8 |
+| no | no | sí | 5 | 28,1 | 7,8 | 41,5 |
+| sí | sí | sí | 6 | 28,5 | 8,6 | 41,6 |
+
+Ninguna baja los fps más allá del ruido (±0,3) y el tracker sigue en 14,1 Hz. Las tres quedan **prendidas por defecto** (`kSmoothMeshDefault`, `kLipEdgeRefineDefault`, `kLipContourDefault`). Falta confirmar a ojo que el borde del labial no parpadee con poca luz; si parpadea, bajar `kLipEdgeRefineStrength`.
+
 ### Opción 5: modelo propio más denso
 
 Ver `docs/ar_engine/MODEL.md` (fase 3). Hacen falta datos con consentimiento y entrenamiento; eso no se puede hacer sin vos (CLAUDE.md: usar datos o modelos requiere tu aprobación). La infraestructura queda preparada.
+
+## 11. Suavizado de piel en el E20 (2026-12-27)
+
+Diseño en `motor_ar_propio.md` §5.5 punto 6. Misma medición que §10 (`TUNE_CYCLE`, Champagne glow, 56 muestras, medianas):
+
+| Combinación | n | fps | CPU P95 (ms) | frame P95 (ms) |
+|---|---|---|---|---|
+| nada | 9 | 28,1 | 9,0 | 41,7 |
+| solo piel suave | 8 | 28,2 | 13,1 | 44,0 |
+| malla suave | 15 | 28,3 | 8,9 | 41,7 |
+| borde real | 10 | 28,6 | 8,2 | 41,7 |
+| contorno fino | 9 | 28,6 | 8,2 | 41,7 |
+| todo | 5 | 28,0 | 13,2 | 43,4 |
+
+Los fps no cambian, pero el suavizado suma ~4,5 ms al P95 de CPU del render: más que los ~2 ms que se aceptaban. Queda **apagado en Android** (`kSkinSmoothDefault` con `__ANDROID__`) y prendido en iOS. Para prenderlo en Android hay que abaratarlo antes, por ejemplo con el recorte y el blur horizontal en una sola pasada (2 render passes en lugar de 3) o con un recorte de 64².
+

@@ -168,6 +168,7 @@ internal object NativeBridge {
         smoothMesh: Boolean,
         lipEdge: Boolean,
         lipContour: Boolean,
+        skinSmooth: Boolean,
     )
     @JvmStatic external fun nativeSetTint(handle: Long, r: Float, g: Float, b: Float, amount: Float)
 

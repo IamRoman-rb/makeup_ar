@@ -99,7 +99,7 @@ GLuint Renderer::initGl() {
     setError(error);
     return false;
   }
-  if (!crop_.init(&error) || !lookSample_.init(&error)) {
+  if (!crop_.init(&error) || !lookSample_.init(&error) || !skinSmooth_.init(&error)) {
     setError(error);
     return 0;
   }
@@ -388,6 +388,10 @@ int Renderer::drawFrame(const float* texMatrix, int width, int height, int64_t f
   const float amount = tintAmount_.load(std::memory_order_relaxed);
   Program* program = amount > 0.0f && region == TintRegion::kFull ? &tint_ : &passthrough_;
 
+  // Antes de enlazar la salida: cada pasada chica es su propio render pass.
+  smoothAmount_ = 0.0f;
+  if (wantFace && hasMesh) runSkinSmooth(landmarks, texMatrix, width, height);
+
   // Las pasadas de recorte y de escena dejan el framebuffer 0; la salida puede
   // ser otro (iOS: FBO sobre el CVPixelBuffer de Flutter).
   const GLuint outputFramebuffer = outputFramebuffer_.load(std::memory_order_relaxed);
@@ -532,6 +536,9 @@ void Renderer::drawFaceLayers(const RenderLandmarks& landmarks, const float* ima
   frame.alpha = landmarks.alpha;
   frame.timeSeconds =
       static_cast<float>(std::fmod(static_cast<double>(frameStartNs) / 1.0e9, kTimeWrapSeconds));
+  frame.smoothTexture = skinSmooth_.texture();
+  std::copy(std::begin(smoothRect_), std::end(smoothRect_), std::begin(frame.smoothRect));
+  frame.smoothAmount = smoothAmount_;
   faceLayers_.drawFace(drawFace_, frame);
   faceLayers_.drawEyes(drawEyes_, frame);
   faceLayers_.drawIris(drawIris_, frame, landmarks.points);
@@ -644,6 +651,7 @@ GLuint Renderer::cameraTexture() const {
 void Renderer::releaseGl() {
   crop_.release();
   lookSample_.release();
+  skinSmooth_.release();
   // Una lectura en vuelo no va a terminar: se vuelve a pedir con el próximo contexto.
   int inFlight = kSampleInFlight;
   lookSampleState_.compare_exchange_strong(inFlight, kSampleRequested, std::memory_order_acq_rel);
@@ -837,6 +845,40 @@ void Renderer::setRenderOptions(bool showLandmarks, TintRegion region, bool ligh
 void Renderer::setSmoothMesh(bool enabled) { smoothMesh_.store(enabled, std::memory_order_relaxed); }
 
 void Renderer::setLipEdgeRefine(bool enabled) { lipEdgeRefine_.store(enabled, std::memory_order_relaxed); }
+
+void Renderer::setSkinSmooth(bool enabled) { skinSmoothEnabled_.store(enabled, std::memory_order_relaxed); }
+
+// Recorte de la cara para el suavizado: el recuadro de la malla, cuadrado y
+// agrandado kSkinSmoothRoiScale, sin rotación (face.vert lo mapea con una
+// transformación afín simple). Corre SkinSmoothPass y deja smoothRect_ /
+// smoothAmount_ para drawFaceLayers; sin base o apagado, smoothAmount_ = 0.
+void Renderer::runSkinSmooth(const RenderLandmarks& landmarks, const float* texMatrix, int width, int height) {
+  smoothAmount_ = 0.0f;
+  if (!skinSmoothEnabled_.load(std::memory_order_relaxed)) return;
+  const float amount =
+      std::min(1.0f, EngineConfig::kSkinSmoothGain * drawFace_.amount[kFaceFoundation]) * landmarks.alpha;
+  if (amount <= 0.0f) return;
+  const float* points = landmarks.points;
+  float minX = points[0];
+  float maxX = points[0];
+  float minY = points[1];
+  float maxY = points[1];
+  for (int i = 1; i < mesh::kVertexCount; ++i) {
+    minX = std::min(minX, points[i * 3]);
+    maxX = std::max(maxX, points[i * 3]);
+    minY = std::min(minY, points[i * 3 + 1]);
+    maxY = std::max(maxY, points[i * 3 + 1]);
+  }
+  const float size = std::max(maxX - minX, maxY - minY) * EngineConfig::kSkinSmoothRoiScale;
+  if (!(size > 1.0f)) return;
+  const Roi roi{0.5f * (minX + maxX), 0.5f * (minY + maxY), size, 0.0f};
+  skinSmooth_.render(roi, quadVao_.get(), cameraTexture(), texMatrix, drawTrackerMatrix_.data(), width, height);
+  smoothRect_[0] = roi.centerX - 0.5f * size;
+  smoothRect_[1] = roi.centerY - 0.5f * size;
+  smoothRect_[2] = 1.0f / size;
+  smoothRect_[3] = 1.0f / size;
+  smoothAmount_ = amount;
+}
 
 void Renderer::requestLookSample() {
   int expected = kSampleIdle;

@@ -129,11 +129,12 @@ void makeup_set_tint(MakeupEngine* engine, float r, float g, float b, float amou
 }
 
 void makeup_set_tracker_tuning(MakeupEngine* engine, float min_cutoff, float beta, bool smooth_mesh, bool lip_edge,
-                               bool lip_contour) {
+                               bool lip_contour, bool skin_smooth) {
   engine->tracking.setFilterTuning(min_cutoff, beta);
   engine->tracking.setLipContourRefine(lip_contour);
   engine->renderer.setSmoothMesh(smooth_mesh);
   engine->renderer.setLipEdgeRefine(lip_edge);
+  engine->renderer.setSkinSmooth(skin_smooth);
 }
 
 void makeup_look_sample_request(MakeupEngine* engine) { engine->renderer.requestLookSample(); }

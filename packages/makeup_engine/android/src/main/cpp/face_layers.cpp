@@ -23,6 +23,7 @@ constexpr int kEyeMapBUnit = 4;
 constexpr int kEyeMapCUnit = 5;
 constexpr int kConcealerMapUnit = 6;
 constexpr int kEyeMapDUnit = 7;
+constexpr int kSkinSmoothUnit = 8;
 constexpr GLuint kPointAttribute = 0;
 constexpr GLuint kUvAttribute = 1;
 constexpr GLuint kNormalAttribute = 2;
@@ -126,6 +127,8 @@ bool FaceLayers::buildFaceProgram(FaceProgram& out, const char* defines, std::st
   out.concealerLift = glGetUniformLocation(id, "uConcealerLift");
   out.foundationEven = glGetUniformLocation(id, "uFoundationEven");
   out.foundationChroma = glGetUniformLocation(id, "uFoundationChroma");
+  out.smoothAmount = glGetUniformLocation(id, "uSmoothAmount");
+  out.smoothRect = glGetUniformLocation(id, "uSmoothRect");
   out.effectAmount = glGetUniformLocation(id, "uEffectAmount");
   out.effectOnSkin = glGetUniformLocation(id, "uEffectOnSkin");
   out.effectDensity = glGetUniformLocation(id, "uEffectDensity");
@@ -134,6 +137,8 @@ bool FaceLayers::buildFaceProgram(FaceProgram& out, const char* defines, std::st
   glUseProgram(id);
   glUniform1i(glGetUniformLocation(id, "uFaceMap"), kFaceMapUnit);
   glUniform1i(glGetUniformLocation(id, "uConcealerMap"), kConcealerMapUnit);
+  glUniform1i(glGetUniformLocation(id, "uSkinSmooth"), kSkinSmoothUnit);
+  glUniform1f(glGetUniformLocation(id, "uSmoothSpot"), EngineConfig::kSkinSmoothSpot);
   glUseProgram(0);
   MAKEUP_GL_CHECK("buildFaceProgram");
   return true;
@@ -310,6 +315,14 @@ void FaceLayers::drawFace(const FaceUniforms& face, const LayerFrame& frame) {
     glActiveTexture(GL_TEXTURE0 + kConcealerMapUnit);
     glBindTexture(GL_TEXTURE_2D, faceConcealerMap_.get());
   }
+  // Ídem el recorte suavizado: solo si el Renderer corrió SkinSmoothPass.
+  const bool smooth = frame.smoothAmount > 0.0f && frame.smoothTexture != 0;
+  if (smooth) {
+    glActiveTexture(GL_TEXTURE0 + kSkinSmoothUnit);
+    glBindTexture(GL_TEXTURE_2D, frame.smoothTexture);
+    glUniform4fv(program.smoothRect, 1, frame.smoothRect);
+  }
+  glUniform1f(program.smoothAmount, smooth ? frame.smoothAmount : 0.0f);
   glActiveTexture(GL_TEXTURE0);
   glUniformMatrix2fv(program.cheekMatrix, 1, GL_FALSE, face.cheekMatrix);
   glUniform2fv(program.cheekOffset, 1, face.cheekOffset);

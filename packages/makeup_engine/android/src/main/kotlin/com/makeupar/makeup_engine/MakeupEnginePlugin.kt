@@ -137,7 +137,8 @@ class MakeupEnginePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Activ
                 val smoothMesh = call.argument<Boolean>("smoothMesh") ?: false
                 val lipEdge = call.argument<Boolean>("lipEdge") ?: false
                 val lipContour = call.argument<Boolean>("lipContour") ?: false
-                session?.setTrackerTuning(minCutoff.toFloat(), beta.toFloat(), smoothMesh, lipEdge, lipContour)
+                val skinSmooth = call.argument<Boolean>("skinSmooth") ?: true
+                session?.setTrackerTuning(minCutoff.toFloat(), beta.toFloat(), smoothMesh, lipEdge, lipContour, skinSmooth)
                 result.success(null)
             }
             "getStats" -> result.success(session?.stats())

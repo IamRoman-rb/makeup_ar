@@ -113,7 +113,7 @@ void main() {
     await MakeupEngine().setTrackerTuning(minCutoff: 0.8, beta: 0.1, smoothMesh: true, lipEdge: true, lipContour: true);
     expect(calls.single.method, 'setTrackerTuning');
     expect(calls.single.arguments,
-        {'minCutoff': 0.8, 'beta': 0.1, 'smoothMesh': true, 'lipEdge': true, 'lipContour': true});
+        {'minCutoff': 0.8, 'beta': 0.1, 'smoothMesh': true, 'lipEdge': true, 'lipContour': true, 'skinSmooth': true});
   });
 
   test('getStats parsea las métricas del tracker', () async {

@@ -21,6 +21,7 @@
 #include "look_sample_pass.h"
 #include "scene_light.h"
 #include "scene_pass.h"
+#include "skin_smooth_pass.h"
 #include "face_layers.h"
 #include "face_style.h"
 #include "frame_stats.h"
@@ -132,6 +133,10 @@ class Renderer {
   // Cualquier hilo.
   void setLipEdgeRefine(bool enabled);
 
+  // Suavizado de piel (skin_smooth_pass.h): solo actúa con base en la receta.
+  // Cualquier hilo.
+  void setSkinSmooth(bool enabled);
+
   // --- Muestra para la guía (docs/ar_engine/COACH.md) ---
   // Cualquier hilo. Pide una muestra de la cara: el render la toma en el
   // próximo frame con cara (descarta una lista sin leer).
@@ -222,6 +227,7 @@ class Renderer {
   void runLookSample(const float* points, float alpha, const float* texMatrix, int width, int height);
   void adaptRecipeColors(bool enabled);
   static bool faceRect(const float* points, int width, int height, float out[4]);
+  void runSkinSmooth(const RenderLandmarks& landmarks, const float* texMatrix, int width, int height);
   void drawFaceLayers(const RenderLandmarks& landmarks, const float* imageToClip, const float* texMatrix,
                       int64_t frameStartNs);
   void drawLips(const RenderLandmarks& landmarks, const float* imageToClip, const float* texMatrix,
@@ -241,6 +247,10 @@ class Renderer {
   CropPass crop_;
   LookSamplePass lookSample_;
   ScenePass scene_;
+  SkinSmoothPass skinSmooth_;
+  // Del frame actual (hilo de render): lo que drawFaceLayers le pasa a la cara.
+  float smoothRect_[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+  float smoothAmount_ = 0.0f;
   SceneLightEstimator sceneLight_;
   GlVertexArray quadVao_;
   GlBuffer quadVbo_;
@@ -312,6 +322,7 @@ class Renderer {
   std::atomic<bool> lightAdaptation_{true};
   std::atomic<bool> smoothMesh_{EngineConfig::kSmoothMeshDefault};
   std::atomic<bool> lipEdgeRefine_{EngineConfig::kLipEdgeRefineDefault};
+  std::atomic<bool> skinSmoothEnabled_{EngineConfig::kSkinSmoothDefault};
   // Muestra de la guía: el render pasa kRequested -> kInFlight -> kReady y el
   // analizador kReady -> kIdle. Píxeles y puntos son del render hasta kReady.
   enum LookSampleState : int { kSampleIdle = 0, kSampleRequested, kSampleInFlight, kSampleReady };

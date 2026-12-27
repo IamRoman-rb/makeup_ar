@@ -644,9 +644,10 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
   }
 
   /// Arnés (TRACKER.md §9–§10).
-  func setTrackerTuning(minCutoff: Float, beta: Float, smoothMesh: Bool, lipEdge: Bool, lipContour: Bool) {
+  func setTrackerTuning(minCutoff: Float, beta: Float, smoothMesh: Bool, lipEdge: Bool, lipContour: Bool,
+                        skinSmooth: Bool) {
     if released { return }
-    makeup_set_tracker_tuning(engine, minCutoff, beta, smoothMesh, lipEdge, lipContour)
+    makeup_set_tracker_tuning(engine, minCutoff, beta, smoothMesh, lipEdge, lipContour, skinSmooth)
   }
 
   /// Cola de fondo (nunca main ni render). Guía de maquillaje

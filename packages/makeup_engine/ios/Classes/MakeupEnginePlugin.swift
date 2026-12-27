@@ -60,7 +60,8 @@ public final class MakeupEnginePlugin: NSObject, FlutterPlugin {
         minCutoff: float(args["minCutoff"]), beta: float(args["beta"]),
         smoothMesh: args["smoothMesh"] as? Bool ?? false,
         lipEdge: args["lipEdge"] as? Bool ?? false,
-        lipContour: args["lipContour"] as? Bool ?? false)
+        lipContour: args["lipContour"] as? Bool ?? false,
+        skinSmooth: args["skinSmooth"] as? Bool ?? true)
       result(nil)
     case "sampleLiveLook":
       sampleLiveLook(result)

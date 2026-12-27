@@ -18,11 +18,15 @@
 //   uView          vec3   dirección hacia la cámara en la malla (unitaria).
 //   uFacingFade    vec2   coseno normal·vista en que la capa empieza (.x) y
 //                         termina (.y) de aparecer (engine_config.h).
+//   uSmoothRect    vec4   px de imagen -> UV del recorte del suavizado de piel:
+//                         uv = (aPoint - .xy) · .zw; .xy origen del recorte
+//                         en px, .zw = 1/lado en (0, 1) (SkinSmoothPass).
 // Salidas:
 //   vTexCoord      vec2   coordenada en la textura de cámara.
 //   vMapUv         vec2   coordenada en el mapa de la pasada [0,1].
 //   vCheek         vec2   coordenadas de la gaussiana del rubor.
 //   vFacing        float  [0,1]: 0 donde la superficie queda de espaldas.
+//   vSmoothUv      vec2   coordenada en el recorte del suavizado de piel.
 //   vSide          float  0 en la mitad u < 0,5 de la malla, 1 en la otra. flat:
 //                         los vértices de la línea media tienen u ~0,4999 o
 //                         ~0,5001 y, interpolado, un triángulo que los toca
@@ -48,10 +52,12 @@ uniform mat2 uCheekMatrix;
 uniform vec2 uCheekOffset;
 uniform vec3 uView;
 uniform vec2 uFacingFade;
+uniform vec4 uSmoothRect;
 
 out vec2 vTexCoord;
 out vec2 vMapUv;
 out vec2 vCheek;
+out vec2 vSmoothUv;
 out mediump float vFacing;
 flat out mediump float vSide;
 
@@ -66,4 +72,6 @@ void main() {
   vCheek = uCheekMatrix * mirrored + uCheekOffset;
   vFacing = smoothstep(uFacingFade.x, uFacingFade.y, dot(aNormal, uView));
   vSide = step(0.5, aUv.x);
+  // El recorte es afín en px de imagen (sin rotación): interpolar es exacto.
+  vSmoothUv = (aPoint - uSmoothRect.xy) * uSmoothRect.zw;
 }

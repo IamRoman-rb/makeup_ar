@@ -22,7 +22,9 @@ set(SHADER_FILES
     ${SHADER_DIR}/face.frag
     ${SHADER_DIR}/eyes.frag
     ${SHADER_DIR}/iris.vert
-    ${SHADER_DIR}/iris.frag)
+    ${SHADER_DIR}/iris.frag
+    ${SHADER_DIR}/skin_blur.vert
+    ${SHADER_DIR}/skin_blur.frag)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${SHADER_FILES})
 
 set(GENERATED_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated)
@@ -53,6 +55,7 @@ add_library(makeup_engine SHARED
     renderer.cpp
     scene_light.cpp
     scene_pass.cpp
+    skin_smooth_pass.cpp
     studio/still_image.cpp
     studio/still_face_locator.cpp
     studio/uv_rectify.cpp

@@ -461,9 +461,16 @@ internal class EngineSession(
     }
 
     /** Hilo de plataforma. Ajuste en vivo del arnés (TRACKER.md §9). */
-    fun setTrackerTuning(minCutoff: Float, beta: Float, smoothMesh: Boolean, lipEdge: Boolean, lipContour: Boolean) {
+    fun setTrackerTuning(
+        minCutoff: Float,
+        beta: Float,
+        smoothMesh: Boolean,
+        lipEdge: Boolean,
+        lipContour: Boolean,
+        skinSmooth: Boolean,
+    ) {
         if (released) return
-        NativeBridge.nativeSetTrackerTuning(nativeHandle, minCutoff, beta, smoothMesh, lipEdge, lipContour)
+        NativeBridge.nativeSetTrackerTuning(nativeHandle, minCutoff, beta, smoothMesh, lipEdge, lipContour, skinSmooth)
     }
 
     /**

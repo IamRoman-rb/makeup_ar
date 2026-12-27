@@ -37,6 +37,12 @@ void main() {
       sum += texture(uCamera, vTexCoord + offset).rgb;
     }
   }
+#ifdef CLAMP_OUTSIDE
+  // Suavizado de piel: fuera de la imagen se repite el borde (CLAMP_TO_EDGE);
+  // negro ahí oscurecería la piel pegada al borde del cuadro al pasar el blur.
+  fragColor = vec4(sum / float(TAPS * TAPS), 1.0);
+#else
   bool outside = any(lessThan(vImage, vec2(0.0))) || any(greaterThan(vImage, vec2(1.0)));
   fragColor = vec4(outside ? vec3(0.0) : sum / float(TAPS * TAPS), 1.0);
+#endif
 }

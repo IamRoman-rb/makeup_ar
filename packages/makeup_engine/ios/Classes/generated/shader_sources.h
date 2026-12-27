@@ -300,8 +300,14 @@ void main() {
       sum += texture(uCamera, vTexCoord + offset).rgb;
     }
   }
+#ifdef CLAMP_OUTSIDE
+  // Suavizado de piel: fuera de la imagen se repite el borde (CLAMP_TO_EDGE);
+  // negro ah oscurecera la piel pegada al borde del cuadro al pasar el blur.
+  fragColor = vec4(sum / float(TAPS * TAPS), 1.0);
+#else
   bool outside = any(lessThan(vImage, vec2(0.0))) || any(greaterThan(vImage, vec2(1.0)));
   fragColor = vec4(outside ? vec3(0.0) : sum / float(TAPS * TAPS), 1.0);
+#endif
 }
 )GLSL";
 inline constexpr char k_face_mesh_vert[] = R"GLSL(#version 300 es
@@ -708,11 +714,15 @@ inline constexpr char k_face_vert[] = R"GLSL(#version 300 es
 //   uView          vec3   direccin hacia la cmara en la malla (unitaria).
 //   uFacingFade    vec2   coseno normalvista en que la capa empieza (.x) y
 //                         termina (.y) de aparecer (engine_config.h).
+//   uSmoothRect    vec4   px de imagen -> UV del recorte del suavizado de piel:
+//                         uv = (aPoint - .xy)  .zw; .xy origen del recorte
+//                         en px, .zw = 1/lado en (0, 1) (SkinSmoothPass).
 // Salidas:
 //   vTexCoord      vec2   coordenada en la textura de cmara.
 //   vMapUv         vec2   coordenada en el mapa de la pasada [0,1].
 //   vCheek         vec2   coordenadas de la gaussiana del rubor.
 //   vFacing        float  [0,1]: 0 donde la superficie queda de espaldas.
+//   vSmoothUv      vec2   coordenada en el recorte del suavizado de piel.
 //   vSide          float  0 en la mitad u < 0,5 de la malla, 1 en la otra. flat:
 //                         los vrtices de la lnea media tienen u ~0,4999 o
 //                         ~0,5001 y, interpolado, un tringulo que los toca
@@ -738,10 +748,12 @@ uniform mat2 uCheekMatrix;
 uniform vec2 uCheekOffset;
 uniform vec3 uView;
 uniform vec2 uFacingFade;
+uniform vec4 uSmoothRect;
 
 out vec2 vTexCoord;
 out vec2 vMapUv;
 out vec2 vCheek;
+out vec2 vSmoothUv;
 out mediump float vFacing;
 flat out mediump float vSide;
 
@@ -756,6 +768,8 @@ void main() {
   vCheek = uCheekMatrix * mirrored + uCheekOffset;
   vFacing = smoothstep(uFacingFade.x, uFacingFade.y, dot(aNormal, uView));
   vSide = step(0.5, aUv.x);
+  // El recorte es afn en px de imagen (sin rotacin): interpolar es exacto.
+  vSmoothUv = (aPoint - uSmoothRect.xy) * uSmoothRect.zw;
 }
 )GLSL";
 inline constexpr char k_face_frag[] = R"GLSL(#version 300 es
@@ -777,6 +791,12 @@ inline constexpr char k_face_frag[] = R"GLSL(#version 300 es
 //           (croma conservado). Achica pecas, manchas y brillitos; el relieve
 //           grande (sombras de la cara) casi no cambia. Las capas siguientes
 //           usan s' (si no, ab  s grisaba las pecas bajo el rubor).
+//   suavizado de piel (antes de todo, solo con base: uSmoothAmount > 0):
+//           d = L + SMOOTH_CHROMA_WEIGHT  |ab|   (pxel - blur de la cara)
+//           w = uSmoothAmount  piel  orientacin  exp(-d / uSmoothSpot)
+//           lab = mix(lab, lab_blur, w)
+//           El detalle chico (poros, pecas, manchas) se va hacia el blur; los
+//           bordes grandes (ojos, nariz, boca: |d| >> spot) quedan.
 //   por capa, en orden (base, corrector, contorno, rubor, iluminador):
 //           L     = mix(L, (color_i  s).L, a_i  lumaFollow_i)
 //           ab    = mix(ab, (color_i  s).ab, a_i  croma_i)
@@ -786,9 +806,10 @@ inline constexpr char k_face_frag[] = R"GLSL(#version 300 es
 //   + brillo  iluminado(s), aditivo en lineal
 //   salida: layerOver(color, cmara, 1 - (1 - a_i)) (blending premultiplicado)
 //
-// Lecturas de textura por fragmento: 3 (mapa de cara RGBA8 de ~115 KB; mapa
+// Lecturas de textura por fragmento: 4 (mapa de cara RGBA8 de ~115 KB; mapa
 // del corrector R8 de ~29 KB, solo si la receta tiene corrector: rama por
-// uniform; y, solo donde hay alguna capa, la cmara).
+// uniform; y, solo donde hay alguna capa, la cmara y, si hay suavizado, el
+// recorte suavizado RGBA8 de 64 KB).
 // Uniforms:
 //   uCamera        samplerExternalOES  frame de cmara (sRGB), unidad 0.
 //   uFaceMap       sampler2D  mapa de cara RGBA8 (mesh/face_maps.h), unidad 2:
@@ -812,6 +833,13 @@ inline constexpr char k_face_frag[] = R"GLSL(#version 300 es
 //                         [0,1] (1 salvo la base y el iluminador).
 //   uFoundationEven float cunto empareja la base el tono con cobertura 1,
 //                         [0,1] (engine_config.h: kFoundationEvenness).
+//   uSkinSmooth    sampler2D  recorte suavizado de la cara en OKLab empaquetado
+//                             (r = L, gb = ab1,25+0,5; RGB10_A2, GL_LINEAR),
+//                             unidad 8 (SkinSmoothPass).
+//   uSmoothAmount  float  intensidad del suavizado  fundido, [0,1]; 0 = sin
+//                         suavizado (no se lee el recorte).
+//   uSmoothSpot    float  diferencia de L en que el suavizado casi no acta,
+//                         (0, ~0,2] (kSkinSmoothSpot).
 //   uFoundationChroma float cunto toma la base el croma de su color con
 //                         cobertura 1, [0,1] (kFoundationChromaFollow).
 //   uHighlightShine float brillo aditivo mximo del iluminador, [0, ~0,3]
@@ -853,6 +881,12 @@ uniform float uConcealerAmount;
 uniform float uConcealerLift;
 uniform float uFoundationEven;
 uniform float uFoundationChroma;
+uniform mediump sampler2D uSkinSmooth;
+// Peso del croma en la compuerta del suavizado (tools/makeup: skin_smooth).
+#define SMOOTH_CHROMA_WEIGHT 4.0
+uniform float uSmoothAmount;
+// highp: se eleva al cuadrado y divide diferencias chicas.
+uniform highp float uSmoothSpot;
 // Ancho de la gaussiana de la base sobre s - 1: pecas y manchas (0,3) se
 // emparejan, las sombras del relieve (s ~ 0,6) casi no.
 #define FOUNDATION_SPOT 0.3
@@ -878,6 +912,7 @@ uniform highp float uTime;
 in highp vec2 vTexCoord;
 in highp vec2 vMapUv;
 in highp vec2 vCheek;
+in highp vec2 vSmoothUv;
 in float vFacing;
 flat in float vSide;
 out vec4 fragColor;
@@ -933,6 +968,20 @@ void main() {
 
   // highp: entrada de oklabToLinearInGamut (ver color.glsl).
   highp vec3 lab = linearToOklab(srgbToLinear(camera));
+  // Suavizado de piel (ver encabezado). Rama por uniform: sin base no se lee
+  // el recorte. map.r ya excluye ojos, cejas y labios.
+  // El recorte ya viene en OKLab (skin_blur.frag, TO_OKLAB). La compuerta
+  // mira tambin el croma: en un borde de L parecida (labio, pelo, fondo) el
+  // croma distinto frena el suavizado y no se corre el color.
+  if (uSmoothAmount > 0.0 && map.r > 0.0) {
+    vec3 packed = texture(uSkinSmooth, vSmoothUv).rgb;
+    // highp: d / spot con diferencias chicas (spot 0,08).
+    highp vec3 smoothLab = vec3(packed.r, (packed.gb - 0.5) * 0.8);
+    highp vec3 delta = lab - smoothLab;
+    highp float d2 = delta.x * delta.x + SMOOTH_CHROMA_WEIGHT * dot(delta.yz, delta.yz);
+    float w = uSmoothAmount * map.r * vFacing * exp(-d2 / (uSmoothSpot * uSmoothSpot));
+    lab = mix(lab, smoothLab, w);
+  }
   // max: la CPU ya la limita a >= 0,1; esto cubre un uniform sin cargar (0).
   highp float shading = clamp(lab.x / max(uSkinLightness, 0.1), 0.0, SHADING_MAX);
   // El brillo del iluminador mira la luz real, no la emparejada por la base.
@@ -1432,6 +1481,76 @@ void main() {
   lit.x *= 1.0 - uIrisTone.x * smoothstep(uIrisMask.w, 1.0, r);
   lab = vec3(clamp(mix(lab.x, lit.x, a), 0.0, 1.0), mix(lab.yz, lit.yz, a));
   fragColor = layerOver(linearToSrgb(oklabToLinearInGamut(lab)), camera, a);
+}
+)GLSL";
+inline constexpr char k_skin_blur_vert[] = R"GLSL(#version 300 es
+// Blur del suavizado de piel (skin_blur.frag): quad que cubre el FBO chico.
+//
+// Atributos:
+//   aPosition  vec2  posicin en clip space, [-1, 1] (quad del Renderer).
+// Salidas:
+//   vUv        vec2  coordenada en la textura de entrada, [0,1].
+
+precision highp float;
+
+in vec2 aPosition;
+out vec2 vUv;
+
+void main() {
+  gl_Position = vec4(aPosition, 0.0, 1.0);
+  vUv = aPosition * 0.5 + 0.5;
+}
+)GLSL";
+inline constexpr char k_skin_blur_frag[] = R"GLSL(#version 300 es
+// Blur gaussiano separable del suavizado de piel (SkinSmoothPass): una
+// direccin por pasada sobre el recorte de la cara de kSkinSmoothSize
+// (horizontal y despus vertical). La entrada se filtra con GL_LINEAR: 5
+// lecturas dan 9 pesos binomiales (fila 12 de Pascal sin los dos trminos de
+// cada punta: 924, 792+495, 220+66 sobre 4070; sigma ~1,7 px), a 1,3846 y
+// 3,2308 px del centro.
+//
+// Lecturas de textura por fragmento: 5 (textura chica del recorte, no la cmara).
+// Uniforms:
+//   uInput  sampler2D  recorte (o la pasada anterior) en sRGB, unidad 0.
+//   uStep   vec2       un texel en la direccin del blur ((1/N, 0) o (0, 1/N)).
+// El blur se hace en sRGB: el suavizado compara L de OKLab con la de la
+// cmara y la diferencia de promediar en sRGB o en lineal es chica frente
+// a kSkinSmoothSpot.
+// Con TO_OKLAB (la ltima pasada) escribe OKLab empaquetado para que
+// face.frag no convierta por pxel de pantalla lo que es un dato de 128:
+//   r = L, gb = ab  1,25 + 0,5 (ab en 0,4 -> [0,1]; textura RGB10_A2).
+
+precision mediump float;
+
+uniform mediump sampler2D uInput;
+// highp: coordenadas de textura y offsets de fraccin de texel.
+uniform highp vec2 uStep;
+
+in highp vec2 vUv;
+out vec4 fragColor;
+
+#define W0 0.2270270
+#define W1 0.3162162
+#define W2 0.0702703
+#define O1 1.3846154
+#define O2 3.2307692
+
+#ifdef TO_OKLAB
+// @include color.glsl
+#endif
+
+void main() {
+  vec3 sum = texture(uInput, vUv).rgb * W0;
+  sum += texture(uInput, vUv + uStep * O1).rgb * W1;
+  sum += texture(uInput, vUv - uStep * O1).rgb * W1;
+  sum += texture(uInput, vUv + uStep * O2).rgb * W2;
+  sum += texture(uInput, vUv - uStep * O2).rgb * W2;
+#ifdef TO_OKLAB
+  highp vec3 lab = linearToOklab(srgbToLinear(sum));
+  fragColor = vec4(lab.x, clamp(lab.yz * 1.25 + 0.5, 0.0, 1.0), 1.0);
+#else
+  fragColor = vec4(sum, 1.0);
+#endif
 }
 )GLSL";
 }  // namespace makeup::shaders

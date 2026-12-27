@@ -223,6 +223,12 @@ Principios, en orden de impacto visual:
 3. **Especular guiado por la malla:** mapa de brillo en UV modulado por el ángulo cabeza–luz (la pose del §5.3 da la orientación) para que el brillo "se mueva" al girar.
 4. **Base/foundation:** el paper *Scalable and Realistic Virtual Try-on for Foundation Makeup with Kubelka-Munk Theory* (arXiv 2507.07333) usa `R = R_m + (T_m² · R_s) / (1 − R_m · R_s)` entre reflectancia del producto y de la piel, descomposición intrínseca (albedo/sombreado/brillos) y una aproximación por Taylor que baja el costo de 0.925 s a 0.17 s. Es de **sombreado por pasada completa**, no de 30 fps en gama baja tal cual: se adapta como aproximación en el shader (mezcla en XYZ/OKLab con un término de cobertura) y se mide.
 5. **Adaptación a la luz:** estimar luminancia media y balance de una zona de piel estable (mejillas/frente) y usarla para normalizar brillo del especular y saturación del color. Sin esto el labial se ve "pegado" en luz cálida/fría.
+6. **Suavizado de piel (1.1, 2026-12-27; `skin_smooth_pass.{h,cpp}`, `skin_blur.frag`, bloque `uSmoothAmount` de `face.frag`):**
+   - Antes de enlazar la salida, el recuadro de la cara (el de la malla, cuadrado, ×`kSkinSmoothRoiScale`, sin rotación) se copia a un RGBA8 de `kSkinSmoothSize`² (128) y se le pasa un blur gaussiano separable (2 pasadas, 5 lecturas lineales cada una, sigma ~2 px del recorte).
+   - En `face.frag`, sobre la piel (`map.r`, que ya excluye ojos, cejas y labios): `w = intensidad · piel · orientación · exp(-(ΔL/kSkinSmoothSpot)²)` y `lab = mix(lab, lab_blur, w)`. Poros, pecas y manchas chicas van al blur; los bordes grandes (ojos, nariz, boca) quedan.
+   - Solo con base: intensidad `min(1, kSkinSmoothGain · cobertura de la base)`. No cambia el esquema de las recetas; un look sin base deja la piel natural y no corre la pasada.
+   - Costo: 3 pasadas chicas (16 K píxeles) y 1 lectura más por fragmento de la cara. Interruptor en vivo `setTrackerTuning(skinSmooth:)` (chip "Piel suave" del arnés); por defecto `kSkinSmoothDefault`: prendido en iOS y apagado en Android (en el E20 suma ~4,5 ms de CPU al render, TRACKER.md §11).
+   - Referencia Python: `skin_smooth` en `tools/makeup/face_shading.py` (`SkinSmoothTest`).
 
 **Shader de labios (GLSL ES 3.00, esqueleto completo).** Es el patrón base de todas las regiones; las demás cambian el mapa y los términos. *No lo compilé en este entorno (no hay validador GLSL disponible); las matrices OKLab sí las verifiqué con ida y vuelta numérica, error máximo ≈ 2.5e-7.*
 

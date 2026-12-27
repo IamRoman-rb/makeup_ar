@@ -194,6 +194,51 @@ class FoundationTest(unittest.TestCase):
         self.assertGreater(float(srgb_to_oklab(even)[0]), float(srgb_to_oklab(plain)[0]) + 0.01)
 
 
+class SkinSmoothTest(unittest.TestCase):
+    """Suavizado de piel (face.frag: uSmoothAmount): el detalle chico va hacia
+    el blur, los bordes grandes quedan y sin intensidad no cambia nada."""
+
+    skin = np.array([0.72, 0.56, 0.46])
+    spot = 0.08  # engine_config.h: kSkinSmoothSpot
+
+    def _smooth(self, pixel, blur, amount):
+        from face_shading import skin_smooth
+        return skin_smooth(srgb_to_oklab(pixel), srgb_to_oklab(blur), np.asarray(amount), self.spot)
+
+    def test_la_peca_se_acerca_al_blur(self):
+        freckle = self.skin * 0.9
+        before = float(srgb_to_oklab(freckle)[0])
+        blur_l = float(srgb_to_oklab(self.skin)[0])
+        after = float(self._smooth(freckle, self.skin, 0.8)[0])
+        self.assertGreater(after, before + 0.5 * (blur_l - before))
+        self.assertLess(after, blur_l + 1e-6)
+
+    def test_el_borde_grande_queda(self):
+        brow = self.skin * 0.35  # borde de la ceja o del ojo dentro del blur
+        out = self._smooth(brow, self.skin, 1.0)
+        np.testing.assert_allclose(out, srgb_to_oklab(brow), atol=0.01)
+
+    def test_el_labio_de_l_parecida_no_tine_la_piel(self):
+        # Blur teñido por un labio de L parecida a la piel: el croma frena el suavizado.
+        skin_lab = srgb_to_oklab(self.skin)
+        lip_blur = skin_lab + np.array([0.0, 0.06, 0.02])
+        from face_shading import skin_smooth
+        out = skin_smooth(skin_lab, lip_blur, np.asarray(1.0), self.spot)
+        self.assertLess(float(np.abs(out[1] - skin_lab[1])), 0.2 * 0.06)
+
+    def test_sin_intensidad_no_cambia(self):
+        freckle = self.skin * 0.9
+        np.testing.assert_allclose(self._smooth(freckle, self.skin, 0.0), srgb_to_oklab(freckle), atol=1e-9)
+
+    def test_compose_sin_blur_es_igual(self):
+        camera = np.array([[self.skin * 0.9]])
+        target = srgb_to_oklab(hex_to_srgb("#D4AA8E"))
+        ref = float(srgb_to_oklab(self.skin)[0])
+        plain, _ = compose(camera, [Layer(target, 0.4)], ref)
+        same, _ = compose(camera, [Layer(target, 0.4)], ref, smooth_srgb=camera, smooth_amount=0.8)
+        np.testing.assert_allclose(plain, same, atol=1e-9)
+
+
 class BrowTest(unittest.TestCase):
     """Las cejas solo oscurecen (eyes.frag): rellenan la piel entre los pelos
     y dejan los pelos más oscuros como están."""
