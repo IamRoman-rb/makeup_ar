@@ -138,6 +138,10 @@ Con el build 6 la cámara seguía en negro en el iPhone de prueba. Tres causas e
 
 Los builds de TestFlight llevan `--dart-define=ENGINE_STATS=true`: el badge del motor (fps, tracker o el error) se ve también en release, para que quien prueba pueda mandar una captura. Sacarlo del workflow antes del build que vaya a la App Store si molesta.
 
+### Imagen girada 90° y estirada (build 7, 2026-12-27)
+
+Con el build 7 la cámara ya se veía, pero girada 90° y estirada: iOS no aplicó la rotación de la conexión y llegaban buffers apaisados (1280×720) que se mostraban en la caja vertical. Ahora la rotación se pide también con la sesión andando y, si igual llega apaisado, `captureOutput` gira en el muestreo (`texMatrixLandscape`, s = v, t = u: lo de arriba de la escena queda hacia la derecha del buffer, deducido de las capturas del iPhone) y la salida queda siempre vertical (720×1280).
+
 ## Riesgos conocidos
 
 - **Capturas de pantalla:** iOS no deja bloquearlas (Android sí, con `FLAG_SECURE` mientras la cámara está activa). Lo que se hace: `stats()` informa `UIScreen.main.isCaptured` y `TestFilterView` tapa la cámara mientras la pantalla se graba o se duplica. Una captura suelta solo se puede detectar después de sacada (`userDidTakeScreenshotNotification`); no se usa.

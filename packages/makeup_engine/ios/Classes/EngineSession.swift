@@ -44,6 +44,11 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
   // El buffer de cámara llega derecho (fila 0 arriba): misma convención que la
   // matriz de SurfaceTexture en Android (v invertida). Column-major.
   private static let texMatrix: [Float] = [1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1]
+  // Buffer apaisado (iOS no aplicó la rotación de la conexión): se gira 90° en
+  // el muestreo, como hace la matriz de SurfaceTexture con el sensor en Android.
+  // s = v, t = u. En el iPhone de prueba (2026-12-27) llegaba 1280×720 con lo
+  // de arriba de la escena hacia la derecha del buffer.
+  private static let texMatrixLandscape: [Float] = [0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
 
   private let registry: FlutterTextureRegistry
   private let renderQueue = DispatchQueue(label: "makeup-render", qos: .userInteractive)
@@ -52,6 +57,7 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
   private let engine: OpaquePointer
   private let tracker: FaceTracker
   private let captureSession = AVCaptureSession()
+  private var videoOutput: AVCaptureVideoDataOutput?
 
   // Solo cola de render.
   private var context: EAGLContext?
@@ -174,19 +180,8 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
       return
     }
     captureSession.addOutput(output)
-    // Vertical y sin espejo: el espejo lo hace la matriz de pantalla y el
-    // tracker trabaja sobre la imagen sin espejar, como en Android.
-    if let connection = output.connection(with: .video) {
-      if #available(iOS 17.0, *) {
-        if connection.isVideoRotationAngleSupported(90) { connection.videoRotationAngle = 90 }
-      } else if connection.isVideoOrientationSupported {
-        connection.videoOrientation = .portrait
-      }
-      if connection.isVideoMirroringSupported {
-        connection.automaticallyAdjustsVideoMirroring = false
-        connection.isVideoMirrored = false
-      }
-    }
+    videoOutput = output
+    EngineSession.applyPortrait(output)
     captureSession.commitConfiguration()
     let fps = Int(config[Int(MAKEUP_CONFIG_TARGET_FPS)])
     setFrameRate(device, fps: fps)
@@ -217,13 +212,38 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
         let id = self.registry.register(self)
         self.stateLock.sync { self.textureIdValue = id }
         self.observeLifecycle()
-        self.cameraControlQueue.async { self.captureSession.startRunning() }
+        self.startCamera()
         let info = StartInfo(textureId: id, width: outputWidth, height: outputHeight,
                              previewWidth: preview.0, previewHeight: preview.1, fps: fps,
                              glInfo: self.glInfoText())
         self.startInfo = info
         completion(.success(info))
       }
+    }
+  }
+
+  /// Vertical y sin espejo: el espejo lo hace la matriz de pantalla y el
+  /// tracker trabaja sobre la imagen sin espejar, como en Android. Se pide al
+  /// configurar y otra vez con la sesión andando: en el iPhone de prueba la
+  /// primera no se aplicó (llegaban buffers apaisados). Si igual llegan
+  /// apaisados, captureOutput los gira (texMatrixLandscape).
+  private static func applyPortrait(_ output: AVCaptureVideoDataOutput) {
+    guard let connection = output.connection(with: .video) else { return }
+    if #available(iOS 17.0, *) {
+      if connection.isVideoRotationAngleSupported(90) { connection.videoRotationAngle = 90 }
+    } else if connection.isVideoOrientationSupported {
+      connection.videoOrientation = .portrait
+    }
+    if connection.isVideoMirroringSupported {
+      connection.automaticallyAdjustsVideoMirroring = false
+      connection.isVideoMirrored = false
+    }
+  }
+
+  private func startCamera() {
+    cameraControlQueue.async {
+      self.captureSession.startRunning()
+      if let output = self.videoOutput { EngineSession.applyPortrait(output) }
     }
   }
 
@@ -362,10 +382,15 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
     publishPending(textureId)
     let frameWidth = CVPixelBufferGetWidth(pixels)
     let frameHeight = CVPixelBufferGetHeight(pixels)
-    if frameWidth != width || frameHeight != height {
-      NSLog("%@", "makeup_engine: la cámara entrega \(frameWidth)×\(frameHeight) (se esperaba \(width)×\(height)), se adapta")
-      guard frameWidth > 0, frameHeight > 0, adaptToFrameSize(width: frameWidth, height: frameHeight) else { return }
+    // Salida siempre vertical: un buffer apaisado se gira en el muestreo.
+    let landscape = frameWidth > frameHeight
+    let outWidth = min(frameWidth, frameHeight)
+    let outHeight = max(frameWidth, frameHeight)
+    if outWidth != width || outHeight != height {
+      NSLog("%@", "makeup_engine: la cámara entrega \(frameWidth)×\(frameHeight) (salida \(width)×\(height)), se adapta")
+      guard outWidth > 0, adaptToFrameSize(width: outWidth, height: outHeight) else { return }
     }
+    let matrix = landscape ? EngineSession.texMatrixLandscape : EngineSession.texMatrix
     var cvTexture: CVOpenGLESTexture?
     guard CVOpenGLESTextureCacheCreateTextureFromImage(
       kCFAllocatorDefault, cache, pixels, nil, GLenum(GL_TEXTURE_2D), GL_RGBA, GLsizei(frameWidth),
@@ -390,7 +415,7 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
       glTexParameteri(GLenum(GL_TEXTURE_2D), GLenum(GL_TEXTURE_WRAP_T), GL_CLAMP_TO_EDGE)
       glBindTexture(GLenum(GL_TEXTURE_2D), 0)
       makeup_set_camera_texture(engine, name)
-      let result = EngineSession.texMatrix.withUnsafeBufferPointer {
+      let result = matrix.withUnsafeBufferPointer {
         makeup_draw_frame(engine, $0.baseAddress, Int32(width), Int32(height), frameStart, timestamp)
       }
       let output = outputs[target]
@@ -478,7 +503,7 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
         let error = note.userInfo?[AVCaptureSessionErrorKey] as? Error
         self.lastError = "error de cámara: \(error.map { "\($0)" } ?? "desconocido")"
         if !self.released, !self.stateLock.sync({ self.pausedFlag }) {
-          self.cameraControlQueue.async { self.captureSession.startRunning() }
+          self.startCamera()
         }
       },
     ]
@@ -500,7 +525,7 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
     if released || !stateLock.sync({ pausedFlag }) { return }
     stateLock.sync { pausedFlag = false }
     tracker.setEnabled(trackingWanted)
-    cameraControlQueue.async { self.captureSession.startRunning() }
+    startCamera()
   }
 
   // MARK: - Opciones (main)
