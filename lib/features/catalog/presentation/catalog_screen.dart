@@ -28,12 +28,14 @@ class CatalogScreen extends StatefulWidget {
 }
 
 class _CatalogScreenState extends State<CatalogScreen> {
-  // Filtros del catálogo: "Todos" y las ocasiones (LookCategory.occasions; el
-  // valor guardado en la base nunca se traduce). Los looks con otra categoría
-  // (looks viejos por región) solo aparecen en "Todos".
+  // Filtros del catálogo: "Todos", las ocasiones (LookCategory.occasions; el
+  // valor guardado en la base nunca se traduce) y "Ojos", donde están los
+  // filtros de solo delineado. Los looks con otra categoría (looks viejos por
+  // región) solo aparecen en "Todos".
   static final List<String> internalCategories = [
     'All',
     for (final category in LookCategory.occasions) category.wireName,
+    LookCategory.eyes.wireName,
   ];
   int selectedCategoryIndex = 0;
 

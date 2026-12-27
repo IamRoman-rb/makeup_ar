@@ -702,6 +702,99 @@
       "thumbnailUrl": "/thumbs/preset-cocktail_mocha.webp"
     },
     {
+      "id": "preset-cocktail_icy_blue",
+      "name": {
+        "es": "Azul hielo",
+        "en": "Icy blue",
+        "pt": "Azul gelo",
+        "fr": "Bleu glacé"
+      },
+      "category": "Cocktail",
+      "vipOnly": false,
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Azul hielo",
+        "lips": {
+          "color": "#BA6672",
+          "opacity": 0.6,
+          "finish": "gloss",
+          "gloss": 0.3,
+          "lumaFollow": 0.9,
+          "liner": {
+            "color": "#9E525C",
+            "opacity": 0.3
+          }
+        },
+        "cheeks": {
+          "color": "#E08A7A",
+          "opacity": 0.3,
+          "spread": 0.75,
+          "placement": "high"
+        },
+        "eyes": {
+          "shadow": [
+            {
+              "color": "#7FB8E6",
+              "opacity": 0.7,
+              "region": "lid",
+              "finish": "shimmer",
+              "sparkleColor": "#E6F6FF"
+            },
+            {
+              "color": "#3D78B8",
+              "opacity": 0.55,
+              "region": "outer_v",
+              "finish": "matte"
+            },
+            {
+              "color": "#5B9BD5",
+              "opacity": 0.45,
+              "region": "lower_lid",
+              "finish": "shimmer",
+              "sparkleColor": "#D8EEFF"
+            },
+            {
+              "color": "#DDEFFA",
+              "opacity": 0.45,
+              "region": "inner_corner",
+              "finish": "shimmer",
+              "sparkleColor": "#F4FBFF"
+            }
+          ],
+          "liner": {
+            "color": "#1A1A22",
+            "opacity": 0.75,
+            "thickness": 0.3,
+            "wing": 0.25
+          },
+          "lashes": {
+            "opacity": 0.9,
+            "length": 0.75,
+            "volume": 0.75
+          },
+          "brows": {
+            "color": "#6B4A34",
+            "opacity": 0.35
+          }
+        },
+        "skin": {
+          "foundation": {
+            "color": "#D9A988",
+            "coverage": 0.45
+          },
+          "contour": {
+            "color": "#8A5A44",
+            "opacity": 0.22
+          },
+          "highlight": {
+            "color": "#F0D2B4",
+            "opacity": 0.25
+          }
+        }
+      },
+      "thumbnailUrl": "/thumbs/preset-cocktail_icy_blue.webp"
+    },
+    {
       "id": "preset-gothic_vampire",
       "name": {
         "es": "Gótico vampiro",
@@ -926,6 +1019,150 @@
         }
       },
       "thumbnailUrl": "/thumbs/preset-gothic_black.webp"
+    },
+    {
+      "id": "preset-liner_black",
+      "name": {
+        "es": "Delineado negro",
+        "en": "Black eyeliner",
+        "pt": "Delineado preto",
+        "fr": "Eye-liner noir"
+      },
+      "category": "Eyes",
+      "vipOnly": false,
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Delineado negro",
+        "eyes": {
+          "liner": {
+            "color": "#111111",
+            "opacity": 0.9,
+            "thickness": 0.4,
+            "wing": 0.45
+          }
+        }
+      },
+      "thumbnailUrl": "/thumbs/preset-liner_black.webp"
+    },
+    {
+      "id": "preset-liner_brown",
+      "name": {
+        "es": "Delineado marrón",
+        "en": "Brown eyeliner",
+        "pt": "Delineado marrom",
+        "fr": "Eye-liner brun"
+      },
+      "category": "Eyes",
+      "vipOnly": false,
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Delineado marrón",
+        "eyes": {
+          "liner": {
+            "color": "#4A2C1E",
+            "opacity": 0.9,
+            "thickness": 0.4,
+            "wing": 0.45
+          }
+        }
+      },
+      "thumbnailUrl": "/thumbs/preset-liner_brown.webp"
+    },
+    {
+      "id": "preset-liner_navy",
+      "name": {
+        "es": "Delineado azul marino",
+        "en": "Navy eyeliner",
+        "pt": "Delineado azul-marinho",
+        "fr": "Eye-liner bleu marine"
+      },
+      "category": "Eyes",
+      "vipOnly": false,
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Delineado azul marino",
+        "eyes": {
+          "liner": {
+            "color": "#1F2E5C",
+            "opacity": 0.9,
+            "thickness": 0.4,
+            "wing": 0.45
+          }
+        }
+      },
+      "thumbnailUrl": "/thumbs/preset-liner_navy.webp"
+    },
+    {
+      "id": "preset-liner_green",
+      "name": {
+        "es": "Delineado verde",
+        "en": "Green eyeliner",
+        "pt": "Delineado verde",
+        "fr": "Eye-liner vert"
+      },
+      "category": "Eyes",
+      "vipOnly": false,
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Delineado verde",
+        "eyes": {
+          "liner": {
+            "color": "#1F5A45",
+            "opacity": 0.9,
+            "thickness": 0.4,
+            "wing": 0.45
+          }
+        }
+      },
+      "thumbnailUrl": "/thumbs/preset-liner_green.webp"
+    },
+    {
+      "id": "preset-liner_plum",
+      "name": {
+        "es": "Delineado ciruela",
+        "en": "Plum eyeliner",
+        "pt": "Delineado ameixa",
+        "fr": "Eye-liner prune"
+      },
+      "category": "Eyes",
+      "vipOnly": false,
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Delineado ciruela",
+        "eyes": {
+          "liner": {
+            "color": "#5A2A5E",
+            "opacity": 0.9,
+            "thickness": 0.4,
+            "wing": 0.45
+          }
+        }
+      },
+      "thumbnailUrl": "/thumbs/preset-liner_plum.webp"
+    },
+    {
+      "id": "preset-liner_burgundy",
+      "name": {
+        "es": "Delineado bordó",
+        "en": "Burgundy eyeliner",
+        "pt": "Delineado bordô",
+        "fr": "Eye-liner bordeaux"
+      },
+      "category": "Eyes",
+      "vipOnly": false,
+      "recipe": {
+        "schema": "makeup-recipe/2",
+        "name": "Delineado bordó",
+        "eyes": {
+          "liner": {
+            "color": "#6B1E2E",
+            "opacity": 0.9,
+            "thickness": 0.4,
+            "wing": 0.45
+          }
+        }
+      },
+      "thumbnailUrl": "/thumbs/preset-liner_burgundy.webp"
     }
   ]
 }

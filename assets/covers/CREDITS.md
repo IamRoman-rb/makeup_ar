@@ -17,3 +17,17 @@ Recortadas a 4:5 y convertidas a WebP 800×1000 (calidad 78). Descargadas el 202
 | `gothic_vampire.webp` | [Dramatic Red Lipstick on Dark Background](https://www.pexels.com/photo/34837865/) | Ray Suarez |
 | `gothic_plum.webp` | [Makeup](https://www.pexels.com/photo/27421762/) | ishak ektiren |
 | `gothic_black.webp` | [Minimalist Black Lipstick on Textured Surface](https://www.pexels.com/photo/29194536/) | Vural Yavas |
+
+## Ilustraciones propias
+
+Las portadas de Azul hielo y de los filtros de delineado no son fotos: son ilustraciones generadas para la app el 2026-12-27, sin personas y sin material de terceros. Muestran un ojo con delineado alado en el color de cada filtro y, en Azul hielo, una paleta con los colores de la receta. WebP 800×1000 (calidad 78).
+
+| Archivo | Ilustración |
+|---|---|
+| `cocktail_icy_blue.webp` | Paleta de sombras celestes y azules, labial rosado |
+| `liner_black.webp` | Ojo con delineado alado negro |
+| `liner_brown.webp` | Ojo con delineado alado marrón |
+| `liner_navy.webp` | Ojo con delineado alado azul marino |
+| `liner_green.webp` | Ojo con delineado alado verde |
+| `liner_plum.webp` | Ojo con delineado alado ciruela |
+| `liner_burgundy.webp` | Ojo con delineado alado bordó |

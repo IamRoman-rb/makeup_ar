@@ -81,7 +81,10 @@ void main() {
       final steps = look?.steps ?? const <TutorialStep>[];
       expect(steps.length, greaterThanOrEqualTo(5), reason: preset.id);
       expect(steps.first.titleFor('fr'), isNot(steps.first.titleFor('es')), reason: 'traducido');
-      expect(steps.expand((s) => s.colors), contains(preset.recipe.lips?.color.rgb), reason: preset.id);
+      // El color principal: los labios, o el delineado en los filtros de solo delineado.
+      final main = preset.recipe.lips?.color ?? preset.recipe.eyes?.liner?.color;
+      expect(main, isNotNull, reason: preset.id);
+      expect(steps.expand((s) => s.colors), contains(main!.rgb), reason: preset.id);
     }
   });
 

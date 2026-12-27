@@ -34,13 +34,16 @@ class LookCover extends StatelessWidget {
     return 'assets/$path';
   }
 
-  /// Colores de la receta para el degradé: labios, rubor y sombras (hasta 3).
+  /// Colores de la receta para el degradé: labios, rubor, sombras y delineado
+  /// (hasta 3).
   static List<Color> coverColors(MakeupRecipe? recipe) {
     if (recipe == null) return const [];
     final colors = <RecipeColor>[
       ?recipe.lips?.color,
       ?recipe.cheeks?.color,
       for (final layer in recipe.eyes?.shadow ?? const <EyeShadowLayer>[]) layer.color,
+      // Los filtros de solo delineado no traen otro color.
+      ?recipe.eyes?.liner?.color,
     ];
     return [for (final color in colors.take(3)) Color(0xFF000000 | color.rgb)];
   }

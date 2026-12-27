@@ -16,7 +16,8 @@ final class RecipePreset {
   final String id;
 
   /// Ocasión del catálogo, como se guarda en `looks.category`
-  /// (LookCategory.occasions: 'Day', 'Night', 'Cocktail', 'Gothic').
+  /// (LookCategory.occasions: 'Day', 'Night', 'Cocktail', 'Gothic'; los
+  /// filtros de solo delineado van en 'Eyes').
   final String category;
   final MakeupRecipe recipe;
 
@@ -318,6 +319,33 @@ abstract final class RecipePresets {
         ],
       },
     ),
+    _PresetDefinition(
+      id: 'cocktail_icy_blue',
+      category: 'Cocktail',
+      keywords: ['azul', 'blue', 'bleu', 'celeste', 'turquesa', 'hielo', 'ice', 'icy', 'gelo', 'glace', 'glacial', 'fiesta', 'party', 'festa', 'fete', 'colorido', 'colorful'],
+      json: {
+        'schema': kMakeupRecipeSchemaV2,
+        'name': 'Azul hielo',
+        'lips': {'color': '#BA6672', 'opacity': 0.6, 'finish': 'gloss', 'gloss': 0.3, 'lumaFollow': 0.9, 'liner': {'color': '#9E525C', 'opacity': 0.3}},
+        'cheeks': {'color': '#E08A7A', 'opacity': 0.3, 'spread': 0.75, 'placement': 'high'},
+        'eyes': {
+          'shadow': [
+            {'color': '#7FB8E6', 'opacity': 0.7, 'region': 'lid', 'finish': 'shimmer', 'sparkleColor': '#E6F6FF'},
+            {'color': '#3D78B8', 'opacity': 0.55, 'region': 'outer_v', 'finish': 'matte'},
+            {'color': '#5B9BD5', 'opacity': 0.45, 'region': 'lower_lid', 'finish': 'shimmer', 'sparkleColor': '#D8EEFF'},
+            {'color': '#DDEFFA', 'opacity': 0.45, 'region': 'inner_corner', 'finish': 'shimmer', 'sparkleColor': '#F4FBFF'},
+          ],
+          'liner': {'color': '#1A1A22', 'opacity': 0.75, 'thickness': 0.3, 'wing': 0.25},
+          'lashes': {'opacity': 0.9, 'length': 0.75, 'volume': 0.75},
+          'brows': {'color': '#6B4A34', 'opacity': 0.35},
+        },
+        'skin': {
+          'foundation': {'color': '#D9A988', 'coverage': 0.45},
+          'contour': {'color': '#8A5A44', 'opacity': 0.22},
+          'highlight': {'color': '#F0D2B4', 'opacity': 0.25},
+        },
+      },
+    ),
     // ── Gótico ──
     _PresetDefinition(
       id: 'gothic_vampire',
@@ -390,6 +418,79 @@ abstract final class RecipePresets {
         'skin': {
           'contour': {'color': '#5E4E4E', 'opacity': 0.3},
           'highlight': {'color': '#E6CDBE', 'opacity': 0.18},
+        },
+      },
+    ),
+    // ── Delineado: solo delineado, para aprender a delinearse ──
+    _PresetDefinition(
+      id: 'liner_black',
+      category: 'Eyes',
+      keywords: ['delineado', 'delineador', 'eyeliner', 'liner', 'delinear', 'aprender', 'learn', 'practicar', 'practice', 'rabito', 'cola', 'gatuno', 'cat eye', 'negro', 'black', 'preto', 'noir'],
+      json: {
+        'schema': kMakeupRecipeSchemaV2,
+        'name': 'Delineado negro',
+        'eyes': {
+          'liner': {'color': '#111111', 'opacity': 0.9, 'thickness': 0.4, 'wing': 0.45},
+        },
+      },
+    ),
+    _PresetDefinition(
+      id: 'liner_brown',
+      category: 'Eyes',
+      keywords: ['delineado', 'delineador', 'eyeliner', 'liner', 'delinear', 'aprender', 'learn', 'practicar', 'practice', 'rabito', 'cola', 'gatuno', 'cat eye', 'marron', 'brown', 'marrom', 'brun', 'cafe', 'chocolate'],
+      json: {
+        'schema': kMakeupRecipeSchemaV2,
+        'name': 'Delineado marrón',
+        'eyes': {
+          'liner': {'color': '#4A2C1E', 'opacity': 0.9, 'thickness': 0.4, 'wing': 0.45},
+        },
+      },
+    ),
+    _PresetDefinition(
+      id: 'liner_navy',
+      category: 'Eyes',
+      keywords: ['delineado', 'delineador', 'eyeliner', 'liner', 'delinear', 'aprender', 'learn', 'practicar', 'practice', 'rabito', 'cola', 'gatuno', 'cat eye', 'azul', 'azul marino', 'navy', 'marinho', 'marine', 'azul oscuro'],
+      json: {
+        'schema': kMakeupRecipeSchemaV2,
+        'name': 'Delineado azul marino',
+        'eyes': {
+          'liner': {'color': '#1F2E5C', 'opacity': 0.9, 'thickness': 0.4, 'wing': 0.45},
+        },
+      },
+    ),
+    _PresetDefinition(
+      id: 'liner_green',
+      category: 'Eyes',
+      keywords: ['delineado', 'delineador', 'eyeliner', 'liner', 'delinear', 'aprender', 'learn', 'practicar', 'practice', 'rabito', 'cola', 'gatuno', 'cat eye', 'verde', 'green', 'vert', 'esmeralda', 'emerald'],
+      json: {
+        'schema': kMakeupRecipeSchemaV2,
+        'name': 'Delineado verde',
+        'eyes': {
+          'liner': {'color': '#1F5A45', 'opacity': 0.9, 'thickness': 0.4, 'wing': 0.45},
+        },
+      },
+    ),
+    _PresetDefinition(
+      id: 'liner_plum',
+      category: 'Eyes',
+      keywords: ['delineado', 'delineador', 'eyeliner', 'liner', 'delinear', 'aprender', 'learn', 'practicar', 'practice', 'rabito', 'cola', 'gatuno', 'cat eye', 'ciruela', 'plum', 'ameixa', 'prune', 'violeta', 'purple'],
+      json: {
+        'schema': kMakeupRecipeSchemaV2,
+        'name': 'Delineado ciruela',
+        'eyes': {
+          'liner': {'color': '#5A2A5E', 'opacity': 0.9, 'thickness': 0.4, 'wing': 0.45},
+        },
+      },
+    ),
+    _PresetDefinition(
+      id: 'liner_burgundy',
+      category: 'Eyes',
+      keywords: ['delineado', 'delineador', 'eyeliner', 'liner', 'delinear', 'aprender', 'learn', 'practicar', 'practice', 'rabito', 'cola', 'gatuno', 'cat eye', 'bordo', 'burgundy', 'bordeaux', 'borgonha', 'vino', 'wine'],
+      json: {
+        'schema': kMakeupRecipeSchemaV2,
+        'name': 'Delineado bordó',
+        'eyes': {
+          'liner': {'color': '#6B1E2E', 'opacity': 0.9, 'thickness': 0.4, 'wing': 0.45},
         },
       },
     ),

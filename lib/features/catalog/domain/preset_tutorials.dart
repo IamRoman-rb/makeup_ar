@@ -194,6 +194,71 @@ abstract final class PresetTutorials {
     ),
   );
 
+  // ── Delineado: el mismo paso a paso para todos los colores ──
+
+  static const List<_Step> _linerSteps = [
+    _Step(
+      [TutorialPart.prep],
+      _T('Prepará el párpado y la postura', 'Prep the lid and your posture', 'Prepare a pálpebra e a postura', 'Préparez la paupière et la posture'),
+      _T(
+        'Un poco de primer o corrector en el párpado y polvo encima, así la línea no se corre. Espejo a la altura de los ojos y el codo apoyado en la mesa: con la mano firme el trazo sale mucho más parejo.',
+        'A little primer or concealer on the lid with powder on top so the line stays put. Mirror at eye level and your elbow resting on the table: a steady hand makes a much more even line.',
+        'Um pouco de primer ou corretivo na pálpebra e pó por cima, assim a linha não borra. Espelho na altura dos olhos e o cotovelo apoiado na mesa: com a mão firme o traço sai bem mais uniforme.',
+        "Un peu de base ou d'anticernes sur la paupière et de la poudre par-dessus pour que le trait tienne. Miroir à hauteur des yeux et coude posé sur la table : une main stable donne un trait bien plus régulier.",
+      ),
+    ),
+    _Step(
+      [TutorialPart.liner],
+      _T('Marcá la guía de la cola', 'Mark the wing guide', 'Marque a guia do gatinho', 'Tracez le repère de la virgule'),
+      _T(
+        'Imaginá una línea que va desde la aleta de la nariz, pasa por el extremo externo del ojo y sigue hacia la punta de la ceja. Marcá ahí un trazo corto: esa es la cola. Mirá de frente al espejo, con el ojo abierto.',
+        'Picture a line from the side of your nose, through the outer corner of the eye, towards the tail of the brow. Draw a short stroke on it: that is your wing. Look straight into the mirror with your eye open.',
+        'Imagine uma linha que sai da asa do nariz, passa pelo canto externo do olho e segue até a ponta da sobrancelha. Faça ali um traço curto: esse é o gatinho. Olhe de frente para o espelho, com o olho aberto.',
+        "Imaginez une ligne qui part de l'aile du nez, passe par le coin externe de l'œil et va vers la queue du sourcil. Tracez-y un petit trait : c'est la virgule. Regardez le miroir de face, l'œil ouvert.",
+      ),
+    ),
+    _Step(
+      [TutorialPart.liner],
+      _T('Del centro hacia afuera', 'From the centre outwards', 'Do centro para fora', "Du centre vers l'extérieur"),
+      _T(
+        'Bajá la mirada hacia el espejo con el ojo entreabierto. Desde el centro del párpado, pegado a las pestañas, hacé trazos cortos hacia afuera hasta unirte con la cola. Si te tiembla la mano, marcá puntitos y después unilos.',
+        'Look down into the mirror with your eye half open. From the middle of the lid, right against the lashes, make short strokes outwards until you meet the wing. If your hand shakes, dot it first and then join the dots.',
+        'Olhe para baixo no espelho com o olho entreaberto. Do centro da pálpebra, rente aos cílios, faça traços curtos para fora até encontrar o gatinho. Se a mão tremer, marque pontinhos e depois una.',
+        "Baissez le regard vers le miroir, l'œil mi-clos. Du milieu de la paupière, au ras des cils, faites de petits traits vers l'extérieur jusqu'à rejoindre la virgule. Si votre main tremble, faites des points puis reliez-les.",
+      ),
+    ),
+    _Step(
+      [TutorialPart.liner],
+      _T('Cerrá y rellená la cola', 'Close and fill the wing', 'Feche e preencha o gatinho', 'Fermez et remplissez la virgule'),
+      _T(
+        'Desde la punta de la cola volvé hacia el párpado en diagonal, formando un triangulito, y rellenalo. Así la cola queda firme y no se ve flotando.',
+        'From the tip of the wing, come back down to the lid at an angle to make a small triangle, then fill it in. That keeps the wing solid instead of floating.',
+        'Da ponta do gatinho volte para a pálpebra na diagonal, formando um triangulozinho, e preencha. Assim o gatinho fica firme e não parece solto.',
+        "De la pointe de la virgule, revenez en diagonale vers la paupière pour former un petit triangle, puis remplissez-le. La virgule reste nette au lieu de flotter.",
+      ),
+    ),
+    _Step(
+      [TutorialPart.liner],
+      _T('Terminá hacia el lagrimal', 'Finish towards the inner corner', 'Termine em direção ao canto interno', 'Terminez vers le coin interne'),
+      _T(
+        'Completá desde el centro hacia adentro con una línea más fina, bien pegada a las pestañas, y afinala antes de llegar al lagrimal.',
+        'Finish from the centre inwards with a thinner line, tight against the lashes, tapering it off before the inner corner.',
+        'Complete do centro para dentro com uma linha mais fina, bem rente aos cílios, afinando antes de chegar ao canto interno.',
+        "Terminez du centre vers l'intérieur avec un trait plus fin, bien au ras des cils, en l'affinant avant le coin interne.",
+      ),
+    ),
+    _Step(
+      [TutorialPart.liner],
+      _T('Emparejá los dos ojos', 'Match both eyes', 'Iguale os dois olhos', 'Harmonisez les deux yeux'),
+      _T(
+        'Mirá de frente y compará el alto y el largo de las dos colas. Corregí con un hisopo con desmaquillante o con corrector en un pincel plano. Con el filtro de la app probá el color y el largo de la cola antes de hacerlo de verdad.',
+        'Look straight ahead and compare the height and length of both wings. Fix them with a cotton bud dipped in makeup remover, or concealer on a flat brush. Use the app filter to try the colour and the wing length before doing it for real.',
+        'Olhe de frente e compare a altura e o comprimento dos dois gatinhos. Corrija com um cotonete com demaquilante ou com corretivo num pincel chato. Com o filtro do app, teste a cor e o tamanho do gatinho antes de fazer de verdade.',
+        "Regardez de face et comparez la hauteur et la longueur des deux virgules. Corrigez avec un coton-tige imbibé de démaquillant ou de l'anticernes au pinceau plat. Avec le filtre de l'appli, essayez la couleur et la longueur de la virgule avant de le faire pour de vrai.",
+      ),
+    ),
+  ];
+
   // ── Tutoriales por filtro ──
 
   static const Map<String, List<_Step>> _byPreset = {
@@ -700,6 +765,70 @@ abstract final class PresetTutorials {
       ),
     ],
 
+    'cocktail_icy_blue': [
+      _prepNight,
+      _Step(
+        [TutorialPart.lid],
+        _T('Celeste perlado', 'Pearly sky blue', 'Azul-celeste perolado', 'Bleu ciel nacré'),
+        _T(
+          'Celeste con brillo en todo el párpado móvil, a toques con el dedo para que rinda el brillo. Difuminá el borde hacia afuera y un poco hacia arriba.',
+          'Shimmery sky blue over the whole mobile lid, patted on with a finger so the shine shows. Blend the edge outwards and slightly up.',
+          'Azul-celeste cintilante na pálpebra móvel toda, batidinho com o dedo para o brilho render. Esfume a borda para fora e um pouco para cima.',
+          "Bleu ciel irisé sur toute la paupière mobile, tapoté au doigt pour faire ressortir l'éclat. Estompez le bord vers l'extérieur et un peu vers le haut.",
+        ),
+      ),
+      _Step(
+        [TutorialPart.outerV, TutorialPart.lowerLid],
+        _T('Profundidad en azul', 'Deeper blue', 'Profundidade em azul', 'Profondeur en bleu'),
+        _T(
+          'Azul más intenso en la esquina externa, en forma de V suave, y el azul medio con brillo bajo las pestañas inferiores, uniéndose con la esquina.',
+          'A deeper blue on the outer corner in a soft V, and the mid blue with shimmer under the lower lashes, joining the corner.',
+          'Azul mais intenso no canto externo, em V suave, e o azul médio cintilante abaixo dos cílios inferiores, unindo com o canto.',
+          "Un bleu plus intense au coin externe en V doux, et le bleu moyen irisé sous les cils inférieurs, en rejoignant le coin.",
+        ),
+      ),
+      _Step(
+        [TutorialPart.innerCorner],
+        _T('Lagrimal helado', 'Icy inner corner', 'Canto interno gelado', 'Coin interne glacé'),
+        _T(
+          'Un toque de celeste casi blanco con brillo en el lagrimal para abrir la mirada.',
+          'A touch of almost-white shimmery blue on the inner corner to open up the eyes.',
+          'Um toque de azul quase branco cintilante no canto interno para abrir o olhar.',
+          "Une touche de bleu presque blanc irisé au coin interne pour ouvrir le regard.",
+        ),
+      ),
+      _Step(
+        [TutorialPart.liner, TutorialPart.lashes],
+        _T('Delineado fino y pestañas', 'Thin liner and lashes', 'Delineado fino e cílios', 'Trait fin et cils'),
+        _T(
+          'Delineado negro fino pegado a las pestañas con una cola corta, y máscara en varias capas.',
+          'Thin black liner tight against the lashes with a short flick, and several coats of mascara.',
+          'Delineado preto fino rente aos cílios com um gatinho curto, e máscara em várias camadas.',
+          'Trait noir fin au ras des cils avec une petite virgule, et plusieurs couches de mascara.',
+        ),
+      ),
+      _browsSoft,
+      _Step(
+        [TutorialPart.cheeks, TutorialPart.contour, TutorialPart.highlight],
+        _T('Pómulos rosados', 'Rosy cheekbones', 'Maçãs rosadas', 'Pommettes rosées'),
+        _T(
+          'Contorno cálido bajo el pómulo, rubor durazno rosado encima, bien alto, e iluminador en la parte más alta del pómulo.',
+          'Warm contour under the cheekbone, rosy peach blush above it, nice and high, and highlighter on the top of the cheekbone.',
+          'Contorno quente abaixo da maçã do rosto, blush pêssego rosado por cima, bem alto, e iluminador no ponto mais alto da maçã.',
+          "Contouring chaud sous la pommette, blush pêche rosé au-dessus, bien haut, et enlumineur sur le haut de la pommette.",
+        ),
+      ),
+      _Step(
+        [TutorialPart.lips],
+        _T('Labios rosados con brillo', 'Glossy pink lips', 'Lábios rosados com brilho', 'Lèvres roses brillantes'),
+        _T(
+          'Perfilá con un lápiz rosado un poco más oscuro, rellená con labial rosa y un toque de gloss en el centro.',
+          'Line with a slightly darker pink pencil, fill in with pink lipstick and add a touch of gloss in the centre.',
+          'Contorne com um lápis rosado um pouco mais escuro, preencha com batom rosa e um toque de gloss no centro.',
+          "Dessinez le contour avec un crayon rose un peu plus foncé, remplissez au rouge rose et ajoutez une touche de gloss au centre.",
+        ),
+      ),
+    ],
     // ── Gótico ──
     'gothic_vampire': [
       _prepGothic,
@@ -868,5 +997,12 @@ abstract final class PresetTutorials {
         ),
       ),
     ],
+    // ── Delineado ──
+    'liner_black': _linerSteps,
+    'liner_brown': _linerSteps,
+    'liner_navy': _linerSteps,
+    'liner_green': _linerSteps,
+    'liner_plum': _linerSteps,
+    'liner_burgundy': _linerSteps,
   };
 }

@@ -8568,6 +8568,1315 @@
   "maxShading": 1.092285
  },
  {
+  "recipe": "Azul hielo",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "lips",
+  "camera": [
+   0.903172,
+   0.652832,
+   0.641015
+  ],
+  "out": [
+   0.813899,
+   0.511786,
+   0.534749
+  ],
+  "maxShading": 1.260303
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "lipLiner",
+  "camera": [
+   0.903172,
+   0.652832,
+   0.641015
+  ],
+  "out": [
+   0.754698,
+   0.453089,
+   0.480695
+  ],
+  "maxShading": 1.42041
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "cheeks",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.898575,
+   0.717932,
+   0.628761
+  ],
+  "maxShading": 1.099609
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.878965,
+   0.734341,
+   0.621879
+  ],
+  "maxShading": 1.125537
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "contour",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.819557,
+   0.69009,
+   0.593818
+  ],
+  "maxShading": 1.568652
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "highlight",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.918976,
+   0.811651,
+   0.711566
+  ],
+  "maxShading": 1.04541
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.259676,
+   0.241454,
+   0.253449
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "shadow0",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.654497,
+   0.77037,
+   0.865493
+  ],
+  "maxShading": 1.078516
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "shadow1",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.539267,
+   0.620561,
+   0.724368
+  ],
+  "maxShading": 1.270264
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "shadow2",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.680173,
+   0.73153,
+   0.783963
+  ],
+  "maxShading": 1.141064
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "shadow3",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.900289,
+   0.871376,
+   0.836521
+  ],
+  "maxShading": 1.014502
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "lips",
+  "camera": [
+   0.796575,
+   0.55644,
+   0.545826
+  ],
+  "out": [
+   0.765149,
+   0.46926,
+   0.492617
+  ],
+  "maxShading": 1.260303
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "lipLiner",
+  "camera": [
+   0.796575,
+   0.55644,
+   0.545826
+  ],
+  "out": [
+   0.721028,
+   0.424009,
+   0.451943
+  ],
+  "maxShading": 1.42041
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "cheeks",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.846993,
+   0.63948,
+   0.538233
+  ],
+  "maxShading": 1.099609
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.839506,
+   0.672473,
+   0.550408
+  ],
+  "maxShading": 1.125537
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "contour",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.764735,
+   0.604289,
+   0.494665
+  ],
+  "maxShading": 1.568652
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "highlight",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.851466,
+   0.71394,
+   0.602397
+  ],
+  "maxShading": 1.04541
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.247342,
+   0.22099,
+   0.228996
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "shadow0",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.639046,
+   0.738826,
+   0.826375
+  ],
+  "maxShading": 1.078516
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "shadow1",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.515233,
+   0.573946,
+   0.666709
+  ],
+  "maxShading": 1.270264
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "shadow2",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.648974,
+   0.673733,
+   0.713776
+  ],
+  "maxShading": 1.141064
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "shadow3",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.864001,
+   0.809315,
+   0.76357
+  ],
+  "maxShading": 1.014502
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "lips",
+  "camera": [
+   0.667978,
+   0.44157,
+   0.432725
+  ],
+  "out": [
+   0.705174,
+   0.417299,
+   0.441254
+  ],
+  "maxShading": 1.260303
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "lipLiner",
+  "camera": [
+   0.667978,
+   0.44157,
+   0.432725
+  ],
+  "out": [
+   0.679417,
+   0.388252,
+   0.416666
+  ],
+  "maxShading": 1.42041
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "cheeks",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.769385,
+   0.549445,
+   0.442197
+  ],
+  "maxShading": 1.099609
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.77944,
+   0.600915,
+   0.474054
+  ],
+  "maxShading": 1.125537
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "contour",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.681613,
+   0.506177,
+   0.390062
+  ],
+  "maxShading": 1.568652
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "highlight",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.753715,
+   0.602595,
+   0.487774
+  ],
+  "maxShading": 1.04541
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.228134,
+   0.197208,
+   0.202594
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "shadow0",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.61283,
+   0.701564,
+   0.783421
+  ],
+  "maxShading": 1.078516
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "shadow1",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.475184,
+   0.519214,
+   0.603759
+  ],
+  "maxShading": 1.270264
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "shadow2",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.598507,
+   0.606711,
+   0.638253
+  ],
+  "maxShading": 1.141064
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "shadow3",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.806921,
+   0.737236,
+   0.68528
+  ],
+  "maxShading": 1.014502
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "lips",
+  "camera": [
+   0.50907,
+   0.302416,
+   0.296593
+  ],
+  "out": [
+   0.628845,
+   0.35179,
+   0.376763
+  ],
+  "maxShading": 1.260303
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "lipLiner",
+  "camera": [
+   0.50907,
+   0.302416,
+   0.296593
+  ],
+  "out": [
+   0.626132,
+   0.342766,
+   0.371951
+  ],
+  "maxShading": 1.42041
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "cheeks",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.656162,
+   0.4429,
+   0.346515
+  ],
+  "maxShading": 1.099609
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.690648,
+   0.515126,
+   0.397027
+  ],
+  "maxShading": 1.125537
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "contour",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.560551,
+   0.390946,
+   0.287048
+  ],
+  "maxShading": 1.568652
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "highlight",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.61656,
+   0.47386,
+   0.375857
+  ],
+  "maxShading": 1.04541
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.199476,
+   0.168464,
+   0.175094
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "shadow0",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.571647,
+   0.655475,
+   0.737411
+  ],
+  "maxShading": 1.078516
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "shadow1",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.413298,
+   0.452062,
+   0.536754
+  ],
+  "maxShading": 1.270264
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "shadow2",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.52242,
+   0.526156,
+   0.559812
+  ],
+  "maxShading": 1.141064
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "shadow3",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.721209,
+   0.650319,
+   0.604789
+  ],
+  "maxShading": 1.014502
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "lips",
+  "camera": [
+   0.338438,
+   0.1574,
+   0.157487
+  ],
+  "out": [
+   0.54316,
+   0.279113,
+   0.305781
+  ],
+  "maxShading": 1.260303
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "lipLiner",
+  "camera": [
+   0.338438,
+   0.1574,
+   0.157487
+  ],
+  "out": [
+   0.565812,
+   0.291687,
+   0.322045
+  ],
+  "maxShading": 1.42041
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "cheeks",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.509414,
+   0.337452,
+   0.275365
+  ],
+  "maxShading": 1.099609
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "foundation",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.572895,
+   0.428039,
+   0.338394
+  ],
+  "maxShading": 1.125537
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "contour",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.405184,
+   0.278361,
+   0.212686
+  ],
+  "maxShading": 1.568652
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "highlight",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.449983,
+   0.352827,
+   0.295464
+  ],
+  "maxShading": 1.04541
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.161125,
+   0.138775,
+   0.152238
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "shadow0",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.512993,
+   0.606114,
+   0.697565
+  ],
+  "maxShading": 1.078516
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "shadow1",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.326763,
+   0.380766,
+   0.478782
+  ],
+  "maxShading": 1.270264
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "shadow2",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.420599,
+   0.443607,
+   0.494519
+  ],
+  "maxShading": 1.141064
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "shadow3",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.605752,
+   0.560928,
+   0.539749
+  ],
+  "maxShading": 1.014502
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "warm",
+  "layer": "lips",
+  "camera": [
+   0.706671,
+   0.438395,
+   0.383733
+  ],
+  "out": [
+   0.73336,
+   0.415307,
+   0.406539
+  ],
+  "maxShading": 1.234082
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "warm",
+  "layer": "lipLiner",
+  "camera": [
+   0.706671,
+   0.438395,
+   0.383733
+  ],
+  "out": [
+   0.704418,
+   0.386523,
+   0.386222
+  ],
+  "maxShading": 1.390967
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "warm",
+  "layer": "cheeks",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.806077,
+   0.545998,
+   0.400242
+  ],
+  "maxShading": 1.076758
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "warm",
+  "layer": "foundation",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.81384,
+   0.597861,
+   0.433714
+  ],
+  "maxShading": 1.102246
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "warm",
+  "layer": "contour",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.717209,
+   0.502784,
+   0.349333
+  ],
+  "maxShading": 1.536133
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "warm",
+  "layer": "highlight",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.791664,
+   0.600033,
+   0.446291
+  ],
+  "maxShading": 1.02373
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "warm",
+  "layer": "eyeLiner",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.23881,
+   0.196291,
+   0.187736
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "warm",
+  "layer": "shadow0",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.635096,
+   0.699665,
+   0.736911
+  ],
+  "maxShading": 1.126709
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "warm",
+  "layer": "shadow1",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.498014,
+   0.517431,
+   0.563549
+  ],
+  "maxShading": 1.3271
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "warm",
+  "layer": "shadow2",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.625674,
+   0.604754,
+   0.596025
+  ],
+  "maxShading": 1.192041
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "warm",
+  "layer": "shadow3",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.841721,
+   0.734548,
+   0.637299
+  ],
+  "maxShading": 1.050977
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "cool",
+  "layer": "lips",
+  "camera": [
+   0.633889,
+   0.444105,
+   0.469215
+  ],
+  "out": [
+   0.680423,
+   0.419107,
+   0.466845
+  ],
+  "maxShading": 1.284473
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "cool",
+  "layer": "lipLiner",
+  "camera": [
+   0.633889,
+   0.444105,
+   0.469215
+  ],
+  "out": [
+   0.657458,
+   0.389855,
+   0.439002
+  ],
+  "maxShading": 1.447656
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "cool",
+  "layer": "cheeks",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.737147,
+   0.552329,
+   0.47339
+  ],
+  "maxShading": 1.120703
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "cool",
+  "layer": "foundation",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.749166,
+   0.6036,
+   0.503969
+  ],
+  "maxShading": 1.14707
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "cool",
+  "layer": "contour",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.650297,
+   0.508969,
+   0.420358
+  ],
+  "maxShading": 1.598682
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "cool",
+  "layer": "highlight",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.720434,
+   0.604745,
+   0.518862
+  ],
+  "maxShading": 1.065479
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "cool",
+  "layer": "eyeLiner",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.218717,
+   0.197976,
+   0.213638
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "cool",
+  "layer": "shadow0",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.593157,
+   0.703328,
+   0.817622
+  ],
+  "maxShading": 1.046729
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "cool",
+  "layer": "shadow1",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.454816,
+   0.520652,
+   0.633573
+  ],
+  "maxShading": 1.23291
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "cool",
+  "layer": "shadow2",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.574454,
+   0.608336,
+   0.669816
+  ],
+  "maxShading": 1.107373
+ },
+ {
+  "recipe": "Azul hielo",
+  "tone": 2,
+  "light": "cool",
+  "layer": "shadow3",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.776241,
+   0.739635,
+   0.720993
+  ],
+  "maxShading": 1.0
+ },
+ {
   "recipe": "Gótico vampiro",
   "tone": 0,
   "light": "neutral",
@@ -11301,6 +12610,720 @@
    0.165235,
    0.131853,
    0.128483
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado negro",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.123969,
+   0.117543,
+   0.111705
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado negro",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.119963,
+   0.11075,
+   0.103716
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado negro",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.113662,
+   0.102796,
+   0.095052
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado negro",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.104117,
+   0.093075,
+   0.086006
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado negro",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.091017,
+   0.082874,
+   0.078563
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado negro",
+  "tone": 2,
+  "light": "warm",
+  "layer": "eyeLiner",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.118318,
+   0.102417,
+   0.088356
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado negro",
+  "tone": 2,
+  "light": "cool",
+  "layer": "eyeLiner",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.109553,
+   0.103144,
+   0.099987
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado marrón",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.344148,
+   0.22411,
+   0.164881
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado marrón",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.337997,
+   0.215444,
+   0.154904
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado marrón",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.328952,
+   0.205399,
+   0.144179
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado marrón",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.31567,
+   0.193253,
+   0.133369
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado marrón",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.297934,
+   0.180819,
+   0.125419
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado marrón",
+  "tone": 2,
+  "light": "warm",
+  "layer": "eyeLiner",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.340037,
+   0.204491,
+   0.133803
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado marrón",
+  "tone": 2,
+  "light": "cool",
+  "layer": "eyeLiner",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.31921,
+   0.206245,
+   0.151754
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado azul marino",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.182656,
+   0.236585,
+   0.397294
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado azul marino",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.179097,
+   0.228506,
+   0.386314
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado azul marino",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.172677,
+   0.218747,
+   0.373986
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado azul marino",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.162281,
+   0.206247,
+   0.3603
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado azul marino",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.146845,
+   0.192182,
+   0.34776
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado azul marino",
+  "tone": 2,
+  "light": "warm",
+  "layer": "eyeLiner",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.179612,
+   0.217772,
+   0.351911
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado azul marino",
+  "tone": 2,
+  "light": "cool",
+  "layer": "eyeLiner",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.166516,
+   0.21953,
+   0.39004
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado verde",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.211077,
+   0.394119,
+   0.308081
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado verde",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.208176,
+   0.384835,
+   0.297382
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado verde",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.201425,
+   0.373738,
+   0.285707
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado verde",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.18904,
+   0.359846,
+   0.27345
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado verde",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.168278,
+   0.344719,
+   0.263405
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado verde",
+  "tone": 2,
+  "light": "warm",
+  "layer": "eyeLiner",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.209303,
+   0.372831,
+   0.267452
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado verde",
+  "tone": 2,
+  "light": "cool",
+  "layer": "eyeLiner",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.194332,
+   0.374686,
+   0.299016
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado ciruela",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.40245,
+   0.223174,
+   0.402469
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado ciruela",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.395821,
+   0.214337,
+   0.39148
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado ciruela",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.38623,
+   0.20397,
+   0.379207
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado ciruela",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.372339,
+   0.191083,
+   0.365716
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado ciruela",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.354031,
+   0.177349,
+   0.35358
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado ciruela",
+  "tone": 2,
+  "light": "warm",
+  "layer": "eyeLiner",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.399195,
+   0.202679,
+   0.356324
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado ciruela",
+  "tone": 2,
+  "light": "cool",
+  "layer": "eyeLiner",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.374858,
+   0.205028,
+   0.395837
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado bordó",
+  "tone": 0,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.900561,
+   0.793549,
+   0.695473
+  ],
+  "out": [
+   0.469154,
+   0.185756,
+   0.22337
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado bordó",
+  "tone": 1,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.829922,
+   0.680332,
+   0.564285
+  ],
+  "out": [
+   0.461602,
+   0.175703,
+   0.213328
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado bordó",
+  "tone": 2,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.722152,
+   0.55152,
+   0.426807
+  ],
+  "out": [
+   0.450932,
+   0.164191,
+   0.202441
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado bordó",
+  "tone": 3,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.565913,
+   0.401735,
+   0.292868
+  ],
+  "out": [
+   0.435665,
+   0.150404,
+   0.191168
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado bordó",
+  "tone": 4,
+  "light": "neutral",
+  "layer": "eyeLiner",
+  "camera": [
+   0.368712,
+   0.258135,
+   0.198023
+  ],
+  "out": [
+   0.415836,
+   0.136834,
+   0.18221
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado bordó",
+  "tone": 2,
+  "light": "warm",
+  "layer": "eyeLiner",
+  "camera": [
+   0.763983,
+   0.547553,
+   0.378485
+  ],
+  "out": [
+   0.465278,
+   0.163461,
+   0.188882
+  ],
+  "maxShading": 1.6
+ },
+ {
+  "recipe": "Delineado bordó",
+  "tone": 2,
+  "light": "cool",
+  "layer": "eyeLiner",
+  "camera": [
+   0.685299,
+   0.554686,
+   0.462798
+  ],
+  "out": [
+   0.438351,
+   0.1648,
+   0.212319
   ],
   "maxShading": 1.6
  }

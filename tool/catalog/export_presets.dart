@@ -26,6 +26,13 @@ const Map<String, Map<String, String>> translations = {
   'gothic_vampire': {'en': 'Gothic vampire', 'pt': 'Gótico vampiro', 'fr': 'Gothique vampire'},
   'gothic_plum': {'en': 'Gothic plum', 'pt': 'Gótico ameixa', 'fr': 'Gothique prune'},
   'gothic_black': {'en': 'Gothic black', 'pt': 'Gótico preto', 'fr': 'Gothique noir'},
+  'cocktail_icy_blue': {'en': 'Icy blue', 'pt': 'Azul gelo', 'fr': 'Bleu glacé'},
+  'liner_black': {'en': 'Black eyeliner', 'pt': 'Delineado preto', 'fr': 'Eye-liner noir'},
+  'liner_brown': {'en': 'Brown eyeliner', 'pt': 'Delineado marrom', 'fr': 'Eye-liner brun'},
+  'liner_navy': {'en': 'Navy eyeliner', 'pt': 'Delineado azul-marinho', 'fr': 'Eye-liner bleu marine'},
+  'liner_green': {'en': 'Green eyeliner', 'pt': 'Delineado verde', 'fr': 'Eye-liner vert'},
+  'liner_plum': {'en': 'Plum eyeliner', 'pt': 'Delineado ameixa', 'fr': 'Eye-liner prune'},
+  'liner_burgundy': {'en': 'Burgundy eyeliner', 'pt': 'Delineado bordô', 'fr': 'Eye-liner bordeaux'},
 };
 
 String buildSeed() {

@@ -4,18 +4,19 @@ import 'package:ar_makeup_app/features/studio/domain/studio_look.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('hay 11 presets con ids y nombres únicos', () {
-    expect(RecipePresets.all, hasLength(11));
-    expect(RecipePresets.all.map((p) => p.id).toSet(), hasLength(11));
-    expect(RecipePresets.all.map((p) => p.recipe.name).toSet(), hasLength(11));
+  test('hay 18 presets con ids y nombres únicos', () {
+    expect(RecipePresets.all, hasLength(18));
+    expect(RecipePresets.all.map((p) => p.id).toSet(), hasLength(18));
+    expect(RecipePresets.all.map((p) => p.recipe.name).toSet(), hasLength(18));
   });
 
-  test('cada preset es de una ocasión del catálogo, y cada ocasión tiene al menos dos', () {
+  test('cada preset es de una ocasión del catálogo o de Ojos, y cada una tiene al menos dos', () {
     final occasions = {for (final category in LookCategory.occasions) category.wireName};
+    final categories = {...occasions, LookCategory.eyes.wireName};
     for (final preset in RecipePresets.all) {
-      expect(occasions, contains(preset.category), reason: preset.id);
+      expect(categories, contains(preset.category), reason: preset.id);
     }
-    for (final occasion in occasions) {
+    for (final occasion in categories) {
       expect(RecipePresets.all.where((p) => p.category == occasion).length, greaterThanOrEqualTo(2), reason: occasion);
     }
   });
@@ -82,5 +83,27 @@ void main() {
       // "red" no debe coincidir dentro de "bored", ni "rose" dentro de "prose".
       expect(RecipePresets.closestTo('bored prose').id, RecipePresets.fallbackId);
     });
+  });
+
+  test('los filtros de delineado traen solo delineado, cada uno de otro color', () {
+    final liners = RecipePresets.all.where((p) => p.category == 'Eyes').toList();
+    expect(liners.map((p) => p.id), ['liner_black', 'liner_brown', 'liner_navy', 'liner_green', 'liner_plum', 'liner_burgundy']);
+    for (final preset in liners) {
+      final recipe = preset.recipe;
+      expect(recipe.eyes?.liner, isNotNull, reason: preset.id);
+      expect(recipe.lips, isNull, reason: preset.id);
+      expect(recipe.cheeks, isNull, reason: preset.id);
+      expect(recipe.skin, isNull, reason: 'sin base: ${preset.id}');
+      expect(recipe.eyes?.shadow ?? const [], isEmpty, reason: preset.id);
+      expect(recipe.eyes?.lashes, isNull, reason: preset.id);
+      expect(recipe.eyes?.brows, isNull, reason: preset.id);
+    }
+    expect(liners.map((p) => p.recipe.eyes!.liner!.color.rgb).toSet(), hasLength(liners.length));
+  });
+
+  test('closestTo encuentra el delineado por color', () {
+    expect(RecipePresets.closestTo('delineado verde').id, 'liner_green');
+    expect(RecipePresets.closestTo('quiero aprender a delinearme con marrón').id, 'liner_brown');
+    expect(RecipePresets.closestTo('navy eyeliner').id, 'liner_navy');
   });
 }

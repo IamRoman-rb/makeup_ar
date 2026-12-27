@@ -34,11 +34,15 @@ final class TestFilterOption {
   /// null = sin filtro.
   final MakeupRecipe? recipe;
 
-  /// Color de muestra del chip: el de los labios o, si no hay, el de otra región.
+  /// Color de muestra del chip: el de los labios o, si no hay, el de otra región
+  /// (los filtros de solo delineado, el del delineado).
   RecipeColor? get color {
     final current = recipe;
     if (current == null) return null;
-    return current.lips?.color ?? current.cheeks?.color ?? current.eyes?.shadow?.firstOrNull?.color;
+    return current.lips?.color ??
+        current.cheeks?.color ??
+        current.eyes?.shadow?.firstOrNull?.color ??
+        current.eyes?.liner?.color;
   }
 
   LipsSpec? get lips => recipe?.lips;
