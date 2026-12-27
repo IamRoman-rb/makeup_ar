@@ -23,13 +23,20 @@ String localizedText(LocalizedText text, String languageCode) {
 
 /// Un paso del tutorial.
 final class TutorialStep {
-  const TutorialStep({this.title = const {}, this.image = '', this.description = const {}, this.colors = const []});
+  const TutorialStep({
+    this.title = const {},
+    this.image = '',
+    this.description = const {},
+    this.colors = const [],
+    this.parts = const [],
+  });
 
   /// Paso con texto en un solo idioma (se guarda como `es`).
   TutorialStep.single({String title = '', this.image = '', String description = ''})
       : title = {if (title.isNotEmpty) 'es': title},
         description = {if (description.isNotEmpty) 'es': description},
-        colors = const [];
+        colors = const [],
+        parts = const [];
 
   final LocalizedText title;
 
@@ -40,6 +47,11 @@ final class TutorialStep {
   /// Colores del paso (0xRRGGBB), sacados de la receta: las muestras que ve
   /// el usuario en lugar de una foto.
   final List<int> colors;
+
+  /// Zonas de la cara que trabaja el paso (nombres de `TutorialPart`, en el
+  /// orden del paso): la ilustración del paso las dibuja con su movimiento.
+  /// Vacío en pasos viejos o del servidor: sin ilustración.
+  final List<String> parts;
 
   String titleFor(String languageCode) => localizedText(title, languageCode);
   String descriptionFor(String languageCode) => localizedText(description, languageCode);
@@ -55,6 +67,7 @@ final class TutorialStep {
     'image': image,
     'description': description,
     if (colors.isNotEmpty) 'colors': [for (final rgb in colors) _hex(rgb)],
+    if (parts.isNotEmpty) 'parts': parts,
   };
 
   /// null si no es un mapa. Acepta el formato viejo (textos sueltos).
@@ -62,11 +75,13 @@ final class TutorialStep {
     if (raw is! Map) return null;
     final image = raw['image'];
     final colors = raw['colors'];
+    final parts = raw['parts'];
     return TutorialStep(
       title: _localized(raw['title']),
       image: image is String ? image : '',
       description: _localized(raw['description']),
       colors: colors is List ? [for (final c in colors) ?_parseHex(c)] : const [],
+      parts: parts is List ? [for (final part in parts) if (part is String) part] : const [],
     );
   }
 

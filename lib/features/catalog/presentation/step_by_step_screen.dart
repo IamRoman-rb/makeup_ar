@@ -4,7 +4,11 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:ar_makeup_app/app_services.dart';
 import 'package:ar_makeup_app/features/ar/presentation/camera_screen.dart';
+import 'package:ar_makeup_app/features/ar/domain/makeup_recipe.dart';
+import 'package:ar_makeup_app/features/auth/domain/app_user.dart';
 import 'package:ar_makeup_app/features/catalog/domain/catalog_look.dart';
+import 'package:ar_makeup_app/features/catalog/domain/preset_tutorials.dart';
+import 'package:ar_makeup_app/features/catalog/presentation/step_illustration.dart';
 import 'package:ar_makeup_app/features/coach/presentation/coach_screen.dart';
 import 'package:ar_makeup_app/features/ar/presentation/test_filter_view.dart';
 import 'package:ar_makeup_app/l10n/app_localizations.dart';
@@ -122,7 +126,7 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
               ),
             ],
           ),
-          body: locked ? _buildLockedState() : _buildContent(steps),
+          body: locked ? _buildLockedState() : _buildContent(steps, recipe: recipe, skinTone: user?.profile.skinTone ?? SkinTone.unset),
           ),
         );
       },
@@ -163,8 +167,9 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
     );
   }
 
-  Widget _buildContent(List<TutorialStep> steps) {
+  Widget _buildContent(List<TutorialStep> steps, {MakeupRecipe? recipe, required String skinTone}) {
     final language = Localizations.localeOf(context).languageCode;
+    final skinRgb = SkinTone.rgbFor(skinTone);
     return Column(
       children: [
         if (steps.isEmpty) Expanded(child: _buildEmptyStepsState()),
@@ -233,6 +238,20 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
                           ),
                         ),
                       if (image.isNotEmpty) const SizedBox(height: 30),
+                      // Sin foto: la cara (o el ojo) en el tono del usuario
+                      // con la zona y el movimiento del paso.
+                      if (image.isEmpty && StepIllustration.canDraw(step.parts)) ...[
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxHeight: 260),
+                          child: StepIllustration(
+                            key: ValueKey('step-illustration-$index'),
+                            parts: step.parts,
+                            partColors: _partColors(recipe, step.parts),
+                            skinRgb: skinRgb,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                      ],
                       if (step.colors.isNotEmpty) ...[
                         _Swatches(colors: step.colors),
                         const SizedBox(height: 24),
@@ -306,6 +325,18 @@ class _StepByStepScreenState extends State<StepByStepScreen> {
       ],
     );
   }
+}
+
+/// Color de cada parte del paso en la receta del look (la primera muestra
+/// de esa parte). Sin receta, ninguna: la ilustración usa sus colores.
+Map<TutorialPart, int> _partColors(MakeupRecipe? recipe, List<String> parts) {
+  if (recipe == null) return const {};
+  final byName = TutorialPart.values.asNameMap();
+  return {
+    for (final name in parts)
+      if (byName[name] case final part?)
+        if (PresetTutorials.colorsFor(recipe, [part]) case [final rgb, ...]) part: rgb,
+  };
 }
 
 /// Muestras de color del paso (los productos del look). Decorativas: el

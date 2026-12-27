@@ -48,6 +48,15 @@ abstract final class SkinTone {
   static const List<String> values = ['Light', 'Medium', 'Tan', 'Deep'];
 
   static bool isSet(String tone) => tone != unset;
+
+  /// Color de muestra de cada tono (0xRRGGBB), el mismo del registro. Sin
+  /// tono elegido, [Medium]: las ilustraciones necesitan uno.
+  static int rgbFor(String tone) => switch (tone) {
+    'Light' => 0xFCE5D8,
+    'Tan' => 0xA06540,
+    'Deep' => 0x4A2F1D,
+    _ => 0xD29E7D,
+  };
 }
 
 final class AppUser {

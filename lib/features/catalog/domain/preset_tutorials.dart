@@ -68,6 +68,7 @@ abstract final class PresetTutorials {
           title: step.title.toMap(),
           description: step.description.toMap(),
           colors: colorsFor(preset.recipe, step.parts),
+          parts: [for (final part in step.parts) part.name],
         ),
     ];
   }
