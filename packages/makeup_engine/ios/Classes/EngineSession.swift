@@ -62,7 +62,6 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
   private var nextOutput = 0
   private var pendingIndex = -1           // buffer escrito, esperando su fence
   private var pendingFence: GLsync?
-  private var configuredTextures = Set<GLuint>()  // texturas de cámara con parámetros ya fijados
   private var width = 0
   private var height = 0
   private var lastTimestampNs: Int64 = .min
@@ -71,6 +70,7 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
   private let latestLock = NSLock()
   private var latest: CVPixelBuffer?
   private var latestIndex = -1
+  private var previousIndex = -1
 
   // Solo main.
   private var trackerLoading = false
@@ -252,6 +252,12 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
     }
     self.textureCache = textureCache
     if makeup_init_gl(engine) == 0 { return nativeError() }
+    return createSurfaces(width: width, height: height)
+  }
+
+  /// Cola de render. FBO del núcleo y buffers de salida de [width]×[height].
+  private func createSurfaces(width: Int, height: Int) -> String? {
+    guard let textureCache = textureCache else { return "sin caché de texturas" }
     self.width = width
     self.height = height
 
@@ -304,6 +310,40 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
     return nil
   }
 
+  /// Cola de render. Libera lo de createSurfaces (también si falló a mitad).
+  private func destroySurfaces() {
+    if let fence = pendingFence { glDeleteSync(fence) }
+    pendingFence = nil
+    pendingIndex = -1
+    for output in outputs {
+      var framebuffer = output.framebuffer
+      glDeleteFramebuffers(1, &framebuffer)
+    }
+    outputs.removeAll()
+    nextOutput = 0
+    if renderFramebuffer != 0 { glDeleteFramebuffers(1, &renderFramebuffer) }
+    if renderTexture != 0 { glDeleteTextures(1, &renderTexture) }
+    renderFramebuffer = 0
+    renderTexture = 0
+    latestLock.sync {
+      latest = nil
+      latestIndex = -1
+      previousIndex = -1
+    }
+  }
+
+  /// Cola de render. La cámara entregó otro tamaño que el del preset: en vez
+  /// de descartar todos los frames (cámara en negro), se rehacen los buffers
+  /// con el tamaño real. Pasa una vez; Flutter escala la textura a su caja.
+  private func adaptToFrameSize(width frameWidth: Int, height frameHeight: Int) -> Bool {
+    destroySurfaces()
+    if let error = createSurfaces(width: frameWidth, height: frameHeight) {
+      lastError = "no se pudo adaptar a \(frameWidth)×\(frameHeight): \(error)"
+      return false
+    }
+    return true
+  }
+
   // MARK: - Frames (cola de render)
 
   func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer,
@@ -322,9 +362,9 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
     publishPending(textureId)
     let frameWidth = CVPixelBufferGetWidth(pixels)
     let frameHeight = CVPixelBufferGetHeight(pixels)
-    guard frameWidth == width, frameHeight == height else {
-      lastError = "la cámara entregó \(frameWidth)×\(frameHeight), se esperaba \(width)×\(height)"
-      return
+    if frameWidth != width || frameHeight != height {
+      NSLog("%@", "makeup_engine: la cámara entrega \(frameWidth)×\(frameHeight) (se esperaba \(width)×\(height)), se adapta")
+      guard frameWidth > 0, frameHeight > 0, adaptToFrameSize(width: frameWidth, height: frameHeight) else { return }
     }
     var cvTexture: CVOpenGLESTexture?
     guard CVOpenGLESTextureCacheCreateTextureFromImage(
@@ -339,15 +379,16 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
     // la leen: si ARC la suelta antes, el nombre GL se recicla a mitad del frame.
     let flags: Int32 = withExtendedLifetime(cameraTexture) {
       let name = CVOpenGLESTextureGetName(cameraTexture)
-      if configuredTextures.insert(name).inserted {
-        // La caché reutiliza nombres por buffer de cámara: se configuran una vez.
-        glBindTexture(GLenum(GL_TEXTURE_2D), name)
-        glTexParameteri(GLenum(GL_TEXTURE_2D), GLenum(GL_TEXTURE_MIN_FILTER), GL_LINEAR)
-        glTexParameteri(GLenum(GL_TEXTURE_2D), GLenum(GL_TEXTURE_MAG_FILTER), GL_LINEAR)
-        glTexParameteri(GLenum(GL_TEXTURE_2D), GLenum(GL_TEXTURE_WRAP_S), GL_CLAMP_TO_EDGE)
-        glTexParameteri(GLenum(GL_TEXTURE_2D), GLenum(GL_TEXTURE_WRAP_T), GL_CLAMP_TO_EDGE)
-        glBindTexture(GLenum(GL_TEXTURE_2D), 0)
-      }
+      // En cada frame: la caché crea un objeto GL nuevo por frame y, al
+      // soltarlo, el nombre se recicla con los parámetros por defecto
+      // (MIN_FILTER con mipmaps). Configurarlo "una vez por nombre" dejaba la
+      // textura incompleta, que se lee en negro: la cámara quedaba en negro.
+      glBindTexture(GLenum(GL_TEXTURE_2D), name)
+      glTexParameteri(GLenum(GL_TEXTURE_2D), GLenum(GL_TEXTURE_MIN_FILTER), GL_LINEAR)
+      glTexParameteri(GLenum(GL_TEXTURE_2D), GLenum(GL_TEXTURE_MAG_FILTER), GL_LINEAR)
+      glTexParameteri(GLenum(GL_TEXTURE_2D), GLenum(GL_TEXTURE_WRAP_S), GL_CLAMP_TO_EDGE)
+      glTexParameteri(GLenum(GL_TEXTURE_2D), GLenum(GL_TEXTURE_WRAP_T), GL_CLAMP_TO_EDGE)
+      glBindTexture(GLenum(GL_TEXTURE_2D), 0)
       makeup_set_camera_texture(engine, name)
       let result = EngineSession.texMatrix.withUnsafeBufferPointer {
         makeup_draw_frame(engine, $0.baseAddress, Int32(width), Int32(height), frameStart, timestamp)
@@ -370,17 +411,19 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
     if flags & EngineConst.frameFlagCropReady != 0 { tracker.onCropReady() }
   }
 
-  /// Siguiente buffer que no sea el publicado (Flutter lo puede estar leyendo)
-  /// ni el pendiente, ni uno que otro proceso tenga tomado.
+  /// Siguiente buffer que no sea el publicado ni el publicado antes (Flutter
+  /// puede estar leyendo cualquiera de los dos) ni el pendiente. Con cuatro
+  /// buffers siempre queda uno libre.
+  ///
+  /// No se usa IOSurfaceIsInUse: la textura GL que tiene cada buffer de salida
+  /// (CVOpenGLESTexture, viva toda la sesión) ya cuenta como "en uso", así que
+  /// todos daban ocupados, ningún frame se dibujaba y la cámara quedaba en
+  /// negro en el iPhone (2026-12-27).
   private func chooseOutput() -> Int? {
-    let published = latestLock.sync { latestIndex }
+    let (published, previous) = latestLock.sync { (latestIndex, previousIndex) }
     for step in 0..<outputs.count {
       let index = (nextOutput + step) % outputs.count
-      if index == published || index == pendingIndex { continue }
-      if let surface = CVPixelBufferGetIOSurface(outputs[index].buffer)?.takeUnretainedValue(),
-         IOSurfaceIsInUse(surface) {
-        continue
-      }
+      if index == published || index == previous || index == pendingIndex { continue }
       nextOutput = (index + 1) % outputs.count
       return index
     }
@@ -401,6 +444,7 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
     pendingIndex = -1
     latestLock.sync {
       latest = outputs[index].buffer
+      previousIndex = latestIndex
       latestIndex = index
     }
     // Seguro desde cualquier hilo: sin closure ni salto a main por frame.
@@ -549,26 +593,20 @@ final class EngineSession: NSObject, FlutterTexture, AVCaptureVideoDataOutputSam
   /// Cola de render: libera lo que initGl haya creado (aunque haya fallado a mitad).
   private func teardownGl() {
     if let context = context, EAGLContext.setCurrent(context) {
-      if let fence = pendingFence { glDeleteSync(fence) }
       makeup_release_gl(engine)
-      for output in outputs {
-        var framebuffer = output.framebuffer
-        glDeleteFramebuffers(1, &framebuffer)
-      }
-      if renderFramebuffer != 0 { glDeleteFramebuffers(1, &renderFramebuffer) }
-      if renderTexture != 0 { glDeleteTextures(1, &renderTexture) }
+      destroySurfaces()
       glFinish()
       EAGLContext.setCurrent(nil)
     }
     pendingFence = nil
     pendingIndex = -1
     outputs.removeAll()
-    configuredTextures.removeAll()
     textureCache = nil
     context = nil
     latestLock.sync {
       latest = nil
       latestIndex = -1
+      previousIndex = -1
     }
   }
 

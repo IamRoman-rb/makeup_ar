@@ -128,6 +128,16 @@ En iOS la guía con IA es solo por texto: no hay `ICoachListener` (`coachListen`
 
 Primera prueba en un iPhone físico (TestFlight, build 4): la cámara de "Probar en AR" quedaba en negro, con o sin grabar la pantalla. `EngineSession.configureCamera` dimensionaba los buffers con `device.activeFormat`, pero con un `sessionPreset` iOS puede elegir un formato de sensor más grande y escalar la salida de video: ningún frame coincidía con el tamaño esperado y todos se descartaban. Ahora el tamaño sale del preset (1280×720 o 640×480) y los buffers de salida son además compatibles con Metal (Impeller lee la textura externa con Metal). El simulador no tiene cámara: esto solo se ve en un teléfono.
 
+## Cámara en negro, segunda vuelta (2026-12-27)
+
+Con el build 6 la cámara seguía en negro en el iPhone de prueba. Tres causas en `EngineSession.swift`, corregidas juntas (no se puede depurar en el teléfono sin Mac):
+
+1. **Parámetros de la textura de cámara.** `CVOpenGLESTextureCache` crea un objeto GL por frame y al soltarlo el nombre se recicla con los parámetros por defecto (`MIN_FILTER` con mipmaps). Se configuraba "una vez por nombre", así que desde el segundo frame la textura quedaba incompleta y se leía en negro. Ahora se fijan los cuatro parámetros en cada frame.
+2. **`IOSurfaceIsInUse` en los buffers de salida.** La textura GL de cada buffer (viva toda la sesión) ya lo marca en uso: podían dar todos ocupados y no se dibujaba nada. Se reemplazó por excluir el buffer publicado, el publicado antes y el pendiente (con 4 siempre queda uno).
+3. **Tamaño del frame.** Si la cámara entrega otro tamaño que el del preset, se rehacen los buffers con el tamaño real en vez de descartar todos los frames.
+
+Los builds de TestFlight llevan `--dart-define=ENGINE_STATS=true`: el badge del motor (fps, tracker o el error) se ve también en release, para que quien prueba pueda mandar una captura. Sacarlo del workflow antes del build que vaya a la App Store si molesta.
+
 ## Riesgos conocidos
 
 - **Capturas de pantalla:** iOS no deja bloquearlas (Android sí, con `FLAG_SECURE` mientras la cámara está activa). Lo que se hace: `stats()` informa `UIScreen.main.isCaptured` y `TestFilterView` tapa la cámara mientras la pantalla se graba o se duplica. Una captura suelta solo se puede detectar después de sacada (`userDidTakeScreenshotNotification`); no se usa.

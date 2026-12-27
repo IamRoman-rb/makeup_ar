@@ -23,6 +23,9 @@ import 'package:ar_makeup_app/shared/theme/app_colors.dart';
 class CameraScreen extends StatefulWidget {
   const CameraScreen({super.key, this.initialLook, this.onOpenTutorial, this.onOpenCoach, this.renderer, this.listCameras});
 
+  /// Badge del motor (fps o error) también en release: builds de prueba.
+  static const bool engineStats = bool.fromEnvironment('ENGINE_STATS');
+
   final TestFilterOption? initialLook;
 
   /// Botón "Ver tutorial" en la barra (null = sin botón). Es un callback para
@@ -194,8 +197,10 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
         options: lookOptions,
         initialOptionId: look?.id,
         controls: TestFilterControls.intensity,
-        // El FPS es depuración: a la vista solo en debug/profile (para medir).
-        showStats: !kReleaseMode,
+        // El FPS es depuración: a la vista en debug/profile (para medir) y en
+        // los builds de prueba con `--dart-define=ENGINE_STATS=true` (TestFlight:
+        // si la cámara queda en negro, el error del motor se ve en pantalla).
+        showStats: !kReleaseMode || CameraScreen.engineStats,
         labels: _labels(l10n),
         onUnavailable: () => _onEngineUnavailable(l10n.testFilterUnavailable),
         // Abajo, en la fila de comparar (a su izquierda), encima del slider.

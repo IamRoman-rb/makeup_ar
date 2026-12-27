@@ -161,7 +161,8 @@ jobs:
             --build-number="$BUILD_NUMBER" \
             --export-options-plist="$RUNNER_TEMP/ExportOptions.plist" \
             --dart-define-from-file=env/legal.json \
-            --dart-define=AI_SERVER_URL=https://glamur.site 2>&1 | tee build_ios.log
+            --dart-define=AI_SERVER_URL=https://glamur.site \
+            --dart-define=ENGINE_STATS=true 2>&1 | tee build_ios.log
           ls -la build/ios/ipa
 
       - name: Errores de compilación
