@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -13,8 +14,11 @@ import 'svg_path.dart';
 ///
 /// Los dibujos son path data SVG escritos a mano (viewBox de [_faceSize] y
 /// [_eyeSize]); se leen y se miden una sola vez. El movimiento se repite
-/// [_loops] veces y queda dibujado entero (sin animación si el sistema pide
-/// reducir el movimiento). Decorativa: el texto del paso ya lo explica.
+/// sin parar (pincel del color del look que recorre el camino, pausa con la
+/// flecha) mientras el paso está a la vista; después de [_playFor] queda
+/// dibujado entero, y un toque lo vuelve a mover. Sin animación si el
+/// sistema pide reducir el movimiento. Decorativa: el texto del paso ya lo
+/// explica.
 class StepIllustration extends StatefulWidget {
   const StepIllustration({super.key, required this.parts, required this.partColors, required this.skinRgb});
 
@@ -43,40 +47,55 @@ class StepIllustration extends StatefulWidget {
 
 const Size _faceSize = Size(200, 240);
 const Size _eyeSize = Size(240, 160);
-const int _loops = 3;
+
+/// Una vuelta: [_strokeEnd] de la vuelta es el trazo y el resto, la pausa
+/// con la flecha.
+const Duration _loop = Duration(milliseconds: 2600);
+const double _strokeEnd = 0.75;
+
+/// Cuánto se mueve sin que nadie lo toque (y para que la batería no pague
+/// una animación olvidada).
+const Duration _playFor = Duration(seconds: 30);
 const int _samples = 64;
 
 class _StepIllustrationState extends State<StepIllustration> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800));
-  int _played = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller.addStatusListener(_onStatus);
-  }
+  late final AnimationController _controller = AnimationController(vsync: this, duration: _loop);
+  Timer? _stopTimer;
+  bool _reduceMotion = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
-      _controller.value = 1;
-    } else if (_played == 0 && !_controller.isAnimating) {
-      _controller.forward(from: 0);
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (reduce == _reduceMotion && (_controller.isAnimating || _stopTimer != null || reduce)) return;
+    _reduceMotion = reduce;
+    if (reduce) {
+      _rest();
+    } else {
+      _play();
     }
   }
 
-  void _onStatus(AnimationStatus status) {
-    if (status != AnimationStatus.completed) return;
-    _played++;
-    if (_played < _loops) _controller.forward(from: 0);
+  void _play() {
+    if (_reduceMotion) return;
+    _stopTimer?.cancel();
+    _stopTimer = Timer(_playFor, _rest);
+    _controller.repeat();
+  }
+
+  /// Quieto con el movimiento entero y la flecha.
+  void _rest() {
+    _stopTimer?.cancel();
+    _stopTimer = null;
+    _controller
+      ..stop()
+      ..value = 1;
   }
 
   @override
   void dispose() {
-    _controller
-      ..removeStatusListener(_onStatus)
-      ..dispose();
+    _stopTimer?.cancel();
+    _controller.dispose();
     super.dispose();
   }
 
@@ -100,18 +119,23 @@ class _StepIllustrationState extends State<StepIllustration> with SingleTickerPr
     }
 
     return ExcludeSemantics(
-      child: AspectRatio(
-        aspectRatio: drawing.size.width / drawing.size.height,
-        child: CustomPaint(
-          painter: _StepPainter(
-            drawing: drawing,
-            zones: [
-              for (final part in parts)
-                if (drawing.zones[part] case final zone?)
-                  (zone: zone, color: colorFor(part)),
-            ],
-            skin: skin,
-            progress: _controller,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          if (!_controller.isAnimating) _play();
+        },
+        child: AspectRatio(
+          aspectRatio: drawing.size.width / drawing.size.height,
+          child: CustomPaint(
+            painter: _StepPainter(
+              drawing: drawing,
+              zones: [
+                for (final part in parts)
+                  if (drawing.zones[part] case final zone?) (zone: zone, color: colorFor(part)),
+              ],
+              skin: skin,
+              progress: _controller,
+            ),
           ),
         ),
       ),
@@ -150,12 +174,12 @@ enum _Fill {
 /// [mirror], se repite del otro lado de la cara.
 final class _Zone {
   _Zone({required String shape, required String motion, this.fill = _Fill.soft, this.mirror = false, required double width})
-      : shape = parseSvgPath(shape),
-        shapeMirror = mirror ? mirrorPath(parseSvgPath(shape), width) : null,
-        motion = parseSvgPath(motion),
-        samples = samplePath(parseSvgPath(motion), _samples),
-        samplesMirror = mirror ? samplePath(mirrorPath(parseSvgPath(motion), width), _samples) : null,
-        motionMirror = mirror ? mirrorPath(parseSvgPath(motion), width) : null {
+    : shape = parseSvgPath(shape),
+      shapeMirror = mirror ? mirrorPath(parseSvgPath(shape), width) : null,
+      motion = parseSvgPath(motion),
+      samples = samplePath(parseSvgPath(motion), _samples),
+      samplesMirror = mirror ? samplePath(mirrorPath(parseSvgPath(motion), width), _samples) : null,
+      motionMirror = mirror ? mirrorPath(parseSvgPath(motion), width) : null {
     arrow = _arrowHead(samples);
     arrowMirror = samplesMirror == null ? null : _arrowHead(samplesMirror ?? const []);
     sparkles = fill == _Fill.sparkles ? samplePath(this.shape, 9) : const [];
@@ -198,7 +222,7 @@ final class _Zone {
 /// Un dibujo base (cara o ojo) con las zonas de cada parte.
 final class _Drawing {
   _Drawing({required this.size, required this.base, required this.zones})
-      : clip = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(16));
+    : clip = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(16));
 
   final Size size;
   final RRect clip;
@@ -217,23 +241,20 @@ final class _Drawing {
   /// Cara de frente (viewBox 200 × 240). Lo de un lado se refleja al otro.
   static final _Drawing face = _Drawing(
     size: _faceSize,
-    base: _shapes(
-      const [
-        ('M44 120 C30 40 70 10 100 10 C130 10 170 40 156 120 C170 70 140 30 100 30 C60 30 30 70 44 120 Z', _BaseFill.hair),
-        ('M80 196 L78 240 L122 240 L120 196 Z', _BaseFill.skinShade),
-        ('M40 100 C28 96 28 128 42 130 Z', _BaseFill.skinShadeMirror),
-        ('M100 26 C142 26 162 60 162 104 C162 150 138 194 100 206 C62 194 38 150 38 104 C38 60 58 26 100 26 Z', _BaseFill.skin),
-        ('M100 26 C70 26 46 44 40 74 C62 50 84 44 100 44 C116 44 138 50 160 74 C154 44 130 26 100 26 Z', _BaseFill.hair),
-        ('M60 100 Q73 90 88 100 Q73 108 60 100 Z', _BaseFill.eyeWhiteMirror),
-        ('M70 100 C70 94 79 94 79 100 C79 106 70 106 70 100 Z', _BaseFill.irisMirror),
-        ('M60 100 Q73 90 88 100', _BaseFill.lineMirror),
-        ('M58 86 Q72 77 88 82', _BaseFill.browMirror),
-        ('M100 100 L95 132 Q100 137 106 132', _BaseFill.line),
-        ('M80 160 Q90 153 100 157 Q110 153 120 160 Q100 164 80 160 Z', _BaseFill.lip),
-        ('M80 160 Q100 164 120 160 Q112 174 100 174 Q88 174 80 160 Z', _BaseFill.lip),
-      ],
-      mirrorWidth: _faceSize.width,
-    ),
+    base: _shapes(const [
+      ('M44 120 C30 40 70 10 100 10 C130 10 170 40 156 120 C170 70 140 30 100 30 C60 30 30 70 44 120 Z', _BaseFill.hair),
+      ('M80 196 L78 240 L122 240 L120 196 Z', _BaseFill.skinShade),
+      ('M40 100 C28 96 28 128 42 130 Z', _BaseFill.skinShadeMirror),
+      ('M100 26 C142 26 162 60 162 104 C162 150 138 194 100 206 C62 194 38 150 38 104 C38 60 58 26 100 26 Z', _BaseFill.skin),
+      ('M100 26 C70 26 46 44 40 74 C62 50 84 44 100 44 C116 44 138 50 160 74 C154 44 130 26 100 26 Z', _BaseFill.hair),
+      ('M60 100 Q73 90 88 100 Q73 108 60 100 Z', _BaseFill.eyeWhiteMirror),
+      ('M70 100 C70 94 79 94 79 100 C79 106 70 106 70 100 Z', _BaseFill.irisMirror),
+      ('M60 100 Q73 90 88 100', _BaseFill.lineMirror),
+      ('M58 86 Q72 77 88 82', _BaseFill.browMirror),
+      ('M100 100 L95 132 Q100 137 106 132', _BaseFill.line),
+      ('M80 160 Q90 153 100 157 Q110 153 120 160 Q100 164 80 160 Z', _BaseFill.lip),
+      ('M80 160 Q100 164 120 160 Q112 174 100 174 Q88 174 80 160 Z', _BaseFill.lip),
+    ], mirrorWidth: _faceSize.width),
     zones: {
       TutorialPart.prep: _Zone(
         shape: 'M100 34 C138 34 156 64 156 104 C156 146 134 186 100 198 C66 186 44 146 44 104 C44 64 62 34 100 34 Z',
@@ -362,43 +383,45 @@ enum _BaseFill {
 
 class _StepPainter extends CustomPainter {
   _StepPainter({required this.drawing, required this.zones, required Color skin, required this.progress})
-      : _skin = Paint()..color = skin,
-        _skinShade = Paint()..color = Color.lerp(skin, const Color(0xFF000000), 0.12) ?? skin,
-        _hair = Paint()..color = const Color(0xFF3A2A22),
-        _white = Paint()..color = const Color(0xFFFAF7F5),
-        _iris = Paint()..color = const Color(0xFF5B3A26),
-        _pupil = Paint()..color = const Color(0xFF1B1210),
-        _line = Paint()
-          ..color = _lineColor(skin)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.8
-          ..strokeCap = StrokeCap.round,
-        _crease = Paint()
-          ..color = Color.lerp(skin, _lineColor(skin), 0.4) ?? skin
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..strokeCap = StrokeCap.round,
-        _brow = Paint()
-          ..color = _browColor(skin)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4
-          ..strokeCap = StrokeCap.round,
-        _browFill = Paint()..color = _browColor(skin).withValues(alpha: 0.6),
-        _lip = Paint()..color = Color.lerp(skin, const Color(0xFFB0525A), 0.45) ?? skin,
-        _zonePaints = [
-          for (final zone in zones)
-            switch (zone.zone.fill) {
-              _Fill.soft => Paint()..color = zone.color.withValues(alpha: 0.5),
-              _Fill.solid => Paint()..color = zone.color.withValues(alpha: 0.9),
-              _Fill.strokes => Paint()
+    : _skin = Paint()..color = skin,
+      _skinShade = Paint()..color = Color.lerp(skin, const Color(0xFF000000), 0.12) ?? skin,
+      _hair = Paint()..color = const Color(0xFF3A2A22),
+      _white = Paint()..color = const Color(0xFFFAF7F5),
+      _iris = Paint()..color = const Color(0xFF5B3A26),
+      _pupil = Paint()..color = const Color(0xFF1B1210),
+      _line = Paint()
+        ..color = _lineColor(skin)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8
+        ..strokeCap = StrokeCap.round,
+      _crease = Paint()
+        ..color = Color.lerp(skin, _lineColor(skin), 0.4) ?? skin
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round,
+      _brow = Paint()
+        ..color = _browColor(skin)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..strokeCap = StrokeCap.round,
+      _browFill = Paint()..color = _browColor(skin).withValues(alpha: 0.6),
+      _lip = Paint()..color = Color.lerp(skin, const Color(0xFFB0525A), 0.45) ?? skin,
+      _zonePaints = [
+        for (final zone in zones)
+          switch (zone.zone.fill) {
+            _Fill.soft => Paint()..color = zone.color.withValues(alpha: 0.5),
+            _Fill.solid => Paint()..color = zone.color.withValues(alpha: 0.9),
+            _Fill.strokes =>
+              Paint()
                 ..color = zone.color
                 ..style = PaintingStyle.stroke
                 ..strokeWidth = 2.6
                 ..strokeCap = StrokeCap.round,
-              _Fill.sparkles => Paint()..color = zone.color,
-            },
-        ],
-        super(repaint: progress);
+            _Fill.sparkles => Paint()..color = zone.color,
+          },
+      ],
+      _brushPaints = [for (final zone in zones) Paint()..color = zone.color.withValues(alpha: 0.85)],
+      super(repaint: progress);
 
   /// Rasgos (ojos, nariz): oscuros sobre piel clara y claros sobre piel
   /// oscura, para que se vean en los cuatro tonos.
@@ -406,8 +429,7 @@ class _StepPainter extends CustomPainter {
       ? Color.lerp(skin, const Color(0xFFFFFFFF), 0.35) ?? skin
       : Color.lerp(skin, const Color(0xFF1B1210), 0.6) ?? skin;
 
-  static Color _browColor(Color skin) =>
-      skin.computeLuminance() < 0.08 ? const Color(0xFF140C08) : const Color(0xFF4A3426);
+  static Color _browColor(Color skin) => skin.computeLuminance() < 0.08 ? const Color(0xFF140C08) : const Color(0xFF4A3426);
 
   final _Drawing drawing;
   final List<({_Zone zone, Color color})> zones;
@@ -425,6 +447,7 @@ class _StepPainter extends CustomPainter {
   final Paint _browFill;
   final Paint _lip;
   final List<Paint> _zonePaints;
+  final List<Paint> _brushPaints;
 
   /// Guía del movimiento (el camino entero, tenue), el trazo que lo
   /// recorre, su borde oscuro (se ve en cualquier tono de piel) y el punto.
@@ -472,15 +495,17 @@ class _StepPainter extends CustomPainter {
       if (mirror != null) _drawZone(canvas, mirror, zone.sparklesMirror, zone.fill, paint);
     }
 
-    final t = progress.value;
-    for (final entry in zones) {
-      final zone = entry.zone;
-      _drawMotion(canvas, zone.motion, zone.samples, zone.arrow, t);
+    // La vuelta: trazo hasta _strokeEnd, después pausa con la flecha.
+    final t = math.min(progress.value / _strokeEnd, 1.0);
+    for (var i = 0; i < zones.length; i++) {
+      final zone = zones[i].zone;
+      final brush = _brushPaints[i];
+      _drawMotion(canvas, zone.motion, zone.samples, zone.arrow, t, brush);
       final motionMirror = zone.motionMirror;
       final samplesMirror = zone.samplesMirror;
       final arrowMirror = zone.arrowMirror;
       if (motionMirror != null && samplesMirror != null && arrowMirror != null) {
-        _drawMotion(canvas, motionMirror, samplesMirror, arrowMirror, t);
+        _drawMotion(canvas, motionMirror, samplesMirror, arrowMirror, t, brush);
       }
     }
     canvas.restore();
@@ -516,7 +541,7 @@ class _StepPainter extends CustomPainter {
     }
   }
 
-  void _drawMotion(Canvas canvas, Path guide, List<Offset> samples, Path arrow, double t) {
+  void _drawMotion(Canvas canvas, Path guide, List<Offset> samples, Path arrow, double t, Paint brush) {
     if (samples.length < 2) return;
     canvas.drawPath(guide, _guide);
     final last = (t * (samples.length - 1)).round();
@@ -531,8 +556,10 @@ class _StepPainter extends CustomPainter {
         ..drawPath(arrow, _arrowEdge)
         ..drawPath(arrow, _arrow);
     } else {
+      // El pincel: una mancha del color del producto con la punta blanca.
       final head = samples[last];
       canvas
+        ..drawCircle(head, 9, brush)
         ..drawCircle(head, 5.5, _trailEdge)
         ..drawCircle(head, 4.5, _dot);
     }
@@ -540,5 +567,8 @@ class _StepPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_StepPainter oldDelegate) =>
-      oldDelegate.drawing != drawing || oldDelegate.zones != zones || oldDelegate.progress != progress || oldDelegate._skin.color != _skin.color;
+      oldDelegate.drawing != drawing ||
+      oldDelegate.zones != zones ||
+      oldDelegate.progress != progress ||
+      oldDelegate._skin.color != _skin.color;
 }

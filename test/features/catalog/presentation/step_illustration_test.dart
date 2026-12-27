@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:ar_makeup_app/app_services.dart';
 import 'package:ar_makeup_app/features/ar/domain/recipe_presets.dart';
 import 'package:ar_makeup_app/features/auth/data/drift_auth_repository.dart';
@@ -71,6 +69,39 @@ void main() {
   test('SkinTone.rgbFor: un color por tono y Medium sin elegir', () {
     expect({for (final tone in SkinTone.values) SkinTone.rgbFor(tone)}, hasLength(4));
     expect(SkinTone.rgbFor(SkinTone.unset), SkinTone.rgbFor('Medium'));
+  });
+
+  testWidgets('se mueve en vueltas, se queda quieta a los 30 s y un toque la vuelve a mover', (tester) async {
+    await tester.pumpWidget(const Directionality(
+      textDirection: TextDirection.ltr,
+      child: Center(
+        child: SizedBox(
+          width: 240,
+          child: StepIllustration(parts: ['liner'], partColors: {}, skinRgb: 0xD29E7D),
+        ),
+      ),
+    ));
+    expect(tester.hasRunningAnimations, isTrue);
+    await tester.pump(const Duration(seconds: 10));
+    expect(tester.hasRunningAnimations, isTrue, reason: 'sigue en vueltas');
+    await tester.pump(const Duration(seconds: 21));
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isFalse, reason: 'quieta después de 30 s');
+    await tester.tap(find.byType(StepIllustration));
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isTrue, reason: 'el toque la vuelve a mover');
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('sin animación si el sistema pide reducir el movimiento', (tester) async {
+    await tester.pumpWidget(const MediaQuery(
+      data: MediaQueryData(disableAnimations: true),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: StepIllustration(parts: ['lips'], partColors: {}, skinRgb: 0x4A2F1D),
+      ),
+    ));
+    expect(tester.hasRunningAnimations, isFalse);
   });
 
   group('en el paso a paso', () {
