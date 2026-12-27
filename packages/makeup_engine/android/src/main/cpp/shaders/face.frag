@@ -19,7 +19,8 @@
 //           usan s' (si no, ab · s grisaba las pecas bajo el rubor).
 //   por capa, en orden (base, corrector, contorno, rubor, iluminador):
 //           L     = mix(L, (color_i · s).L, a_i · lumaFollow_i)
-//           ab    = mix(ab, (color_i · s).ab, a_i)
+//           ab    = mix(ab, (color_i · s).ab, a_i · croma_i)
+//           (croma_i = 1 salvo la base: uFoundationChroma)
 //           brillo = mix(brillo, brillo_i, a_i)       (solo el iluminador tiene)
 //   color = OKLab -> lineal bajando croma si sale de gamut (color.glsl)
 //   + brillo · iluminado(s), aditivo en lineal
@@ -51,6 +52,8 @@
 //                         [0,1] (1 salvo la base y el iluminador).
 //   uFoundationEven float cuánto empareja la base el tono con cobertura 1,
 //                         [0,1] (engine_config.h: kFoundationEvenness).
+//   uFoundationChroma float cuánto toma la base el croma de su color con
+//                         cobertura 1, [0,1] (kFoundationChromaFollow).
 //   uHighlightShine float brillo aditivo máximo del iluminador, [0, ~0,3]
 //                         (lineal).
 //   uEffectAmount  vec3   (EFFECTS) pecas (opacidad [0,1]), glitter (brillo de
@@ -89,6 +92,7 @@ uniform highp vec3 uConcealerLab;
 uniform float uConcealerAmount;
 uniform float uConcealerLift;
 uniform float uFoundationEven;
+uniform float uFoundationChroma;
 // Ancho de la gaussiana de la base sobre s - 1: pecas y manchas (±0,3) se
 // emparejan, las sombras del relieve (s ~ 0,6) casi no.
 #define FOUNDATION_SPOT 0.3
@@ -120,8 +124,8 @@ out vec4 fragColor;
 
 // Mezcla una capa en OKLab, su brillo y acumula lo que queda sin cubrir.
 void mixLayer(inout highp vec3 lab, inout highp float keep, inout float shine, highp vec3 lit, float a,
-              float lumaFollow, float layerShine) {
-  lab = vec3(clamp(mix(lab.x, lit.x, a * lumaFollow), 0.0, 1.0), mix(lab.yz, lit.yz, a));
+              float lumaFollow, float chroma, float layerShine) {
+  lab = vec3(clamp(mix(lab.x, lit.x, a * lumaFollow), 0.0, 1.0), mix(lab.yz, lit.yz, a * chroma));
   shine = mix(shine, layerShine, a);  // una capa encima tapa el brillo de abajo
   keep *= 1.0 - a;
 }
@@ -186,17 +190,17 @@ void main() {
   // quedaba sin cobertura.
   highp float keep = 1.0;
   float shine = 0.0;
-  mixLayer(lab, keep, shine, uLayerLab[0] * shading, a.x, uLayerLumaFollow.x, 0.0);
+  mixLayer(lab, keep, shine, uLayerLab[0] * shading, a.x, uLayerLumaFollow.x, uFoundationChroma, 0.0);
   highp float concealerShading = mix(shading, max(shading, 1.0), concealer * uConcealerLift);
-  mixLayer(lab, keep, shine, uConcealerLab * concealerShading, concealer, 1.0, 0.0);
+  mixLayer(lab, keep, shine, uConcealerLab * concealerShading, concealer, 1.0, 1.0, 0.0);
 #ifdef EFFECTS
   // Color de las pecas: la piel (ya con la base) más oscura y más cálida.
   highp vec3 freckleLab = lab * FRECKLE_SCALE;
-  mixLayer(lab, keep, shine, freckleLab, freckle, 1.0, 0.0);
+  mixLayer(lab, keep, shine, freckleLab, freckle, 1.0, 1.0, 0.0);
 #endif
-  mixLayer(lab, keep, shine, uLayerLab[1] * shading, a.y, uLayerLumaFollow.y, 0.0);
-  mixLayer(lab, keep, shine, uLayerLab[2] * shading, a.z, uLayerLumaFollow.z, 0.0);
-  mixLayer(lab, keep, shine, uLayerLab[3] * shading, a.w, uLayerLumaFollow.w, uHighlightShine);
+  mixLayer(lab, keep, shine, uLayerLab[1] * shading, a.y, uLayerLumaFollow.y, 1.0, 0.0);
+  mixLayer(lab, keep, shine, uLayerLab[2] * shading, a.z, uLayerLumaFollow.z, 1.0, 0.0);
+  mixLayer(lab, keep, shine, uLayerLab[3] * shading, a.w, uLayerLumaFollow.w, 1.0, uHighlightShine);
   vec3 outLinear = oklabToLinearInGamut(lab);
   // Brillo del iluminador (blanco) y destellos del glitter con su color.
   vec3 shineRgb = vec3(shine);

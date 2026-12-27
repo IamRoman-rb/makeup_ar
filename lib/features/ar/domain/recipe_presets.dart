@@ -354,13 +354,13 @@ abstract final class RecipePresets {
       json: {
         'schema': kMakeupRecipeSchemaV2,
         'name': 'Gótico vampiro',
-        'lips': {'color': '#5A121E', 'opacity': 0.9, 'finish': 'gloss', 'gloss': 0.55, 'lumaFollow': 0.95},
+        'lips': {'color': '#5A121E', 'opacity': 0.9, 'finish': 'gloss', 'gloss': 0.3, 'lumaFollow': 0.95},
         'eyes': {
           'shadow': [
             {'color': '#5A0F1C', 'opacity': 0.62, 'region': 'lid', 'finish': 'satin'},
             {'color': '#3A0810', 'opacity': 0.55, 'region': 'crease', 'finish': 'matte'},
-            {'color': '#1A080C', 'opacity': 0.6, 'region': 'outer_v', 'finish': 'matte'},
-            {'color': '#4E0E1A', 'opacity': 0.55, 'region': 'lower_lid', 'finish': 'matte'},
+            {'color': '#1A080C', 'opacity': 0.45, 'region': 'outer_v', 'finish': 'matte'},
+            {'color': '#4E0E1A', 'opacity': 0.4, 'region': 'lower_lid', 'finish': 'matte'},
           ],
           'liner': {'color': '#050304', 'opacity': 1.0, 'thickness': 0.5, 'wing': 0.7},
           'lashes': {'opacity': 0.95, 'length': 0.8, 'volume': 0.85},

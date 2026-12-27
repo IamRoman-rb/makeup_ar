@@ -214,6 +214,11 @@ struct EngineConfig {
   // sin esto la base no se veía y las pecas quedaban grises.
   static constexpr float kFoundationEvenness = 0.75f;
   static constexpr float kFoundationLumaFollow = 0.1f;
+  // Cuánto toma la base el croma (a, b) de su color con cobertura 1. Con 1 la
+  // piel de adentro quedaba de un tono fijo y la de afuera (orejas, cuello)
+  // del real: el corte del óvalo se veía como una máscara (capturas del
+  // iPhone, 2026-12-27). Con 0,4 empareja el tono hacia la base sin cambiarlo.
+  static constexpr float kFoundationChromaFollow = 0.4f;
   // Degradé del labial (lips.gradient): spread mínimo con degradé (lips.frag
   // usa smoothstep(1 - spread, 1 - spread · GRADIENT_CORE, profundidad)).
   static constexpr float kLipGradientSpreadMin = 0.05f;

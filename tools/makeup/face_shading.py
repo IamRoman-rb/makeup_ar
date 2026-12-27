@@ -9,7 +9,7 @@ capas en orden con el modelo de P4:
     s      = L_píxel / L_referencia       (sombreado; L de la piel medida)
     lit    = color · s                    (el producto bajo la misma luz)
     L      = mix(L, lit.L, a · lumaFollow)
-    ab     = mix(ab, lit.ab, a)
+    ab     = mix(ab, lit.ab, a · croma)       (croma = 1 salvo la base)
     brillo = mix(brillo, brillo_capa, a)  (una capa encima tapa el de abajo)
 y convierte una sola vez (bajando croma si sale de gamut). La cobertura de la
 pasada es A = 1 - Π(1 - a_i); la salida va premultiplicada (layer_over) y el
@@ -65,6 +65,9 @@ class Layer:
     # no cambian. El croma de cada píxel se conserva (ab escala con L). Las
     # capas de después usan el sombreado ya emparejado.
     even: float = 0.0
+    # Base (face.frag: uFoundationChroma): peso del croma de su color. Con 1 el
+    # tono de adentro del óvalo quedaba fijo y se veía el corte con la piel real.
+    chroma_follow: float = 1.0
 
 
 # face.frag: FOUNDATION_SPOT. Ancho de la gaussiana sobre s - 1.
@@ -106,7 +109,7 @@ def compose(camera_srgb: np.ndarray, layers: list[Layer], reference_lightness: f
             lit = np.concatenate([brow_l[..., None], np.broadcast_to(layer.target_lab[1:], lab[..., 1:].shape)],
                                  axis=-1)
         lightness = lab[..., 0] + (lit[..., 0] - lab[..., 0]) * a * layer.luma_follow
-        ab = lab[..., 1:] + (lit[..., 1:] - lab[..., 1:]) * a[..., None]
+        ab = lab[..., 1:] + (lit[..., 1:] - lab[..., 1:]) * (a * layer.chroma_follow)[..., None]
         lab = np.concatenate([np.clip(lightness, 0.0, 1.0)[..., None], ab], axis=-1)
         shine = shine + (layer.shine - shine) * a
         keep = keep * (1.0 - a)

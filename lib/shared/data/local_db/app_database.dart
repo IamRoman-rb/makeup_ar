@@ -46,7 +46,7 @@ class AppDatabase extends _$AppDatabase {
   final DatabasePresetSync? _presetSync;
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -69,11 +69,12 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(looks, looks.nameI18n);
             await m.createTable(syncState);
           }
-          if (from < 7) {
-            // v3, v4 y v7: solo datos (docs/ar_engine/LOCAL_DB.md). v3: los
+          if (from < 8) {
+            // v3, v4, v7 y v8: solo datos (docs/ar_engine/LOCAL_DB.md). v3: los
             // filtros por ocasión reemplazan a los 6 presets viejos; v4: los
             // presets traen su tutorial y su portada; v7: 6 filtros de solo
-            // delineado y "Azul hielo", y los pasos dicen qué zona dibujar.
+            // delineado y "Azul hielo", y los pasos dicen qué zona dibujar;
+            // v8: "Gótico vampiro" con menos brillo en los labios y sombras más suaves.
             // Una sola llamada pone los presets al día desde cualquier
             // versión anterior.
             final presetSync = _presetSync;

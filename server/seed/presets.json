@@ -811,7 +811,7 @@
           "color": "#5A121E",
           "opacity": 0.9,
           "finish": "gloss",
-          "gloss": 0.55,
+          "gloss": 0.3,
           "lumaFollow": 0.95
         },
         "eyes": {
@@ -830,13 +830,13 @@
             },
             {
               "color": "#1A080C",
-              "opacity": 0.6,
+              "opacity": 0.45,
               "region": "outer_v",
               "finish": "matte"
             },
             {
               "color": "#4E0E1A",
-              "opacity": 0.55,
+              "opacity": 0.4,
               "region": "lower_lid",
               "finish": "matte"
             }

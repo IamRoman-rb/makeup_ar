@@ -60,6 +60,7 @@ class FaceLayers {
     GLint concealerAmount = -1;
     GLint concealerLift = -1;
     GLint foundationEven = -1;
+    GLint foundationChroma = -1;
     GLint effectAmount = -1;   // solo EFFECTS
     GLint effectOnSkin = -1;   // solo EFFECTS
     GLint effectDensity = -1;  // solo EFFECTS

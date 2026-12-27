@@ -41,6 +41,6 @@ void main() {
     expect(ids, containsAll(missing));
     expect(ids, hasLength(RecipePresets.all.length));
     expect((await db.select(db.savedLooks).get()).map((s) => s.lookId), [saved]);
-    expect((await db.customSelect('PRAGMA user_version').getSingle()).data.values.single, 7);
+    expect((await db.customSelect('PRAGMA user_version').getSingle()).data.values.single, db.schemaVersion);
   });
 }
